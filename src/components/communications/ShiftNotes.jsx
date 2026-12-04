@@ -112,12 +112,13 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         attachments_json: JSON.stringify(uploaded),
         send_copy_emails: emails,
         management_copy: emails.length > 0,
-        email_sent: emails.length > 0,
+        email_sent: false,
         sender_name: user?.full_name || '',
         sender_email: user?.email || '',
         module: 'Communications',
       });
       await routeDiaryEntry(record);
+      const extraParts = [];
       if (form.goal) {
         const goalRec = goals.find((g) => g.goal === form.goal);
         try {
@@ -130,7 +131,10 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             recorded_date: form.date,
           });
           await base44.entities.CommunicationEntry.update(record.id, { goal_note_created: true });
-        } catch { /* goal progress update is best-effort */ }
+          extraParts.push('Goal progress recorded');
+        } catch {
+          extraParts.push('Goal progress could not be confirmed');
+        }
       }
       if (emails.length) {
         try {
@@ -145,8 +149,16 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             form.incident_report && `Incident report: ${form.incident_report}`,
             '', form.body, form.issues_concerns && `Issues or concerns: ${form.issues_concerns}`,
           ].filter(Boolean).join('\n');
-          await base44.functions.invoke('sendProfessionalEmail', { recipients: emails, subject, body: detail, date: form.date });
-        } catch { /* email copy is best-effort */ }
+          const response = await base44.functions.invoke('sendProfessionalEmail', { recipients: emails, subject, body: detail, date: form.date });
+          const result = response?.data;
+          if (result?.ok === true && result.sent === emails.length && result.failed?.length === 0) {
+            await base44.entities.CommunicationEntry.update(record.id, { email_sent: true });
+          } else {
+            extraParts.push('Some or all management email copies could not be confirmed');
+          }
+        } catch {
+          extraParts.push('Management email copy could not be confirmed');
+        }
       }
       const autoRes = await processShiftNoteAutoTriggersOnSave({
         noteText: form.body,
@@ -158,8 +170,6 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         autoCreateActions,
         autoCreateRisks,
       });
-      const extraParts = [];
-      if (form.goal) extraParts.push('Goal Progress updated');
       if (autoRes.actionsCreated > 0) extraParts.push(`${autoRes.actionsCreated} follow-up action(s) auto-created`);
       if (autoRes.risksCreated > 0) extraParts.push(`${autoRes.risksCreated} risk(s) auto-recorded`);
       if (autoRes.shiftTasksClosed > 0) extraParts.push('Shift task auto-completed');
