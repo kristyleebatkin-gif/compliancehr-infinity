@@ -58,17 +58,17 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
     setSubmitting(true);
     setSubmitError(false);
     try {
-      await base44.entities.Lead.create({
-        business_name: form.business_name || 'NDIS Provider Enquiry',
+      const { data } = await base44.functions.invoke('publicSubmissions', {
+        kind: 'walkthrough',
+        business_name: form.business_name,
         contact_name: form.contact_name,
         email: form.email,
         phone: form.phone,
-        source: 'Website',
-        service_interest: `${form.topic} (${form.team_size})`,
-        stage: 'New',
-        follow_up_date: form.preferred_date || undefined,
-        notes: form.notes || `Requested via ComplianceHR Infinity Landing Page (${form.topic}).`,
+        topic: form.topic,
+        team_size: form.team_size,
+        preferred_date: form.preferred_date,
       });
+      if (data?.ok !== true) throw new Error('Walkthrough request was not confirmed.');
       setSubmitted(true);
     } catch {
       setSubmitError(true);
