@@ -1,6 +1,6 @@
 {
   "name": "High Severity Incident Alert",
-  "description": "Emails the safety officer as soon as a High or Critical severity incident is logged",
+  "description": "Retired fixed-recipient email. Incident alerts are handled by the organisation-scoped Auto Route: Incidents workflow.",
   "trigger": {
     "config": {
       "trigger_type": "entity",
@@ -9,7 +9,7 @@
         "create"
       ]
     },
-    "condition": "${ .trigger.data.severity == \"High\" or .trigger.data.severity == \"Critical\" }"
+    "condition": "${ false }"
   },
   "definition": {
     "document": {
