@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Calendar, CheckCircle2, X, ArrowRight, Building2, Mail, Phone, User, Users, Save,
 } from 'lucide-react';
@@ -29,6 +28,7 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
   const [draftSavedAt, setDraftSavedAt] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
 
   useEffect(() => {
     setForm((prev) => ({ ...prev, topic: initialTopic }));
@@ -53,7 +53,9 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
+    setSubmitError(false);
     try {
       await base44.entities.Lead.create({
         business_name: form.business_name || 'NDIS Provider Enquiry',
@@ -66,17 +68,24 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
         follow_up_date: form.preferred_date || undefined,
         notes: form.notes || `Requested via ComplianceHR Infinity Landing Page (${form.topic}).`,
       });
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      setSubmitted(true);
     } catch {
-      // Allow public visitors without write permissions to still complete the booking flow smoothly
+      setSubmitError(true);
+      return;
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
+    }
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      setDraftSavedAt(null);
+    } catch {
+      // Storage can be disabled even when the request was received.
     }
   };
 
   const resetAndClose = () => {
     setSubmitted(false);
+    setSubmitError(false);
     onClose();
   };
 
@@ -87,7 +96,7 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
       aria-modal="true"
       aria-labelledby="demo-modal-title"
     >
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl text-left text-[#0A2B6D]">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl text-left text-[#0A2B6D]">
         {/* Top Executive Header Band */}
         <div
           className="flex items-start justify-between gap-4 px-6 py-4 text-white"
@@ -100,7 +109,7 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
               {initialTopic}
             </span>
             <h3 id="demo-modal-title" className="mt-1.5 font-editorial text-xl sm:text-2xl font-extrabold text-white">
-              Schedule Executive Platform Walkthrough
+              Request a platform walkthrough
             </h3>
           </div>
           <button
@@ -120,32 +129,31 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
                 <CheckCircle2 className="h-7 w-7" />
               </div>
               <h4 className="font-editorial text-2xl font-extrabold text-[#0A2B6D]">
-                Executive Walkthrough Confirmed
+                Walkthrough request received
               </h4>
               <p className="mx-auto max-w-md text-sm text-[#0A2B6D]/80 leading-relaxed">
-                Thank you{form.contact_name ? `, ${form.contact_name}` : ''}. Our NDIS &amp; Workforce Compliance team has registered your request for{' '}
+                Thank you{form.contact_name ? `, ${form.contact_name}` : ''}. We received your request for{' '}
                 <strong className="text-[#0A2B6D]">{form.business_name || 'your organisation'}</strong>.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Link
-                  to="/register"
-                  onClick={resetAndClose}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0A2B6D] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0072FF]"
-                >
-                  <span>Start 14-Day Free Trial Now</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={resetAndClose}
-                  className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-[#0A2B6D] transition hover:bg-slate-50"
-                >
-                  Close Window
-                </button>
-              </div>
+              <p className="text-sm text-slate-600">The requested date is a preference. Our team will contact you to arrange a time.</p>
+              <button
+                type="button"
+                onClick={resetAndClose}
+                className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-[#0A2B6D] transition hover:bg-slate-50"
+              >
+                Close
+              </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} aria-busy={submitting} className="space-y-4">
+              {submitError && (
+                <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-slate-800">
+                  We couldn’t confirm your request. Your details are still here. Try again or{' '}
+                  <a className="font-semibold underline" href="mailto:support@compliancehr.com.au?subject=ComplianceHR%20Infinity%20walkthrough">
+                    email us to request a walkthrough
+                  </a>.
+                </p>
+              )}
               {/* Completion Progress Bar & Draft Status */}
               <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-4 py-2.5">
                 <div className="flex items-center justify-between text-xs font-bold text-[#0A2B6D]">
@@ -289,7 +297,7 @@ export default function DemoBookingModal({ open, onClose, initialTopic = 'Execut
                     background: 'linear-gradient(115deg, #0072FF 0%, #5A00D6 55%, #FF2E9A 100%)',
                   }}
                 >
-                  <span>{submitting ? 'Confirming...' : 'Confirm Executive Demo'}</span>
+                  <span>{submitting ? 'Sending…' : 'Send walkthrough request'}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
               </div>
