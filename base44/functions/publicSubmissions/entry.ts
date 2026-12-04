@@ -11,6 +11,12 @@ export function pickPublicBusiness(requested: unknown, active: string[]) {
   return { ok: false, error: 'Please use the form link provided by the organisation.' };
 }
 
+const WALKTHROUGH_TENANT = 'tenant_compliancehr_default';
+
+export function pickWalkthroughBusiness(active: string[]) {
+  return active.includes(WALKTHROUGH_TENANT) ? WALKTHROUGH_TENANT : null;
+}
+
 const COMPLAINT_CATEGORIES = ['Service Quality', 'Staff Conduct', 'Communication', 'Safety', 'Financial', 'Other'];
 const RELATIONSHIPS = ['Participant', 'Family Member', 'Staff', 'Advocate', 'Other'];
 const INTEREST_TYPES = ['Volunteer', 'Student Placement'];
@@ -81,8 +87,13 @@ export default async function(req) {
       return Response.json({ error: 'Invalid request body' }, { status: 400 });
     }
 
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return Response.json({ error: 'Invalid request body' }, { status: 400 });
+    }
     const now = new Date();
-    const abuseCheck = verifyPublicAbuseControls(body, req.headers, now.getTime());
+    const isWalkthrough = body.kind === 'walkthrough';
+    const abuseBody = isWalkthrough ? { ...body, tenant_key: WALKTHROUGH_TENANT } : body;
+    const abuseCheck = verifyPublicAbuseControls(abuseBody, req.headers, now.getTime());
     if (!abuseCheck.allowed) {
       return Response.json(
         { error: abuseCheck.error },
@@ -91,7 +102,41 @@ export default async function(req) {
     }
 
     const base44 = createClientFromRequest(req);
-    const business = pickPublicBusiness(body.tenant_key, await activeTenantIds(base44));
+    const active = await activeTenantIds(base44);
+    if (isWalkthrough) {
+      const tenantId = pickWalkthroughBusiness(active);
+      if (!tenantId) return Response.json({ error: 'Walkthrough requests are temporarily unavailable.' }, { status: 503 });
+      const business_name = sanitizePublicText(body.business_name, 160);
+      const contact_name = sanitizePublicText(body.contact_name, 120);
+      const email = sanitizePublicText(body.email, 160).toLowerCase();
+      const phone = sanitizePublicText(body.phone, 40);
+      const topic = sanitizePublicText(body.topic, 120);
+      const teamSize = sanitizePublicText(body.team_size, 40);
+      if (!business_name || !contact_name || !emailOk(email) || !phone || !topic) {
+        return Response.json({ error: 'Enter an organisation, name, valid email, phone and walkthrough topic.' }, { status: 400 });
+      }
+      const service_interest = teamSize ? `${topic} (${teamSize})` : topic;
+      const leads = scopedEntities(base44.asServiceRole.entities, tenantId).Lead;
+      const recent = new Date(now.getTime() - 60000).toISOString();
+      const criteria = { source: 'Website', created_date: { $gte: recent } };
+      if (await leads.count({ ...criteria, business_name, contact_name, email, phone, service_interest })) {
+        return Response.json({ ok: true });
+      }
+      if (await leads.count(criteria) >= 30) {
+        return Response.json({ error: 'Too many requests. Please try again shortly.' }, {
+          status: 429, headers: { 'Retry-After': '60' },
+        });
+      }
+      const preferredDate = typeof body.preferred_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.preferred_date)
+        ? body.preferred_date : '';
+      await leads.create({
+        business_name, contact_name, email, phone, service_interest,
+        source: 'Website', stage: 'New',
+        notes: preferredDate ? `Preferred walkthrough date: ${preferredDate}` : 'Public walkthrough enquiry.',
+      });
+      return Response.json({ ok: true }, { status: 201 });
+    }
+    const business = pickPublicBusiness(body.tenant_key, active);
     if (!business.ok) return Response.json({ error: business.error }, { status: 400 });
     const entities = scopedEntities(base44.asServiceRole.entities, business.tenantId);
 
@@ -168,7 +213,7 @@ export default async function(req) {
     }
 
     return Response.json({ error: 'Unknown submission kind' }, { status: 400 });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+  } catch {
+    return Response.json({ error: 'The submission could not be saved. Please try again.' }, { status: 500 });
   }
 }
