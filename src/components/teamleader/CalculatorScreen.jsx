@@ -21,7 +21,7 @@ const toMinutes = (value) => {
   return hour * 60 + minute;
 };
 
-export default function CalculatorScreen({ onBack }) {
+export default function CalculatorScreen({ onBack, draftScope }) {
   const { toast } = useToast();
   const [tab, setTab] = useState('basic');
   const [display, setDisplay] = useState('0');
@@ -123,7 +123,7 @@ export default function CalculatorScreen({ onBack }) {
 
   const copyToNote = () => {
     if (!note.trim()) return;
-    if (!appendHandover(todayIso(), note.trim())) {
+    if (!appendHandover(draftScope, todayIso(), note.trim())) {
       toast({ title: 'Handover draft could not be saved', description: 'Your note is still here. Try again before leaving.', variant: 'destructive' });
       return;
     }
