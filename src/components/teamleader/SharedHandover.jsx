@@ -22,10 +22,11 @@ export default function SharedHandover({ user, fixedDay, draft, onSent }) {
   });
   const mutation = useMutation({
     mutationFn: ({ action, fields, targetDate }) => request(tenant, action, { ...fields, day: targetDate }),
-    onSuccess: (_, { action, targetDate }) => {
+    onSuccess: (_, { action, fields, targetDate }) => {
       if (action === 'send') {
-        if (onSent) onSent();
+        if (onSent) onSent(fields.note);
         else setNote('');
+        setRecipientId('');
       }
       queryClient.invalidateQueries({ queryKey: ['shared-handover', user?.id, tenant, targetDate] });
     },
@@ -34,9 +35,12 @@ export default function SharedHandover({ user, fixedDay, draft, onSent }) {
   const body = draft ?? note;
   return (
     <section aria-label="Shared handovers" className="space-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground">
-      <h2 className="text-sm font-semibold">Shared handovers</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">Shared handovers</h2>
+        <button type="button" className="text-sm underline" disabled={!date || isPending} onClick={() => refetch()}>Refresh</button>
+      </div>
       {!fixedDay && <label className="grid gap-1 text-sm">Handover date
-        <input type="date" value={day} onChange={e => setDay(e.target.value)} className="rounded border border-border bg-background p-2" />
+        <input type="date" value={day} disabled={mutation.isPending} onChange={e => setDay(e.target.value || todayIso())} className="rounded border border-border bg-background p-2" />
       </label>}
       {isPending && <p role="status" className="text-sm">Loading handovers…</p>}
       {isError && <div role="alert" className="text-sm">
@@ -63,8 +67,9 @@ export default function SharedHandover({ user, fixedDay, draft, onSent }) {
           {draft === undefined && <label className="grid gap-1 text-sm">Handover note
             <textarea rows={3} maxLength={3000} value={note} disabled={mutation.isPending} onChange={e => setNote(e.target.value)} className="rounded border border-border bg-background p-2" />
           </label>}
+          <h3 className="text-sm font-semibold">Handover setup</h3>
           <label className="grid gap-1 text-sm">Send to
-            <select value={recipientId} onChange={e => setRecipientId(e.target.value)} className="rounded border border-border bg-background p-2">
+            <select value={recipientId} disabled={mutation.isPending} onChange={e => setRecipientId(e.target.value)} className="rounded border border-border bg-background p-2">
               <option value="">Choose a team leader or administration colleague</option>
               {data.recipients.map(r => <option key={r.id} value={r.id}>{r.name} · {r.role}</option>)}
             </select>
