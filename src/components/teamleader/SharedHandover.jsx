@@ -70,7 +70,7 @@ export default function SharedHandover({ user, fixedDay, draft, onSent }) {
           <h3 className="text-sm font-semibold">Handover setup</h3>
           <label className="grid gap-1 text-sm">Send to
             <select value={recipientId} disabled={mutation.isPending} onChange={e => setRecipientId(e.target.value)} className="rounded border border-border bg-background p-2">
-              <option value="">Choose a team leader or administration colleague</option>
+              <option value="">Choose a handover recipient</option>
               {data.recipients.map(r => <option key={r.id} value={r.id}>{r.name} · {r.role}</option>)}
             </select>
           </label>
