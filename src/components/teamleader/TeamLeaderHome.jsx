@@ -13,7 +13,7 @@ const TILES = [
 
 const CHIPS = ["Today's highlights", "Who's late to clock in?", 'Chase shift notes'];
 
-export default function TeamLeaderHome({ user, data, derived, theme, onToggleTheme, onScreen, onSecurityPin, onScreensaver }) {
+export default function TeamLeaderHome({ user, data, derived, draftScope, theme, onToggleTheme, onScreen, onSecurityPin, onScreensaver }) {
   const [text, setText] = useState('');
   const [reply, setReply] = useState('');
   const speech = useSpeechInput((transcript) => setText((prev) => (prev ? `${prev} ${transcript}` : transcript)));
@@ -184,7 +184,7 @@ export default function TeamLeaderHome({ user, data, derived, theme, onToggleThe
             </div>
           </section>
 
-          <HandoverNotes day={data.day} />
+          <HandoverNotes day={data.day} draftScope={draftScope} />
 
           <p className="tl-muted flex items-center gap-1 pb-1 text-[9.5px] font-semibold">
             <Clock className="h-3 w-3" /> Roster data refreshes every minute; check the loaded time above.
