@@ -310,7 +310,7 @@ export default function AppLayout() {
                     </button>
                   </div>
                   <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
-                    <BrandLogoLockup size="md" theme="light" lightBackground showSlogan={false} logoClassName="md:w-60 lg:w-52" nameClassName="md:-mt-6 md:text-2xl lg:mt-1 lg:text-xl" />
+                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} logoClassName="md:w-64 lg:w-72" />
                   </Link>
                   <div className="flex min-w-0 flex-wrap items-center justify-start gap-1">
                   </div>
@@ -323,17 +323,10 @@ export default function AppLayout() {
           <WorkspaceNavigationTools moveShortcuts shortcutsTarget={shortcutsTarget} />
           <div>
             <div className="max-h-[35vh] overflow-y-auto md:max-h-none md:overflow-visible">
-              <QuickAppBar workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} />
+              <QuickAppBar workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} shortcutsRef={setShortcutsTarget} />
             </div>
 
-            {/* Continuous App-Design Gradient Divider Line aligned with remote */}
-            <div
-              className="h-[3px] w-full md:hidden lg:block"
-              style={{
-                background:
-                  'linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%)',
-              }}
-            />
+
           </div>
         </header>
 
@@ -351,7 +344,6 @@ export default function AppLayout() {
             className={`app-dashboard-canvas mx-auto w-full max-w-[1440px] min-w-0 px-3 py-3${location.pathname === '/dashboard' ? ' dashboard-page' : ''}`}
             style={{ '--module-colour': currentModuleColour }}
           >
-            <div ref={setShortcutsTarget} />
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>
