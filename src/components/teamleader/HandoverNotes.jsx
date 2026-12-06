@@ -3,24 +3,24 @@ import { NotebookPen } from 'lucide-react';
 import { readHandover, writeHandover } from '@/components/teamleader/handoverNotes';
 import { todayIso } from '@/components/today/useTodayData';
 
-export default function HandoverNotes({ day }) {
+export default function HandoverNotes({ day, draftScope }) {
   const key = day || todayIso();
-  const [text, setText] = useState(() => readHandover(key));
+  const [text, setText] = useState(() => readHandover(draftScope, key));
   const [saved, setSaved] = useState(false);
   const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
-    const sync = () => setText(readHandover(key));
+    const sync = () => setText(readHandover(draftScope, key));
     sync();
     setSaved(false);
     setStorageError(false);
     window.addEventListener('cs-handover-change', sync);
     return () => window.removeEventListener('cs-handover-change', sync);
-  }, [key]);
+  }, [draftScope, key]);
 
   const save = (value) => {
     setText(value);
-    const stored = writeHandover(key, value);
+    const stored = writeHandover(draftScope, key, value);
     setSaved(stored);
     setStorageError(!stored);
   };
