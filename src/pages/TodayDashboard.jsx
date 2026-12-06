@@ -1,5 +1,6 @@
 import { dashboardIdentityKey, todayAssistantContext } from '@/lib/dashboardReliability';
 import WorkspaceNavigationTools from '@/components/WorkspaceNavigationTools';
+import SharedHandover from '@/components/teamleader/SharedHandover';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import '@/components/today/today.css';
 import { useRole } from '@/lib/useRole';
@@ -137,6 +138,8 @@ function TodayWorkspace({ onSecurityPin }) {
             onSecurityPin={onSecurityPin}
             onScreensaver={() => screensaver.setSettingsOpen(true)}
           />
+
+          {user?.role === 'Administration' && <SharedHandover user={user} />}
 
           {data && <div className="t-muted flex items-center justify-between gap-2 text-xs" role="status">
             <span>Loaded {new Date(data.loadedAt).toLocaleTimeString('en-AU', { timeZone: 'Australia/Brisbane' })} AEST · refreshes every minute</span>
