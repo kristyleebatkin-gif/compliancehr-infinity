@@ -223,7 +223,7 @@ export default function AiCopilotTestingChecklistSuite({ onRunPrompt }) {
                 </span>
               )}
             </div>
-            <h2 className="mt-0.5 text-sm font-extrabold text-white">
+            <h2 className="mt-1 break-words text-base font-extrabold leading-tight text-white sm:text-lg">
               Verify NDIS Practice Standards, Strengthened Aged Care Standards, SIRS Timers &amp; AI Copilot Accuracy
             </h2>
           </div>
