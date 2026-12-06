@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import SharedHandover from '@/components/teamleader/SharedHandover';
 import { NotebookPen } from 'lucide-react';
 import { readHandover, writeHandover } from '@/components/teamleader/handoverNotes';
 import { todayIso } from '@/components/today/useTodayData';
 
-export default function HandoverNotes({ day, draftScope }) {
+export default function HandoverNotes({ day, draftScope, user }) {
   const key = day || todayIso();
   const [text, setText] = useState(() => readHandover(draftScope, key));
   const [saved, setSaved] = useState(false);
@@ -43,8 +44,9 @@ export default function HandoverNotes({ day, draftScope }) {
         className="tl-text mt-2 w-full resize-none rounded-xl border border-[#0A2B6D]/10 bg-white/70 p-2.5 text-[12px] leading-5 outline-none placeholder:text-[#4B6392]/70"
       />
       <p className="tl-muted mt-1 text-xs" role={storageError ? 'alert' : undefined}>
-        {storageError ? 'The draft is still here but could not be saved on this device.' : 'This draft is available on this device only. Use your approved handover process to share it.'}
+        {storageError ? 'The draft is still here but could not be saved on this device.' : 'This draft is available on this device only until you share it below.'}
       </p>
+      <SharedHandover user={user} fixedDay={key} draft={text} onSent={sent => { if (readHandover(draftScope, key) === sent) save(''); }} />
     </section>
   );
 }
