@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useRole } from '@/lib/useRole';
 import {
   Bot, ClipboardCheck, Activity, ShieldCheck, ArrowUp,
 } from 'lucide-react';
 import InlineAiQuickAskPopup from '@/components/assistant/InlineAiQuickAskPopup';
 
 export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
+  const { can } = useRole();
   const [aiPopupOpen, setAiPopupOpen] = useState(false);
 
   const scrollToTop = () => {
@@ -32,7 +34,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
         }}
       >
         <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-workspace-navy px-1.5 py-1 text-white">
-          <button
+          {can('assistant') && <button
             type="button"
             onClick={() => setAiPopupOpen((v) => !v)}
             aria-expanded={aiPopupOpen}
@@ -43,31 +45,31 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
           >
             <Bot className="h-3.5 w-3.5 text-[#00C6FF] shrink-0" />
             <span>{aiPopupOpen ? 'Close AI Ask' : 'AI Quick Ask'}</span>
-          </button>
+          </button>}
 
-          <Link
+          {can('frontline-hub') && <Link
             to="/frontline-hub"
             className="inline-flex md:hidden lg:inline-flex min-h-9 items-center gap-1 rounded-full border border-[#A855F7] bg-[#5A00D6] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <Activity className="h-3.5 w-3.5 text-[#00C6FF] shrink-0" />
             <span>60s Field Bar</span>
-          </Link>
+          </Link>}
 
-          <Link
+          {can('auditor-portal') && <Link
             to="/auditor-portal"
             className="inline-flex md:hidden lg:inline-flex min-h-9 items-center gap-1 rounded-full border border-[#00C6FF] bg-[#0072FF] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <ClipboardCheck className="h-3.5 w-3.5 text-white shrink-0" />
             <span>Auditor View</span>
-          </Link>
+          </Link>}
 
-          <Link
+          {can('compliance') && <Link
             to="/compliance"
             className="inline-flex md:hidden lg:inline-flex min-h-9 items-center gap-1 rounded-full border border-white/30 bg-[#FF2E9A] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-white shrink-0" />
             <span>Audit Ready</span>
-          </Link>
+          </Link>}
 
           <button
             type="button"
@@ -81,7 +83,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
         </div>
       </div>
 
-      {aiPopupOpen && (
+      {can('assistant') && aiPopupOpen && (
         <div className="absolute top-full z-50 mt-1.5">
           <InlineAiQuickAskPopup onClose={() => setAiPopupOpen(false)} />
         </div>
