@@ -1,13 +1,24 @@
 const KEY = 'cs-team-handover';
 
-export const readHandover = (day) => localStorage.getItem(`${KEY}:${day}`) || '';
+export const readHandover = (day) => {
+  try {
+    return localStorage.getItem(`${KEY}:${day}`) || '';
+  } catch {
+    return '';
+  }
+};
 
 export const writeHandover = (day, text) => {
-  localStorage.setItem(`${KEY}:${day}`, text);
+  try {
+    localStorage.setItem(`${KEY}:${day}`, text);
+  } catch {
+    return false;
+  }
   window.dispatchEvent(new Event('cs-handover-change'));
+  return true;
 };
 
 export const appendHandover = (day, text) => {
   const current = readHandover(day);
-  writeHandover(day, [current, text].filter(Boolean).join('\n'));
+  return writeHandover(day, [current, text].filter(Boolean).join('\n'));
 };
