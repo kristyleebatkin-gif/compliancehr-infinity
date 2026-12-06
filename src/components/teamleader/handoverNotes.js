@@ -1,16 +1,20 @@
 const KEY = 'cs-team-handover';
 
-export const readHandover = (day) => {
+const draftKey = (scope, day) => `${KEY}:${encodeURIComponent(scope)}:${day}`;
+
+export const readHandover = (scope, day) => {
+  if (!scope) return '';
   try {
-    return localStorage.getItem(`${KEY}:${day}`) || '';
+    return localStorage.getItem(draftKey(scope, day)) || '';
   } catch {
     return '';
   }
 };
 
-export const writeHandover = (day, text) => {
+export const writeHandover = (scope, day, text) => {
+  if (!scope) return false;
   try {
-    localStorage.setItem(`${KEY}:${day}`, text);
+    localStorage.setItem(draftKey(scope, day), text);
   } catch {
     return false;
   }
@@ -18,7 +22,7 @@ export const writeHandover = (day, text) => {
   return true;
 };
 
-export const appendHandover = (day, text) => {
-  const current = readHandover(day);
-  return writeHandover(day, [current, text].filter(Boolean).join('\n'));
+export const appendHandover = (scope, day, text) => {
+  const current = readHandover(scope, day);
+  return writeHandover(scope, day, [current, text].filter(Boolean).join('\n'));
 };
