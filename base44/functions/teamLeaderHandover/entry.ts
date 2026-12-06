@@ -1,6 +1,7 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 
-const ROLES = ['admin', 'Provider Administrator', 'Team Leader'];
+const RECIPIENT_ROLES = ['Team Leader', 'Administration'];
+const ROLES = ['admin', 'Provider Administrator', ...RECIPIENT_ROLES];
 const allowed = (user) => user?.id && ROLES.includes(user.role)
   && user.account_status === 'Active' && user.access_approved === true;
 const tenantOf = (user) => user?.tenant_id || user?.data?.tenant_id;
@@ -36,11 +37,11 @@ export default perBusiness(async function (req) {
       const [sent, received, directory] = await Promise.all([
         handovers.filter({ handover_date: body.day, sender_id: actor.id }, options),
         handovers.filter({ handover_date: body.day, recipient_id: actor.id }, options),
-        entities.User.filter({ role: 'Team Leader', account_status: 'Active', access_approved: true }, { limit: 100 }),
+        entities.User.filter({ role: { $in: RECIPIENT_ROLES }, account_status: 'Active', access_approved: true }, { limit: 100, fields: ['full_name', 'role', 'tenant_id', 'account_status', 'access_approved'] }),
       ]);
       const items = [...itemsOf(sent), ...itemsOf(received)].map(visibleFields);
-      const recipients = itemsOf(directory).filter(u => allowed(u) && tenantOf(u) === tenantOf(actor) && u.id !== actor.id)
-        .map(u => ({ id: u.id, name: u.full_name || 'Team Leader' }));
+      const recipients = itemsOf(directory).filter(u => allowed(u) && RECIPIENT_ROLES.includes(u.role) && tenantOf(u) === tenantOf(actor) && u.id !== actor.id)
+        .map(u => ({ id: u.id, name: u.full_name || u.role, role: u.role }));
       return response({ items, recipients, actorId: actor.id });
     }
     if (body.action === 'send') {
@@ -49,8 +50,8 @@ export default perBusiness(async function (req) {
         return response({ error: 'Enter a note and choose a recipient.' }, 400);
       }
       const recipient = await entities.User.get(body.recipientId);
-      if (!allowed(recipient) || recipient.role !== 'Team Leader' || tenantOf(recipient) !== tenantOf(actor) || recipient.id === actor.id) {
-        return response({ error: 'Choose an active team leader from your organisation.' }, 400);
+      if (!allowed(recipient) || !RECIPIENT_ROLES.includes(recipient.role) || tenantOf(recipient) !== tenantOf(actor) || recipient.id === actor.id) {
+        return response({ error: 'Choose an active team leader or administration colleague from your organisation.' }, 400);
       }
       const record = await handovers.create({
         handover_date: body.day, body: note, sender_id: actor.id, sender_name: actor.full_name || '',
