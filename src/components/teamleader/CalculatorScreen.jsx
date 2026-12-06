@@ -123,8 +123,11 @@ export default function CalculatorScreen({ onBack }) {
 
   const copyToNote = () => {
     if (!note.trim()) return;
-    appendHandover(todayIso(), note.trim());
-    toast({ title: 'Added to handover notes', description: 'Open Handover notes on Home to see it.' });
+    if (!appendHandover(todayIso(), note.trim())) {
+      toast({ title: 'Handover draft could not be saved', description: 'Your note is still here. Try again before leaving.', variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Added to the device-only handover draft', description: 'Open Handover notes on Home to see it.' });
     setNote('');
   };
 
