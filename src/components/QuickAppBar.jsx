@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Zap, ArrowRight, Cpu, LayoutGrid, Heart, Layers } from 'lucide-react';
+import { Zap, ArrowRight, Cpu, LayoutGrid } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { PRIMARY_11_OS_NAV, FOCUSED_5_PILLAR_NAV } from '@/components/ObsidianSidebarRemote';
 import { useRole } from '@/lib/useRole';
@@ -14,7 +14,7 @@ const BRAND_GRADIENT =
 
 const APP_DESIGN_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
-export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView }) {
+export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shortcutsRef }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
@@ -37,7 +37,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView }) {
       MODULE_DIRECTORY.filter(
         (m) =>
           can(m.key) && !(m.key === 'staff-progress' && MODULE_DIRECTORY.some((e) => e.key === 'staff')) &&
-          !['company-safe', 'universal-storage', 'registers', 'record-intelligence'].includes(m.key)
+          !['company-safe', 'universal-storage', 'registers', 'record-intelligence', 'our-participants'].includes(m.key)
       ),
     [role, user]
   );
@@ -171,8 +171,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView }) {
               >
                 <div className="inline-flex min-w-0 items-center gap-1 rounded-full bg-workspace-navy px-2 py-0.5">
                   <Zap className="h-2.5 w-2.5 shrink-0" style={{ color: '#00C6FF' }} />
-                  <span className="min-w-0 truncate text-[9.5px] font-extrabold tracking-tight text-white">
-                    Quick Access Bar · {expandedGroup ? expandedGroup.label : 'Command Centre'}
+                  <span className="min-w-0 text-xs font-extrabold tracking-tight text-white">
+                    Quick App Bar
                   </span>
                 </div>
               </div>
@@ -215,7 +215,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView }) {
               )}
               </div>
             </div>
-            <TabletQuickAppControls sections={sourceSections} selected={expandedGroup} onSelect={(section) => handleSelectMajorSection(section, true)} mode={remoteMode} onModeChange={switchRemoteMode} moduleCount={allAccessibleModules.length} canParticipants={can('our-participants')} showAiCore={!sourceSections.some((section) => section.id === 'ai-core')} workspaceView={workspaceView} onSwitchWorkspaceView={onSwitchWorkspaceView} />
+            <TabletQuickAppControls sections={sourceSections} selected={expandedGroup} onSelect={(section) => handleSelectMajorSection(section, true)} mode={remoteMode} onModeChange={switchRemoteMode} moduleCount={allAccessibleModules.length} showAiCore={can('assistant') && !sourceSections.some((section) => section.id === 'ai-core')} workspaceView={workspaceView} onSwitchWorkspaceView={onSwitchWorkspaceView} />
             <EnterpriseFloatingWorkspaceDock inline />
           </div>
 
@@ -223,7 +223,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView }) {
           <div
             className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:hidden lg:grid lg:grid-cols-6 items-stretch lg:order-none"
           >
-            {!sourceSections.some((section) => section.id === 'ai-core') && <Link
+            {can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
               className="group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150"
@@ -325,27 +325,16 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView }) {
             </div>
           )}
           {onSwitchWorkspaceView && (
-            <div className="flex flex-wrap items-center justify-center gap-1.5 border-t border-white/10 pt-1 md:hidden lg:flex lg:order-none">
-              {can('our-participants') && <Link
-                to="/our-participants"
-                className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full border border-[#00C6FF] bg-[#0072FF] px-3 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-[0_0_10px_rgba(0,114,255,0.5)] transition hover:opacity-95"
-              >
-                <Heart className="h-3 w-3 shrink-0 text-[#00C6FF]" />
-                <span className="whitespace-nowrap">Participant Profiles</span>
-              </Link>}
-              <button
-                type="button"
-                onClick={() => onSwitchWorkspaceView('both')}
-                aria-pressed={workspaceView === 'both'}
-                title="Both Views"
-                className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-full border px-3 text-[10px] font-extrabold tracking-wide shadow-[0_0_10px_rgba(0,198,255,0.5)] transition-all hover:opacity-95"
-                style={{ background: 'linear-gradient(90deg, #00C6FF 0%, #0072FF 50%, #FF2E9A 100%)', borderColor: '#00C6FF', color: '#FFFFFF' }}
-              >
-                <Layers className="h-3 w-3 shrink-0" style={{ color: '#00C6FF' }} />
-                <span className="whitespace-nowrap uppercase">Both Views</span>
-              </button>
-            </div>
+            <label className="flex flex-wrap items-center gap-2 pt-2 text-sm font-semibold text-header-foreground md:hidden lg:flex">
+              Workspace view
+              <select value={workspaceView} onChange={event => onSwitchWorkspaceView(event.target.value)} className="min-h-10 max-w-full rounded-md border border-header-foreground/25 bg-workspace-navy px-3 text-header-foreground">
+                <option value="both">Dual view</option>
+                <option value="office">Office view</option>
+                <option value="profiles">Roster and messages</option>
+              </select>
+            </label>
           )}
+          <div ref={shortcutsRef} />
         </div>
       </section>
     </div>
