@@ -56,7 +56,11 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
 
   useEffect(() => {
     const participant = form.participant_name;
-    if (!participant) return undefined;
+    if (!participant) {
+      setGoals([]);
+      setGoalsStatus('idle');
+      return undefined;
+    }
     let current = true;
     setGoalsStatus('loading');
     base44.entities.Goal.filter({ participant_name: participant }, { limit: 100 }).then(page => {
