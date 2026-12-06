@@ -67,7 +67,7 @@ export default function WorkspaceNavigationTools({ compact = false, moveShortcut
 
   return <><section aria-label="Workspace shortcuts" className="app-workspace-shortcuts border-b border-[#0072FF]/20 bg-white px-3 py-3 text-[#0A2B6D] sm:px-6">
     <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-      <nav aria-label="Breadcrumb" className={compact ? 'sr-only' : 'text-sm'}><Link to="/dashboard" className="font-semibold text-[#0072FF]">Workspace</Link>{active && <> / <span>{active.group.replace(/^\d+\.\s*/, '')}</span> / <span aria-current="page" className="font-bold">{active.label}</span></>}</nav>
+      <nav aria-label="Breadcrumb" className={compact ? 'sr-only' : 'min-w-0 break-words text-base'}><Link to="/dashboard" className="text-lg font-bold text-[#0072FF]">Workspace</Link>{active && <> / <span>{active.group.replace(/^\d+\.\s*/, '')}</span> / <span aria-current="page" className="font-bold">{active.label}</span></>}</nav>
       <div className="flex flex-wrap gap-2">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><button type="button" className={buttonClass}><LayoutGrid size={18} />Find a module <span>({allowed.length})</span></button></DialogTrigger>
@@ -95,7 +95,7 @@ export default function WorkspaceNavigationTools({ compact = false, moveShortcut
     {!compact && !moveShortcuts && <WorkspaceShortcuts allowed={allowed} favourites={favourites} recent={recent} className="mx-auto mt-2 max-w-[1440px]" />}
   </section>
   {!compact && moveShortcuts && shortcutsTarget && createPortal(
-    <WorkspaceShortcuts allowed={allowed} favourites={favourites} recent={recent} className="workspace-shortcuts-bar mb-3 rounded-lg border border-border bg-card px-3 py-2 text-card-foreground" />,
+    <WorkspaceShortcuts allowed={allowed.filter(item => item.key !== "our-participants")} favourites={favourites.filter(key => key !== "our-participants")} recent={recent.filter(key => key !== "our-participants")} className="mt-2 rounded-md border border-header-foreground/20 bg-workspace-navy px-3 py-2 text-header-foreground" />,
     shortcutsTarget
   )}</>;
 }
