@@ -31,12 +31,12 @@ export default function TeamLeaderDashboard() {
   if (!identityKey) return null;
   return (
     <SecurityPinGate key={identityKey} workspace="team-leader" title="Team Leader – Lead" subtitle="Jamie's team workspace">
-      {({ openSecurityPin }) => <TeamLeaderWorkspace onSecurityPin={openSecurityPin} />}
+      {({ openSecurityPin }) => <TeamLeaderWorkspace onSecurityPin={openSecurityPin} draftScope={identityKey} />}
     </SecurityPinGate>
   );
 }
 
-function TeamLeaderWorkspace({ onSecurityPin }) {
+function TeamLeaderWorkspace({ onSecurityPin, draftScope }) {
   const { user } = useRole();
   const { data, derived, reload } = useTeamLeaderData();
   const [screen, setScreen] = useState('home');
@@ -91,7 +91,7 @@ function TeamLeaderWorkspace({ onSecurityPin }) {
           ) : screen === 'highlights' ? (
             <HighlightsScreen derived={derived} onBack={back} />
           ) : screen === 'calculator' ? (
-            <CalculatorScreen onBack={back} />
+            <CalculatorScreen onBack={back} draftScope={draftScope} />
           ) : screen === 'team' ? (
             <TeamScreen team={data.team} derived={derived} onBack={back} />
           ) : screen === 'roster' ? (
@@ -101,6 +101,7 @@ function TeamLeaderWorkspace({ onSecurityPin }) {
               user={user}
               data={data}
               derived={derived}
+              draftScope={draftScope}
               theme={theme}
               onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               onScreen={setScreen}
