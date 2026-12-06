@@ -184,7 +184,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
             </div>
           </section>
 
-          <HandoverNotes day={data.day} draftScope={draftScope} />
+          <HandoverNotes day={data.day} draftScope={draftScope} user={user} />
 
           <p className="tl-muted flex items-center gap-1 pb-1 text-[9.5px] font-semibold">
             <Clock className="h-3 w-3" /> Roster data refreshes every minute; check the loaded time above.
