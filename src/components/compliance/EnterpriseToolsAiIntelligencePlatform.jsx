@@ -436,7 +436,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
               <Cpu className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Enterprise Tools, AI Capabilities &amp; Intelligence Platform</span>
             </div>
-            <h2 className="mt-1 font-editorial text-lg sm:text-xl font-extrabold text-white">
+            <h2 className="mt-1 break-words text-base font-extrabold leading-tight text-white sm:text-lg">
               9 Auditable AI Copilots · 6 Live Compliance Engines · NDIS Explorer · Evidence Packs · Data Quality &amp; Automation
             </h2>
             <p className="text-xs font-medium text-white/95">
