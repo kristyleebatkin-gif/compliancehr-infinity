@@ -1,8 +1,7 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 
-const RECIPIENT_ROLES = ['Team Leader', 'Administration'];
-const ROLES = ['admin', 'Provider Administrator', ...RECIPIENT_ROLES];
-const allowed = (user) => user?.id && ROLES.includes(user.role)
+const RECIPIENT_ROLES = ['Team Leader', 'Administration', 'Management', 'Provider Administrator', 'admin'];
+const allowed = (user) => user?.id && RECIPIENT_ROLES.includes(user.role)
   && user.account_status === 'Active' && user.access_approved === true;
 const tenantOf = (user) => user?.tenant_id || user?.data?.tenant_id;
 const itemsOf = (page) => Array.isArray(page) ? page : page?.items || [];
@@ -51,7 +50,7 @@ export default perBusiness(async function (req) {
       }
       const recipient = await entities.User.get(body.recipientId);
       if (!allowed(recipient) || !RECIPIENT_ROLES.includes(recipient.role) || tenantOf(recipient) !== tenantOf(actor) || recipient.id === actor.id) {
-        return response({ error: 'Choose an active team leader or administration colleague from your organisation.' }, 400);
+        return response({ error: 'Choose an active handover recipient from your organisation.' }, 400);
       }
       const record = await handovers.create({
         handover_date: body.day, body: note, sender_id: actor.id, sender_name: actor.full_name || '',
