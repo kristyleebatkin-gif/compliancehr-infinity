@@ -96,6 +96,7 @@ export const BUSINESS_OWNED_ENTITIES = Object.freeze([
   'Contact',
   'DataBreach',
   'DocumentAcknowledgement',
+  'TeamLeaderHandover',
   'DocumentControl',
   'EmergencyDocument',
   'EmergencyDrill',
