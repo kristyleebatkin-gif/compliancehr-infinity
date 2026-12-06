@@ -25,6 +25,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
   const [participants, setParticipants] = useState([]);
   const [staffList, setStaffList] = useState([]);
   const [goals, setGoals] = useState([]);
+  const [goalsStatus, setGoalsStatus] = useState('idle');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -54,13 +55,20 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    (async () => {
-      if (!form.participant_name) { setGoals([]); return; }
-      try {
-        const page = await base44.entities.Goal.filter({ participant_name: form.participant_name }, { limit: 100 });
-        setGoals(page.items || []);
-      } catch { setGoals([]); }
-    })();
+    const participant = form.participant_name;
+    if (!participant) return undefined;
+    let current = true;
+    setGoalsStatus('loading');
+    base44.entities.Goal.filter({ participant_name: participant }, { limit: 100 }).then(page => {
+      if (!current) return;
+      setGoals(Array.isArray(page) ? page : page.items || []);
+      setGoalsStatus('ready');
+    }).catch(() => {
+      if (!current) return;
+      setGoals([]);
+      setGoalsStatus('error');
+    });
+    return () => { current = false; };
   }, [form.participant_name]);
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
@@ -82,6 +90,12 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       toast({ title: 'Participant, date and what happened are required', variant: 'destructive' });
       return;
     }
+    const goalRecord = goals.find(goal => goal.id === form.goal && goal.participant_name === form.participant_name);
+    if (form.goal && !goalRecord) {
+      toast({ title: 'Select a current goal for this participant', variant: 'destructive' });
+      return;
+    }
+    const goalName = goalRecord?.goal || '';
     setSaving(true);
     try {
       const user = await base44.auth.me();
@@ -100,7 +114,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         shift_type: form.shift_type,
         travel_km: Number(form.travel_km) || 0,
         travel_location: form.travel_location,
-        goal: form.goal,
+        goal: goalName,
         medication_supervised: form.medication_supervised,
         staff_involved: form.staff_involved,
         subject,
@@ -119,11 +133,10 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       });
       await routeDiaryEntry(record);
       const extraParts = [];
-      if (form.goal) {
-        const goalRec = goals.find((g) => g.goal === form.goal);
+      if (goalRecord) {
         try {
           await base44.entities.GoalProgressNote.create({
-            goal_id: goalRec?.id || '',
+            goal_id: goalRecord.id,
             participant_name: form.participant_name,
             entry_type: form.note_type === 'Progress Reports' ? 'Progress Report' : 'Progress Note',
             notes: form.body,
@@ -145,7 +158,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             `Date: ${form.date} ${form.time || ''}`,
             form.travel_location && `Travel: ${form.travel_km || '0'} km at ${form.travel_location}`,
             form.medication_supervised && `Medication supervised: ${form.medication_supervised}`,
-            form.goal && `Relevant goal: ${form.goal}`,
+            goalName && `Relevant goal: ${goalName}`,
             form.incident_report && `Incident report: ${form.incident_report}`,
             '', form.body, form.issues_concerns && `Issues or concerns: ${form.issues_concerns}`,
           ].filter(Boolean).join('\n');
@@ -166,7 +179,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         participantName: form.participant_name,
         staffName: user?.full_name || form.staff_involved?.[0] || '',
         entryDate: form.date,
-        goalText: form.goal,
+        goalText: goalName,
         autoCreateActions,
         autoCreateRisks,
       });
@@ -195,7 +208,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         <div className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label>Participant *</Label>
-            <select value={form.participant_name} onChange={(e) => set('participant_name', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <select value={form.participant_name} onChange={(e) => { setGoals([]); setGoalsStatus('idle'); setForm(previous => ({ ...previous, participant_name: e.target.value, goal: '' })); }} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select participant -</option>
               {participants.map((p) => <option key={p.id} value={p.full_name}>{p.full_name}</option>)}
             </select>
@@ -214,12 +227,14 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Relevant goal</Label>
-            <select value={form.goal} onChange={(e) => set('goal', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <Label htmlFor="shift-note-goal">Relevant goal</Label>
+            <select id="shift-note-goal" disabled={goalsStatus !== 'ready'} value={form.goal} onChange={(e) => set('goal', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select goal -</option>
-              {goals.map((g) => <option key={g.id} value={g.goal}>{g.goal}</option>)}
+              {goals.map((g) => <option key={g.id} value={g.id}>{g.goal}</option>)}
             </select>
-            {form.participant_name && goals.length === 0 && <p className="text-xs text-muted-foreground">No goals recorded for this participant yet.</p>}
+            {goalsStatus === 'loading' && <p role="status" className="text-xs text-muted-foreground">Loading goals…</p>}
+            {goalsStatus === 'error' && <p role="alert" className="text-xs text-muted-foreground">Goals could not be loaded. The note can still be saved without a goal.</p>}
+            {form.participant_name && goalsStatus === 'ready' && goals.length === 0 && <p className="text-xs text-muted-foreground">No goals found for this participant.</p>}
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>Staff involved</Label>
