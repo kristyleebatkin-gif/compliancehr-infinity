@@ -213,7 +213,7 @@ export default function AdvancedIntelligenceAndToolsSuite() {
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-blue-950">
               <Sparkles className="h-3 w-3 text-purple-700" /> PRIORITY 2 — SECTIONS 26, 27 &amp; 28 ADVANCED INTELLIGENCE SUITE
             </span>
-            <h2 className="mt-0.5 text-sm sm:text-base font-black text-white">
+            <h2 className="mt-1 break-words text-base font-extrabold leading-tight text-white sm:text-lg">
               Infinity AI Assistant (Human-in-the-Loop), AI Skills Library &amp; 12 Advanced Business Tools
             </h2>
           </div>
