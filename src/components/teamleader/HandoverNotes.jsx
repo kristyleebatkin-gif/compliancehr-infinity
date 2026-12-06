@@ -7,17 +7,22 @@ export default function HandoverNotes({ day }) {
   const key = day || todayIso();
   const [text, setText] = useState(() => readHandover(key));
   const [saved, setSaved] = useState(false);
+  const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
     const sync = () => setText(readHandover(key));
+    sync();
+    setSaved(false);
+    setStorageError(false);
     window.addEventListener('cs-handover-change', sync);
     return () => window.removeEventListener('cs-handover-change', sync);
   }, [key]);
 
   const save = (value) => {
     setText(value);
-    writeHandover(key, value);
-    setSaved(true);
+    const stored = writeHandover(key, value);
+    setSaved(stored);
+    setStorageError(!stored);
   };
 
   return (
@@ -27,15 +32,19 @@ export default function HandoverNotes({ day }) {
           <NotebookPen className="h-3.5 w-3.5 text-[#5A00D6]" />
           <p className="tl-text text-[12px] font-extrabold">Handover notes</p>
         </div>
-        <span className="tl-muted text-[9.5px] font-bold">{saved ? 'Saved' : 'Saved on this device'}</span>
+        <span className="tl-muted text-[9.5px] font-bold">{storageError ? 'Unable to save' : saved ? 'Saved on this device' : 'Device-only draft'}</span>
       </div>
       <textarea
         value={text}
         onChange={(event) => save(event.target.value)}
-        placeholder="What the next team leader needs to know…"
+        aria-label="Handover draft on this device"
+        placeholder="Draft what the next team leader needs to know…"
         rows={5}
         className="tl-text mt-2 w-full resize-none rounded-xl border border-[#0A2B6D]/10 bg-white/70 p-2.5 text-[12px] leading-5 outline-none placeholder:text-[#4B6392]/70"
       />
+      <p className="tl-muted mt-1 text-xs" role={storageError ? 'alert' : undefined}>
+        {storageError ? 'The draft is still here but could not be saved on this device.' : 'This draft is available on this device only. Use your approved handover process to share it.'}
+      </p>
     </section>
   );
 }
