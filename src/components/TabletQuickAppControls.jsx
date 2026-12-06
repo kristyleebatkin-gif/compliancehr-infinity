@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useRole } from '@/lib/useRole';
 import { ChevronDown } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 
 export default function TabletQuickAppControls({ sections, selected, onSelect, mode, onModeChange, moduleCount, showAiCore, workspaceView, onSwitchWorkspaceView }) {
+  const { can } = useRole();
   return (
     <div className="hidden min-w-0 flex-wrap items-center gap-1 md:flex lg:hidden">
       <select aria-label="Workspace group" value={selected?.id || ''} onChange={(event) => { const section = sections.find((item) => item.id === event.target.value); if (section) onSelect(section); }} disabled={!sections.length} className="min-h-9 max-w-full rounded-md border border-header-foreground/20 bg-workspace-navy px-2 text-xs font-bold text-header-foreground">
@@ -22,9 +24,9 @@ export default function TabletQuickAppControls({ sections, selected, onSelect, m
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Quick actions</DropdownMenuLabel>
           {showAiCore && <DropdownMenuItem asChild><Link to="/assistant">AI Core</Link></DropdownMenuItem>}
-          <DropdownMenuItem asChild><Link to="/frontline-hub">60s Field Bar</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to="/auditor-portal">Auditor View</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to="/compliance">Audit Ready</Link></DropdownMenuItem>
+          {can('frontline-hub') && <DropdownMenuItem asChild><Link to="/frontline-hub">60s Field Bar</Link></DropdownMenuItem>}
+          {can('auditor-portal') && <DropdownMenuItem asChild><Link to="/auditor-portal">Auditor View</Link></DropdownMenuItem>}
+          {can('compliance') && <DropdownMenuItem asChild><Link to="/compliance">Audit Ready</Link></DropdownMenuItem>}
           {onSwitchWorkspaceView && <><DropdownMenuSeparator /><DropdownMenuLabel>Workspace view</DropdownMenuLabel><DropdownMenuRadioGroup value={workspaceView} onValueChange={onSwitchWorkspaceView}><DropdownMenuRadioItem value="both">Dual view</DropdownMenuRadioItem><DropdownMenuRadioItem value="office">Office view</DropdownMenuRadioItem><DropdownMenuRadioItem value="profiles">Roster and messages</DropdownMenuRadioItem></DropdownMenuRadioGroup></>}
         </DropdownMenuContent>
       </DropdownMenu>
