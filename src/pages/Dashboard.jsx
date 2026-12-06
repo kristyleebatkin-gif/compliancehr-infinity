@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sun, Sparkles, LayoutDashboard, Activity, Trophy, ShieldCheck } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
+import SharedHandover from '@/components/teamleader/SharedHandover';
 import ExecutiveDashboards from '@/pages/ExecutiveDashboards';
 import LiveDashboards from '@/components/dashboard/LiveDashboards';
 import AdminDashboard from '@/components/dashboard/AdminDashboard';
@@ -45,7 +46,7 @@ function SupportWorkspace() {
 }
 
 export default function Dashboard() {
-  const { role, can } = useRole();
+  const { role, can, user } = useRole();
   const canViewBusinessCommand = can('operations-centre');
 
   if (!canViewBusinessCommand && role === 'Participant') {
@@ -82,6 +83,8 @@ export default function Dashboard() {
         description="Your live operational overview, priorities, module performance and team recognition."
         icon={LayoutDashboard}
       />
+
+      {['Management', 'Provider Administrator', 'admin'].includes(user?.role) && <SharedHandover user={user} />}
 
       <div role="group" aria-label="Team workspaces" className="grid gap-3 sm:grid-cols-2 xl:max-w-3xl">
         {can('today') && (
