@@ -258,7 +258,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: symColor }} />
                       </span>
-                      <span className="min-w-0 break-words text-[11px] font-extrabold leading-tight text-header-foreground">
+                      <span className="min-w-0 break-words text-[10.5px] font-extrabold leading-[1.2] text-header-foreground [overflow-wrap:anywhere]">
                         {item.label}
                       </span>
                     </div>
