@@ -4,7 +4,7 @@ import { useRole } from '@/lib/useRole';
 import { ChevronDown } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 
-export default function TabletQuickAppControls({ sections, selected, onSelect, mode, onModeChange, moduleCount, showAiCore, workspaceView, onSwitchWorkspaceView }) {
+export default function TabletQuickAppControls({ sections, selected, onSelect, mode, onModeChange, moduleCount, groupCount, showAiCore, workspaceView, onSwitchWorkspaceView }) {
   const { can } = useRole();
   return (
     <div className="hidden min-w-0 flex-wrap items-center gap-1 md:flex lg:hidden">
@@ -18,7 +18,7 @@ export default function TabletQuickAppControls({ sections, selected, onSelect, m
           <DropdownMenuLabel>Navigation</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={mode} onValueChange={onModeChange}>
             <DropdownMenuRadioItem value="pillars5">5 Pillars</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="os11">10 Groups</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="os11">{groupCount} Groups</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="all">All {moduleCount} modules</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />

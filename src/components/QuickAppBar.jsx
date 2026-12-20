@@ -7,6 +7,8 @@ import { useRole } from '@/lib/useRole';
 import { useAuth } from '@/lib/AuthContext';
 import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
 import TabletQuickAppControls from '@/components/TabletQuickAppControls';
+import QuickAppModuleList from '@/components/QuickAppModuleList';
+import { matchesModulePath } from '@/lib/navigationPreferences';
 import '@/components/executive/executiveGlass.css';
 
 const BRAND_GRADIENT =
@@ -26,11 +28,6 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
     () => localStorage.getItem('chr-active-remote-pillar') || 'my-workspace'
   );
   const prevPathnameRef = useRef(location.pathname);
-
-  const isActive = (path) =>
-    path === '/'
-      ? location.pathname === '/'
-      : location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   const allAccessibleModules = useMemo(
     () =>
@@ -93,13 +90,13 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
       (p) =>
         p.id === selectedPillarId &&
         (location.pathname === p.path ||
-          p.modules.some((m) => location.pathname === m.path || location.pathname.startsWith(`${m.path}/`)))
+          p.modules.some((m) => matchesModulePath(location.pathname, m.path)))
     );
     if (currentStillMatches) return;
     const match = sourceSections.find(
       (p) =>
         location.pathname === p.path ||
-        p.modules.some((m) => location.pathname === m.path || location.pathname.startsWith(`${m.path}/`))
+        p.modules.some((m) => matchesModulePath(location.pathname, m.path))
     );
     if (match) {
       setSelectedPillarId(match.id);
@@ -143,7 +140,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
       list.find(
         (p) =>
           location.pathname === p.path ||
-          p.children.some((c) => location.pathname === c.path || location.pathname.startsWith(`${c.path}/`))
+          p.children.some((c) => matchesModulePath(location.pathname, c.path))
       ) || list[0];
     const nextPillarId = nextMode === 'all' ? 'all-46-modules' : match.id;
     setSelectedPillarId(nextPillarId);
@@ -185,26 +182,27 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                 <div className="flex max-w-full flex-wrap items-center gap-0.5 rounded-full bg-workspace-navy/80 p-0.5 backdrop-blur-md">
                   {[
                     { id: 'pillars5', label: '5 Pillars' },
-                    { id: 'os11', label: '10 Groups' },
+                    { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
                     { id: 'all', label: `All ${allAccessibleModules.length}` },
                   ].map((m) => (
                     <button
                       key={m.id}
                       type="button"
                       onClick={() => switchRemoteMode(m.id)}
+                      aria-pressed={remoteMode === m.id}
                       className={`min-h-9 whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold transition ${
                         remoteMode === m.id
                           ? 'bg-brand text-header-foreground'
                           : 'text-header-foreground hover:bg-workspace-navy'
                       }`}
                     >
-                      ◉ {m.label}
+                      {m.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {expandedGroup?.path && (
+              {remoteMode !== 'all' && expandedGroup?.path && (
                 <Link
                   to={expandedGroup.path}
                   className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-full border border-header-foreground/20 bg-workspace-navy/80 px-3 text-xs font-extrabold text-header-foreground backdrop-blur-md transition hover:bg-workspace-navy"
@@ -215,7 +213,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
               )}
               </div>
             </div>
-            <TabletQuickAppControls sections={sourceSections} selected={expandedGroup} onSelect={(section) => handleSelectMajorSection(section, true)} mode={remoteMode} onModeChange={switchRemoteMode} moduleCount={allAccessibleModules.length} showAiCore={can('assistant') && !sourceSections.some((section) => section.id === 'ai-core')} workspaceView={workspaceView} onSwitchWorkspaceView={onSwitchWorkspaceView} />
+            <TabletQuickAppControls sections={sourceSections} selected={expandedGroup} onSelect={(section) => handleSelectMajorSection(section, true)} mode={remoteMode} onModeChange={switchRemoteMode} moduleCount={allAccessibleModules.length} groupCount={PRIMARY_11_OS_NAV.length} showAiCore={can('assistant') && !sourceSections.some((section) => section.id === 'ai-core')} workspaceView={workspaceView} onSwitchWorkspaceView={onSwitchWorkspaceView} />
             <EnterpriseFloatingWorkspaceDock inline />
           </div>
 
@@ -251,9 +249,9 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectMajorSection(item, true)}
-                  aria-expanded={isSelectedSection}
+                  aria-pressed={isSelectedSection}
                   title={item.label}
-                  className={`group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150 focus-visible:outline-none ${
+                  className={`group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150 focus-visible:ring-2 focus-visible:ring-white ${
                     isSelectedSection ? 'ring-1 ring-[#00C6FF]' : ''
                   }`}
                 >
@@ -282,47 +280,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             })}
           </div>
 
-          {/* LINE 3: Active Section's 50%-Reduced Compact Module Buttons */}
           {expandedGroup && expandedGroup.modules?.length > 0 && (
-            <div className="grid grid-cols-2 gap-1.5 border-t border-white/10 pt-1.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 items-stretch md:order-3 lg:order-none">
-              {expandedGroup.modules.map((module, mIdx) => {
-                const Icon = module.icon;
-                const modActive = isActive(module.path);
-                const modColor = APP_DESIGN_COLOURS[mIdx % APP_DESIGN_COLOURS.length];
-                return (
-                  <Link
-                    key={`${expandedGroup.id}-${module.key}`}
-                    to={module.path}
-                    aria-current={modActive ? 'page' : undefined}
-                    title={module.label}
-                    className={`group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150 ${
-                      modActive ? 'ring-1 ring-[#00C6FF]' : ''
-                    }`}
-                  >
-                    <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
-                      <div className="flex min-w-0 flex-1 items-center gap-1">
-                        <span
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-[#0A2B6D]/90"
-                          style={{ border: `1px solid ${modColor}` }}
-                        >
-                          <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: modColor }} />
-                        </span>
-                        <span className="min-w-0 break-words text-xs font-extrabold leading-tight text-header-foreground">
-                          {module.label}
-                        </span>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[2px] bg-[#0A2B6D]/90"
-                        style={{ border: `1px solid ${modColor}` }}
-                      >
-                        <span className="h-1 w-1 rounded-[1px]" style={{ backgroundColor: modColor }} />
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+            <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} />
           )}
           {onSwitchWorkspaceView && (
             <label className="flex flex-wrap items-center gap-2 pt-2 text-sm font-semibold text-header-foreground md:hidden lg:flex">

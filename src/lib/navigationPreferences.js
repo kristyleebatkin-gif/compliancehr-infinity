@@ -21,3 +21,9 @@ export function matchesModulePath(pathname, path) {
   const canonical = aliases[base] ? aliases[base] + pathname.slice(base.length) : pathname;
   return canonical === path || (path !== '/' && canonical.startsWith(path + '/')); 
 }
+
+// Filter only the already-permitted module array; never search records or unfiltered routes.
+export function filterQuickModules(modules, query) {
+  const search = String(query || '').trim().toLowerCase();
+  return modules.filter((module) => !search || [module.label, module.blurb].some((value) => String(value || '').toLowerCase().includes(search)));
+}
