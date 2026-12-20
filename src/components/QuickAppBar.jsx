@@ -176,13 +176,15 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
           {/* White bar surface: name, view filters, module finder and the modules listed under them */}
           <div className="min-w-0 space-y-1.5 rounded-lg border border-[#0A2B6D]/25 bg-white p-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-[#0A2B6D]/15 pb-1.5 md:hidden lg:flex lg:flex-nowrap">
-            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-[#0A2B6D]/20 bg-[#F1F5F9] px-3.5">
-              <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
-              <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-[#0A2B6D]">
+            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-[#0A2B6D] px-2.5">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] bg-white">
+                <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
+              </span>
+              <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-white">
                 Quick App Bar
               </span>
             </span>
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-[#0A2B6D]/20 bg-[#F1F5F9] p-0.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-[#0A2B6D]/20 bg-white p-0.5">
               {[
                 { id: 'pillars5', label: '5 Pillars' },
                 { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
@@ -196,7 +198,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide transition focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
                     remoteMode === m.id
                       ? 'bg-gradient-to-r from-[#0072FF] to-[#5A00D6] text-white shadow-[0_2px_8px_rgba(0,114,255,0.45)]'
-                      : 'text-[#0A2B6D] hover:bg-[#0A2B6D]/10'
+                      : 'bg-[#0A2B6D] text-white hover:bg-[#0A2B6D]/90'
                   }`}
                 >
                   {m.label}
@@ -206,9 +208,11 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
-              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#0072FF]/50 bg-[#EAF3FF] px-6 text-[11px] font-extrabold text-[#0A2B6D] transition hover:border-[#0072FF] hover:bg-[#D7E9FF] focus-visible:ring-2 focus-visible:ring-[#0072FF]"
+              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-[#0A2B6D] px-5 text-[11px] font-extrabold text-white transition hover:bg-[#0A2B6D]/90 focus-visible:ring-2 focus-visible:ring-[#0072FF]"
             >
-              <Search className="h-3 w-3 shrink-0" style={{ color: '#0072FF' }} />
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] bg-white">
+                <Search className="h-3 w-3 shrink-0" style={{ color: '#0072FF' }} />
+              </span>
               Find a module
             </button>
           </div>
