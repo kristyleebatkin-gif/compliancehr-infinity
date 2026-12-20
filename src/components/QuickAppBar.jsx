@@ -222,16 +222,16 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             {remoteMode !== 'all' && can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
-              className="group block w-full rounded-md border border-[#0A2B6D]/20 bg-white p-[1px] text-left transition-all duration-150"
+              className="group block w-full rounded-md border border-[#0A2B6D]/25 bg-[#0A2B6D] p-[1px] text-left transition-all duration-150"
             >
               <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                 <div className="flex min-w-0 flex-1 items-center gap-1">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-[#0A2B6D]/90" style={{ border: '1px solid #0072FF' }}>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-white" style={{ border: '1px solid #0072FF' }}>
                     <Cpu className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
                   </span>
-                  <span className="min-w-0 break-words text-xs font-extrabold leading-tight text-[#0A2B6D]">AI Core</span>
+                  <span className="min-w-0 break-words text-xs font-extrabold leading-tight text-header-foreground">AI Core</span>
                 </div>
-                <span aria-hidden="true" className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[2px] bg-[#0A2B6D]/90" style={{ border: '1px solid #0072FF' }}>
+                <span aria-hidden="true" className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[2px] bg-white" style={{ border: '1px solid #0072FF' }}>
                   <span className="h-1 w-1 rounded-[1px]" style={{ backgroundColor: '#0072FF' }} />
                 </span>
               </div>
@@ -249,25 +249,25 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   onClick={() => handleSelectMajorSection(item, true)}
                   aria-pressed={isSelectedSection}
                   title={item.label}
-                  className={`group block w-full rounded-md border border-[#0A2B6D]/20 bg-white p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
+                  className={`group block w-full rounded-md border border-[#0A2B6D]/25 bg-[#0A2B6D] p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
                     isSelectedSection ? 'ring-1 ring-[#00C6FF]' : ''
                   }`}
                 >
                   <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                     <div className="flex min-w-0 flex-1 items-center gap-1">
                       <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-[#0A2B6D]/90"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-white"
                         style={{ border: `1px solid ${symColor}` }}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: symColor }} />
                       </span>
-                      <span className="min-w-0 break-words text-[10.5px] font-extrabold leading-[1.2] text-[#0A2B6D]">
+                      <span className="min-w-0 break-words text-[10.5px] font-extrabold leading-[1.2] text-header-foreground">
                         {item.label.replace(/\s+OS$/, '')}
                       </span>
                     </div>
                     <span
                       aria-hidden="true"
-                      className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[2px] bg-[#0A2B6D]/90"
+                      className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[2px] bg-white"
                       style={{ border: `1px solid ${symColor}` }}
                     >
                       <span className="h-1 w-1 rounded-[1px]" style={{ backgroundColor: symColor }} />
