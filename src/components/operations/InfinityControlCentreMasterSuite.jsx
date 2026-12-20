@@ -11,7 +11,6 @@ import { downloadCsv } from '@/lib/csvExport';
 import {
   getHeaderView,
 } from '@/lib/fullColourTiles';
-import { useRole } from '@/lib/useRole';
 import { validRosterRange, timeToMinutes } from '@/lib/rostering';
 import { routeDiaryEntry } from '@/lib/commRouting';
 import { useToast } from '@/components/ui/use-toast';
@@ -32,7 +31,6 @@ const HEADER_GRADIENT =
 
 export default function InfinityControlCentreMasterSuite({ initialTab = 'control-centre' } = {}) {
   const { toast } = useToast();
-  const { user } = useRole();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(false);
   const [queueUnavailable, setQueueUnavailable] = useState(true);
