@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createShiftNoteReviewActions } from '../src/lib/shiftNoteReviewActions.js';
+import fs from 'node:fs';
+
+const sample = {
+  noteId: 'confirmed-note', participantName: 'Mock person', staffName: 'Mock worker',
+  noteText: 'Private narrative that must remain on the source note', entryDate: '2026-12-20',
+  now: new Date('2026-12-20T23:00:00Z'), newId: () => 'unique-fixture',
+  analysis: { detectedRisks: [{ keyword: 'aggression', label: 'Escalation', category: 'Behavioural', rating: 'High' }], detectedActions: [{ phrase: 'follow-up', title: 'Review', priority: 'Medium', daysDue: 1 }] },
+  autoCreateActions: true, autoCreateRisks: true
+};
+const fixtures = (riskResult, taskResult) => {
+  const writes = [], forbidden = () => { throw Error('Must not auto-update or sign off existing task'); };
+  return { writes, entities: {
+    Risk: { create: async values => { writes.push(['Risk', values]); if (riskResult instanceof Error) throw riskResult; return riskResult; }, update: forbidden },
+    TodoTask: { create: async values => { writes.push(['TodoTask', values]); if (taskResult instanceof Error) throw taskResult; return taskResult; }, update: forbidden, filter: forbidden },
+  } };
+};
+test('requires both a confirmed note identifier and participant before creating suggested follow-ups', async () => {
+  for (const patch of [{ noteId: '' }, { participantName: '' }, { noteText: ' ' }]) {
+    const f = fixtures({ id: 'risk' }, { id: 'task' });
+    const result = await createShiftNoteReviewActions({ ...sample, ...patch, entities: f.entities });
+    assert.equal(f.writes.length, 0); assert.equal(result.failures.length, 1);
+  }
+});
+test('explicit opt-in only; never closes or signs off a task, and no copied clinical narrative', async () => {
+  const f = fixtures({ id: 'risk' }, { id: 'task' });
+  const disabled = await createShiftNoteReviewActions({ ...sample, autoCreateActions: false, autoCreateRisks: false, entities: f.entities });
+  assert.equal(disabled.actionsCreated + disabled.risksCreated, 0);
+  const result = await createShiftNoteReviewActions({ ...sample, entities: f.entities });
+  assert.deepEqual(result, { risksCreated: 1, actionsCreated: 1, shiftTasksClosed: 0, failures: [] });
+  assert.equal(f.writes[0][1].status, 'Identified');
+  assert.equal(f.writes[0][1].category, 'Participant');
+  assert.equal(f.writes[0][1].source_entity_id, 'confirmed-note');
+  assert.equal(f.writes[1][1].status, 'Pending');
+  assert.equal(f.writes[1][1].linked_entity_id, 'confirmed-note');
+  assert.equal(f.writes[1][1].due_date, '2026-12-22');
+  assert.doesNotMatch(JSON.stringify(f.writes), /Private narrative|signed_off|completed_by/);
+});
+test('rejected and malformed create responses do not increment confirmed counts', async () => {
+  const f = fixtures(new Error('Denied'), {});
+  const result = await createShiftNoteReviewActions({ ...sample, entities: f.entities });
+  assert.equal(result.risksCreated, 0); assert.equal(result.actionsCreated, 0); assert.equal(result.shiftTasksClosed, 0); assert.equal(result.failures.length, 2);
+  const partial = fixtures({ id: 'risk' }, new Error('Denied'));
+  const result2 = await createShiftNoteReviewActions({ ...sample, entities: partial.entities });
+  assert.equal(result2.risksCreated, 1); assert.equal(result2.actionsCreated, 0); assert.equal(result2.failures.length, 1);
+});
+test('duplicate keyword variants create at most one identified risk suggestion per label', async () => {
+  const f = fixtures({ id: 'risk' }, {});
+  const result = await createShiftNoteReviewActions({ ...sample, autoCreateActions: false, analysis: { ...sample.analysis, detectedRisks: [...sample.analysis.detectedRisks, { ...sample.analysis.detectedRisks[0], keyword: 'aggressive' }] }, entities: f.entities });
+  assert.equal(result.risksCreated, 1); assert.equal(f.writes.length, 1);
+});
+test('note screen retains regulated note history, requires selected email recipients and distinguishes progress and email status', () => {
+  const source = fs.readFileSync(new URL('../src/components/communications/ShiftNotes.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /CommunicationEntry\.delete/);
+  assert.match(source, /lifecycle_status: 'Archived'/);
+  assert.match(source, /selectedManagers\.length/);
+  assert.match(source, /n\.email_sent/);
+  assert.match(source, /if \(!progress\?\.id\)/);
+});
