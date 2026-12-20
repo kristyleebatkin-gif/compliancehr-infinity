@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,54 +13,48 @@ import { statusTone } from '@/lib/statusStyles';
 
 export default function MyAvailability() {
   const [me, setMe] = useState(null);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ type: 'Available', date: '', start_time: '', end_time: '', all_day: false, notes: '' });
 
   useEffect(() => {
-    let cancelled = false;
+    let cancelled = false; setLoading(true); setEntries([]);
     (async () => {
       try {
-        const user = await base44.auth.me();
-        if (cancelled || !user) return;
-        setMe(user);
-        const page = await base44.entities.StaffAvailability.filter(
-          { staff_name: user.full_name },
-          { sort: '-date', limit: 60 }
-        );
+        const result = await workforce('listAvailability', { personal: true });
         if (cancelled) return;
-        setEntries(page.items || []);
-      } catch (e) { console.error(e); }
+        if (!Array.isArray(result.items) || !result.staff?.id) throw new Error('Linked employee availability could not be loaded.');
+        setMe(result.staff); setEntries(result.items); setError('');
+      } catch (e) { if (!cancelled) { setError(e.response?.data?.error || e.message); setMe(null); } }
       finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reload]);
 
   const save = async () => {
     if (!form.date || !me) return;
     setSaving(true);
     try {
-      await base44.entities.StaffAvailability.create({
-        staff_name: me.full_name,
-        type: form.type,
-        date: form.date,
-        start_time: form.all_day ? undefined : (form.start_time || undefined),
-        end_time: form.all_day ? undefined : (form.end_time || undefined),
-        all_day: form.all_day,
-        notes: form.notes || undefined,
-      });
-      const page = await base44.entities.StaffAvailability.filter({ staff_name: me.full_name }, { sort: '-date', limit: 60 });
-      setEntries(page.items || []);
+      const result = await workforce('createAvailability', { staff_profile_id: me.id, data: form });
+      if (!result.record?.id) throw new Error('Entry not confirmed.');
+      setEntries(old => [result.record, ...old]); setError('');
       setForm({ type: form.type, date: '', start_time: '', end_time: '', all_day: false, notes: '' });
-    } finally {
-      setSaving(false);
-    }
+    } catch (e) { setError(e.response?.data?.error || e.message); }
+    finally { setSaving(false); }
   };
 
   const remove = async (entry) => {
-    await base44.entities.StaffAvailability.delete(entry.id);
-    setEntries((prev) => prev.filter((e) => e.id !== entry.id));
+    if (saving || !confirm('Remove this availability entry?')) return;
+    setSaving(true);
+    try {
+      const result = await workforce('archiveAvailability', { id: entry.id });
+      if (result.record?.archived !== true) throw new Error('Removal not confirmed.');
+      setEntries(prev => prev.filter(e => e.id !== entry.id)); setError('');
+    } catch (e) { setError(e.response?.data?.error || e.message); }
+    finally { setSaving(false); }
   };
 
   return (
@@ -73,6 +67,7 @@ export default function MyAvailability() {
           </div>
         </div>
 
+        {error && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}<Button variant="outline" size="sm" disabled={saving} onClick={() => setReload(r => r + 1)}>Retry</Button></div>}
         <div className="mt-4 flex flex-wrap items-end gap-2 rounded-lg border border-border/60 p-3">
           <div>
             <Label className="text-[11px]">Type</Label>
@@ -103,14 +98,14 @@ export default function MyAvailability() {
           <label className="flex items-center gap-2 pb-2 text-sm">
             <Checkbox checked={form.all_day} onCheckedChange={(c) => setForm({ ...form, all_day: Boolean(c) })} /> All day
           </label>
-          <Button onClick={save} disabled={saving || !form.date} className="mb-0.5">
+          <Button onClick={save} disabled={saving || loading || !me || !form.date || (!form.all_day && (!form.start_time || !form.end_time || form.start_time >= form.end_time))} className="mb-0.5">
             <Plus className="h-4 w-4" /> Add
           </Button>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-8"><div className="h-7 w-7 animate-spin rounded-full border-4 border-border border-t-primary" /></div>
-        ) : entries.length === 0 ? (
+        ) : !me ? <p className="p-4 text-sm text-muted-foreground">Availability unavailable until your employee profile is linked.</p> : entries.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">No availability recorded yet — add your first entry above.</p>
         ) : (
           <div className="mt-4 space-y-2">
@@ -122,7 +117,7 @@ export default function MyAvailability() {
                   {e.all_day ? <Badge className="bg-muted text-foreground/60">All day</Badge> : e.start_time ? <span className="text-sm text-muted-foreground">{e.start_time}{e.end_time ? `–${e.end_time}` : ''}</span> : null}
                   {e.notes && <span className="text-xs text-muted-foreground">· {e.notes}</span>}
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => remove(e)} title="Remove entry"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                <Button variant="ghost" size="icon" disabled={saving} onClick={() => remove(e)} title="Remove entry"><Trash2 className="h-4 w-4 text-destructive" /></Button>
               </div>
             ))}
           </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ import { statusTone } from '@/lib/statusStyles';
 const BLANK = { staff_name: '', type: 'Unavailable', date: '', start_time: '', end_time: '', all_day: false, notes: '' };
 
 export default function AvailabilityPanel({ staff, staffName, canCreate = true, canDelete = true }) {
+  const [error, setError] = useState('');
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -24,39 +25,36 @@ export default function AvailabilityPanel({ staff, staffName, canCreate = true, 
   const load = async () => {
     setLoading(true);
     try {
-      const page = await base44.entities.StaffAvailability.filter(staffName ? { staff_name: staffName } : {}, { sort: '-date', limit: 100 });
-      setEntries(page.items);
-    } finally {
-      setLoading(false);
-    }
+      const page = await workforce('listAvailability', staffName ? { staff_name: staffName } : {});
+      if (!Array.isArray(page.items)) throw new Error('Availability register could not be loaded.');
+      setEntries(page.items); setError('');
+    } catch (e) { setEntries([]); setError(e.response?.data?.error || e.message); }
+    finally { setLoading(false); }
   };
 
   useEffect(() => { load(); }, [staffName]);
 
   const save = async () => {
-    if (!form.staff_name || !form.date) return;
+    if (saving || !form.staff_name || !form.date) return;
     setSaving(true);
     try {
-      await base44.entities.StaffAvailability.create({
-        staff_name: form.staff_name,
-        type: form.type,
-        date: form.date,
-        start_time: form.all_day ? undefined : (form.start_time || undefined),
-        end_time: form.all_day ? undefined : (form.end_time || undefined),
-        all_day: form.all_day,
-        notes: form.notes || undefined,
-      });
+      const result = await workforce('createAvailability', { staff_name: form.staff_name, data: form });
+      if (!result.record?.id) throw new Error('Availability entry not confirmed.');
       setForm({ ...BLANK, staff_name: staffName || '' });
-      setOpen(false);
-      await load();
-    } finally {
-      setSaving(false);
-    }
+      setOpen(false); await load();
+    } catch (e) { setError(e.response?.data?.error || e.message); }
+    finally { setSaving(false); }
   };
 
   const remove = async (entry) => {
-    await base44.entities.StaffAvailability.delete(entry.id);
-    await load();
+    if (saving || !confirm('Remove this availability entry?')) return;
+    setSaving(true);
+    try {
+      const result = await workforce('archiveAvailability', { id: entry.id });
+      if (result.record?.archived !== true) throw new Error('Removal not confirmed.');
+      await load();
+    } catch (e) { setError(e.response?.data?.error || e.message); }
+    finally { setSaving(false); }
   };
 
   return (
@@ -70,9 +68,10 @@ export default function AvailabilityPanel({ staff, staffName, canCreate = true, 
           {canCreate && <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" /> Add entry</Button>}
         </div>
 
+        {error && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}<Button variant="outline" size="sm" onClick={load}>Retry</Button></div>}
         {loading ? (
           <div className="flex justify-center py-10"><div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" /></div>
-        ) : entries.length === 0 ? (
+        ) : error && entries.length === 0 ? <p className="py-4 text-sm text-muted-foreground">Availability register unavailable.</p> : entries.length === 0 ? (
           <p className="py-8 text-center text-muted-foreground">No availability entries yet.</p>
         ) : (
           <div className="mt-4 space-y-2">
@@ -80,7 +79,7 @@ export default function AvailabilityPanel({ staff, staffName, canCreate = true, 
               <div key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{e.staff_name}</p>
+                    <p className="font-medium">{e.staff_name}{!e.staff_profile_id && <span className="ml-2 text-xs text-amber-800">Legacy / unlinked</span>}</p>
                     <Badge className={statusTone(e.type)}>{e.type}</Badge>
                     {e.all_day && <Badge className="bg-muted text-foreground/60">All day</Badge>}
                   </div>
@@ -92,7 +91,7 @@ export default function AvailabilityPanel({ staff, staffName, canCreate = true, 
                     ].filter(Boolean).join(' · ')}
                   </p>
                 </div>
-                {canDelete && <Button variant="ghost" size="icon" onClick={() => remove(e)} title="Remove"><Trash2 className="h-4 w-4 text-destructive" /></Button>}
+                {canDelete && e.staff_profile_id && <Button variant="ghost" size="icon" disabled={saving} onClick={() => remove(e)} title="Remove"><Trash2 className="h-4 w-4 text-destructive" /></Button>}
               </div>
             ))}
           </div>
@@ -135,11 +134,12 @@ export function AvailabilityFormDialog({ open, onOpenChange, form, setForm, onSa
           <label className="flex items-center gap-2 text-sm">
             <Checkbox checked={form.all_day} onCheckedChange={(c) => setForm({ ...form, all_day: Boolean(c) })} /> All day
           </label>
+          <p className="text-xs text-muted-foreground">For overnight availability, create separate entries for each date.</p>
           <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={onSave} disabled={saving || !form.staff_name || !form.date}>Save entry</Button>
+          <Button onClick={onSave} disabled={saving || !form.staff_name || !form.date || (!form.all_day && (!form.start_time || !form.end_time || form.start_time >= form.end_time))}>Save entry</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

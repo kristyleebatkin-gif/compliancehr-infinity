@@ -26,6 +26,7 @@ import RosterWeekToolbar from '@/components/rostering/RosterWeekToolbar';
 import ShiftForm from '@/components/rostering/ShiftForm';
 import ShiftList from '@/components/rostering/ShiftList';
 import ApprovalsPanel from '@/components/rostering/ApprovalsPanel';
+import { workforce } from '@/lib/workforceClient';
 import AvailabilityPanel, { AvailabilityFormDialog } from '@/components/rostering/AvailabilityPanel';
 import FillShiftDialog from '@/components/rostering/FillShiftDialog';
 import ShiftCalendar from '@/components/rostering/ShiftCalendar';
@@ -271,7 +272,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     const from = shift.date;
     const [dayShifts, availability] = await Promise.all([
       base44.entities.Shift.filter({ date: from }, { sort: 'start_time', limit: 100 }),
-      base44.entities.StaffAvailability.filter({}, { sort: '-date', limit: 200 }),
+      base44.entities.StaffAvailability.filter({ date: from, archived: { $ne: true } }, { sort: '-date', limit: 200 }),
     ]);
     setFillData({ shifts: dayShifts.items, availability: availability.items });
     setFillShift(shift);
@@ -280,17 +281,12 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
   const saveAvailability = async () => {
     setSaving(true);
     try {
-      await base44.entities.StaffAvailability.create({
-        staff_name: availForm.staff_name,
-        type: availForm.type,
-        date: availForm.date,
-        start_time: availForm.all_day ? undefined : (availForm.start_time || undefined),
-        end_time: availForm.all_day ? undefined : (availForm.end_time || undefined),
-        all_day: availForm.all_day,
-        notes: availForm.notes || undefined,
-      });
+      const result = await workforce('createAvailability', { staff_name: availForm.staff_name, data: availForm });
+      if (!result.record?.id) throw new Error('Availability entry not confirmed.');
       setAvailForm({ staff_name: '', type: 'Unavailable', date: '', start_time: '', end_time: '', all_day: false, notes: '' });
       setAvailOpen(false);
+    } catch (e) {
+      toast({ title: 'Availability could not be saved', description: e.response?.data?.error || e.message, variant: 'destructive' });
     } finally {
       setSaving(false);
     }

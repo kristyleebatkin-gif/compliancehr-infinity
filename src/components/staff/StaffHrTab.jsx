@@ -1,35 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { statusTone } from '@/lib/statusStyles';
 import StaffTemplateGenerator from '@/components/staff/StaffTemplateGenerator';
 
 export default function StaffHrTab({ staff, me }) {
+  const [error, setError] = useState('');
   const [leave, setLeave] = useState([]);
   const [appraisals, setAppraisals] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
+    setLoading(true); setError(''); setLeave([]); setAppraisals([]);
     Promise.all([
-      base44.entities.LeaveRequest.filter(
-        { staff_name: staff.full_name },
-        { sort: '-start_date', limit: 200 },
-      ),
-      base44.entities.EmployeePerformanceAppraisal.filter(
-        { $or: [{ staff_profile_id: staff.id }, { employee_name: staff.full_name }] },
-        { sort: '-scheduled_review_date', limit: 200 },
-      ),
-    ])
-      .then(([leavePage, appraisalPage]) => {
-        setLeave(leavePage.items || []);
-        setAppraisals(appraisalPage.items || []);
-      })
-      .catch((error) => console.error(error))
-      .finally(() => setLoading(false));
-  }, [staff.id, staff.full_name]);
+      workforce('listLeave', { staff_profile_id: staff.id }),
+      readDashboardCollection(options => base44.entities.EmployeePerformanceAppraisal.filter({ staff_profile_id: staff.id }, options)),
+    ]).then(([leavePage, appraisalPage]) => {
+      if (!active) return;
+      if (!Array.isArray(leavePage.items) || appraisalPage.error) throw new Error('Leave or appraisal records could not be confirmed.');
+      setLeave(leavePage.items); setAppraisals(appraisalPage.items);
+    }).catch(error => { if (active) setError(error.response?.data?.error || error.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [staff.id]);
 
   if (loading) return <div className="py-4 text-center text-sm text-foreground/50">Loading leave and appraisals...</div>;
 
+  if (error) return <p role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{error}</p>;
   return (
     <div className="space-y-6">
       <StaffTemplateGenerator staff={staff} me={me} />
@@ -46,7 +45,7 @@ export default function StaffHrTab({ staff, me }) {
                     {request.leave_type || 'Leave'} · {request.start_date || ''}{request.end_date ? ` – ${request.end_date}` : ''}
                   </div>
                   <div className="truncate text-xs text-foreground/50">
-                    {request.days ? `${request.days} day${request.days === 1 ? '' : 's'} · ` : ''}{request.reason || ''}{request.coverage_arranged ? ` · Coverage: ${request.coverage_arranged}` : ''}
+                    {request.days ? `${request.days} calendar day${request.days === 1 ? '' : 's'} · ` : ''}{''}{request.coverage_arranged ? ` · Coverage: ${request.coverage_arranged}` : ''}
                   </div>
                 </div>
                 <span className={`shrink-0 inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(request.status)}`}>{request.status || 'Pending'}</span>

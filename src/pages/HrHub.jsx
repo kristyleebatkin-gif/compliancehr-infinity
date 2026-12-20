@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
+import { statusTone } from '@/lib/statusStyles';
 import ModuleShell from '@/components/module/ModuleShell';
 import ModuleSearchBar from '@/components/module/ModuleSearchBar';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,8 +26,9 @@ import HrMediaGoalsHobbiesHub from '@/components/hr/HrMediaGoalsHobbiesHub';
 import ShorelineCommandCenter from '@/components/hr/ShorelineCommandCenter';
 import ReportGenerator from '@/components/reports/ReportGenerator';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const fmt = (d) => (d ? String(d).slice(0, 10) : '');
+const LEAVE_REVIEWERS = ['admin', 'Provider Administrator', 'Human Resources Manager'];
 const MANAGER_ROLES = ['admin', 'Provider Administrator', 'Management', 'Compliance Manager', 'Administration', 'Team Leader', 'Human Resources Manager', 'Rostering Coordinator'];
 
 export default function HrHub({ profile, embedded = false } = {}) {
@@ -39,6 +42,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
   const [loadError, setLoadError] = useState(false);
   const [showLeaveForm, setShowLeaveForm] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [saving, setSaving] = useState(false);
   const [me, setMe] = useState(null);
   const [summary, setSummary] = useState({ pending: 0, approved: 0, scheduled: 0, completed: 0 });
@@ -54,25 +58,28 @@ export default function HrHub({ profile, embedded = false } = {}) {
       if (!user) throw new Error('Sign-in is required to load HR records.');
       setMe(user);
       const scoped = !MANAGER_ROLES.includes(user.role);
-      const leaveQuery = profile ? { staff_name: profile.full_name } : scoped ? { created_by_id: user.id } : {};
       const personalReviews = !!profile || scoped;
-      const [leaveRows, reviewsResult, pendingCount, approvedCount, reviewStats] = await Promise.all([
-        fetchAllRecords(base44.entities.LeaveRequest, leaveQuery, '-created_date'),
+      const query = { ...(profile?.id ? { staff_profile_id: profile.id } : {}), personal: scoped && !profile };
+      const [leaveResult, reviewsResult, reviewStats] = await Promise.all([
+        workforce('listLeave', query),
         personalReviews ? base44.functions.invoke('hrPaperwork', { action: 'list', kind: 'review', ...(profile?.id ? { staff_profile_id: profile.id } : {}) }).then((res) => res.data) : fetchAllRecords(base44.entities.PerformanceReview, {}, '-review_date'),
-        base44.entities.LeaveRequest.count({ ...leaveQuery, status: 'Pending' }),
-        base44.entities.LeaveRequest.count({ ...leaveQuery, status: 'Approved', end_date: { $gte: today() } }),
         personalReviews ? Promise.resolve(null) : base44.entities.PerformanceReview.aggregate({ groupBy: 'status' }),
       ]);
-      const reviewRows = reviewsResult.items || [];
+      if (!Array.isArray(leaveResult.items)) throw new Error('Leave register unavailable.');
+      const leaveRows = leaveResult.items;
+      const reviewRows = Array.isArray(reviewsResult) ? reviewsResult : reviewsResult.items;
+      if (!Array.isArray(reviewRows)) throw new Error('Review register unavailable.');
+      const pendingCount = leaveRows.filter(row => row.status === 'Pending').length;
+      const approvedCount = leaveRows.filter(row => row.status === 'Approved' && row.start_date <= today() && row.end_date >= today()).length;
       setLeaves(leaveRows);
       setReviews(reviewRows);
       setLeavePage({ has_more: false });
-      setReviewPage(reviewsResult);
+      setReviewPage(Array.isArray(reviewsResult) ? { has_more: false } : reviewsResult);
       const rows = reviewsResult.status_counts || reviewStats?.rows || [];
       setSummary({ pending: pendingCount, approved: approvedCount, scheduled: rows.find((row) => row.status === 'Scheduled')?.count || reviewRows.filter((row) => row.status === 'Scheduled').length, completed: rows.find((row) => row.status === 'Completed')?.count || reviewRows.filter((row) => row.status === 'Completed').length });
     } catch (error) {
       console.error(error);
-      setLoadError(true);
+      setLoadError(true); setLeaves([]); setReviews([]);
     } finally {
       setLoading(false);
     }
@@ -82,25 +89,29 @@ export default function HrHub({ profile, embedded = false } = {}) {
 
   const saveLeave = async (e) => {
     e.preventDefault();
+    if (saving) return;
     const f = new FormData(e.target);
-    setSaving(true);
-    await base44.entities.LeaveRequest.create({
-      staff_name: f.get('staff_name'),
-      leave_type: f.get('leave_type'),
-      start_date: f.get('start_date'),
-      end_date: f.get('end_date'),
-      reason: f.get('reason'),
-      coverage_arranged: f.get('coverage_arranged'),
-      status: 'Pending',
-    });
-    setSaving(false);
-    setShowLeaveForm(false);
-    load();
+    setSaving(true); setActionError('');
+    try {
+      const result = await workforce('createLeave', {
+        ...(profile?.id ? { staff_profile_id: profile.id } : isManager ? { staff_name: f.get('staff_name') } : {}),
+        data: { leave_type: f.get('leave_type'), start_date: f.get('start_date'), end_date: f.get('end_date'), reason: f.get('reason'), coverage_arranged: f.get('coverage_arranged') },
+      });
+      if (!result.record?.id || result.record.status !== 'Pending') throw new Error('Pending leave request not confirmed.');
+      setShowLeaveForm(false); await load();
+    } catch (error) { setActionError(error.response?.data?.error || error.message); }
+    finally { setSaving(false); }
   };
 
   const decide = async (leave, status) => {
-    await base44.entities.LeaveRequest.update(leave.id, { status, decided_date: today() });
-    load();
+    if (saving || !window.confirm(`${status === 'Approved' ? 'Approve' : 'Decline'} this leave request? This does not calculate payroll entitlements or change existing shifts.`)) return;
+    setSaving(true); setActionError('');
+    try {
+      const result = await workforce('decideLeave', { id: leave.id, data: { status } });
+      if (result.record?.status !== status) throw new Error('Decision not confirmed.');
+      await load();
+    } catch (error) { setActionError(error.response?.data?.error || error.message); }
+    finally { setSaving(false); }
   };
 
   const saveReview = async (e) => {
@@ -133,7 +144,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
     try {
       const personalReviews = !!profile || (!!me && !MANAGER_ROLES.includes(me.role));
       const page = kind === 'leave'
-        ? await base44.entities.LeaveRequest.filter(profile ? { staff_name: profile.full_name } : !isManager ? { created_by_id: me.id } : {}, { sort: '-created_date', limit: 100, cursor: leavePage.next_cursor })
+        ? { items: [], has_more: false }
         : personalReviews ? (await base44.functions.invoke('hrPaperwork', { action: 'list', kind: 'review', ...(profile?.id ? { staff_profile_id: profile.id } : {}), cursor: reviewPage.next_cursor })).data
         : await base44.entities.PerformanceReview.filter({}, { sort: '-review_date', limit: 100, cursor: reviewPage.next_cursor });
       if (kind === 'leave') { setLeaves((old) => [...old, ...(page.items || [])]); setLeavePage(page); }
@@ -153,7 +164,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
   const shownReviews = reviews.filter(matches);
   const tiles = [
     ['Pending leave requests', summary.pending],
-    ['Currently on leave / approved', summary.approved],
+    ['Approved leave today', summary.approved],
     ['Reviews scheduled', summary.scheduled],
     ['Reviews completed', summary.completed],
   ].map(([label, value]) => (
@@ -206,6 +217,8 @@ export default function HrHub({ profile, embedded = false } = {}) {
         </TabsContent>
 
         <TabsContent value="leave" className="mt-4 space-y-2">
+          {actionError && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{actionError}</p>}
+          <p className="text-xs leading-relaxed text-muted-foreground">Requests remain pending until an independent authorised HR reviewer decides. Dates are calendar days, not verified paid leave hours. Leave approval does not cancel existing shifts.</p>
           {embedded && <div className="flex gap-2">
             <Button size="sm" onClick={() => setShowLeaveForm(!showLeaveForm)}><Plus className="mr-2 h-4 w-4" />Log leave request</Button>
             <Button size="sm" variant="outline" onClick={() => downloadCsv('leave-register.csv', [
@@ -222,10 +235,10 @@ export default function HrHub({ profile, embedded = false } = {}) {
                     {['Annual', 'Personal / Sick', "Carer's", 'Family & Domestic Violence', 'Compassionate / Bereavement', 'Community Service', 'Parental', 'Unpaid', 'Long Service', 'Study', 'Other'].map((t) => <option key={t}>{t}</option>)}
                   </select>
                 </div>
-                <div className="grid gap-1.5"><Label>Start date</Label><Input name="start_date" type="date" defaultValue={today()} /></div>
-                <div className="grid gap-1.5"><Label>End date</Label><Input name="end_date" type="date" /></div>
-                <div className="grid gap-1.5 md:col-span-2"><Label>Reason</Label><Input name="reason" /></div>
-                <div className="grid gap-1.5 md:col-span-2"><Label>Coverage arranged</Label><Input name="coverage_arranged" placeholder="Who covers the shifts" /></div>
+                <div className="grid gap-1.5"><Label>Start date</Label><Input required name="start_date" type="date" defaultValue={today()} /></div>
+                <div className="grid gap-1.5"><Label>End date</Label><Input required name="end_date" type="date" /></div>
+                <div className="grid gap-1.5 md:col-span-2"><Label>Reason (optional)</Label><Input name="reason" maxLength={1000} placeholder="Avoid sensitive medical or personal details" /></div>
+                <div className="grid gap-1.5 md:col-span-2"><Label>Proposed coverage (not rostered)</Label><Input name="coverage_arranged" disabled={!isManager} placeholder="Proposed cover, subject to roster review" /></div>
                 <div className="flex gap-2 md:col-span-2">
                   <Button size="sm" type="submit" disabled={saving}>Save request</Button>
                   <Button size="sm" variant="outline" type="button" onClick={() => setShowLeaveForm(false)}>Cancel</Button>
@@ -245,18 +258,20 @@ export default function HrHub({ profile, embedded = false } = {}) {
                       <p className="text-xs text-muted-foreground">{l.leave_type} - {fmt(l.start_date)} to {fmt(l.end_date)}</p>
                       {l.coverage_arranged && <p className="mt-2 text-xs text-muted-foreground">Coverage: {l.coverage_arranged}</p>}
                     </div>
-                    <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${l.status === 'Approved' ? 'bg-safe/10 text-safe' : l.status === 'Declined' ? 'bg-danger/10 text-danger' : 'bg-warning/10 text-warning'}`}>{l.status}</span>
+                    <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(l.status)}`}>{l.status || "Unknown"}</span>
                   </div>
-                  {isManager && l.status === 'Pending' && (
+                  {!l.staff_profile_id && <p className="mt-2 text-xs text-amber-800">Legacy request: HR must reconcile employee identity before decision.</p>}
+                  {isManager && LEAVE_REVIEWERS.includes(me?.role) && l.staff_profile_id && l.status === 'Pending' && (
                     <div className="module-action-bar mt-1.5 flex gap-1">
-                      <Button size="sm" className="bg-safe text-white hover:bg-safe/90" onClick={() => decide(l, 'Approved')}><Check className="mr-1 h-3.5 w-3.5" />Approve</Button>
-                      <Button size="sm" variant="outline" className="text-danger" onClick={() => decide(l, 'Declined')}><X className="mr-1 h-3.5 w-3.5" />Decline</Button>
+                      <Button size="sm" className="bg-safe text-white hover:bg-safe/90" disabled={saving} onClick={() => decide(l, 'Approved')}><Check className="mr-1 h-3.5 w-3.5" />Approve</Button>
+                      <Button size="sm" variant="outline" className="text-danger" disabled={saving} onClick={() => decide(l, 'Declined')}><X className="mr-1 h-3.5 w-3.5" />Decline</Button>
                     </div>
                   )}
                 </CardContent></Card>
               ))}
             </div>
           )}
+          {!loading && !loadError && leaves.length > 0 && shownLeaves.length === 0 && <p className="p-3 text-sm text-muted-foreground">No requests match your search.</p>}
           {leavePage.has_more && <Button size="sm" variant="outline" disabled={loading} onClick={() => loadMore('leave')}>Load more leave requests</Button>}
         </TabsContent>
 
