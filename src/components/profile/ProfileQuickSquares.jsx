@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
 import { Clock, BellRing, CalendarClock, Target, Receipt, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import EmployeeProfileSection from '@/components/profile/EmployeeProfileSection';
@@ -42,8 +43,8 @@ export default function ProfileQuickSquares({ profile, kind, personal = false })
 
   const availability = useQuery({
     enabled: isStaff,
-    queryKey: ['profile-quick-availability', profile.full_name],
-    queryFn: async () => (await base44.entities.StaffAvailability.filter({ staff_name: profile.full_name }, { sort: '-date', limit: 8 })).items || [],
+    queryKey: ['profile-quick-availability', profile.id, personal],
+    queryFn: async () => (await workforce('listAvailability', { staff_profile_id: profile.id, personal })).items.slice(0, 8),
   });
 
   const goals = useQuery({

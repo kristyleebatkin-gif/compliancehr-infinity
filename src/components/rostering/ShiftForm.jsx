@@ -28,6 +28,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   const [staff, setStaff] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [availability, setAvailability] = useState([]);
+  const [availabilityError, setAvailabilityError] = useState('');
   const [clearancesByStaff, setClearancesByStaff] = useState({});
   const [directoryError, setDirectoryError] = useState('');
   const [participantDirectoryReady, setParticipantDirectoryReady] = useState(false);
@@ -39,9 +40,10 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   useEffect(() => {
     if (!open || !form.date) { setAvailability([]); return; }
     let cancelled = false;
-    setAvailability([]);
-    readDashboardCollection((options) => base44.entities.StaffAvailability.filter({ date: form.date }, options))
-      .then(({ items }) => { if (!cancelled) setAvailability(items); });
+    setAvailability([]); setAvailabilityError('');
+    const next = new Date(form.date + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1);
+    readDashboardCollection((options) => base44.entities.StaffAvailability.filter({ date: { $gte: form.date, $lte: next.toISOString().slice(0, 10) }, archived: { $ne: true } }, options))
+      .then(({ items, error }) => { if (!cancelled) { setAvailability(items); setAvailabilityError(error || ''); } });
     return () => { cancelled = true; };
   }, [open, form.date]);
 
@@ -71,7 +73,9 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
         .then(({ items, error }) => {
           if (cancelled) return;
           if (error) setDirectoryError('Employee directory could not be fully loaded. Reopen the form to retry.');
-          setStaff(items.map((i) => i.full_name).filter(Boolean));
+          const names = items.map(i => i.full_name).filter(Boolean);
+          if (new Set(names).size !== names.length) setDirectoryError('Duplicate employee names exist. Ambiguous workers have been excluded.');
+          setStaff(names.filter(n => names.filter(v => v === n).length === 1));
         });
       readDashboardCollection((options) => base44.entities.ParticipantProfile.filter({ status: 'Active' }, { sort: 'full_name', fields: ['id', 'full_name'], ...options }))
         .then(({ items, error }) => {
@@ -190,7 +194,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                 <SelectContent className="min-w-[15rem]">
                   <SelectItem value="__none__">Unassigned</SelectItem>
                   {[...new Set([form.employee_name, ...staff].filter(Boolean))].map((n) => {
-                    const avail = AVAILABILITY_LABEL[availabilityForDate(availability, n, form.start_time, form.end_time)];
+                    const avail = AVAILABILITY_LABEL[availabilityForDate(availability, n, form.start_time, form.end_time, form.date)];
                     const clr = clearancesByStaff[n];
                     const hasExpired = clr?.expired?.length > 0;
                     const hasExpiring = !hasExpired && clr?.expiring?.length > 0;
@@ -220,7 +224,8 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                   })}
                 </SelectContent>
               </Select>
-              {form.employee_name && availabilityForDate(availability, form.employee_name, form.start_time, form.end_time) === 'unavailable' && (
+              {availabilityError && <p role="alert" className="text-xs text-amber-800">Availability data unavailable. Verify the worker before assigning.</p>}
+              {form.employee_name && availabilityForDate(availability, form.employee_name, form.start_time, form.end_time, form.date) === 'unavailable' && (
                 <p className="text-xs font-medium text-destructive">{form.employee_name} has marked themselves unavailable on this date.</p>
               )}
               {form.employee_name && clearancesByStaff[form.employee_name]?.expired?.length > 0 && (

@@ -24,13 +24,14 @@ export default perBusiness(async function(req) {
         { sort: 'date', limit: 100 },
       ),
       service.entities.StaffProfile.filter({ status: 'Active' }, { limit: 100, fields: ['full_name', 'position', 'position_level', 'participant_team'] }),
-      service.entities.StaffAvailability.filter({ date: { $gte: today, $lte: horizon } }, { limit: 300, fields: ['staff_name', 'type', 'date', 'start_time', 'end_time', 'all_day'] }),
+      service.entities.StaffAvailability.filter({ date: { $gte: today, $lte: horizon }, archived: { $ne: true } }, { limit: 300, fields: ['staff_name', 'type', 'date', 'start_time', 'end_time', 'all_day'] }),
       service.entities.ParticipantProfile.filter({ status: 'Active' }, { limit: 100, fields: ['full_name', 'support_team', 'support_type'] }),
     ]);
 
+    if ([shiftPage, staffPage, availPage, participantPage].some(p => !Array.isArray(p.items) || p.has_more || p.next_cursor)) return Response.json({ error: 'Roster inputs were not fully loaded; narrow the selection or review manually.' }, { status: 409 });
     const unfilled = (shiftPage.items || []).slice(0, MAX_SHIFTS);
     if (!unfilled.length) {
-      return Response.json({ ok: true, summary: 'No unfilled shifts in the next 14 days — the roster is fully covered.', suggestions: [] });
+      return Response.json({ ok: true, summary: 'No matching unassigned shifts in this query. This does not confirm complete roster coverage.', suggestions: [] });
     }
 
     const staff = staffPage.items || [];

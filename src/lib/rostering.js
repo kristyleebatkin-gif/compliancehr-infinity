@@ -113,16 +113,37 @@ export function expandRecurrence(base, rule, until) {
 
 // Availability status for a staff member on a date, against the planned shift times.
 // entries = StaffAvailability records for that date. Returns 'available' | 'unavailable' | 'none'.
-export function availabilityForDate(entries, staffName, start, end) {
-  const mine = entries.filter((e) => e.staff_name === staffName);
-  if (!mine.length) return 'none';
-  const blocked = mine.find((e) => e.type === 'Unavailable' &&
-    (e.all_day || !e.start_time || rangesOverlap(start || '00:00', end || '23:59', e.start_time, e.end_time || '23:59')));
-  if (blocked) return 'unavailable';
-  const free = mine.find((e) => e.type === 'Available' &&
-    (e.all_day || !e.start_time || rangesOverlap(start || '00:00', end || '23:59', e.start_time, e.end_time || '23:59')));
-  if (free) return 'available';
-  return 'none';
+export function availabilityForDate(entries, staffName, start, end, date) {
+  const startMin = timeToMinutes(start), endMin = timeToMinutes(end);
+  if (!staffName || !date || !validRosterRange(date, date) || startMin === null || endMin === null || startMin === endMin) return 'none';
+  const segments = endMin < startMin
+    ? [[date, startMin, 1440], ...(endMin > 0 ? [[nextDateStr(date), 0, endMin]] : [])]
+    : [[date, startMin, endMin]];
+  let completelyAvailable = true;
+  for (const [day, from, to] of segments) {
+    const mine = entries.filter(e => !e.archived && e.staff_name === staffName && e.date === day);
+    const interval = e => e.all_day ? [0, 1440] : [timeToMinutes(e.start_time), timeToMinutes(e.end_time)];
+    if (mine.some(e => {
+      if (e.type !== 'Unavailable') return false;
+      const [a, b] = interval(e);
+      return a === null || b === null || b <= a || (from < b && a < to);
+    })) return 'unavailable';
+    if (!mine.some(e => {
+      if (e.type !== 'Available' || !e.staff_profile_id) return false;
+      const [a, b] = interval(e);
+      return a !== null && b !== null && a <= from && b >= to;
+    })) completelyAvailable = false;
+  }
+  return completelyAvailable ? 'available' : 'none';
+}
+
+// Leave blocks all calendar dates involved in an assignment. Legacy name-only
+// records are conservatively flagged; the identity needs reconciliation.
+export function approvedLeaveForShift(leaves, staffName, date, start, end) {
+  if (!staffName || !validRosterRange(date, date)) return false;
+  const overnight = timeToMinutes(start) !== null && timeToMinutes(end) !== null && timeToMinutes(end) < timeToMinutes(start) && end !== '00:00';
+  const last = overnight ? nextDateStr(date) : date;
+  return leaves.some(r => r.status === 'Approved' && r.staff_name === staffName && validRosterRange(r.start_date, r.end_date) && r.start_date <= last && r.end_date >= date);
 }
 
 export function shiftLabel(s) {

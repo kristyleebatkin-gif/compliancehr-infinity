@@ -1,34 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
 import { statusTone } from '@/lib/statusStyles';
 
 export default function StaffShiftsTab({ staff }) {
+  const [error, setError] = useState('');
   const [shifts, setShifts] = useState([]);
   const [availability, setAvailability] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
+    setLoading(true); setError('');
     Promise.all([
       base44.entities.Shift.filter(
         { employee_name: staff.full_name },
         { sort: '-date', limit: 200 },
       ),
-      base44.entities.StaffAvailability.filter(
-        { staff_name: staff.full_name },
-        { sort: '-date', limit: 200 },
-      ),
+      workforce('listAvailability', { staff_profile_id: staff.id }),
     ])
       .then(([shiftPage, availPage]) => {
         setShifts(shiftPage.items || []);
         setAvailability(availPage.items || []);
       })
-      .catch((error) => console.error(error))
+      .catch(error => { setError(error.response?.data?.error || error.message); setShifts([]); setAvailability([]); })
       .finally(() => setLoading(false));
   }, [staff.full_name]);
 
   if (loading) return <div className="py-4 text-center text-sm text-foreground/50">Loading shifts and availability...</div>;
 
+  if (error) return <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>;
   return (
     <div className="space-y-6">
       <div>

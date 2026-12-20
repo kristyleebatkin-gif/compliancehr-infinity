@@ -56,7 +56,7 @@ const redactLeave = (r: any, full: boolean) => {
   return { ...rest, leave_type: 'Leave' };
 };
 export async function workforceAction(entities: any, user: any, body: any) {
-  if (!user?.id || !hasApprovedAccess(user) || !STAFF.includes(user.role)) throw new Error('Approved staff access required.');
+  if (!user?.id || user.account_status !== 'Active' || user.access_approved !== true || !hasApprovedAccess(user) || !STAFF.includes(user.role)) throw new Error('Approved staff access required.');
   const planner = PLANNERS.includes(user.role);
   const reviewer = LEAVE_REVIEWERS.includes(user.role);
   const action = body?.action;
@@ -75,7 +75,7 @@ export async function workforceAction(entities: any, user: any, body: any) {
       for (const row of page.items) {
         if (!row?.id || seen.has(row.id)) throw new Error('Duplicate or malformed register row.');
         seen.add(row.id);
-        items.push(action === 'listLeave' ? redactLeave(row, reviewer || (staff && !planner)) : row);
+        items.push(action === 'listLeave' ? redactLeave(row, reviewer || (staff && (!planner || body.personal === true))) : row);
       }
       if (!hasMore(page)) return { items, staff: staff ? { id: staff.id, full_name: staff.full_name } : null };
       cursor = page.next_cursor;

@@ -27,6 +27,7 @@ import ShiftForm from '@/components/rostering/ShiftForm';
 import ShiftList from '@/components/rostering/ShiftList';
 import ApprovalsPanel from '@/components/rostering/ApprovalsPanel';
 import { workforce } from '@/lib/workforceClient';
+import { availabilityForDate, approvedLeaveForShift, findShiftConflicts } from '@/lib/rostering';
 import AvailabilityPanel, { AvailabilityFormDialog } from '@/components/rostering/AvailabilityPanel';
 import FillShiftDialog from '@/components/rostering/FillShiftDialog';
 import ShiftCalendar from '@/components/rostering/ShiftCalendar';
@@ -93,7 +94,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
   const [formOpen, setFormOpen] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
   const [fillShift, setFillShift] = useState(null);
-  const [fillData, setFillData] = useState({ shifts: [], availability: [] });
+  const [fillData, setFillData] = useState({ shifts: [], availability: [], leaves: [] });
   const [availOpen, setAvailOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -157,12 +158,13 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
   useEffect(() => {
     Promise.all([
       base44.auth.me(),
-      base44.entities.StaffProfile.filter({ status: 'Active', ...(profileKind === 'staff' ? { id: profile.id } : {}) }, { sort: 'full_name', limit: 100, fields: ['full_name'] }),
+      readDashboardCollection(options => base44.entities.StaffProfile.filter({ status: 'Active', ...(profileKind === 'staff' ? { id: profile.id } : {}) }, { sort: 'full_name', ...options })),
       base44.entities.ParticipantProfile.filter({ status: 'Active', ...(profileKind === 'participant' ? { id: profile.id } : {}), ...(ourView ? { admin_approved: true } : {}) }, { sort: 'full_name', limit: 100, fields: ['full_name'] }),
       loadStats(),
     ]).then(([me, s, p]) => {
       setMyName(me?.full_name || '');
-      setStaff(s.items.map((i) => i.full_name));
+      const names = s.error ? [] : s.items.map(i => i.full_name).filter(Boolean);
+      setStaff(names.filter(n => names.filter(v => v === n).length === 1));
       setParticipants(p.items.map((i) => i.full_name));
     }).catch((e) => console.error(e));
   }, [loadStats, ourView]);
@@ -193,6 +195,16 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     setSaving(true);
     try {
       const scopedData = { ...data, ...scope };
+      if (scopedData.employee_name && scopedData.status !== 'Cancelled') {
+        const dates = editingShift ? [scopedData.date] : expandRecurrence(scopedData, scopedData.repeat_rule, scopedData.repeat_until);
+        const context = await readAssignmentContext(dates[0], dates[dates.length - 1]);
+        for (const date of dates) {
+          const candidate = { ...scopedData, date, id: editingShift?.id || 'candidate-' + date };
+          if (approvedLeaveForShift(context.leaves, candidate.employee_name, date, candidate.start_time, candidate.end_time) ||
+              availabilityForDate(context.availability, candidate.employee_name, candidate.start_time, candidate.end_time, date) === 'unavailable' ||
+              findShiftConflicts([...context.shifts.filter(r => r.id !== candidate.id), candidate]).has(candidate.id)) throw new Error(`Assignment conflicts with approved leave, recorded unavailability or a rostered shift on ${date}.`);
+        }
+      }
       if (editingShift) {
         const { repeat_rule, repeat_until, ...fields } = scopedData;
         await base44.entities.Shift.update(editingShift.id, fields);
@@ -268,14 +280,20 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     await refresh();
   };
 
-  const openFill = async (shift) => {
-    const from = shift.date;
-    const [dayShifts, availability] = await Promise.all([
-      base44.entities.Shift.filter({ date: from }, { sort: 'start_time', limit: 100 }),
-      base44.entities.StaffAvailability.filter({ date: from, archived: { $ne: true } }, { sort: '-date', limit: 200 }),
+  const readAssignmentContext = async (from, to = from) => {
+    const adjacent = (value, delta) => { const d = new Date(value + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + delta); return d.toISOString().slice(0, 10); };
+    const range = { $gte: adjacent(from, -1), $lte: adjacent(to, 1) };
+    const [shiftRows, availabilityRows, leaveRows] = await Promise.all([
+      readDashboardCollection(options => base44.entities.Shift.filter({ date: range }, options)),
+      readDashboardCollection(options => base44.entities.StaffAvailability.filter({ date: range, archived: { $ne: true } }, options)),
+      workforce('listLeave'),
     ]);
-    setFillData({ shifts: dayShifts.items, availability: availability.items });
-    setFillShift(shift);
+    if (shiftRows.error || availabilityRows.error || !Array.isArray(leaveRows.items)) throw new Error('Cannot confirm shifts, availability or approved leave.');
+    return { shifts: shiftRows.items, availability: availabilityRows.items, leaves: leaveRows.items };
+  };
+  const openFill = async (shift) => {
+    try { setFillData(await readAssignmentContext(shift.date)); setFillShift(shift); }
+    catch (e) { toast({ title: 'Assignment checks unavailable', description: e.message, variant: 'destructive' }); }
   };
 
   const saveAvailability = async () => {
@@ -456,6 +474,8 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
           shift={fillShift || {}}
           shifts={fillData.shifts}
           availability={fillData.availability}
+          leaves={fillData.leaves}
+          recheck={() => readAssignmentContext(fillShift.date)}
           staff={staff}
           onFilled={refresh}
         />
