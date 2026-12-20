@@ -181,7 +181,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                 Quick App Bar
               </span>
             </span>
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-white/15 bg-white/10 p-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-white/15 bg-white/10 p-0.5">
               {[
                 { id: 'pillars5', label: '5 Pillars' },
                 { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
@@ -192,7 +192,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   type="button"
                   onClick={() => switchRemoteMode(m.id)}
                   aria-pressed={remoteMode === m.id}
-                  className={`min-h-8 flex-1 whitespace-nowrap rounded-full px-3 text-[11px] font-extrabold tracking-wide transition focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide transition focus-visible:ring-2 focus-visible:ring-white ${
                     remoteMode === m.id
                       ? 'bg-gradient-to-r from-[#0072FF] to-[#5A00D6] text-white shadow-[0_2px_8px_rgba(0,114,255,0.45)]'
                       : 'text-header-foreground hover:bg-white/15'
@@ -205,7 +205,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
-              className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#00C6FF]/60 bg-[#00C6FF]/10 px-3.5 text-[11px] font-extrabold text-header-foreground transition hover:border-[#00C6FF] hover:bg-[#00C6FF]/20 focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#00C6FF]/60 bg-[#00C6FF]/10 px-6 text-[11px] font-extrabold text-header-foreground transition hover:border-[#00C6FF] hover:bg-[#00C6FF]/20 focus-visible:ring-2 focus-visible:ring-white"
             >
               <Search className="h-3 w-3 shrink-0" style={{ color: '#00C6FF' }} />
               Find a module
