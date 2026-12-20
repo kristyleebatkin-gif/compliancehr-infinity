@@ -203,6 +203,8 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
       setFormOpen(false);
       setPrefillDate(null);
       await refresh();
+    } catch (error) {
+      toast({ title: 'Shift could not be saved', description: error?.message || 'Review the shift and retry.', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -448,7 +450,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
       </Tabs>
 
       {formOpen && (
-        <ShiftForm open={formOpen} onOpenChange={setFormOpen} shift={editingShift} prefillDate={prefillDate} onSave={saveShift} saving={saving} />
+        <ShiftForm open={formOpen} onOpenChange={setFormOpen} shift={editingShift} prefillDate={prefillDate} scope={scope} onSave={saveShift} saving={saving} />
       )}
 
       {Boolean(fillShift) && (

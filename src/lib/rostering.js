@@ -31,10 +31,9 @@ export const SHIFT_CSV_COLUMNS = [
 ];
 
 export function timeToMinutes(t) {
-  if (!t) return null;
+  if (typeof t !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return null;
   const [h, m] = t.split(':').map(Number);
-  if (Number.isNaN(h)) return null;
-  return h * 60 + (m || 0);
+  return h * 60 + m;
 }
 
 // Planned hours between two HH:MM times (end < start counts as crossing midnight).
@@ -42,7 +41,7 @@ export function shiftHours(start, end) {
   const s = timeToMinutes(start);
   let e = timeToMinutes(end);
   if (s === null || e === null) return 0;
-  if (e <= s) e += 24 * 60;
+  if (e < s) e += 24 * 60;
   return Math.max(0, (e - s) / 60);
 }
 
@@ -52,8 +51,9 @@ export function rangesOverlap(aStart, aEnd, bStart, bEnd) {
   const bS = timeToMinutes(bStart);
   let bE = timeToMinutes(bEnd);
   if (aS === null || aE === null || bS === null || bE === null) return true; // unknown times -> assume clash
-  if (aE <= aS) aE += 24 * 60;
-  if (bE <= bS) bE += 24 * 60;
+  if (aE === aS || bE === bS) return true; // invalid equal times require review
+  if (aE < aS) aE += 24 * 60;
+  if (bE < bS) bE += 24 * 60;
   return aS < bE && bS < aE;
 }
 
@@ -71,15 +71,15 @@ export function findShiftConflicts(shifts) {
   Object.values(byStaff).forEach((list) => {
     list.forEach((a, i) => {
       list.slice(i + 1).forEach((b) => {
-        const aSpills = timeToMinutes(a.end_time) !== null && timeToMinutes(a.end_time) <= timeToMinutes(a.start_time);
-        const bSpills = timeToMinutes(b.end_time) !== null && timeToMinutes(b.end_time) <= timeToMinutes(b.start_time);
+        const aSpills = timeToMinutes(a.end_time) !== null && timeToMinutes(a.start_time) !== null && timeToMinutes(a.end_time) < timeToMinutes(a.start_time);
+        const bSpills = timeToMinutes(b.end_time) !== null && timeToMinutes(b.start_time) !== null && timeToMinutes(b.end_time) < timeToMinutes(b.start_time);
         const sameDay = a.date === b.date;
         const bNext = b.date === nextDateStr(a.date);
         const aNext = a.date === nextDateStr(b.date);
         const clashes =
           (sameDay && rangesOverlap(a.start_time, a.end_time, b.start_time, b.end_time)) ||
-          (bNext && aSpills && rangesOverlap('00:00', a.end_time, b.start_time, b.end_time)) ||
-          (aNext && bSpills && rangesOverlap('00:00', b.end_time, a.start_time, a.end_time));
+          (bNext && aSpills && a.end_time !== '00:00' && rangesOverlap('00:00', a.end_time, b.start_time, b.end_time)) ||
+          (aNext && bSpills && b.end_time !== '00:00' && rangesOverlap('00:00', b.end_time, a.start_time, a.end_time));
         if (clashes) { ids.add(a.id); ids.add(b.id); }
       });
     });
@@ -88,21 +88,25 @@ export function findShiftConflicts(shifts) {
 }
 
 function nextDateStr(dateStr) {
-  const d = new Date(dateStr + 'T00:00:00');
-  d.setDate(d.getDate() + 1);
+  if (!validRosterRange(dateStr, dateStr)) return null;
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 
 // Expand a shift occurrence list from repeat_rule/repeat_until (weekly / fortnightly).
 export function expandRecurrence(base, rule, until) {
-  if (!rule || rule === 'none' || !until) return [base.date];
+  if (!validRosterRange(base.date, base.date)) throw new Error('Choose a valid shift date.');
+  if (!rule || rule === 'none') return [base.date];
+  const steps = { daily: 1, weekly: 7, fortnightly: 14 };
+  if (!Object.hasOwn(steps, rule) || !validRosterRange(base.date, until)) throw new Error('Choose a valid repeat pattern and end date.');
   const dates = [];
-  const step = rule === 'daily' ? 1 : rule === 'weekly' ? 7 : 14;
-  const day = new Date(base.date + 'T00:00:00');
-  const end = new Date(until + 'T00:00:00');
-  for (let i = 0; i < 104 && day <= end; i += 1) {
+  const day = new Date(base.date + 'T00:00:00Z');
+  const end = new Date(until + 'T00:00:00Z');
+  while (day <= end) {
+    if (dates.length >= 104) throw new Error('A repeating shift can include at most 104 occurrences. Choose an earlier end date.');
     dates.push(day.toISOString().slice(0, 10));
-    day.setDate(day.getDate() + step);
+    day.setUTCDate(day.getUTCDate() + steps[rule]);
   }
   return dates;
 }
