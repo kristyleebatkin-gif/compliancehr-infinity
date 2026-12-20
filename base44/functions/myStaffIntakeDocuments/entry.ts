@@ -30,7 +30,8 @@ export default perBusiness(async function(req) {
     if (action === 'attach') {
       saved = await entities.IntakeDocument.create({ intake_case_id: intakeCase.id, intake_case_number: intakeCase.case_number, intake_type, profile_id: staff.id, document_type: document.document_type, file_name: document.file_name, file_uri: document.file_uri, uploaded_by: user.full_name || user.email, uploaded_date: new Date().toISOString().slice(0, 10) });
       documents = [saved, ...documents];
-      if (intake_type === 'Employee' && /^(NDIS .*|Australian Commission .*|Medication Administration Training|Manual Handling Training|First Aid|CPR) Certificate$/.test(saved.document_type)) await entities.TrainingCompletion.create({ learner_type: 'Employee', learner_id: staff.id, employee_id: staff.id, learner_name: staff.full_name, employee_name: staff.full_name, module_title: saved.document_type, completed_date: saved.uploaded_date, status: 'Completed', training_notes: `Certificate attached via personal employee documents (${intakeCase.case_number}).` });
+      if (!saved?.id) throw new Error('Document receipt not confirmed. Check the intake case before retrying.');
+      // An uploaded certificate is evidence received; independent review is still required.
     }
     if (action === 'remove') {
       const target = documents.find((item) => item.id === document_id);

@@ -42,7 +42,6 @@ import { SPECIAL_DOCUMENT_BUILDERS } from '@/lib/intakeSpecialDocuments';
 import { EMPLOYEE_FORM_CODES, EMPLOYEE_FORM_FILES } from '@/lib/employeeDocuments';
 import { PARTICIPANT_FORM_DEFINITIONS, PARTICIPANT_FORM_FILES, PARTICIPANT_FORM_META } from '@/lib/participantDocuments';
 import {
-  TRAINING_REGISTER_DOC_TYPES,
   businessDateTime,
   canonicalIntakeDocumentType,
   createProfileId,
@@ -710,6 +709,7 @@ export default function IntakeCaseWorkflow({ intakeType, profile, profileView })
     setUploadingDoc(docType);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      if (!file_uri) throw new Error('Private file upload was not confirmed.');
       const canonical = canonicalIntakeDocumentType(docType);
       const intakeDoc = await documentApi.create({
         intake_case_id: activeCase.id,
@@ -722,18 +722,9 @@ export default function IntakeCaseWorkflow({ intakeType, profile, profileView })
         uploaded_by: user?.full_name || user?.email || 'Intake team',
         uploaded_date: businessDateTime().date,
       });
+      if (!intakeDoc?.id) throw new Error('Document receipt not confirmed. Check the intake case before retrying.');
       routeDocument(intakeDoc, { source: 'IntakeDocument', person_name: activeCase.applicant_name, person_type: intakeType });
-      if (!profileView && TRAINING_REGISTER_DOC_TYPES.has(canonical)) {
-        await base44.entities.TrainingCompletion.create({
-          learner_type: 'Employee',
-          learner_name: activeCase.applicant_name,
-          employee_name: activeCase.applicant_name,
-          module_title: canonical,
-          completed_date: businessDateTime().date,
-          status: 'Completed',
-          training_notes: `Training certificate uploaded via intake case ${activeCase.case_number}`,
-        });
-      }
+      // A certificate upload is evidence received, not a verified training completion.
       const completed = Array.from(new Set([
         ...(activeCase.completed_document_types || []),
         canonical,
@@ -890,15 +881,7 @@ export default function IntakeCaseWorkflow({ intakeType, profile, profileView })
         staff_id: '',
         staff_name: activeCase.applicant_name,
       });
-      await base44.entities.TrainingCompletion.create({
-        learner_type: 'Employee',
-        learner_name: activeCase.applicant_name,
-        employee_name: activeCase.applicant_name,
-        module_title: 'Buddy Shift (Skill Assessment)',
-        completed_date: buddyShift.date,
-        status: 'Completed',
-        training_notes: `Buddy shift on ${buddyShift.date}${buddyShift.time ? ` at ${buddyShift.time}` : ''} with ${buddyShift.other_employee.trim()}. ${buddyShift.notes.trim()}`.trim(),
-      });
+      // An intake observation or referee log does not establish training competency.
       await load(activeCase.id);
       setBuddyShift({ date: '', time: '', other_employee: '', notes: '' });
       toast({ title: 'Buddy shift recorded' });
@@ -926,15 +909,7 @@ export default function IntakeCaseWorkflow({ intakeType, profile, profileView })
       await caseApi.update(activeCase.id, {
         referee_check_log: [activeCase.referee_check_log || '', entry].filter(Boolean).join('\n'),
       });
-      await base44.entities.TrainingCompletion.create({
-        learner_type: intakeType,
-        learner_name: activeCase.applicant_name,
-        employee_name: activeCase.applicant_name,
-        module_title: 'Referee Check',
-        completed_date: refereeCheck.date,
-        status: 'Completed',
-        training_notes: `Referee check completed by ${refereeCheck.checked_by.trim()} at ${refereeCheck.time}. ${refereeCheck.outcome.trim()}`.trim(),
-      });
+      // An intake observation or referee log does not establish training competency.
       await load(activeCase.id);
       setRefereeCheck({ checked_by: '', date: '', time: '', outcome: '' });
       toast({ title: 'Referee check recorded' });

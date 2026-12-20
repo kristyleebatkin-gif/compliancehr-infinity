@@ -1,35 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 import {
-  ShieldCheck, AlertTriangle, CheckCircle2, Filter, FileCheck2, Users,
+  ShieldCheck, AlertTriangle, Filter, FileCheck2, Users,
 } from 'lucide-react';
 
 const CORE_STANDARDS_MAP = [
   {
     id: 'ndis-1',
-    code: 'NDIS Core 1 & Aged Care Std 1',
+    code: 'Rights & consent',
     title: 'Rights, Informed Choice & Privacy Consent',
     categories: ['Rights & Responsibilities', 'Privacy', 'Participant', 'Consent'],
     docTypes: ['Participant Handbook', 'Service Agreement', 'Consent to Share Information'],
   },
   {
     id: 'ndis-2',
-    code: 'NDIS Core 2 & Aged Care Std 2',
+    code: 'Governance',
     title: 'Provider Governance & Operational Management',
     categories: ['Governance', 'Policy', 'Quality', 'Operations', 'Compliance'],
     docTypes: ['Contract', 'Policy'],
   },
   {
     id: 'ndis-3',
-    code: 'NDIS Core 3 & Aged Care Std 3',
+    code: 'Service delivery',
     title: 'Provision of Supports & Care Delivery',
     categories: ['Clinical', 'Procedure', 'Human Resources', 'Training'],
     docTypes: ['Participant Support Plan', 'Qualifications', 'NDIS Plan'],
   },
   {
     id: 'ndis-4',
-    code: 'NDIS Core 4 & Aged Care Std 4–5',
+    code: 'Safety',
     title: 'Safe Environment, Worker Screening & Medication',
     categories: ['WHS', 'Risk', 'Risk Management', 'Incident Management', 'Medication', 'Mandatory'],
     docTypes: ['NDIS Worker Screening', 'Police Check', 'First Aid Certificate', 'CPR Certificate', 'Home Risk Assessment'],
@@ -40,41 +42,29 @@ export default function StandardsEvidenceGapStrip({
   onlyGaps = false,
   onToggleOnlyGaps,
 }) {
+  const { user } = useAuth();
+  const tenantId = user?.tenant_id || user?.data?.tenant_id;
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
   const [coverage, setCoverage] = useState([]);
-  const [ackSummary, setAckSummary] = useState({ totalAcks: 0, staffCount: 0, pct: 100 });
+  const [ackSummary, setAckSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     async function loadCoverage() {
       try {
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const [
-          docControlsRes,
-          policiesRes,
-          empDocsRes,
-          partDocsRes,
-          acksRes,
-          polAcksRes,
-          staffRes,
-        ] = await Promise.all([
-          base44.entities.DocumentControl.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.Policy.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.EmployeeDocument.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.ParticipantDocument.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.DocumentAcknowledgement.filter({}, { limit: 200 }).catch(() => ({ items: [] })),
-          base44.entities.PolicyAcknowledgement.filter({}, { limit: 200 }).catch(() => ({ items: [] })),
-          base44.entities.StaffProfile.filter({ status: 'Active' }, { limit: 100 }).catch(() => ({ items: [] })),
-        ]);
-
+        setLoading(true); setError(''); setCoverage([]); setAckSummary(null);
+        if (!tenantId) throw new Error('Select a business first.');
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const part = (type) => parts.find(p => p.type === type)?.value;
+        const todayStr = `${part('year')}-${part('month')}-${part('day')}`;
+        const collections = await Promise.all(['DocumentControl', 'Policy', 'EmployeeDocument', 'ParticipantDocument', 'DocumentAcknowledgement', 'PolicyAcknowledgement'].map(name =>
+          readDashboardCollection(options => base44.entities[name].filter({ tenant_id: tenantId }, options))));
         if (cancelled) return;
-
-        const docControls = docControlsRes?.items || [];
-        const policies = policiesRes?.items || [];
-        const empDocs = empDocsRes?.items || [];
-        const partDocs = partDocsRes?.items || [];
-        const totalAcks = (acksRes?.items || []).length + (polAcksRes?.items || []).length;
-        const staffCount = Math.max(1, (staffRes?.items || []).length);
+        if (collections.some(c => c.error)) throw new Error('One or more accessible document registers could not be loaded completely.');
+        const [docControls, policies, empDocs, partDocs, acks, polAcks] = collections.map(c => c.items);
+        const totalAcks = acks.length + polAcks.length;
 
         const rows = CORE_STANDARDS_MAP.map((std) => {
           const matchedControls = docControls.filter((d) =>
@@ -111,13 +101,9 @@ export default function StandardsEvidenceGapStrip({
         });
 
         setCoverage(rows);
-        setAckSummary({
-          totalAcks,
-          staffCount,
-          pct: Math.min(100, Math.round((totalAcks / Math.max(1, staffCount * 2)) * 100)),
-        });
+        setAckSummary(totalAcks);
       } catch (e) {
-        console.error(e);
+        if (!cancelled) setError(e.message || 'Evidence register unavailable.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -126,7 +112,7 @@ export default function StandardsEvidenceGapStrip({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tenantId, user?.id, retry]);
 
   const visibleStandards = onlyGaps ? coverage.filter((c) => c.hasGap) : coverage;
 
@@ -140,15 +126,15 @@ export default function StandardsEvidenceGapStrip({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#0072FF]">
-                Standard-by-Standard Evidence Coverage Matrix
+                Vault evidence discovery
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
                 <Users className="h-3 w-3 text-[#0072FF]" />
-                {ackSummary.totalAcks} Staff Read &amp; Acknowledged Sign-Offs Logged
+                {ackSummary == null ? "—" : ackSummary} acknowledgement records
               </span>
             </div>
             <p className="text-xs font-semibold text-[#0A2B6D]/80">
-              Every NDIS Practice Standard &amp; Strengthened Aged Care Standard mapped to live vault evidence.
+              Candidate documents grouped by topic. Counts do not establish regulatory coverage, current evidence or staff acknowledgement rates.
             </p>
           </div>
         </div>
@@ -165,7 +151,7 @@ export default function StandardsEvidenceGapStrip({
               }`}
             >
               <Filter className="h-3.5 w-3.5" />
-              <span>{onlyGaps ? 'Showing Expired / Missing Gaps Only' : 'Show Only Missing / Expiring Evidence'}</span>
+              <span>{onlyGaps ? 'Showing detected gaps' : 'Show detected gaps'}</span>
             </button>
           )}
           <Link
@@ -178,12 +164,13 @@ export default function StandardsEvidenceGapStrip({
         </div>
       </div>
 
-      {!loading && (
+      {loading && <p role="status" className="p-4 text-sm text-slate-600">Reading accessible evidence registers…</p>}
+      {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm text-amber-900">{error}<button onClick={() => setRetry(n => n + 1)} className="rounded-lg border px-3 py-2">Retry</button></div>}
+      {!loading && !error && (
         <div className="grid grid-cols-1 gap-2.5 p-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {visibleStandards.length === 0 ? (
-            <div className="col-span-full flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-extrabold text-emerald-900">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              All 4 Core NDIS &amp; Aged Care Standard Groups have verified evidence with zero overdue gaps.
+            <div className="col-span-full flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800">
+              No missing-category or overdue flags detected by this limited check. Independent evidence review is still required.
             </div>
           ) : (
             visibleStandards.map((std) => (
@@ -192,7 +179,7 @@ export default function StandardsEvidenceGapStrip({
                 className={`rounded-xl border p-3 ${
                   std.hasGap
                     ? 'border-amber-200 bg-amber-50/50'
-                    : 'border-emerald-200 bg-emerald-50/40'
+                    : 'border-slate-200 bg-slate-50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -205,9 +192,8 @@ export default function StandardsEvidenceGapStrip({
                       {std.expiredOrReviewCount > 0 ? `${std.expiredOrReviewCount} Review/Expired` : 'Evidence Needed'}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                      Verified
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-800">
+                      Review required
                     </span>
                   )}
                 </div>
@@ -215,12 +201,8 @@ export default function StandardsEvidenceGapStrip({
                   {std.title}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-slate-600">
-                  <span>{std.totalItems} Linked Evidence Item(s)</span>
-                  <span className="text-[#0A2B6D]">
-                    {std.totalItems > 0
-                      ? `${Math.max(0, Math.round(((std.totalItems - std.expiredOrReviewCount) / std.totalItems) * 100))}% Current`
-                      : '0%'}
-                  </span>
+                  <span>{std.totalItems} candidate records</span>
+                  <span className="text-slate-600">{std.expiredOrReviewCount} flagged</span>
                 </div>
               </div>
             ))
