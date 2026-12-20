@@ -158,43 +158,6 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
         <div className="overflow-hidden md:overflow-visible lg:overflow-hidden rounded-[10px] p-1.5 space-y-1 md:flex md:flex-col lg:block">
           {/* LINE 1: Quick Access Bar Title + AI Quick Ask & 4 Buttons Next To It + Mode Switcher */}
           <div className="flex flex-wrap items-center justify-start gap-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 lg:flex-nowrap">
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <Zap className="h-3 w-3 shrink-0" style={{ color: '#00C6FF' }} />
-                <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-header-foreground">
-                  Quick App Bar
-                </span>
-              </span>
-              <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-white/10 p-0.5">
-                {[
-                  { id: 'pillars5', label: '5 Pillars' },
-                  { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
-                  { id: 'all', label: `All ${allAccessibleModules.length}` },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => switchRemoteMode(m.id)}
-                    aria-pressed={remoteMode === m.id}
-                    className={`min-h-7 whitespace-nowrap rounded-full px-2 text-[10px] font-extrabold transition focus-visible:ring-2 focus-visible:ring-white ${
-                      remoteMode === m.id
-                        ? 'bg-brand text-header-foreground shadow-sm'
-                        : 'text-header-foreground hover:bg-white/15'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
-                className="inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-[#00C6FF]/50 px-2 py-0.5 text-[10px] font-extrabold text-header-foreground transition hover:bg-[#00C6FF]/15 focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <Search className="h-2.5 w-2.5" />
-                Find a module
-              </button>
-            </div>
             <div className="hidden min-w-0 flex-wrap items-center gap-1.5 lg:flex">
               {remoteMode !== 'all' && expandedGroup?.path && (
                 <Link
@@ -208,6 +171,45 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             </div>
             <TabletQuickAppControls sections={sourceSections} selected={expandedGroup} onSelect={(section) => handleSelectMajorSection(section, true)} mode={remoteMode} onModeChange={switchRemoteMode} moduleCount={allAccessibleModules.length} groupCount={PRIMARY_11_OS_NAV.length} showAiCore={can('assistant') && !sourceSections.some((section) => section.id === 'ai-core')} workspaceView={workspaceView} onSwitchWorkspaceView={onSwitchWorkspaceView} />
             <EnterpriseFloatingWorkspaceDock inline />
+          </div>
+
+          {/* Bar name, view filters and module finder, directly above the module tiles */}
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 md:hidden lg:flex lg:flex-nowrap">
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <Zap className="h-3 w-3 shrink-0" style={{ color: '#00C6FF' }} />
+              <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-header-foreground">
+                Quick App Bar
+              </span>
+            </span>
+            <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-white/10 p-0.5">
+              {[
+                { id: 'pillars5', label: '5 Pillars' },
+                { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
+                { id: 'all', label: `All ${allAccessibleModules.length}` },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => switchRemoteMode(m.id)}
+                  aria-pressed={remoteMode === m.id}
+                  className={`min-h-7 whitespace-nowrap rounded-full px-2 text-[10px] font-extrabold transition focus-visible:ring-2 focus-visible:ring-white ${
+                    remoteMode === m.id
+                      ? 'bg-brand text-header-foreground shadow-sm'
+                      : 'text-header-foreground hover:bg-white/15'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
+              className="inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-[#00C6FF]/50 px-2 py-0.5 text-[10px] font-extrabold text-header-foreground transition hover:bg-[#00C6FF]/15 focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Search className="h-2.5 w-2.5" />
+              Find a module
+            </button>
           </div>
 
           {/* LINE 2: 50%-Reduced Compact Section Modulars (Tight Grid Without Gaps) */}
