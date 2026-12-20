@@ -173,15 +173,16 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             <EnterpriseFloatingWorkspaceDock inline />
           </div>
 
-          {/* Bar name, view filters and module finder, directly above the module tiles */}
-          <div className="flex min-w-0 flex-wrap items-center gap-2 md:hidden lg:flex lg:flex-nowrap">
-            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5">
-              <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#00C6FF' }} />
-              <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-header-foreground">
+          {/* White bar surface: name, view filters, module finder and the modules listed under them */}
+          <div className="min-w-0 space-y-1.5 rounded-lg border border-[#0A2B6D]/25 bg-white p-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-[#0A2B6D]/15 pb-1.5 md:hidden lg:flex lg:flex-nowrap">
+            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-[#0A2B6D]/20 bg-[#F1F5F9] px-3.5">
+              <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
+              <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-[#0A2B6D]">
                 Quick App Bar
               </span>
             </span>
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-white/15 bg-white/10 p-0.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-[#0A2B6D]/20 bg-[#F1F5F9] p-0.5">
               {[
                 { id: 'pillars5', label: '5 Pillars' },
                 { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
@@ -192,10 +193,10 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   type="button"
                   onClick={() => switchRemoteMode(m.id)}
                   aria-pressed={remoteMode === m.id}
-                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide transition focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide transition focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
                     remoteMode === m.id
                       ? 'bg-gradient-to-r from-[#0072FF] to-[#5A00D6] text-white shadow-[0_2px_8px_rgba(0,114,255,0.45)]'
-                      : 'text-header-foreground hover:bg-white/15'
+                      : 'text-[#0A2B6D] hover:bg-[#0A2B6D]/10'
                   }`}
                 >
                   {m.label}
@@ -205,9 +206,9 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
-              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#00C6FF]/60 bg-[#00C6FF]/10 px-6 text-[11px] font-extrabold text-header-foreground transition hover:border-[#00C6FF] hover:bg-[#00C6FF]/20 focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#0072FF]/50 bg-[#EAF3FF] px-6 text-[11px] font-extrabold text-[#0A2B6D] transition hover:border-[#0072FF] hover:bg-[#D7E9FF] focus-visible:ring-2 focus-visible:ring-[#0072FF]"
             >
-              <Search className="h-3 w-3 shrink-0" style={{ color: '#00C6FF' }} />
+              <Search className="h-3 w-3 shrink-0" style={{ color: '#0072FF' }} />
               Find a module
             </button>
           </div>
@@ -221,14 +222,14 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             {remoteMode !== 'all' && can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
-              className="group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150"
+              className="group block w-full rounded-md border border-[#0A2B6D]/20 bg-white p-[1px] text-left transition-all duration-150"
             >
               <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                 <div className="flex min-w-0 flex-1 items-center gap-1">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-[#0A2B6D]/90" style={{ border: '1px solid #0072FF' }}>
                     <Cpu className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
                   </span>
-                  <span className="min-w-0 break-words text-xs font-extrabold leading-tight text-header-foreground">AI Core</span>
+                  <span className="min-w-0 break-words text-xs font-extrabold leading-tight text-[#0A2B6D]">AI Core</span>
                 </div>
                 <span aria-hidden="true" className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[2px] bg-[#0A2B6D]/90" style={{ border: '1px solid #0072FF' }}>
                   <span className="h-1 w-1 rounded-[1px]" style={{ backgroundColor: '#0072FF' }} />
@@ -248,7 +249,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   onClick={() => handleSelectMajorSection(item, true)}
                   aria-pressed={isSelectedSection}
                   title={item.label}
-                  className={`group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150 focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`group block w-full rounded-md border border-[#0A2B6D]/20 bg-white p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
                     isSelectedSection ? 'ring-1 ring-[#00C6FF]' : ''
                   }`}
                 >
@@ -260,7 +261,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: symColor }} />
                       </span>
-                      <span className="min-w-0 break-words text-[10.5px] font-extrabold leading-[1.2] text-header-foreground">
+                      <span className="min-w-0 break-words text-[10.5px] font-extrabold leading-[1.2] text-[#0A2B6D]">
                         {item.label.replace(/\s+OS$/, '')}
                       </span>
                     </div>
@@ -280,6 +281,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
           {expandedGroup && expandedGroup.modules?.length > 0 && (
             <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} tileStyle={remoteMode === 'all'} />
           )}
+          </div>
           {onSwitchWorkspaceView && (
             <label className="flex flex-wrap items-center gap-2 pt-2 text-sm font-semibold text-header-foreground md:hidden lg:flex">
               Workspace view
