@@ -297,7 +297,7 @@ export default function AppLayout() {
             </div>
           ) : (
             <div className="bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
-              <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-end gap-0.5">
+              <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-end gap-0">
                 <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5">
                   <div className="flex min-w-0 flex-col items-end gap-1">
                     <button
@@ -310,12 +310,12 @@ export default function AppLayout() {
                     </button>
                   </div>
                   <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
-                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
+                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
                   </Link>
                   <div className="flex min-w-0 flex-wrap items-center justify-start gap-1">
                   </div>
                 </div>
-                <BrandSlogan size="md" lightBackground className="text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
+                <BrandSlogan size="md" lightBackground className="mt-0 text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
               </div>
             </div>
           )}

@@ -1,5 +1,5 @@
 import { requestTrainingReview } from '../../base44/shared/trainingReview.ts';
-import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertEquals, assertRejects } from 'jsr:@std/assert@1';
 const learner = { id: 'u1', email: 'u1@example.test', role: 'Employee' };
 const values = { training_module_id: 'LMS-1', module_title: 'Practice', practice_score: 100, status: 'Current', certificate_number: 'FORGED', staff_id: 'other', score: 100 };
 function fixture({ profiles = [{ id: 's1', full_name: 'Learner' }], existing = [], receipt = true } = {}) {
