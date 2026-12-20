@@ -49,7 +49,7 @@ export default perBusiness(async function(req) {
       if (!['Shift Note', 'Employee Log'].includes(values.kind)) throw new Error('Choose a note type.');
       const kind = values.kind;
       if (kind === 'Employee Log' && person) throw new Error('Employee logs can only be about you.');
-      if (values.date && !/^\d{4}-\d{2}-\d{2}$/.test(values.date)) throw new Error('Check the note date.');
+      if (values.date && (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || !Number.isFinite(Date.parse(values.date + 'T00:00:00Z')) || new Date(values.date + 'T00:00:00Z').toISOString().slice(0, 10) !== values.date)) throw new Error('Check the note date.');
       const attachments = Array.isArray(values.attachments) ? values.attachments : [];
       if (attachments.length > 5 || attachments.some((file) => typeof file.uri !== 'string' || file.uri.length > 2000 || typeof file.name !== 'string' || file.name.length > 300)) throw new Error('Choose up to five valid attachments.');
       const noteTypes = ['Shift Note', 'Employee Incident', 'Feedback Form', 'Issue or Concern Report', 'Change Request', 'Progress Notes', 'Progress Reports'];
@@ -59,17 +59,24 @@ export default perBusiness(async function(req) {
       const travel = Number(values.travel_km || 0);
       if (!Number.isFinite(travel) || travel < 0 || travel > 100000) throw new Error('Check the travel distance.');
       let goal;
+      const warnings: string[] = [];
       if (values.goal_id) {
         if (!person || typeof values.goal_id !== 'string' || values.goal_id.length > 100) throw new Error('Select an approved participant goal.');
         goal = await entities.Goal.get(values.goal_id);
         if (!goal || goal.participant_name !== person.full_name) throw new Error('This goal does not belong to the selected participant.');
+        if (message.length > 8000) throw new Error('Goal progress notes must be no more than 8,000 characters.');
       }
-      const record = await saveEmployeeCommunication(base44, user, { entry_kind: kind, person_type: person ? 'Participant' : 'Employee', person_name: person?.full_name || staff.full_name, staff_involved: [staff.full_name], subject: subject || `${values.note_type || kind} - ${person?.full_name || staff.full_name}`, body: message, note_type: kind === 'Shift Note' ? values.note_type || kind : kind, log_type: kind === 'Employee Log' ? values.log_type || 'General Administration' : undefined, entry_date: values.date || undefined, attachments_json: JSON.stringify(attachments), shift_type: values.shift_type || '', travel_km: travel, travel_location: values.travel_location || '', medication_supervised: values.medication_supervised || undefined, incident_report: values.incident_report || '', issues_concerns: values.issues_concerns || '', goal: goal?.goal || '' });
+      const record = await saveEmployeeCommunication(base44, user, { entry_kind: kind, person_type: person ? 'Participant' : 'Employee', person_name: person?.full_name || staff.full_name, staff_involved: [staff.full_name], subject: subject || `${values.note_type || kind} - ${person?.full_name || staff.full_name}`, body: message, note_type: kind === 'Shift Note' ? values.note_type || kind : kind, log_type: kind === 'Employee Log' ? values.log_type || 'General Administration' : undefined, entry_date: values.date || undefined, attachments_json: JSON.stringify(attachments), shift_type: values.shift_type || '', travel_km: travel, travel_location: values.travel_location || '', medication_supervised: values.medication_supervised || undefined, incident_report: values.incident_report || '', issues_concerns: values.issues_concerns || '', goal: goal?.goal || '' }, () => warnings.push('Communication register recording could not be confirmed.'));
       if (goal) {
-        await base44.functions.invoke('employeeGoals', { action: 'notesCreate', participant_id: person.id, goal_id: goal.id, values: { entry_type: values.note_type === 'Progress Reports' ? 'Progress Report' : 'Progress Note', notes: message } });
-        await entities.CommunicationEntry.update(record.id, { goal_note_created: true });
+        try {
+          const response = await base44.functions.invoke('employeeGoals', { action: 'notesCreate', participant_id: person.id, goal_id: goal.id, values: { entry_type: values.note_type === 'Progress Reports' ? 'Progress Report' : 'Progress Note', notes: message, recorded_date: values.date || record.entry_date } });
+          if (!response?.data?.note?.id) throw new Error('Goal progress write not confirmed.');
+          await entities.CommunicationEntry.update(record.id, { goal_note_created: true });
+        } catch {
+          warnings.push('The original note was saved; goal progress recording could not be fully confirmed. Review the goal before retrying.');
+        }
       }
-      return Response.json({ record });
+      return Response.json({ record, warnings });
     }
     let recipients;
     if (action === 'reply') {

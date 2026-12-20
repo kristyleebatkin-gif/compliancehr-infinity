@@ -35,8 +35,10 @@ export default perBusiness(async function(req) {
     if (action === 'notesList') return Response.json(await entities.GoalProgressNote.filter({ goal_id: goal.id }, { sort: '-created_date', limit: 50, cursor }));
     if (action === 'notesCount') return Response.json({ count: await entities.GoalProgressNote.count({ goal_id: goal.id }) });
     if (!['Progress Note', 'Progress Report'].includes(values.entry_type) || !boundedText(values.notes || '', 8000) || !boundedText(values.file_uri || '', 2000) || !boundedText(values.file_name || '', 300) || (!values.notes?.trim() && !values.file_uri)) return Response.json({ error: 'Check the progress entry.' }, { status: 400 });
+    const date = values.recorded_date || new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Brisbane' });
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date + 'T00:00:00Z')) || new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date) return Response.json({ error: 'Check the progress note date.' }, { status: 400 });
     const participantUsers = person.email ? await entities.User.filter({ email: person.email }) : [];
-    const note = await entities.GoalProgressNote.create({ goal_id: goal.id, participant_name: person.full_name, participant_user_id: participantUsers.length === 1 ? participantUsers[0].id : undefined, entry_type: values.entry_type, notes: values.notes || '', file_uri: values.file_uri || undefined, file_name: values.file_name || undefined, recorded_by: user.full_name || user.email, recorded_date: new Date().toISOString().slice(0, 10) });
+    const note = await entities.GoalProgressNote.create({ goal_id: goal.id, participant_name: person.full_name, participant_user_id: participantUsers.length === 1 ? participantUsers[0].id : undefined, entry_type: values.entry_type, notes: values.notes || '', file_uri: values.file_uri || undefined, file_name: values.file_name || undefined, recorded_by: user.full_name || user.email, recorded_date: date });
     return Response.json({ note });
   } catch (error) {
     return Response.json({ error: error.message || 'Goal access could not be checked.' }, { status: 403 });

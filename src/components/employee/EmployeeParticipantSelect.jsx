@@ -12,7 +12,7 @@ export default function EmployeeParticipantSelect({ value, onChange, optional = 
   });
   return <div className="space-y-2">
     <label className="text-sm font-medium" htmlFor="employee-approved-participant">Approved participant</label>
-    <select id="employee-approved-participant" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={value} onChange={(event) => onChange(event.target.value)} disabled={query.isPending}>
+    <select id="employee-approved-participant" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={value} onChange={(event) => { const id = event.target.value; const selected = query.data?.pages.flatMap(page => page.items || []).find(person => person.id === id); onChange(id, selected); }} disabled={query.isPending}>
       <option value="">{optional ? 'All approved participants' : 'Select an approved participant'}</option>
       {query.data?.pages.flatMap((page) => page.items || []).map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
     </select>

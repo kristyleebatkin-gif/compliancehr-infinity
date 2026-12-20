@@ -4,9 +4,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 // Every diary entry is recorded on the Communication Register (kept with the other registers in the document vault).
 export async function logCommunicationRegister(record) {
-  if (!record?.id) return;
+  if (!record?.id) return { confirmed: false };
   try {
-    await base44.entities.Register.create({
+    const receipt = await base44.entities.Register.create({
       register_type: 'Communication Register',
       entry_title: record.subject || record.entry_kind || 'Communication entry',
       entry_id: record.id,
@@ -17,13 +17,21 @@ export async function logCommunicationRegister(record) {
       recorded_date: record.entry_date || today(),
       owner: record.sender_name || '',
     });
-  } catch (e) { console.error('Communication register recording failed', e); }
+    return { confirmed: Boolean(receipt?.id) };
+  } catch { return { confirmed: false }; }
 }
 
 // Shift note types are routed to their matching modules: incidents, feedback, risk reporting and the to-do board.
 export async function routeDiaryEntry(record) {
-  await logCommunicationRegister(record);
-  if (!record?.id) return;
+  const failures = [];
+  const register = await logCommunicationRegister(record);
+  if (!register.confirmed) failures.push('Communication register recording could not be confirmed');
+  if (!record?.id) return { failures };
+  const verifiedCreate = async (entity, values) => {
+    const created = await base44.entities[entity].create(values);
+    if (!created?.id) throw new Error('Related record not confirmed');
+    return created;
+  };
   const noteType = record.note_type || '';
   const subject = record.subject || noteType;
   const body = record.body || '';
@@ -31,7 +39,7 @@ export async function routeDiaryEntry(record) {
   const person = record.person_name || '';
   try {
     if (noteType === 'Employee Incident') {
-      await base44.entities.Incident.create({
+      await verifiedCreate('Incident', {
         title: subject,
         severity: 'Medium',
         date_occurred: date,
@@ -43,7 +51,7 @@ export async function routeDiaryEntry(record) {
         source_form_title: 'Employee Incident (Communication Centre)',
       });
     } else if (noteType === 'Feedback Form') {
-      await base44.entities.Feedback.create({
+      await verifiedCreate('Feedback', {
         type: 'Feedback',
         subject,
         message: body,
@@ -51,7 +59,7 @@ export async function routeDiaryEntry(record) {
         received_via: 'Communication Centre',
         received_date: date,
       });
-      await base44.entities.Register.create({
+      await verifiedCreate('Register', {
         register_type: 'Feedback Register',
         entry_title: subject,
         entry_id: record.id,
@@ -62,7 +70,7 @@ export async function routeDiaryEntry(record) {
         owner: record.sender_name || '',
       });
     } else if (noteType === 'Issue or Concern Report') {
-      await base44.entities.Risk.create({
+      await verifiedCreate('Risk', {
         title: subject.startsWith('Issue or Concern Report') ? subject : `Issue or Concern: ${subject}`,
         report_type: 'Risk',
         description: body,
@@ -75,7 +83,7 @@ export async function routeDiaryEntry(record) {
         source_entity_id: record.id,
         source_form_title: 'Issue or Concern Report (Communication Centre)',
       });
-      await base44.entities.Register.create({
+      await verifiedCreate('Register', {
         register_type: 'Issue Concern Register',
         entry_title: subject,
         entry_id: record.id,
@@ -93,7 +101,7 @@ export async function routeDiaryEntry(record) {
         const email = (staffPage.items || [])[0]?.email;
         if (email) responsibleEmails = [email];
       }
-      await base44.entities.TodoTask.create({
+      await verifiedCreate('TodoTask', {
         title: subject,
         module: 'Communications',
         task_date: date,
@@ -104,5 +112,6 @@ export async function routeDiaryEntry(record) {
         shared_by: record.sender_name || '',
       });
     }
-  } catch (e) { console.error('Diary routing failed', e); }
+  } catch { failures.push('Related ' + noteType + ' record could not be confirmed; review the appropriate register before retrying'); }
+  return { failures };
 }

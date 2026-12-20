@@ -21,9 +21,16 @@ export async function keyPersonnel(base44) {
   if (cursor) throw new Error('The key-personnel directory is too large. Ask an administrator to archive inactive contacts.');
   return [...new Map(contacts.filter((person) => person.email).map((person) => [person.email.trim().toLowerCase(), { ...person, email: person.email.trim().toLowerCase() }])).values()];
 }
-export async function saveEmployeeCommunication(base44, user, values) {
+export async function saveEmployeeCommunication(base44, user, values, onRegisterFailure?: () => void) {
   const now = new Date();
   const record = await base44.asServiceRole.entities.CommunicationEntry.create({ ...values, employee_author_id: user.id, sender_name: user.full_name || user.email, sender_email: user.email, entry_date: values.entry_date || now.toISOString().slice(0, 10), entry_time: values.entry_time || now.toLocaleTimeString('en-AU', { timeZone: BUSINESS_TIME_ZONE, hour12: false }).slice(0, 5), module: 'Communications' });
-  await base44.asServiceRole.entities.Register.create({ register_type: 'Communication Register', entry_title: record.subject || record.entry_kind, entry_id: record.id, linked_entity_type: 'CommunicationEntry', linked_entity_id: record.id, status: 'Recorded', recorded_date: record.entry_date, owner: user.full_name || user.email });
+  if (!record?.id) throw new Error('Communication write not confirmed. Check your diary before retrying.');
+  try {
+  const register = await base44.asServiceRole.entities.Register.create({ register_type: 'Communication Register', entry_title: record.subject || record.entry_kind, entry_id: record.id, linked_entity_type: 'CommunicationEntry', linked_entity_id: record.id, status: 'Recorded', recorded_date: record.entry_date, owner: user.full_name || user.email });
+    if (!register?.id) throw new Error('Communication register recording not confirmed.');
+  } catch (error) {
+    if (!onRegisterFailure) throw error;
+    onRegisterFailure();
+  }
   return record;
 }
