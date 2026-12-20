@@ -24,7 +24,7 @@ export default function QuickAppModuleList({ modules, pathname }) {
             return (
               <Link key={module.key} to={module.path} title={module.label} aria-current={active ? 'page' : undefined} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 text-[11px] font-semibold leading-tight text-white transition-colors focus-visible:ring-2 focus-visible:ring-white ${active ? 'border-sky-300 bg-white/20' : 'border-white/20 bg-white/5 hover:bg-white/15'}`}>
                 {Icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-300" />}
-                <span className="min-w-0 break-words line-clamp-2">{module.label}</span>
+                <span className="min-w-0 break-words">{module.label}</span>
               </Link>
             );
           })}
