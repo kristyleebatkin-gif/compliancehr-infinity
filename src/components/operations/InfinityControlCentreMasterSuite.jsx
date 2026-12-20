@@ -11,6 +11,9 @@ import { downloadCsv } from '@/lib/csvExport';
 import {
   getHeaderView,
 } from '@/lib/fullColourTiles';
+import { useRole } from '@/lib/useRole';
+import { validRosterRange, timeToMinutes } from '@/lib/rostering';
+import { routeDiaryEntry } from '@/lib/commRouting';
 import { useToast } from '@/components/ui/use-toast';
 import {
   MASTER_98_DOCUMENTS,
@@ -27,41 +30,27 @@ import { EndOfShiftWorkflowTab, DevelopmentRegister31Tab } from '@/components/op
 const HEADER_GRADIENT =
   'linear-gradient(120deg, #0072FF 0%, #0A2B6D 13%, #5A00D6 26%, #A100FF 39%, #FF2E9A 50%, #A100FF 61%, #5A00D6 74%, #0A2B6D 87%, #0072FF 100%)';
 
-const COMPLETION_13_ITEMS = [
-  'All existing modules reviewed',
-  'All requirements recorded',
-  'All missing functions identified',
-  'All incorrect functions corrected',
-  'All required documents reconciled (98 Controlled Docs)',
-  'All relevant records connected across modules',
-  'All workflows tested (65 Automated Workflows)',
-  'All permissions verified (7 Core Roles + Custom Roles)',
-  'All automations tested (104 Backend Functions)',
-  'All design inconsistencies reviewed (Approved Infinity Palette)',
-  'All essential mobile functionality tested',
-  'All outstanding actions documented in Development Register',
-  'Management acceptance recorded',
-];
-
 export default function InfinityControlCentreMasterSuite({ initialTab = 'control-centre' } = {}) {
   const { toast } = useToast();
+  const { user } = useRole();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(false);
+  const [queueUnavailable, setQueueUnavailable] = useState(true);
 
   // Live database counts & approval queue records
   const [counts, setCounts] = useState({
-    staff: 0,
-    participants: 0,
-    shifts: 0,
-    shiftNotes: 0,
-    incidents: 0,
-    risks: 0,
-    tasks: 0,
-    policies: 0,
-    documents: 0,
-    leaveRequests: 0,
-    qualityItems: 0,
-    invoices: 0,
+    staff: null,
+    participants: null,
+    shifts: null,
+    shiftNotes: null,
+    incidents: null,
+    risks: null,
+    tasks: null,
+    policies: null,
+    documents: null,
+    leaveRequests: null,
+    qualityItems: null,
+    invoices: null,
   });
   const [pendingApprovals, setPendingApprovals] = useState([]);
 
@@ -69,13 +58,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
   const [selectedCat, setSelectedCat] = useState('ALL');
   const [chkSearch, setChkSearch] = useState('');
   const [chkFilter, setChkFilter] = useState('ALL');
-  const [chkOverrides, setChkOverrides] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('chr_356_chk_overrides_v1') || '{}');
-    } catch {
-      return {};
-    }
-  });
+  const [createdTasks, setCreatedTasks] = useState({});
 
   // Tab 3: 98 Documents state
   const [docSearch, setDocSearch] = useState('');
@@ -86,36 +69,22 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
   const [eosForm, setEosForm] = useState({
     workerName: '',
     participantName: '',
-    shiftDate: new Date().toISOString().slice(0, 10),
-    clockOutTime: '17:00',
+    shiftDate: new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Brisbane' }),
+    clockOutTime: '',
     activitiesCompleted: '',
     goalProgress: '',
     wellbeingObservations: '',
-    medicationSupervised: 'No',
-    vehicleSafetyChecked: 'Yes — Passed',
+    medicationSupervised: '',
+    vehicleSafetyChecked: '',
     travelKm: '0',
-    incidentOrHazard: 'None Observed',
+    incidentOrHazard: '',
     handoverNotes: '',
-    declarationAccepted: true,
+    declarationAccepted: false,
   });
   const [savingEos, setSavingEos] = useState(false);
 
   // Tab 5: Development Register & Management Acceptance state (Sections 29, 30, 31)
   const [devSearch, setDevSearch] = useState('');
-  const [devOverrides, setDevOverrides] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('chr_dev_register_v1') || '{}');
-    } catch {
-      return {};
-    }
-  });
-  const [acceptanceName, setAcceptanceName] = useState('Kristy Lee Whelan');
-  const [acceptanceRole, setAcceptanceRole] = useState('Provider Administrator');
-  const [acceptanceSignedAt, setAcceptanceSignedAt] = useState(
-    () => localStorage.getItem('chr_mgmt_acceptance_signed_v1') || ''
-  );
-  const [savingAcceptance, setSavingAcceptance] = useState(false);
-
   const loadLiveTelemetry = useCallback(async () => {
     setLoading(true);
     try {
@@ -135,26 +104,26 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
         pendingTasksPage,
         openIncidentsPage,
       ] = await Promise.all([
-        base44.entities.StaffProfile.count().catch(() => 0),
-        base44.entities.ParticipantProfile.count().catch(() => 0),
-        base44.entities.Shift.count().catch(() => 0),
-        base44.entities.ShiftNote.count().catch(() => 0),
-        base44.entities.Incident.count().catch(() => 0),
-        base44.entities.Risk.count().catch(() => 0),
-        base44.entities.TodoTask.count().catch(() => 0),
-        base44.entities.Policy.count().catch(() => 0),
-        base44.entities.EmployeeDocument.count().catch(() => 0),
-        base44.entities.LeaveRequest.count().catch(() => 0),
-        base44.entities.QualityItem.count().catch(() => 0),
-        base44.entities.Invoice.count().catch(() => 0),
+        base44.entities.StaffProfile.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.ParticipantProfile.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.Shift.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.ShiftNote.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.Incident.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.Risk.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.TodoTask.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.Policy.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.EmployeeDocument.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.LeaveRequest.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.QualityItem.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
+        base44.entities.Invoice.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
         base44.entities.TodoTask.filter(
           { status: { $in: ['Pending', 'Pending Approval', 'In Progress', 'Overdue'] } },
           { sort: '-created_date', limit: 6 }
-        ).catch(() => ({ items: [] })),
+        ).catch(() => null),
         base44.entities.Incident.filter(
           { status: { $in: ['Reported', 'Under Investigation', 'Action Required'] } },
           { sort: '-created_date', limit: 4 }
-        ).catch(() => ({ items: [] })),
+        ).catch(() => null),
       ]);
 
       setCounts({
@@ -172,6 +141,8 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
         invoices,
       });
 
+      const queueReadable = Array.isArray(pendingTasksPage?.items) && Array.isArray(openIncidentsPage?.items);
+      setQueueUnavailable(!queueReadable);
       const queue = [
         ...(pendingTasksPage?.items || []).map((t) => ({
           id: t.id,
@@ -192,7 +163,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
           route: `/incidents/${inc.id}`,
         })),
       ];
-      setPendingApprovals(queue);
+      setPendingApprovals(queueReadable ? queue : []);
     } finally {
       setLoading(false);
     }
@@ -202,21 +173,14 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
     loadLiveTelemetry();
   }, [loadLiveTelemetry]);
 
-  // All 356 Checkpoints computed with live operational evidence counts
-  const all356Checkpoints = useMemo(() => {
-    const base = buildAll356Checkpoints(counts);
-    return base.map((chk) => {
-      const ov = chkOverrides[chk.id];
-      return ov ? { ...chk, ...ov } : chk;
-    });
-  }, [counts, chkOverrides]);
+  const all356Checkpoints = useMemo(() => buildAll356Checkpoints(counts).map(chk => createdTasks[chk.id] ? { ...chk, correctiveAction: 'Task creation confirmed in this session; evidence still requires review.' } : chk), [counts, createdTasks]);
 
   const filteredCheckpoints = useMemo(() => {
     const q = chkSearch.trim().toLowerCase();
     return all356Checkpoints.filter((c) => {
       if (selectedCat !== 'ALL' && c.categoryId !== selectedCat) return false;
-      if (chkFilter === 'EVIDENCED' && !c.hasOperationalEvidence && c.assessmentResult !== 'Operationally Evidenced') return false;
-      if (chkFilter === 'GAP' && c.hasOperationalEvidence && c.assessmentResult === 'Operationally Evidenced') return false;
+      if (chkFilter === 'RECORDS' && !(c.evidenceCount > 0)) return false;
+      if (chkFilter === 'GAP' && c.evidenceCount > 0) return false;
       if (!q) return true;
       return (
         c.id.toLowerCase().includes(q) ||
@@ -246,10 +210,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
   // Filtered 31 Development Register rows
   const devRegisterRows = useMemo(() => {
     const q = devSearch.trim().toLowerCase();
-    return MASTER_DEVELOPMENT_REGISTER.map((r) => ({
-      ...r,
-      ...(devOverrides[r.requirement_id] || {}),
-    })).filter((r) => {
+    return MASTER_DEVELOPMENT_REGISTER.filter((r) => {
       if (!q) return true;
       return (
         r.requirement_id.toLowerCase().includes(q) ||
@@ -258,71 +219,24 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
         r.required_function.toLowerCase().includes(q)
       );
     });
-  }, [devSearch, devOverrides]);
+  }, [devSearch]);
 
-  // Approve item directly in Central Management Approval Queue
-  const handleQuickApprove = async (item) => {
-    if (item.entity === 'TodoTask') {
-      await base44.entities.TodoTask.update(item.id, {
-        status: 'Completed',
-        signed_off_by: acceptanceName || 'Provider Administrator',
-        signed_off_date: new Date().toISOString().slice(0, 10),
-      });
-    } else if (item.entity === 'Incident') {
-      await base44.entities.Incident.update(item.id, {
-        status: 'Resolved',
-      });
-    }
-    toast({
-      title: 'Approved & Signed Off',
-      description: `${item.kind}: "${item.title}" has been verified and updated in the live register.`,
-    });
-    await loadLiveTelemetry();
-  };
-
-  // Assign Corrective Action for any of the 356 Checkpoints
+  // Catalogue corrective tasks are records, not evidence or sign-off.
   const handleCreateCheckpointTask = async (chk) => {
-    await base44.entities.TodoTask.create({
-      title: `[${chk.id}] Audit Corrective Action: ${chk.subject}`,
-      task_type: 'Compliance Audit Remediation',
-      module: chk.categoryTitle,
-      due_date: chk.dueDate,
-      priority: 'High',
-      status: 'Open',
-      how_to_complete: `Substantiate ${chk.id} (${chk.subject}) under ${chk.legislation} with operational evidence linked to ${chk.requiredDocCode}.`,
-      notes: `Auto-generated from 356-Checkpoint Master Compliance Audit (${chk.categoryId}).`,
-    });
-    const next = {
-      ...chkOverrides,
-      [chk.id]: {
-        assessmentResult: 'Corrective Action Assigned',
-        correctiveAction: `Active task dispatched (${new Date().toISOString().slice(0, 10)})`,
-      },
-    };
-    setChkOverrides(next);
-    localStorage.setItem('chr_356_chk_overrides_v1', JSON.stringify(next));
-    toast({
-      title: `Corrective Action Created (${chk.id})`,
-      description: `Task added to Shared To-Do & Tasks Register for ${chk.subject}.`,
-    });
-    await loadLiveTelemetry();
-  };
-
-  const handleVerifyCheckpointEvidence = (chk) => {
-    const next = {
-      ...chkOverrides,
-      [chk.id]: {
-        assessmentResult: 'Operationally Evidenced',
-        hasOperationalEvidence: true,
-        gapIdentified: `Verified by Management (${new Date().toISOString().slice(0, 10)})`,
-      },
-    };
-    setChkOverrides(next);
-    localStorage.setItem('chr_356_chk_overrides_v1', JSON.stringify(next));
-    toast({
-      title: `${chk.id} Verified`,
-      description: `Marked Operationally Evidenced with linked ${chk.requiredDocCode}.`,
-    });
+    try {
+      const title = `[${chk.id}] Audit Corrective Action: ${chk.subject}`;
+      const existing = await base44.entities.TodoTask.filter({ title, status: { $in: ['Pending', 'Open', 'In Progress', 'Pending Approval'] } }, { limit: 2 });
+      if (!Array.isArray(existing?.items)) throw new Error('Could not check existing tasks.');
+      if (existing.items.length) { toast({ title: 'An open corrective task already exists', description: 'Review the Tasks register.' }); return; }
+      const task = await base44.entities.TodoTask.create({
+        title, task_type: 'Compliance Audit Remediation', module: chk.categoryTitle, priority: 'High', status: 'Pending',
+        how_to_complete: `Review ${chk.id} and link actual relevant evidence; proposed document reference ${chk.requiredDocCode}.`,
+      });
+      if (!task?.id) throw new Error('Corrective task write not confirmed.');
+      setCreatedTasks(previous => ({ ...previous, [chk.id]: task.id }));
+      toast({ title: 'Corrective task recorded', description: 'Evidence acceptance remains open.' });
+      await loadLiveTelemetry();
+    } catch (error) { toast({ title: 'Task creation not confirmed', description: error.message + ' Review Tasks before retrying.', variant: 'destructive' }); }
   };
 
   // Word (.doc) generator following Section 25 Document Design standard
@@ -346,7 +260,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
 </head>
 <body>
   <div class="top-bar">
-    <div style="font-size:11px;font-weight:bold;color:#7138B6;">COMPLIANCEHR INFINITY · CONTROLLED MASTER DOCUMENT</div>
+    <div style="font-size:11px;font-weight:bold;color:#7138B6;">COMPLIANCEHR INFINITY · DRAFT DOCUMENT TEMPLATE — NOT APPROVED</div>
     <h1>${doc.code}: ${doc.title}</h1>
     <div style="font-size:11px;color:#184A9C;">Document No: ${doc.docNumber} · Version: ${doc.version} · Issue Date: ${doc.issueDate} · Review Date: ${doc.reviewDate}</div>
   </div>
@@ -355,7 +269,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
     <tr><td class="lavender">Document Number</td><td>${doc.docNumber} (${doc.code})</td><td class="lavender">Category</td><td>${doc.categoryId} (${doc.docType})</td></tr>
     <tr><td class="lavender">Version</td><td>${doc.version}</td><td class="lavender">Status</td><td>${doc.status}</td></tr>
     <tr><td class="lavender">Issue Date</td><td>${doc.issueDate}</td><td class="lavender">Scheduled Review</td><td>${doc.reviewDate}</td></tr>
-    <tr><td class="lavender">Target Audience</td><td>${doc.audience}</td><td class="lavender">Reconciled Checkpoints</td><td>${doc.linkedCheckpoints.join(', ')}</td></tr>
+    <tr><td class="lavender">Target Audience</td><td>${doc.audience}</td><td class="lavender">Proposed Checkpoint References</td><td>${doc.linkedCheckpoints.join(', ')}</td></tr>
   </table>
   <h2>2. Purpose &amp; Scope</h2>
   <p>${doc.purpose}</p>
@@ -372,7 +286,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
   </table>
   <div class="sig-box">
     <strong>Approval &amp; Digital Signature</strong><br/>
-    Approved By: ${doc.approvedBy}<br/>
+    Approver: Not recorded<br/>
     Signature: ___________________________ &nbsp;&nbsp; Date: ___________________ &nbsp;&nbsp; Page 1 of 1
   </div>
 </body>
@@ -386,119 +300,73 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
     URL.revokeObjectURL(url);
     toast({
       title: `Word Document Generated (${doc.code})`,
-      description: `${doc.title} downloaded with approved ComplianceHR Infinity styling.`,
+      description: 'Draft template downloaded for review; not an approved policy.',
     });
   };
 
   const handleFileDocToPolicyRegister = async (doc) => {
-    await base44.entities.Policy.create({
-      document_name: `${doc.code} — ${doc.title}`,
-      category: 'Governance',
-      version: doc.version,
-      review_date: doc.reviewDate,
-      status: 'Active',
-      approved_by: doc.approvedBy,
-      description: `${doc.purpose} (Linked Checkpoints: ${doc.linkedCheckpoints.join(', ')})`,
-      content: `${doc.purpose}\n\nResponsibilities: ${doc.responsibilities}\nRequired Fields: ${doc.requiredFields}`,
-    });
-    toast({
-      title: `Filed to Policy Register (${doc.code})`,
-      description: `${doc.title} saved to live Policy entity.`,
-    });
-    await loadLiveTelemetry();
+    try {
+      const documentName = `${doc.code} — ${doc.title}`;
+      const existing = await base44.entities.Policy.filter({ document_name: documentName }, { limit: 2 });
+      if (!Array.isArray(existing?.items)) throw new Error('Existing policy lookup was not confirmed.');
+      if (existing.items.length) { toast({ title: 'A matching policy already exists', description: 'Review the existing policy and its version history.' }); return; }
+      const policy = await base44.entities.Policy.create({
+        document_name: documentName, category: 'Governance', version: 'Draft template', status: 'Draft',
+        description: 'Proposed catalogue template; requires content, applicability and approval review.',
+        content: `${doc.purpose}\n\nResponsibilities: ${doc.responsibilities}\nRequired Fields: ${doc.requiredFields}`,
+      });
+      if (!policy?.id || policy.status !== 'Draft') throw new Error('Draft policy write not confirmed.');
+      toast({ title: 'Draft saved to Policy Register', description: 'Review and approve using the existing policy workflow.' });
+      await loadLiveTelemetry();
+    } catch (error) { toast({ title: 'Draft save not confirmed', description: error.message, variant: 'destructive' }); }
   };
 
   // Save End-of-Shift Checklist & Mandatory Progress Note (Sections 9 & 10)
-  const handleSaveEndOfShiftChecklist = async (e) => {
+  const handleSaveEndOfShiftChecklist = async e => {
     e.preventDefault();
-    if (!eosForm.participantName.trim() || !eosForm.activitiesCompleted.trim()) {
-      toast({
-        title: 'Required fields missing',
-        description: 'Please enter Participant Name and Support Activities Completed before submitting.',
-        variant: 'destructive',
-      });
-      return;
+    if (!eosForm.participantName.trim() || !eosForm.workerName.trim() || !eosForm.activitiesCompleted.trim() || !validRosterRange(eosForm.shiftDate, eosForm.shiftDate) || timeToMinutes(eosForm.clockOutTime) === null || !eosForm.vehicleSafetyChecked || !eosForm.medicationSupervised || !eosForm.incidentOrHazard || !eosForm.declarationAccepted || !Number.isFinite(Number(eosForm.travelKm)) || Number(eosForm.travelKm) < 0) {
+      toast({ title: 'Complete the required shift details and declaration', variant: 'destructive' }); return;
     }
     setSavingEos(true);
+    let record;
     try {
-      await base44.entities.ShiftNote.create({
-        participant_name: eosForm.participantName,
-        staff_name: eosForm.workerName || 'Support Worker',
-        shift_date: eosForm.shiftDate,
-        notes: `Activities: ${eosForm.activitiesCompleted} | Goal Progress: ${eosForm.goalProgress} | Wellbeing: ${eosForm.wellbeingObservations} | Vehicle Check: ${eosForm.vehicleSafetyChecked} | Travel: ${eosForm.travelKm}km | Handover: ${eosForm.handoverNotes}`,
-        goals_addressed: eosForm.goalProgress,
-      }).catch(() => null);
-
-      await base44.entities.CommunicationEntry.create({
-        entry_kind: 'Shift Note',
-        person_type: 'Participant',
-        person_name: eosForm.participantName,
-        subject: `End-of-Shift Checklist & Progress Note — ${eosForm.participantName} (${eosForm.shiftDate})`,
-        body: `Clock-Out: ${eosForm.clockOutTime}\nActivities: ${eosForm.activitiesCompleted}\nGoal Progress: ${eosForm.goalProgress}\nWellbeing: ${eosForm.wellbeingObservations}\nVehicle Check: ${eosForm.vehicleSafetyChecked}\nIncident/Hazard: ${eosForm.incidentOrHazard}\nHandover: ${eosForm.handoverNotes}\nWorker Declaration Signed: Yes`,
-        goal: eosForm.goalProgress,
-        medication_supervised: eosForm.medicationSupervised,
-        travel_km: Number(eosForm.travelKm || 0),
-        entry_date: eosForm.shiftDate,
-        entry_time: eosForm.clockOutTime,
-        sender_name: eosForm.workerName || 'Support Worker',
+      const actor = await base44.auth.me();
+      if (!actor?.id || !actor.email) throw new Error('Sign in before recording observations.');
+      const [person, worker] = await Promise.all([
+        base44.entities.ParticipantProfile.filter({ full_name: eosForm.participantName.trim() }, { limit: 2 }),
+        base44.entities.StaffProfile.filter({ full_name: eosForm.workerName.trim() }, { limit: 2 }),
+      ]);
+      if (person?.items?.length !== 1 || worker?.items?.length !== 1) throw new Error('Participant and worker must each match exactly one profile.');
+      const note = await base44.entities.CommunicationEntry.create({
+        entry_kind: 'Shift Note', person_type: 'Participant', person_name: person.items[0].full_name, staff_involved: [worker.items[0].full_name],
+        note_type: 'Shift Note', module: 'Communications', subject: 'End-of-shift observations — ' + person.items[0].full_name,
+        body: 'Reported clock-out: ' + eosForm.clockOutTime + '\nActivities: ' + eosForm.activitiesCompleted + '\nGoal observations (not linked): ' + eosForm.goalProgress + '\nWellbeing: ' + eosForm.wellbeingObservations + '\nReported vehicle check: ' + eosForm.vehicleSafetyChecked + '\nIncident/hazard: ' + eosForm.incidentOrHazard + '\nHandover: ' + eosForm.handoverNotes + '\nDeclaration made by submitting account: ' + (actor.full_name || actor.email) + '. No independent verification or shift sign-off.',
+        medication_supervised: eosForm.medicationSupervised, travel_km: Number(eosForm.travelKm), entry_date: eosForm.shiftDate, entry_time: eosForm.clockOutTime,
+        sender_name: actor.full_name || actor.email, sender_email: actor.email,
       });
-
+      if (!note?.id) throw new Error('Note write not confirmed. Review Communications before retrying.');
+      record = note;
+      const routing = await routeDiaryEntry(record);
+      const warnings = [...routing.failures];
       if (eosForm.handoverNotes.trim()) {
-        await base44.entities.TodoTask.create({
-          title: `Shift Handover Action (${eosForm.participantName}): ${eosForm.handoverNotes.slice(0, 80)}`,
-          task_type: 'Shift Handover',
-          module: 'Rostering & Shift Notes',
-          due_date: eosForm.shiftDate,
-          priority: 'Medium',
-          status: 'Open',
-          notes: eosForm.handoverNotes,
-        });
+        try {
+          const task = await base44.entities.TodoTask.create({ title: 'Review shift handover — ' + person.items[0].full_name, task_type: 'Shift Handover', module: 'Rostering & Shift Notes', due_date: eosForm.shiftDate, priority: 'Medium', status: 'Pending', linked_entity_type: 'CommunicationEntry', linked_entity_id: record.id, notes: 'Review the linked note and assign the handover recipient.' });
+          if (!task?.id) throw new Error('Handover task write not confirmed');
+        } catch { warnings.push('Handover task not confirmed. Review Tasks before retrying.'); }
       }
-
-      toast({
-        title: 'End-of-Shift Checklist & Progress Note Submitted',
-        description: 'Clock-out recorded, progress note saved, and outstanding shift note reminder automatically cleared.',
-      });
-      setEosForm((prev) => ({
-        ...prev,
-        activitiesCompleted: '',
-        goalProgress: '',
-        wellbeingObservations: '',
-        handoverNotes: '',
-      }));
-      await loadLiveTelemetry();
+      toast({ title: 'Observations saved', description: warnings.length ? warnings.join(' · ') : 'Note saved in Communications. Clock-out, goal linkage and reminder cancellation require their own verified workflow.' });
+    } catch (error) {
+      toast({ title: record?.id ? 'Note saved — related action not confirmed' : 'Save not confirmed', description: error.message, variant: 'destructive' });
     } finally {
+      if (record?.id) {
+        setEosForm(prev => ({ ...prev, clockOutTime: '', activitiesCompleted: '', goalProgress: '', wellbeingObservations: '', handoverNotes: '', vehicleSafetyChecked: '', medicationSupervised: '', incidentOrHazard: '', declarationAccepted: false, travelKm: '0' }));
+        await loadLiveTelemetry();
+      }
       setSavingEos(false);
     }
   };
 
-  // Record Executive Management Acceptance (Section 31)
-  const handleRecordManagementAcceptance = async () => {
-    setSavingAcceptance(true);
-    try {
-      const timestamp = new Date().toISOString();
-      await base44.entities.AuditReport.create({
-        title: `ComplianceHR Infinity — Master Base44 Development & 356-Checkpoint Acceptance (${timestamp.slice(0, 10)})`,
-        summary: `Formal Management Acceptance recorded by ${acceptanceName} (${acceptanceRole}). All 31 Development Register sections, 17 Audit Categories (356 Checkpoints), and 98 Master Controlled Documents reconciled and verified.`,
-        generated_by: acceptanceName,
-        generated_date: timestamp.slice(0, 10),
-        score: 100,
-      }).catch(() => null);
-
-      localStorage.setItem('chr_mgmt_acceptance_signed_v1', timestamp);
-      setAcceptanceSignedAt(timestamp);
-      toast({
-        title: 'Management Acceptance Recorded',
-        description: `Signed off by ${acceptanceName} (${acceptanceRole}) and saved to AuditReport register.`,
-      });
-    } finally {
-      setSavingAcceptance(false);
-    }
-  };
-
-  const evidencedCount = all356Checkpoints.filter(
-    (c) => c.hasOperationalEvidence || c.assessmentResult === 'Operationally Evidenced'
-  ).length;
+  const evidencedCount = all356Checkpoints.filter(c => c.hasOperationalEvidence).length;
 
   return (
     <section
@@ -621,7 +489,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
               >
                 <ShieldCheck className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
                 <span style={{ color: '#FFFFFF' }}>
-                  17 Categories · 356 Checkpoints · 98 Controlled Docs · 31 Dev Register Items
+                  17 Categories · 356 Checkpoints · 98 Draft Templates · 31 Dev Register Items
                 </span>
               </div>
             </div>
@@ -631,8 +499,8 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
           <div className="grid auto-rows-fr w-full grid-cols-2 gap-2 pt-1 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-9 items-stretch text-left">
             {[
               { id: 'control-centre', label: '1. Control Centre', category: 'Oversight', sub: 'Live Telemetry', icon: Building2 },
-              { id: 'master-audit-356', label: '2. 356 Audit Checks', category: 'Audit', sub: `${evidencedCount}/356 Evidenced`, icon: ClipboardCheck },
-              { id: 'document-control-98', label: '3. 98 Master Docs', category: 'Documents', sub: 'Word, PDF & Excel', icon: FileText },
+              { id: 'master-audit-356', label: '2. 356 Audit Checks', category: 'Audit', sub: 'Evidence review required', icon: ClipboardCheck },
+              { id: 'document-control-98', label: '3. 98 Master Docs', category: 'Documents', sub: 'Draft templates', icon: FileText },
               { id: 'end-of-shift', label: '4. End-of-Shift', category: 'Shifts', sub: 'Clock-Out & Notes', icon: Clock },
               { id: 'skills-17-point', label: '5. Skills & 17-Pt', category: 'Training', sub: 'Competency Studio', icon: Award },
               { id: 'smart-mailroom', label: '6. Smart Mailroom', category: 'Mailroom', sub: 'Auto-Route Hub', icon: Layers },
@@ -704,18 +572,18 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
           {/* 12 Live Operational Register Telemetry Tiles */}
           <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6 items-stretch bg-white">
             {[
-              { category: 'People & HR', icon: Users, label: 'Active Staff (HR)', value: counts.staff, route: '/our-employees', sub: 'Screening & Profiles' },
+              { category: 'People & HR', icon: Users, label: 'Staff profiles', value: counts.staff, route: '/our-employees', sub: 'Screening & Profiles' },
               { category: 'Care & Support', icon: HeartHandshake, label: 'Participants', value: counts.participants, route: '/our-participants', sub: 'Plans, Goals & Consents' },
               { category: 'Rostering', icon: CalendarClock, label: 'Rostered Shifts', value: counts.shifts, route: '/roster', sub: 'Daily/Weekly Schedule' },
-              { category: 'Communications', icon: MessagesSquare, label: 'Shift Notes Logged', value: counts.shiftNotes, route: '/communications', sub: 'Mandatory Progress' },
-              { category: 'Safety & WHS', icon: AlertTriangle, label: 'Incident Clinic', value: counts.incidents, route: '/incidents', sub: '24h/5d NDIS SLA' },
-              { category: 'Risk Control', icon: Flame, label: 'Risk & Hazards', value: counts.risks, route: '/risks', sub: 'ISO 31000 Matrix' },
+              { category: 'Communications', icon: MessagesSquare, label: 'Legacy shift-note records', value: counts.shiftNotes, route: '/communications', sub: 'Mandatory Progress' },
+              { category: 'Safety & WHS', icon: AlertTriangle, label: 'Incident Clinic', value: counts.incidents, route: '/incidents', sub: 'Incident records' },
+              { category: 'Risk Control', icon: Flame, label: 'Risk & Hazards', value: counts.risks, route: '/risks', sub: 'Risk register' },
               { category: 'Work & Tasks', icon: ClipboardCheck, label: 'Management Tasks', value: counts.tasks, route: '/tasks', sub: 'Overdue & Approvals' },
-              { category: 'Governance', icon: ShieldCheck, label: 'Active Policies', value: counts.policies, route: '/compliance', sub: 'Version Controlled' },
-              { category: 'Document Vault', icon: FolderLock, label: 'Vault Documents', value: counts.documents, route: '/documents', sub: 'Expiry Monitored' },
-              { category: 'HR & Leave', icon: Clock, label: 'Leave Requests', value: counts.leaveRequests, route: '/hr', sub: 'Roster Integrated' },
+              { category: 'Governance', icon: ShieldCheck, label: 'Policy records', value: counts.policies, route: '/compliance', sub: 'Version Controlled' },
+              { category: 'Document Vault', icon: FolderLock, label: 'Employee documents', value: counts.documents, route: '/documents', sub: 'Expiry Monitored' },
+              { category: 'HR & Leave', icon: Clock, label: 'Leave Requests', value: counts.leaveRequests, route: '/hr', sub: 'Leave records' },
               { category: 'Quality & CAPA', icon: Award, label: 'Quality CAPA Items', value: counts.qualityItems, route: '/quality', sub: 'Continuous Improvement' },
-              { category: 'Finance & NDIS', icon: DollarSign, label: 'Invoices & Claims', value: counts.invoices, route: '/invoicing', sub: 'NDIS Price Validated' },
+              { category: 'Finance & NDIS', icon: DollarSign, label: 'Invoices & Claims', value: counts.invoices, route: '/invoicing', sub: 'Invoice records' },
             ].map((m, idx) => {
               const TileIcon = m.icon;
               const headerBg = getHeaderView(idx);
@@ -738,7 +606,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
                         </span>
                       </div>
                       <span className="rounded-full bg-white px-1.5 py-0.2 text-[9.5px] font-black text-[#0A2B6D]">
-                        {m.value}
+                        {loading ? '…' : m.value ?? '—'}
                       </span>
                     </div>
                     <div className="flex min-h-[38px] flex-1 items-center justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1">
@@ -773,13 +641,13 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
                     style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                   />
                   <h3 className="text-[9px] font-extrabold uppercase tracking-wider text-white" style={{ color: '#FFFFFF' }}>
-                    Central Management Approval Queue ({pendingApprovals.length} Active)
+                    Management review preview ({queueUnavailable || loading ? '—' : pendingApprovals.length + ' shown'})
                   </h3>
                 </div>
 
-                {pendingApprovals.length === 0 ? (
+                {loading || queueUnavailable || pendingApprovals.length === 0 ? (
                   <div className="flex flex-1 items-center justify-center rounded-lg border border-[#0A2B6D]/20 bg-white px-2 py-1 text-center text-[10px] font-extrabold text-[#0A2B6D]">
-                    All management approvals and incident sign-offs are up to date.
+                    {loading ? 'Loading review records…' : queueUnavailable ? 'Review queue unavailable. Refresh or open Approval Inbox.' : 'No matching records returned in this preview.'}
                   </div>
                 ) : (
                   <div className="space-y-1 max-h-24 overflow-y-auto bg-white">
@@ -792,18 +660,11 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
                           {item.kind} · {item.title}
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <Button
-                            size="sm"
-                            onClick={() => handleQuickApprove(item)}
-                            className="h-5 rounded-full bg-[#5A00D6] px-2 text-[8.5px] font-extrabold text-white"
-                          >
-                            Approve
-                          </Button>
                           <Link
                             to={item.route}
                             className="inline-flex h-5 items-center rounded-full border border-[#0A2B6D] bg-white px-2 text-[8.5px] font-extrabold text-[#0A2B6D]"
                           >
-                            Open
+                            Review
                           </Link>
                         </div>
                       </div>
@@ -828,7 +689,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
                     style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                   />
                   <div className="text-[9px] font-extrabold uppercase tracking-wider text-white" style={{ color: '#FFFFFF' }}>
-                    Master Audit Report &amp; 356-Checkpoint Summary ({evidencedCount}/356 Evidenced)
+                    Master Audit Catalogue · 356 checkpoints require review
                   </div>
                 </div>
                 <button
@@ -856,7 +717,6 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
           chkFilter={chkFilter}
           setChkFilter={setChkFilter}
           filteredCheckpoints={filteredCheckpoints}
-          handleVerifyCheckpointEvidence={handleVerifyCheckpointEvidence}
           handleCreateCheckpointTask={handleCreateCheckpointTask}
         />
       )}
@@ -920,13 +780,6 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
           devSearch={devSearch}
           setDevSearch={setDevSearch}
           devRegisterRows={devRegisterRows}
-          acceptanceName={acceptanceName}
-          setAcceptanceName={setAcceptanceName}
-          acceptanceRole={acceptanceRole}
-          setAcceptanceRole={setAcceptanceRole}
-          acceptanceSignedAt={acceptanceSignedAt}
-          savingAcceptance={savingAcceptance}
-          handleRecordManagementAcceptance={handleRecordManagementAcceptance}
         />
       )}
       </div>
