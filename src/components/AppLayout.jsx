@@ -246,7 +246,7 @@ export default function AppLayout() {
         Skip to main content
       </a>
       <aside
-        className="hidden w-64 shrink-0 flex-col bg-workspace-navy md:flex md:self-start"
+        className="hidden w-80 shrink-0 flex-col bg-workspace-navy md:flex md:self-start"
         style={{
           borderRight: '3px solid transparent',
           backgroundImage:
@@ -310,7 +310,7 @@ export default function AppLayout() {
                     </button>
                   </div>
                   <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
-                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} logoClassName="md:w-64 lg:w-72" />
+                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
                   </Link>
                   <div className="flex min-w-0 flex-wrap items-center justify-start gap-1">
                   </div>
