@@ -50,30 +50,24 @@ export default perBusiness(async function(req) {
       const record = await entities.Complaint.create({ title: values.subject.trim(), description: values.body.trim(), complaint_id: `CMP-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, complainant_name: staff.full_name, complainant_relationship: 'Staff', date_received: new Date().toISOString().slice(0, 10), status: 'Received', category: 'Other', priority: 'Medium' });
       return Response.json({ record });
     }
-    if (action === 'trainingCompletion') {
-      if (!/^LMS-(?:[1-9]|[1-4][0-9]|50)$/.test(values.training_module_id || '') || typeof values.module_title !== 'string' || !values.module_title.trim() || values.module_title.length > 200 || typeof values.company_name !== 'string' || values.company_name.length > 200 || !/^\d{4}-\d{2}-\d{2}$/.test(values.expiry_date || '') || !Number.isFinite(Number(values.score)) || Number(values.score) < 0 || Number(values.score) > 100) throw new Error('Invalid training completion.');
-      const record = await entities.TrainingCompletion.create({ employee_id: staff.id, employee_name: staff.full_name, learner_type: 'Employee', learner_id: user.id, learner_name: staff.full_name, company_name: values.company_name, training_module_id: values.training_module_id, module_title: values.module_title.trim(), score: Number(values.score), completed_date: new Date().toISOString().slice(0, 10), expiry_date: values.expiry_date, certificate_number: /^CHR-[A-Za-z0-9-]{1,80}$/.test(values.certificate_number || '') ? values.certificate_number : `CHR-${crypto.randomUUID().slice(0, 12).toUpperCase()}`, status: 'Completed' });
-      return Response.json({ record });
+    // Learner-controlled results cannot establish competency or issue a certificate.
+    if (action === 'trainingCompletion' || action === 'trainingCertificate') {
+      throw new Error('Learners may request verification, but cannot self-certify competency.');
     }
-    if (action === 'trainingCertificate') {
-      const page = await entities.TrainingCompletion.filter({ learner_id: user.id, certificate_number: String(values.certificate_number || '') }, { limit: 1 });
-      const completion = page.items[0];
-      if (!completion || completion.employee_id !== staff.id) throw new Error('This completion does not belong to you.');
-      const existing = await entities.Certificate.filter({ staff_id: staff.id, certificate_number: completion.certificate_number }, { limit: 1 });
-      const record = existing.items[0] || await entities.Certificate.create({ staff_id: staff.id, staff_name: staff.full_name, certificate_number: completion.certificate_number, training_module_id: completion.training_module_id, module_title: completion.module_title, issue_date: completion.completed_date, expiry_date: completion.expiry_date, score: completion.score, status: 'Current', issued_by: `${completion.company_name || 'ComplianceHR'} Training Hub` });
-      if (!existing.items[0]) {
-        const reminder = new Date(completion.expiry_date); reminder.setDate(reminder.getDate() - 30);
-        await entities.Register.create({ register_type: 'Training Register', entry_title: `${completion.module_title} — ${staff.full_name}`, entry_id: record.certificate_number, status: 'Completed', recorded_date: completion.completed_date, owner: staff.full_name, linked_entity_type: 'TrainingCompletion', linked_entity_id: completion.id });
-        await entities.TodoTask.create({ title: `${completion.module_title} — training renewal`, task_type: 'Training Renewal', assigned_to: staff.full_name, assigned_email: user.email, due_date: reminder.toISOString().slice(0, 10), status: 'Open', priority: 'Medium', linked_entity_type: 'TrainingCompletion', linked_entity_id: completion.id, notes: `Renewal reminder. Certificate ${record.certificate_number} expires ${completion.expiry_date}.` });
-        await entities.AuditLog.create({ action: 'Training Completed', entity_type: 'TrainingCompletion', record_id: completion.id, record_title: `${completion.module_title} — ${staff.full_name}`, performed_by: user.full_name || user.email, performed_by_user_id: user.id, performed_by_email: user.email, timestamp: new Date().toISOString() });
-      }
+    if (action === 'requestTrainingReview') {
+      if (!/^LMS-(?:[1-9]|[1-4][0-9]|50)$/.test(values.training_module_id || '') || typeof values.module_title !== 'string' || !values.module_title.trim() || values.module_title.length > 200 || typeof values.practice_score !== 'number' || !Number.isFinite(values.practice_score) || values.practice_score < 0 || values.practice_score > 100) throw new Error('Invalid practice review request.');
+      const existing = await entities.Certificate.filter({ staff_id: staff.id, training_module_id: values.training_module_id, status: 'Pending Verification' }, { limit: 2 });
+      if (!Array.isArray(existing.items) || existing.items.length > 1 || existing.next_cursor || existing.has_more) throw new Error('Pending review records require reconciliation.');
+      const record = existing.items[0] || await entities.Certificate.create({
+        staff_id: staff.id, staff_name: staff.full_name, training_module_id: values.training_module_id,
+        module_title: values.module_title.trim(), status: 'Pending Verification',
+        notes: `Learner requested practical review. Learner-reported practice quiz result: ${values.practice_score}%. Not independently verified. No practical competency or certificate issued.`,
+      });
+      if (!record?.id || record.status !== 'Pending Verification') throw new Error('Review request not confirmed.');
       return Response.json({ record });
     }
     if (action === 'certificateFile') {
-      const certificate = typeof id === 'string' && id.length <= 100 ? await entities.Certificate.get(id) : null;
-      if (!certificate || certificate.staff_id !== staff.id || typeof values.file_uri !== 'string' || !values.file_uri || values.file_uri.length > 2000) throw new Error('Certificate access denied.');
-      await entities.Certificate.update(id, { file_url: values.file_uri });
-      return Response.json({ success: true });
+      throw new Error('Certificate evidence requires authorised review.');
     }
     throw new Error('Unsupported personal-record action.');
   } catch (error) { return Response.json({ error: error.message || 'Personal-record access denied.' }, { status: 403 }); }

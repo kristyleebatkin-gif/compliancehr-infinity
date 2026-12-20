@@ -14,8 +14,8 @@ export default function KnowledgeQuiz({ questions, answers, setAnswers, score, p
     {questions.map((question, index) => <QuizQuestionCard key={index} number={index + 1} question={question.q} options={question.options} selected={answers[index]} correctAnswer={question.answer} submitted={score !== null} explanation={question.explanation} onChange={(value) => setAnswers((previous) => ({ ...previous, [index]: value }))} />)}
     {score !== null && <div role="status" className={`flex items-start gap-2 rounded-xl p-4 text-sm ${passed ? 'bg-safe/10 text-safe' : 'bg-danger/10 text-danger'}`}>
       {passed ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : <XCircle className="h-5 w-5 shrink-0" />}
-      <div><p className="font-semibold">Score: {score}%</p><p className="text-xs">{passed ? 'You passed. Continue to supervisor sign-off.' : `You need ${passMark}% to pass. Review the guide and retry.`}</p></div>
+      <div><p className="font-semibold">Score: {score}%</p><p className="text-xs">{passed ? 'You passed the practice quiz. Review the practical criteria.' : `You need ${passMark}% to pass. Review the guide and retry.`}</p></div>
     </div>}
-    <Button className="w-full" variant="outline" disabled={score === null && answered < questions.length} onClick={score === null ? onSubmit : passed ? onContinue : onRetry}>{score === null ? 'Submit Quiz' : passed ? 'Continue to Supervisor Sign-off' : 'Retry Quiz'}</Button>
+    <Button className="w-full" variant="outline" disabled={score === null && answered < questions.length} onClick={score === null ? onSubmit : passed ? onContinue : onRetry}>{score === null ? 'Submit Quiz' : passed ? 'Review practical criteria' : 'Retry Quiz'}</Button>
   </div>;
 }
