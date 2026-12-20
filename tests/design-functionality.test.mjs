@@ -48,3 +48,86 @@ test('unassigned, declined and unknown confirmations are not misrepresented as c
   ]);
   assert.deepEqual(counts, { confirmed: 1, pending: 1, declined: 1, unassigned: 1, unknown: 1 });
 });
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import ts from 'typescript';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { JSDOM } from 'jsdom';
+import * as rosterContract from '../src/lib/rostering.js';
+
+const require = createRequire(import.meta.url);
+const sourceRoot = new URL('../src/', import.meta.url);
+function walkSource(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory()
+    ? walkSource(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+}
+test('application-wide scan: simple icon-only buttons have an accessible name or descriptive title', () => {
+  const missing = [];
+  for (const file of walkSource(sourceRoot.pathname).filter(f => /\.(jsx|tsx)$/.test(f))) {
+    const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.JSX);
+    function visit(node) {
+      if (ts.isJsxOpeningElement(node) && ['button', 'Button'].includes(node.tagName.getText(sf))) {
+        const named = node.attributes.properties.some(attr => ts.isJsxAttribute(attr) && ['aria-label', 'aria-labelledby', 'title'].includes(attr.name.getText(sf)));
+        const parent = node.parent;
+        if (!named && ts.isJsxElement(parent)) {
+          const content = parent.children.some(child => (ts.isJsxText(child) && child.getText(sf).trim()) || ts.isJsxExpression(child));
+          const elements = parent.children.filter(child => ts.isJsxSelfClosingElement(child) || ts.isJsxElement(child));
+          if (!content && elements.length === 1 && ts.isJsxSelfClosingElement(elements[0])) {
+            missing.push(file + ':' + (sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1));
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(sf);
+  }
+  assert.deepEqual(missing, []);
+});
+
+function compileComponent(relative, mocks) {
+  const source = fs.readFileSync(new URL('../' + relative, import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(source, { fileName: relative, compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const module = { exports: {} };
+  Function('require', 'module', 'exports', compiled)(name => Object.hasOwn(mocks, name) ? mocks[name] : require(name), module, module.exports);
+  return module.exports.default;
+}
+test('calendar DOM: date-string grid renders, every hidden shift can be expanded and opened, agenda works', async (t) => {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' });
+  const previous = { window: globalThis.window, document: globalThis.document, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
+  globalThis.window = dom.window; globalThis.document = dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  dom.window.matchMedia = () => ({ matches: false });
+  const root = createRoot(dom.window.document.getElementById('root'));
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
+    }
+    dom.window.close();
+  });
+  const plain = ({ children, ...props }) => React.createElement('div', props, children);
+  const button = ({ children, variant, size, ...props }) => React.createElement('button', props, children);
+  const Calendar = compileComponent('src/components/rostering/ShiftCalendar.jsx', {
+    '@/components/ui/card': { Card: plain, CardContent: plain },
+    '@/components/ui/badge': { Badge: plain },
+    '@/components/ui/button': { Button: button },
+    '@/lib/statusStyles': { statusTone },
+    '@/lib/rostering': rosterContract,
+  });
+  const shifts = Array.from({ length: 5 }, (_, i) => ({ id: 's'+i, date: '2026-12-20', employee_name: 'Worker'+i, participant_name: 'Fixture', start_time: '08:00', end_time: '09:00', status: 'Scheduled', staff_confirmation: 'Pending Confirmation' }));
+  const opened = [];
+  await React.act(async () => root.render(React.createElement(Calendar, { from: '2026-12-20', to: '2026-12-20', shifts, onAdd: () => {}, onEdit: (shift) => opened.push(shift.id), onConfirm: () => {}, myName: '' })));
+  const find = (label) => [...dom.window.document.querySelectorAll('button')].find(b => b.textContent.includes(label));
+  assert.equal(find('Calendar grid').getAttribute('aria-pressed'), 'true');
+  assert.ok(find('Show 2 more shifts'));
+  assert.equal(find('Worker4'), undefined);
+  await React.act(async () => find('Show 2 more shifts').click());
+  assert.ok(find('Worker4'));
+  await React.act(async () => find('Worker4').click());
+  assert.deepEqual(opened, ['s4']);
+  await React.act(async () => find('Agenda list').click());
+  assert.equal(find('Agenda list').getAttribute('aria-pressed'), 'true');
+  assert.match(dom.window.document.body.textContent, /5 shifts total/);
+});

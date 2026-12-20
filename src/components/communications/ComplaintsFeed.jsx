@@ -82,7 +82,7 @@ export default function ComplaintsFeed() {
                 <Badge variant="outline" className={`text-[10px] ${statusTone(c.status)}`}>{c.status}</Badge>
                 {c.priority && <Badge variant="outline" className="text-[10px] text-muted-foreground">{c.priority}</Badge>}
                 {c.resolution && <Badge variant="outline" className="max-w-[14rem] truncate text-[10px] text-muted-foreground" title={c.resolution}>Resolution: {c.resolution}</Badge>}
-                <Button aria-label="Edit complaint settings" size="sm" variant="outline" className="h-7 px-2" onClick={() => setEditing(c)}><Settings2 className="h-3.5 w-3.5" /></Button>
+                <Button aria-label="Review or resolve complaint" size="sm" variant="outline" className="h-7 px-2" onClick={() => setEditing(c)}><Settings2 className="h-3.5 w-3.5" /></Button>
               </div>
             </div>
           ))}
