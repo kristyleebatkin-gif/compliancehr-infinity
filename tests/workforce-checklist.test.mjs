@@ -37,7 +37,7 @@ test('source check: assessment defaults and exports do not auto-approve, auto-fi
 test('workforce direct mutation rules require service role; no front-end arbitrary leave writes', () => {
   for (const name of ['LeaveRequest','StaffAvailability']) {
     const {rls}=JSON.parse(source('base44/entities/'+name+'.jsonc'));
-    for (const action of ['create','update','delete']) assert.equal(rls[action].user_condition.role,'__service_role_only__');
+    for (const action of ['create','update','delete']) assert.equal(rls[action].$and[0].user_condition.role,'__service_role_only__');
   }
   assert.doesNotMatch(source('src/pages/HrHub.jsx'),/LeaveRequest\.(create|update)/);
   assert.doesNotMatch(source('src/components/rostering/MyAvailability.jsx'),/StaffAvailability\.(create|delete)/);
