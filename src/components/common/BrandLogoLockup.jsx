@@ -98,7 +98,7 @@ export default function BrandLogoLockup({
         </div>
 
         {/* LINE 3: SLOGAN UNDER NAME */}
-        {showSlogan && <BrandSlogan size={size} compact={compactSlogan} lightBackground={lightBackground} className={tightGap ? 'mt-[0.5cm]' : ''} />}
+        {showSlogan && <BrandSlogan size={size} compact={compactSlogan} lightBackground={lightBackground} className={tightGap ? 'mt-0' : ''} />}
       </div>
     </div>
   );
