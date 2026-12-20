@@ -51,7 +51,7 @@ export default function RosterLeaveFeed() {
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-border/50 last:border-0">
                     <td className="py-2 pr-3 font-medium">{r.staff_name || '—'}</td>
-                    
+
                     <td className="py-2 pr-3 tabular-nums">{r.start_date ? format(new Date(r.start_date), 'd MMM yyyy') : '—'}</td>
                     <td className="py-2 pr-3 tabular-nums">{r.end_date ? format(new Date(r.end_date), 'd MMM yyyy') : '—'}</td>
                     <td className="py-2 pr-3 tabular-nums">{r.days ?? '—'}</td>

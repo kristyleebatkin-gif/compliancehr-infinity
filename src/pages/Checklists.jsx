@@ -284,9 +284,9 @@ export default function Checklists() {
                         <option value="Draft">Draft</option>
                         <option value="In Progress">In Progress</option>
                         <option value="Under Review">Under Review</option>
-                        
+
                         <option value="Action Required">Action Required</option>
-                        
+
                       </select>
                     </div>
                     <div>

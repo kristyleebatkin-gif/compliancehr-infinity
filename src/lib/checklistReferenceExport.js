@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { downloadCsv } from '@/lib/csvExport';
+import { downloadCsv } from './csvExport.js';
 
 export const checklistReferenceRows = record => [
   { field: 'Document', value: 'REFERENCE ONLY — independent review required' },
