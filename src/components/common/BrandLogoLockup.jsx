@@ -39,7 +39,7 @@ export default function BrandLogoLockup({
       : 'w-44 sm:w-52';
 
   // Line 2: Structured heading on ONE single line
-  const nameSpacingClass = tightGap ? 'mt-0.5' : 'mt-1';
+  const nameSpacingClass = tightGap ? 'mt-[0.5cm]' : 'mt-1';
   const nameSizeClass =
     size === 'xs'
       ? `text-base sm:text-lg ${nameSpacingClass}`
