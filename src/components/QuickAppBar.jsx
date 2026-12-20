@@ -218,7 +218,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
               remoteMode === 'pillars5' ? 'lg:grid-cols-3' : 'lg:grid-cols-5'
             }`}
           >
-            {can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
+            {remoteMode !== 'all' && can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
               className="group block w-full rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] text-left backdrop-blur-md transition-all duration-150"
@@ -236,7 +236,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
               </div>
             </Link>}
 
-            {sourceSections.map((item, gIdx) => {
+            {remoteMode !== 'all' && sourceSections.map((item, gIdx) => {
               const isSelectedSection = expandedGroup?.id === item.id;
               const Icon = item.icon || item.modules[0]?.icon || Cpu;
               const symColor = APP_DESIGN_COLOURS[gIdx % APP_DESIGN_COLOURS.length];
@@ -278,7 +278,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
           </div>
 
           {expandedGroup && expandedGroup.modules?.length > 0 && (
-            <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} />
+            <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} tileStyle={remoteMode === 'all'} />
           )}
           {onSwitchWorkspaceView && (
             <label className="flex flex-wrap items-center gap-2 pt-2 text-sm font-semibold text-header-foreground md:hidden lg:flex">
