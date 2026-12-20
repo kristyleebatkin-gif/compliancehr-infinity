@@ -206,8 +206,9 @@ export const ACTION_TRIGGER_PHRASES = [
 
 export function analyzeNoteForHighValueTriggers(noteText = '') {
   const lower = (noteText || '').toLowerCase();
-  const detectedRisks = RISK_TRIGGER_KEYWORDS.filter((k) => lower.includes(k.keyword));
-  const detectedActions = ACTION_TRIGGER_PHRASES.filter((p) => lower.includes(p.phrase.toLowerCase()));
+  const detectedRisks = [...new Map(RISK_TRIGGER_KEYWORDS.filter(k => new RegExp('\\b' + k.keyword + '\\b', 'i').test(lower)).map(k => [k.label, k])).values()];
+  const matched = ACTION_TRIGGER_PHRASES.filter(p => lower.includes(p.phrase.toLowerCase()));
+  const detectedActions = matched.filter(p => !matched.some(other => other.phrase.length > p.phrase.length && other.phrase.toLowerCase().includes(p.phrase.toLowerCase())));
 
   // Also catch any generic "follow-up" or "follow up" if not already matched
   if (

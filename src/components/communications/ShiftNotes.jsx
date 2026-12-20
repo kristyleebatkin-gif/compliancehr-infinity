@@ -32,6 +32,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
   const [loading, setLoading] = useState(true);
   const [readErrors, setReadErrors] = useState({});
   const [saveWarning, setSaveWarning] = useState('');
+  const [archiving, setArchiving] = useState('');
   const [saving, setSaving] = useState(false);
   const [files, setFiles] = useState([]);
   const [managementCopy, setManagementCopy] = useState(false);
@@ -41,13 +42,13 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
   const [autoCreateActions, setAutoCreateActions] = useState(false);
   const [autoCreateRisks, setAutoCreateRisks] = useState(false);
   const [form, setForm] = useState(emptyForm);
-  const [filters, setFilters] = useState({ participant: '', note_type: '', shift_type: '', from: '', to: '' });
+  const [filters, setFilters] = useState({ participant: '', note_type: '', shift_type: '', from: '', to: '', lifecycle: 'active' });
 
   const load = async () => {
     setLoading(true);
     try {
       const [entryPage, participantPage, staffPage] = await Promise.all([
-        readDashboardCollection(options => base44.entities.CommunicationEntry.filter({ entry_kind: 'Shift Note', lifecycle_status: { $ne: 'Archived' } }, { sort: '-created_date', ...options })),
+        readDashboardCollection(options => base44.entities.CommunicationEntry.filter({ entry_kind: 'Shift Note' }, { sort: '-created_date', ...options })),
         readDashboardCollection(options => base44.entities.ParticipantProfile.filter({}, { sort: 'full_name', fields: ['id', 'full_name'], ...options })),
         readDashboardCollection(options => base44.entities.StaffProfile.filter({}, { sort: 'full_name', fields: ['id', 'full_name'], ...options })),
       ]);
@@ -107,11 +108,24 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
 
   const filtered = items.filter((n) => (!filters.participant || n.person_name === filters.participant)
     && (!selfOnly || (n.sender_email === (user?.email || '') || (n.staff_involved || []).includes(user?.full_name || '')))
+    && (filters.lifecycle === 'archived' ? n.lifecycle_status === 'Archived' : n.lifecycle_status !== 'Archived')
     && (!filters.note_type || n.note_type === filters.note_type)
     && (!filters.shift_type || n.shift_type === filters.shift_type)
     && (!filters.from || (n.entry_date || '') >= filters.from)
     && (!filters.to || (n.entry_date || '') <= filters.to));
 
+  const canArchive = !selfOnly && ['admin', 'Provider Administrator', 'Compliance Manager', 'Administration'].includes(user?.role);
+  const archive = async note => {
+    if (!canArchive || note.lifecycle_status === 'Archived' || !window.confirm('Archive this shift note? It will remain in history. Linked service evidence may require manager review.')) return;
+    setArchiving(note.id);
+    try {
+      const updated = await base44.entities.CommunicationEntry.update(note.id, { lifecycle_status: 'Archived', archived_at: new Date().toISOString() });
+      if (!updated?.id || updated.lifecycle_status !== 'Archived') throw new Error('Archive write was not confirmed. Refresh before retrying.');
+      toast({ title: 'Note archived', description: 'Kept in note history. Review linked service evidence if applicable.' });
+      await load();
+    } catch (error) { toast({ title: 'Archive not confirmed', description: error.message, variant: 'destructive' }); }
+    finally { setArchiving(''); }
+  };
   const save = async () => {
     if (!form.participant_name || !validRosterRange(form.date, form.date) || !form.body.trim()) {
       toast({ title: 'Participant, date and what happened are required', variant: 'destructive' });
@@ -262,21 +276,21 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         <div className="mb-4 flex items-center gap-2 text-sm font-extrabold"><NotebookPen className="h-4 w-4 text-brand" />Enter Shift Notes</div>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
-            <Label>Participant *</Label>
-            <select value={form.participant_name} onChange={(e) => { setGoals([]); setGoalsStatus('idle'); setAutoCreateActions(false); setAutoCreateRisks(false); setForm(previous => ({ ...previous, participant_name: e.target.value, goal: '' })); }} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <Label htmlFor="note-participant">Participant *</Label>
+            <select id="note-participant" value={form.participant_name} onChange={(e) => { setGoals([]); setGoalsStatus('idle'); setAutoCreateActions(false); setAutoCreateRisks(false); setForm(previous => ({ ...previous, participant_name: e.target.value, goal: '' })); }} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select participant -</option>
               {participants.map((p) => <option key={p.id} value={p.full_name} disabled={participants.filter(item => item.full_name === p.full_name).length !== 1}>{p.full_name}{participants.filter(item => item.full_name === p.full_name).length !== 1 ? ' — identity review required' : ''}</option>)}
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Note type</Label>
-            <select value={form.note_type} onChange={(e) => set('note_type', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <Label htmlFor="note-type">Note type</Label>
+            <select id="note-type" value={form.note_type} onChange={(e) => set('note_type', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               {NOTE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Shift type</Label>
-            <select value={form.shift_type} onChange={(e) => set('shift_type', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <Label htmlFor="note-shift-type">Shift type</Label>
+            <select id="note-shift-type" value={form.shift_type} onChange={(e) => set('shift_type', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select shift type -</option>
               {SHIFT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
@@ -303,24 +317,24 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Date *</Label><Input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Time</Label><Input type="time" value={form.time} onChange={(e) => set('time', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label htmlFor="note-date">Date *</Label><Input id="note-date" type="date" value={form.date} onChange={(e) => set('date', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label htmlFor="note-time">Time</Label><Input id="note-time" type="time" value={form.time} onChange={(e) => set('time', e.target.value)} /></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Travel (km)</Label><Input type="number" value={form.travel_km} onChange={(e) => set('travel_km', e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Travel location</Label><Input value={form.travel_location} onChange={(e) => set('travel_location', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label htmlFor="note-km">Travel (km)</Label><Input id="note-km" type="number" value={form.travel_km} onChange={(e) => set('travel_km', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label htmlFor="note-location">Travel location</Label><Input id="note-location" value={form.travel_location} onChange={(e) => set('travel_location', e.target.value)} /></div>
           </div>
           <div className="grid gap-1.5">
-            <Label>Medication supervised</Label>
-            <select value={form.medication_supervised} onChange={(e) => set('medication_supervised', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <Label htmlFor="note-medication">Medication supervised</Label>
+            <select id="note-medication" value={form.medication_supervised} onChange={(e) => set('medication_supervised', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select -</option>
               <option value="Yes">Yes</option>
               <option value="No">No</option>
             </select>
           </div>
-          <div className="grid gap-1.5"><Label>Incident report reference (if raised)</Label><Input value={form.incident_report} onChange={(e) => set('incident_report', e.target.value)} /></div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>What happened / note *</Label><Textarea rows={4} value={form.body} onChange={(e) => set('body', e.target.value)} /></div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>Issues or concerns</Label><Textarea rows={2} value={form.issues_concerns} onChange={(e) => set('issues_concerns', e.target.value)} /></div>
+          <div className="grid gap-1.5"><Label htmlFor="note-incident">Incident report reference (if raised)</Label><Input id="note-incident" value={form.incident_report} onChange={(e) => set('incident_report', e.target.value)} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label htmlFor="note-body">What happened / note *</Label><Textarea id="note-body" rows={4} value={form.body} onChange={(e) => set('body', e.target.value)} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label htmlFor="note-concerns">Issues or concerns</Label><Textarea id="note-concerns" rows={2} value={form.issues_concerns} onChange={(e) => set('issues_concerns', e.target.value)} /></div>
           <div className="md:col-span-2">
             <ShiftNoteAutoDetectionPanel
               noteText={form.body}
@@ -371,20 +385,21 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <select value={filters.participant} onChange={(e) => setFilters({ ...filters, participant: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+        <select aria-label="Filter by participant" value={filters.participant} onChange={(e) => setFilters({ ...filters, participant: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">All participants</option>
           {participants.map((p) => <option key={p.id} value={p.full_name}>{p.full_name}</option>)}
         </select>
-        <select value={filters.note_type} onChange={(e) => setFilters({ ...filters, note_type: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+        <select aria-label="Filter by note type" value={filters.note_type} onChange={(e) => setFilters({ ...filters, note_type: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">All note types</option>
           {NOTE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
-        <select value={filters.shift_type} onChange={(e) => setFilters({ ...filters, shift_type: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+        <select aria-label="Filter by shift type" value={filters.shift_type} onChange={(e) => setFilters({ ...filters, shift_type: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">All shift types</option>
           {SHIFT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
-        <Input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} className="w-auto" />
-        <Input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} className="w-auto" />
+        <select aria-label="Note lifecycle filter" value={filters.lifecycle} onChange={e => setFilters({ ...filters, lifecycle: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm"><option value="active">Active notes</option><option value="archived">Archived notes</option></select>
+        <Input aria-label="Notes from date" type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} className="w-auto" />
+        <Input aria-label="Notes to date" type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} className="w-auto" />
       </div>
 
       <div className="space-y-2">
@@ -395,7 +410,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         ) : filtered.length === 0 ? (
           <p className="text-sm text-muted-foreground">No notes match these filters.</p>
         ) : filtered.map((n) => {
-          const attachments = (() => { try { return JSON.parse(n.attachments_json || '[]'); } catch { return []; } })();
+          const attachments = (() => { try { const files = JSON.parse(n.attachments_json || '[]'); return Array.isArray(files) ? files.filter(a => a && typeof a === 'object') : []; } catch { return []; } })();
           return (
             <div key={n.id} className="rounded-xl border border-border/60 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -408,6 +423,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">{n.entry_date}{n.entry_time ? ` ${n.entry_time}` : ''}</span>
+                  {n.lifecycle_status === 'Archived' ? <Badge variant="outline">Archived</Badge> : canArchive && <Button variant="outline" size="sm" disabled={Boolean(archiving)} onClick={() => archive(n)}>{archiving === n.id ? 'Archiving…' : 'Archive'}</Button>}
                 </div>
               </div>
               {n.body && <p className="mt-1.5 text-sm text-foreground/80">{n.body}</p>}
