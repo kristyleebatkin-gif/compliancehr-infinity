@@ -10,22 +10,22 @@ import {
 } from '@/components/hr/shorelineSoundAndRewards';
 
 const INITIAL_HEATMAP = [
-  { id: 's1', staff: 'Sarah J.', area: 'Induction', pct: 100 },
-  { id: 's2', staff: 'Sarah J.', area: 'NDIS Screen', pct: 100 },
-  { id: 's3', staff: 'Sarah J.', area: 'First Aid', pct: 75 },
-  { id: 's4', staff: 'Sarah J.', area: '17-Pt Skill', pct: 50 },
-  { id: 's5', staff: 'Liam K.', area: 'Induction', pct: 100 },
-  { id: 's6', staff: 'Liam K.', area: 'NDIS Screen', pct: 75 },
-  { id: 's7', staff: 'Liam K.', area: 'First Aid', pct: 25 },
-  { id: 's8', staff: 'Liam K.', area: '17-Pt Skill', pct: 0 },
-  { id: 's9', staff: 'Mei C.', area: 'Induction', pct: 100 },
-  { id: 's10', staff: 'Mei C.', area: 'NDIS Screen', pct: 100 },
-  { id: 's11', staff: 'Mei C.', area: 'First Aid', pct: 100 },
-  { id: 's12', staff: 'Mei C.', area: '17-Pt Skill', pct: 75 },
-  { id: 's13', staff: 'Noah T.', area: 'Induction', pct: 50 },
-  { id: 's14', staff: 'Noah T.', area: 'NDIS Screen', pct: 25 },
-  { id: 's15', staff: 'Noah T.', area: 'First Aid', pct: 0 },
-  { id: 's16', staff: 'Noah T.', area: '17-Pt Skill', pct: 100 },
+  { id: 's1', staff: 'Example A', area: 'Induction', pct: 100 },
+  { id: 's2', staff: 'Example A', area: 'NDIS Screen', pct: 100 },
+  { id: 's3', staff: 'Example A', area: 'First Aid', pct: 75 },
+  { id: 's4', staff: 'Example A', area: '17-Pt Skill', pct: 50 },
+  { id: 's5', staff: 'Example B', area: 'Induction', pct: 100 },
+  { id: 's6', staff: 'Example B', area: 'NDIS Screen', pct: 75 },
+  { id: 's7', staff: 'Example B', area: 'First Aid', pct: 25 },
+  { id: 's8', staff: 'Example B', area: '17-Pt Skill', pct: 0 },
+  { id: 's9', staff: 'Example C', area: 'Induction', pct: 100 },
+  { id: 's10', staff: 'Example C', area: 'NDIS Screen', pct: 100 },
+  { id: 's11', staff: 'Example C', area: 'First Aid', pct: 100 },
+  { id: 's12', staff: 'Example C', area: '17-Pt Skill', pct: 75 },
+  { id: 's13', staff: 'Example D', area: 'Induction', pct: 50 },
+  { id: 's14', staff: 'Example D', area: 'NDIS Screen', pct: 25 },
+  { id: 's15', staff: 'Example D', area: 'First Aid', pct: 0 },
+  { id: 's16', staff: 'Example D', area: '17-Pt Skill', pct: 100 },
 ];
 
 const FAST_CHEERS = [
@@ -46,9 +46,10 @@ function heatmapSquareStyle(pct) {
 const STORAGE_KEY = 'chr-shoreline-custom-reward-v1';
 
 export default function ShorelineCommandCenter() {
+  const [expanded, setExpanded] = useState(false);
   const [squares, setSquares] = useState(INITIAL_HEATMAP);
-  const [cheers, setCheers] = useState({ '☀️': 14, '🏄‍♂️': 9, '⚓': 18, '🌴': 11 });
-  const [lastCheer, setLastCheer] = useState('⚓ Solid Anchor sent to the support team!');
+  const [cheers, setCheers] = useState({ '☀️': 0, '🏄‍♂️': 0, '⚓': 0, '🌴': 0 });
+  const [lastCheer, setLastCheer] = useState('No practice cheers yet.');
   const [soundMuted, setSoundMuted] = useState(true);
   const [victoryOpen, setVictoryOpen] = useState(false);
   const [editingReward, setEditingReward] = useState(false);
@@ -102,12 +103,12 @@ export default function ShorelineCommandCenter() {
 
   const completeAllTo100 = () => {
     setSquares((prev) => prev.map((sq) => ({ ...sq, pct: 100 })));
-    triggerVictoryScreen('100% Shoreline Workforce Readiness Achieved');
+    triggerVictoryScreen('Practice heatmap completed');
   };
 
   const sendFastCheer = (c) => {
     setCheers((prev) => ({ ...prev, [c.emoji]: (prev[c.emoji] || 0) + 1 }));
-    setLastCheer(`${c.emoji} ${c.label} — "${c.desc}" dispatched! Reward track: ${displayRewardTitle}`);
+    setLastCheer(`${c.emoji} ${c.label} — "${c.desc}" previewed locally. Example reward: ${displayRewardTitle}`);
     setBurstEmoji(c.emoji);
     setTimeout(() => setBurstEmoji(null), 900);
     playFastCheerSound(c.emoji, c.label, soundMuted);
@@ -118,6 +119,12 @@ export default function ShorelineCommandCenter() {
     setEditingReward(false);
   };
 
+  if (!expanded) return (
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div><h3 className="font-semibold text-[#0A2B6D]">Recognition practice</h3><p className="mt-1 text-sm text-slate-600">Optional interactive demo. Not workforce compliance or live recognition.</p></div>
+      <Button variant="outline" onClick={() => setExpanded(true)}>Open demo</Button>
+    </section>
+  );
   return (
     <div
       data-preserve-theme="true"
@@ -136,19 +143,20 @@ export default function ShorelineCommandCenter() {
       <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-[#0A2B6D] bg-white px-4 py-3 text-center shadow-sm">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-[#005F73] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
-            <UsersRound className="h-3.5 w-3.5" /> Beach Scene · Staff Shoreline
+            <UsersRound className="h-3.5 w-3.5" /> Demo · Not live data
           </span>
           <h3 className="font-editorial text-base sm:text-lg md:text-xl font-extrabold text-[#0A2B6D]">
-            🌴 Sunny Beach Scene &amp; Shoreline Command Center
+            Shoreline recognition practice
           </h3>
         </div>
         <p
           className="mx-auto max-w-3xl text-center text-xs font-extrabold text-workspace-navy"
         >
-          Tap any sand-to-ocean readiness square to advance staff compliance to 100% Deep Teal &amp; send live beach kudos cheers to your team!
+          Interactive practice only — fictional staff and example readiness. No compliance records, team notifications or rewards are changed.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+          <Button variant="outline" onClick={() => setExpanded(false)}>Close demo</Button>
           <button
             type="button"
             onClick={() => setSoundMuted((m) => !m)}
@@ -167,7 +175,7 @@ export default function ShorelineCommandCenter() {
             onClick={completeAllTo100}
             className="h-[34px] rounded-full border-2 border-[#0A2B6D] bg-[#005F73] px-4 text-xs font-extrabold text-white hover:bg-[#0A2B6D]"
           >
-            <Trophy className="h-3.5 w-3.5 text-[#FFD166]" /> Unlock 100% Beach Victory
+            <Trophy className="h-3.5 w-3.5 text-[#FFD166]" /> Complete sample heatmap
           </Button>
         </div>
       </div>
@@ -182,10 +190,10 @@ export default function ShorelineCommandCenter() {
         >
           <div className="flex flex-col items-center justify-center gap-2">
             <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#FFD166]">
-              <PartyPopper className="h-4 w-4" /> Beach Scene Victory · {avgReadiness}% Readiness · {totalCheers} Team Cheers!
+              <PartyPopper className="h-4 w-4" /> Practice celebration · {avgReadiness}% Readiness · {totalCheers} Team Cheers!
             </div>
             <h4 className="text-base sm:text-lg font-extrabold text-white">
-              🏆 Custom Team Reward Unlocked: {displayRewardTitle}
+              🏆 Custom Example Reward: {displayRewardTitle}
             </h4>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <Button
@@ -213,7 +221,7 @@ export default function ShorelineCommandCenter() {
         <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border-2 border-[#0A2B6D] bg-white/95 p-3.5 text-center">
           <div>
             <div className="mb-3 flex flex-col sm:flex-row items-center justify-between gap-2 rounded-2xl border-2 border-[#0A2B6D]/25 bg-[#FBF7EE] px-4 py-2 text-xs font-extrabold text-[#0A2B6D]">
-              <span>🏖️ Sand-to-Ocean Workforce Readiness ({avgReadiness}% Avg)</span>
+              <span>🏖️ Sample Readiness Heatmap ({avgReadiness}% Avg)</span>
               <div className="flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#0A2B6D]">
                 <span className="rounded-full border border-[#0A2B6D] bg-[#E6D5B8] px-2.5 py-0.5">0% Sand</span>
                 <span>→</span>
@@ -251,7 +259,7 @@ export default function ShorelineCommandCenter() {
           <div className="mt-3 rounded-xl border-2 border-[#0A2B6D] bg-[#FBF7EE] p-2.5 text-center">
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#0A2B6D]">
-                <Gift className="h-3.5 w-3.5 text-[#5A00D6]" /> Beach Reward: <span className="text-[#5A00D6] underline">{displayRewardTitle}</span>
+                <Gift className="h-3.5 w-3.5 text-[#5A00D6]" /> Example reward: <span className="text-[#5A00D6] underline">{displayRewardTitle}</span>
               </span>
               <div className="flex items-center gap-1">
                 {SHORELINE_REWARDS.map((r) => (
@@ -262,7 +270,7 @@ export default function ShorelineCommandCenter() {
                       setRewardConfig((prev) => ({ ...prev, presetId: r.id }));
                       playHeatmapStepSound(80, soundMuted);
                     }}
-                    title={r.title}
+                    aria-label={`Select example reward: ${r.title}`} title={r.title}
                     className={`flex h-7 w-7 items-center justify-center rounded-lg border text-sm ${
                       rewardConfig.presetId === r.id
                         ? 'border-[#0A2B6D] bg-[#FFD166] ring-1 ring-[#0A2B6D]'
@@ -290,7 +298,7 @@ export default function ShorelineCommandCenter() {
                 <Input
                   value={customRewardDraft}
                   onChange={(e) => setCustomRewardDraft(e.target.value)}
-                  placeholder="Enter custom staff reward…"
+                  placeholder="Enter example reward…"
                   className="h-7 border-[#0A2B6D] bg-white text-xs text-[#0A2B6D]"
                 />
                 <Button size="sm" onClick={saveCustomReward} className="h-7 px-2.5 text-xs font-extrabold">
@@ -306,7 +314,7 @@ export default function ShorelineCommandCenter() {
           <div>
             <div className="mb-2.5 flex items-center justify-center gap-1.5 rounded-full border border-[#0A2B6D]/20 bg-[#FBF7EE] px-4 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0A2B6D]">
               <Sparkles className="h-3.5 w-3.5 text-[#FF2E9A]" />
-              <span>Beach Fast-Cheer Kudos Reactions</span>
+              <span>Practice Kudos Reactions</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -330,7 +338,7 @@ export default function ShorelineCommandCenter() {
           </div>
 
           <div className="mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 rounded-xl border border-[#0A2B6D] bg-[#F5F0FF] px-3 py-2 text-center text-[11px] font-extrabold text-[#0A2B6D]">
-            <span className="truncate">{lastCheer}</span>
+            <span className="break-words">{lastCheer}</span>
             <button
               type="button"
               onClick={() => triggerVictoryScreen('Shoreline Fast-Cheer Team Celebration')}

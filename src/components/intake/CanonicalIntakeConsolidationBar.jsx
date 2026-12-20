@@ -1,119 +1,52 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { CheckCircle2, RefreshCw, Database } from 'lucide-react';
+import { RefreshCw, Database, AlertCircle } from 'lucide-react';
+import { useAuth } from '@/lib/AuthContext';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
+import { summarizeLegacyIntake } from '@/lib/intakeReconciliation';
 
-export default function CanonicalIntakeConsolidationBar({ onConsolidated }) {
-  const [state, setState] = useState({
-    loading: true,
-    legacyCount: 0,
-    unmigrated: [],
-    syncing: false,
-    syncedMessage: '',
-  });
+export default function CanonicalIntakeConsolidationBar() {
+  const { user } = useAuth();
+  const tenantId = user?.tenant_id || user?.data?.tenant_id;
+  const [state, setState] = useState({ loading: true });
 
-  const checkLegacyRecords = async () => {
-    try {
-      const [legacyRes, canonicalRes] = await Promise.all([
-        base44.entities.Intake.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-        base44.entities.IntakeCase.filter({}, { limit: 200 }).catch(() => ({ items: [] })),
-      ]);
-      const legacyItems = legacyRes?.items || [];
-      const canonicalItems = canonicalRes?.items || [];
-      const canonicalNames = new Set(
-        canonicalItems.map((c) => (c.full_name || c.person_name || '').trim().toLowerCase()).filter(Boolean)
-      );
-
-      const unmigrated = legacyItems.filter((item) => {
-        const name = (item.full_name || item.participant_name || item.applicant_name || item.name || '').trim().toLowerCase();
-        return name && !canonicalNames.has(name);
-      });
-
-      setState((s) => ({
-        ...s,
-        loading: false,
-        legacyCount: legacyItems.length,
-        unmigrated,
-      }));
-    } catch (e) {
-      console.error(e);
-      setState((s) => ({ ...s, loading: false }));
+  const checkLegacyRecords = useCallback(async () => {
+    setState({ loading: true });
+    if (!tenantId) { setState({ error: 'Select a business before checking legacy records.' }); return; }
+    const [legacy, canonical] = await Promise.all([
+      readDashboardCollection((options) => base44.entities.Intake.filter({ tenant_id: tenantId }, options)),
+      readDashboardCollection((options) => base44.entities.IntakeCase.filter({ tenant_id: tenantId }, options)),
+    ]);
+    if (legacy.error || canonical.error) {
+      setState({ error: 'Both registers must load completely before reconciliation. Retry or check access.' });
+      return;
     }
-  };
+    setState(summarizeLegacyIntake(legacy.items, canonical.items));
+  }, [tenantId]);
 
-  useEffect(() => {
-    checkLegacyRecords();
-  }, []);
-
-  const handleConsolidate = async () => {
-    if (!state.unmigrated.length || state.syncing) return;
-    setState((s) => ({ ...s, syncing: true, syncedMessage: '' }));
-    try {
-      const payloads = state.unmigrated.map((item) => ({
-        full_name: item.full_name || item.participant_name || item.applicant_name || item.name || 'Migrated Intake Record',
-        intake_type: item.intake_type === 'Employee' || item.role ? 'Employee' : 'Participant',
-        status: item.status === 'Approved' ? 'Approved' : 'Ready for Review',
-        email: item.email || '',
-        phone: item.phone || '',
-        notes: item.notes || 'Consolidated from legacy Intake register into canonical IntakeCase.',
-      }));
-      await base44.entities.IntakeCase.bulkCreate(payloads);
-      await checkLegacyRecords();
-      if (onConsolidated) onConsolidated();
-      setState((s) => ({
-        ...s,
-        syncing: false,
-        syncedMessage: `${payloads.length} legacy Intake record(s) consolidated into the canonical IntakeCase register.`,
-      }));
-    } catch (e) {
-      console.error(e);
-      setState((s) => ({ ...s, syncing: false }));
-    }
-  };
-
-  if (state.loading) return null;
+  useEffect(() => { checkLegacyRecords(); }, [checkLegacyRecords]);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-[#F0F7FF] px-4 py-2.5 text-xs">
-      <div className="flex items-center gap-2 font-bold text-[#0A2B6D]">
-        <Database className="h-4 w-4 text-[#0072FF] shrink-0" />
-        <span>
-          Single Source of Truth Register Status:{' '}
-          {state.unmigrated.length === 0 ? (
-            <strong className="text-emerald-700">
-              100% Consolidated in Canonical IntakeCase Register
-            </strong>
-          ) : (
-            <strong className="text-amber-800">
-              {state.unmigrated.length} legacy Intake record(s) ready to merge into IntakeCase
-            </strong>
-          )}
-        </span>
+    <section aria-label="Legacy intake reconciliation" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2 font-semibold text-[#0A2B6D]">
+          <Database className="h-5 w-5 shrink-0" aria-hidden="true" /> Legacy intake reconciliation
+        </div>
+        <button type="button" onClick={checkLegacyRecords} disabled={state.loading}
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium text-[#0A2B6D] hover:bg-slate-50 disabled:opacity-50">
+          <RefreshCw aria-hidden="true" className={`h-4 w-4 ${state.loading ? 'animate-spin' : ''}`} /> Refresh
+        </button>
       </div>
-
-      <div className="flex items-center gap-2">
-        {state.syncedMessage && (
-          <span className="inline-flex items-center gap-1 font-extrabold text-emerald-700">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {state.syncedMessage}
-          </span>
-        )}
-        {state.unmigrated.length > 0 ? (
-          <button
-            type="button"
-            onClick={handleConsolidate}
-            disabled={state.syncing}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2B6D] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#0072FF] disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${state.syncing ? 'animate-spin' : ''}`} />
-            <span>{state.syncing ? 'Consolidating…' : 'Consolidate Legacy Records Now'}</span>
-          </button>
-        ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800">
-            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-            Zero Duplicate Orphans
-          </span>
-        )}
-      </div>
-    </div>
+      {state.loading ? <p role="status" className="mt-2 text-muted-foreground">Checking accessible register records…</p> :
+        state.error ? <p role="alert" className="mt-2 flex items-start gap-2 text-amber-800"><AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />{state.error}</p> :
+          <div className="mt-3 space-y-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[[state.legacyCount, 'Legacy referrals'], [state.canonicalCount, 'Canonical cases'], [state.possibleMatches, 'Possible NDIS ID matches'], [state.needsReview, 'Unmatched / ambiguous']].map(([count, label]) => (
+                <div key={label} className="rounded-lg bg-slate-50 p-2.5"><p className="text-lg font-semibold tabular-nums text-[#0A2B6D]">{count}</p><p className="text-xs text-slate-600">{label}</p></div>
+              ))}
+            </div>
+            <p className="text-xs leading-relaxed text-slate-600">Counts reflect accessible records in this business. Possible matches are not proof of migration. Review original referral, identity, consent, evidence and status in the participant intake register before creating or linking cases. No automatic merge or inherited approval.</p>
+          </div>}
+    </section>
   );
 }
