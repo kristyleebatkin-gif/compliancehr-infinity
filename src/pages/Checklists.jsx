@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import { downloadCsv } from '@/lib/csvExport';
-import { format } from 'date-fns';
 import ModuleShell from '@/components/module/ModuleShell';
 import ModuleSearchBar from '@/components/module/ModuleSearchBar';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
@@ -466,7 +465,7 @@ export default function Checklists() {
                           {[
                             list.participant_name ? `Participant: ${list.participant_name}` : '',
                             list.employee_name ? `Employee: ${list.employee_name}` : '',
-                            list.due_date ? `Due ${format(new Date(list.due_date), 'd MMM yyyy')}` : '',
+                            list.due_date ? `Due ${list.due_date}` : '',
                           ]
                             .filter(Boolean)
                             .join(' · ')}

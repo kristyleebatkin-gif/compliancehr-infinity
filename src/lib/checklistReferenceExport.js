@@ -27,7 +27,7 @@ export function safeChecklistCell(value, spreadsheet = false) {
 export function exportChecklistReference(record, format) {
   const rows = checklistReferenceRows(record);
   const filename = 'Checklist-reference-' + String(record.id || 'record').replace(/[^a-zA-Z0-9_-]/g, '');
-  if (format === 'csv') return downloadCsv(filename + '.csv', ['field','value'], rows);
+  if (format === 'csv') return downloadCsv(filename + '.csv', [{ key: 'field', label: 'Field' }, { key: 'value', label: 'Recorded value' }], rows);
   if (format === 'pdf') {
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
     let y = 48;
