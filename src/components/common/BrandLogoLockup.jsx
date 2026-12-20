@@ -25,24 +25,27 @@ export default function BrandLogoLockup({
   compactSlogan = false,
   logoClassName = '',
   nameClassName = '',
+  tightGap = false,
 }) {
   const isCustomName = companyName && companyName !== 'ComplianceHR Infinity';
 
   // Keep the same frame proportions at each size while fitting narrower layouts.
+  const logoSpacingClass = tightGap ? 'mt-0' : 'mt-0.5';
   const logoSizeClass =
     size === 'xs'
-      ? 'mt-0.5 w-36 sm:w-44'
+      ? 'w-36 sm:w-44'
       : size === 'lg'
-      ? 'mt-0.5 w-52 sm:w-60'
-      : 'mt-0.5 w-44 sm:w-52';
+      ? 'w-52 sm:w-60'
+      : 'w-44 sm:w-52';
 
   // Line 2: Structured heading on ONE single line
+  const nameSpacingClass = tightGap ? 'mt-0.5' : 'mt-1';
   const nameSizeClass =
     size === 'xs'
-      ? 'text-base sm:text-lg mt-1'
+      ? `text-base sm:text-lg ${nameSpacingClass}`
       : size === 'lg'
-      ? 'text-xl sm:text-2xl mt-1'
-      : 'text-lg sm:text-xl mt-1';
+      ? `text-xl sm:text-2xl ${nameSpacingClass}`
+      : `text-lg sm:text-xl ${nameSpacingClass}`;
 
   const isDark = theme === 'dark';
 
@@ -54,7 +57,7 @@ export default function BrandLogoLockup({
       <div className="flex w-full flex-col items-center justify-center bg-transparent px-1 py-0.5">
         {/* LINE 1: ENLARGED (+1CM) UNCLIPPED LOGO & WHITE AREA WITH SLIGHTLY REDUCED WHITE MARGIN */}
         <div
-          className={`${logoSizeClass} ${logoClassName} aspect-[13/7] max-w-full shrink-0 overflow-hidden rounded-xl bg-white p-0.5 ${lightBackground ? '' : 'border border-[#00C6FF]/60 shadow-[0_0_12px_rgba(255,255,255,0.45)]'}`}
+          className={`${logoSpacingClass} ${logoSizeClass} ${logoClassName} aspect-[13/7] max-w-full shrink-0 overflow-hidden rounded-xl bg-white p-0.5 ${lightBackground ? '' : 'border border-[#00C6FF]/60 shadow-[0_0_12px_rgba(255,255,255,0.45)]'}`}
         >
           <Image
             src={logoUrl || DEFAULT_BRAND_LOGO}
@@ -95,7 +98,7 @@ export default function BrandLogoLockup({
         </div>
 
         {/* LINE 3: SLOGAN UNDER NAME */}
-        {showSlogan && <BrandSlogan size={size} compact={compactSlogan} lightBackground={lightBackground} />}
+        {showSlogan && <BrandSlogan size={size} compact={compactSlogan} lightBackground={lightBackground} className={tightGap ? 'mt-0' : ''} />}
       </div>
     </div>
   );

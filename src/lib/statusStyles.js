@@ -38,7 +38,7 @@ const STATUS_TONES = {
   Open: WARNING, Reported: WARNING, Pending: WARNING, ActionRequired: WARNING,
   'Action Required': WARNING, AtRisk: WARNING, 'At Risk': WARNING, NotStarted: WARNING,
   'Not Started': WARNING, ExpiringSoon: ORANGE, 'Expiring Soon': ORANGE,
-  UnderInvestigation: WARNING, 'Under Investigation': WARNING, 'Pending Confirmation': WARNING, 'Pending Approval': WARNING, Unassigned: WARNING,
+  UnderInvestigation: WARNING, 'Under Investigation': WARNING, 'Pending Confirmation': WARNING, 'Pending Approval': WARNING, 'Pending Verification': WARNING, Unassigned: WARNING,
   Due: ORANGE, Upcoming: ORANGE,
   // Negative / overdue
   Expired: DANGER, Overdue: DANGER, OffTrack: DANGER, 'Off Track': DANGER,

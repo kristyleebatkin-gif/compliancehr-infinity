@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { base44 } from '@/api/base44Client';
 import employeeTrainingClient from '@/lib/employeeTrainingClient';
 import { useToast } from '@/components/ui/use-toast';
 import {
@@ -38,7 +37,7 @@ export default function LmsLearner({ moduleNumber, user, onCompleted, onClose })
   const [requestError, setRequestError] = useState('');
   const passMark = module.pass_mark || 80;
   const passed = score !== null && score >= passMark;
-  const eligible = !!user?.id && user?.role !== 'Participant';
+  const eligible = !!user?.id && ['Employee', 'Support Worker', 'admin', 'Provider Administrator', 'Compliance Manager', 'Administration', 'Human Resources Manager', 'Team Leader'].includes(user.role);
   const writing = useRef(false);
 
   const submitQuiz = () => {
@@ -53,24 +52,7 @@ export default function LmsLearner({ moduleNumber, user, onCompleted, onClose })
     setBusy(true); setRequestError('');
     try {
       const values = { training_module_id: `LMS-${module.number}`, module_title: module.title, practice_score: score };
-      let record;
-      if (user.role === 'Employee') {
-        record = await employeeTrainingClient.requestReview(values);
-      } else {
-        const tenant = user.tenant_id || user.data?.tenant_id;
-        if (!tenant) throw new Error('Select a business first.');
-        const profiles = await base44.entities.StaffProfile.filter({ tenant_id: tenant, linked_user_id: user.id }, { limit: 2 });
-        if (!Array.isArray(profiles.items) || profiles.items.length !== 1 || profiles.has_more || profiles.next_cursor || !profiles.items[0].id) throw new Error('One unique linked employee profile is required.');
-        const staff = profiles.items[0];
-        const pending = await base44.entities.Certificate.filter({ tenant_id: tenant, staff_id: staff.id, training_module_id: values.training_module_id, status: 'Pending Verification' }, { limit: 2 });
-        if (!Array.isArray(pending.items) || pending.items.length > 1 || pending.has_more || pending.next_cursor) throw new Error('Review pending requests in the certificate register.');
-        record = pending.items[0] || await base44.entities.Certificate.create({
-          tenant_id: tenant, staff_id: staff.id, staff_name: staff.full_name,
-          training_module_id: values.training_module_id, module_title: module.title,
-          status: 'Pending Verification',
-          notes: `Learner requested practical review. Local practice quiz result reported: ${score}%. Not independently verified. No practical competency or certificate issued.`,
-        });
-      }
+      const record = await employeeTrainingClient.requestReview(values);
       if (!record?.id || record.status !== 'Pending Verification') throw new Error('A pending review record was not confirmed. Check the certificate register before retrying.');
       setRequest(record);
       toast({ title: 'Review request recorded', description: 'Pending verification in the certificate register. No certificate issued.' });
