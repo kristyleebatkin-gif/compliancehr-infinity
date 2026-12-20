@@ -1,14 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Plus, UserX, Check, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { addDays, differenceInCalendarDays, format, isToday } from 'date-fns';
 import { statusTone } from '@/lib/statusStyles';
-import { shiftHours, findShiftConflicts } from '@/lib/rostering';
+import { shiftHours, findShiftConflicts, rosterCalendarDates, confirmationCounts } from '@/lib/rostering';
 
 const isMine = (s, myName) => Boolean(myName) && Boolean(s.employee_name) && s.employee_name.toLowerCase() === String(myName).toLowerCase();
-const needsConfirm = (s) => Boolean(s.employee_name) && s.staff_confirmation !== 'Confirmed';
+const needsConfirm = (s) => Boolean(s.employee_name) && s.staff_confirmation === 'Pending Confirmation';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MAX_GRID_DAYS = 70;
@@ -19,7 +19,7 @@ function ShiftChip({ s, onEdit, compact, conflict }) {
       type="button"
       onClick={() => onEdit(s)}
       className={`block w-full truncate rounded px-1 py-0.5 text-left leading-tight hover:opacity-80 ${statusTone(s.status)} ${compact ? 'text-[10px]' : 'text-xs'} ${conflict ? 'ring-2 ring-destructive' : ''}`}
-      title={`${s.employee_name || 'Unassigned'}${s.participant_name ? ` → ${s.participant_name}` : ''}${s.start_time ? ` · ${s.start_time}${s.end_time ? `–${s.end_time}` : ''}` : ''}${s.employee_name ? (needsConfirm(s) ? ' · Awaiting confirmation' : ' · Confirmed') : ''}${conflict ? ' · ⚠ Overlapping shift' : ''}`}
+      title={`${s.employee_name || 'Unassigned'}${s.participant_name ? ` → ${s.participant_name}` : ''}${s.start_time ? ` · ${s.start_time}${s.end_time ? `–${s.end_time}` : ''}` : ''}${s.employee_name ? ' · ' + (s.staff_confirmation || 'Confirmation not recorded') : ''}${conflict ? ' · ⚠ Overlapping shift' : ''}`}
     >
       {conflict && <AlertTriangle className="mr-0.5 inline h-2.5 w-2.5" />}
       {s.employee_name ? (s.staff_confirmation === 'Confirmed' ? '✓ ' : '') + s.employee_name.split(' ')[0] : <span className="inline-flex items-center gap-0.5"><UserX className="h-2.5 w-2.5" /> Unassigned</span>}
@@ -30,8 +30,10 @@ function ShiftChip({ s, onEdit, compact, conflict }) {
 
 function DayCell({ day, shifts, onAdd, onEdit, onConfirm, myName, outside, conflicts }) {
   const key = format(day, 'yyyy-MM-dd');
-  const pendingCount = shifts.filter((s) => needsConfirm(s)).length;
-  const confirmedCount = shifts.length - pendingCount;
+  const [expanded, setExpanded] = useState(false);
+  const counts = confirmationCounts(shifts);
+  const pendingCount = counts.pending;
+  const confirmedCount = counts.confirmed;
   const conflictCount = shifts.filter((s) => conflicts.has(s.id)).length;
   return (
     <div
@@ -40,7 +42,7 @@ function DayCell({ day, shifts, onAdd, onEdit, onConfirm, myName, outside, confl
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold">{format(day, 'd')}</span>
         {!outside && (
-          <button type="button" className="rounded p-0.5 hover:bg-accent" onClick={() => onAdd(key)} title="Add shift">
+          <button type="button" className="rounded p-0.5 hover:bg-accent" onClick={() => onAdd(key)} aria-label={`Add shift for ${format(day, 'EEEE d MMMM')}`}>
             <Plus className="h-3 w-3" />
           </button>
         )}
@@ -49,11 +51,14 @@ function DayCell({ day, shifts, onAdd, onEdit, onConfirm, myName, outside, confl
         <div className="hidden flex-wrap items-center gap-x-2 px-0.5 text-[9px] font-semibold leading-none sm:flex">
           {confirmedCount > 0 && <span className="text-safe">{confirmedCount} confirmed</span>}
           {pendingCount > 0 && <span className="text-warning">{pendingCount} pending</span>}
+          {counts.declined > 0 && <span className="text-destructive">{counts.declined} declined</span>}
+          {counts.unassigned > 0 && <span>{counts.unassigned} unassigned</span>}
+          {counts.unknown > 0 && <span>{counts.unknown} status unknown</span>}
           {conflictCount > 0 && <span className="text-destructive">{conflictCount} clash</span>}
         </div>
       )}
       <div className="mt-1 space-y-1">
-        {shifts.slice(0, 3).map((s) => (
+        {(expanded ? shifts : shifts.slice(0, 3)).map((s) => (
           <div key={s.id} className="flex items-start gap-0.5">
             <ShiftChip s={s} onEdit={onEdit} compact conflict={conflicts.has(s.id)} />
             {isMine(s, myName) && needsConfirm(s) && (
@@ -61,7 +66,7 @@ function DayCell({ day, shifts, onAdd, onEdit, onConfirm, myName, outside, confl
             )}
           </div>
         ))}
-        {shifts.length > 3 && <p className="px-1 text-[10px] text-muted-foreground">+{shifts.length - 3} more</p>}
+        {shifts.length > 3 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="min-h-9 w-full rounded px-1 text-left text-xs font-semibold text-primary underline">{expanded ? 'Show fewer shifts' : `Show ${shifts.length - 3} more shifts`}</button>}
       </div>
     </div>
   );
@@ -83,7 +88,7 @@ function GridView({ from, to, shifts, onAdd, onEdit, onConfirm, myName }) {
             <AlertTriangle className="h-3.5 w-3.5" /> {conflicts.size} shift{conflicts.size === 1 ? '' : 's'} overlap for the same staff member — highlighted with a warning ring.
           </p>
         )}
-        <div className="grid grid-cols-7 gap-1">
+        <div className="overflow-x-auto"><div className="grid min-w-[44rem] grid-cols-7 gap-1">
           {WEEKDAYS.map((d) => (
             <div key={d} className="py-1 text-center text-xs font-semibold text-muted-foreground">{d}</div>
           ))}
@@ -92,7 +97,7 @@ function GridView({ from, to, shifts, onAdd, onEdit, onConfirm, myName }) {
             const outside = k < key || k > format(to, 'yyyy-MM-dd');
             return <DayCell key={k} day={day} shifts={shifts.filter((s) => s.date === k)} onAdd={onAdd} onEdit={onEdit} onConfirm={onConfirm} myName={myName} outside={outside} conflicts={conflicts} />;
           })}
-        </div>
+        </div></div>
       </CardContent>
     </Card>
   );
@@ -114,8 +119,9 @@ function AgendaView({ from, to, shifts, onAdd, onEdit, onConfirm, myName }) {
         ) : dates.map((d) => (
           <div key={d} className="rounded-lg border border-border/60 p-3">
             {(() => {
-              const pending = byDate[d].filter((s) => needsConfirm(s)).length;
-              const confirmed = byDate[d].length - pending;
+              const counts = confirmationCounts(byDate[d]);
+              const pending = counts.pending;
+              const confirmed = counts.confirmed;
               const dayClashes = byDate[d].filter((s) => conflicts.has(s.id)).length;
               return (
                 <p className="mb-1 text-[11px] font-semibold">
@@ -171,8 +177,19 @@ function AgendaView({ from, to, shifts, onAdd, onEdit, onConfirm, myName }) {
 }
 
 export default function ShiftCalendar({ from, to, shifts, onAdd, onEdit, onConfirm, myName }) {
-  const span = differenceInCalendarDays(to, from) + 1;
-  return span <= MAX_GRID_DAYS
-    ? <GridView from={from} to={to} shifts={shifts} onAdd={onAdd} onEdit={onEdit} onConfirm={onConfirm} myName={myName} />
-    : <AgendaView from={from} to={to} shifts={shifts} onAdd={onAdd} onEdit={onEdit} onConfirm={onConfirm} myName={myName} />;
+  const [view, setView] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'agenda' : 'calendar');
+  const dates = rosterCalendarDates(from, to);
+  if (!dates) return <p role="alert" className="rounded-lg border bg-card p-3">Choose a valid calendar date range.</p>;
+  const span = differenceInCalendarDays(dates.to, dates.from) + 1;
+  const gridAvailable = span <= MAX_GRID_DAYS;
+  const grid = gridAvailable && view === 'calendar';
+  const props = { ...dates, shifts, onAdd, onEdit, onConfirm, myName };
+  return <div className="space-y-3">
+    <div role="group" aria-label="Calendar display" className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2">
+      <Button variant={grid ? 'default' : 'outline'} aria-pressed={grid} disabled={!gridAvailable} onClick={() => setView('calendar')}>Calendar grid</Button>
+      <Button variant={!grid ? 'default' : 'outline'} aria-pressed={!grid} onClick={() => setView('agenda')}>Agenda list</Button>
+      {!gridAvailable && <span className="text-xs text-muted-foreground">Calendar grid supports up to 70 days. Agenda shows the selected range.</span>}
+    </div>
+    {grid ? <GridView {...props} /> : <AgendaView {...props} />}
+  </div>;
 }

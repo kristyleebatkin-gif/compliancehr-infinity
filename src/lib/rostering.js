@@ -134,3 +134,21 @@ export function validRosterRange(from, to) {
   };
   return valid(from) && valid(to) && from <= to;
 }
+
+// Calendar input values are ISO days, not Date instances. Interpret in local
+// calendar time rather than parsing YYYY-MM-DD as UTC.
+export function rosterCalendarDates(from, to) {
+  if (!validRosterRange(from, to)) return null;
+  return { from: new Date(from + 'T00:00:00'), to: new Date(to + 'T00:00:00') };
+}
+
+export function confirmationCounts(shifts) {
+  return shifts.reduce((counts, shift) => {
+    if (!shift.employee_name) counts.unassigned += 1;
+    else if (shift.staff_confirmation === 'Confirmed') counts.confirmed += 1;
+    else if (shift.staff_confirmation === 'Pending Confirmation') counts.pending += 1;
+    else if (shift.staff_confirmation === 'Declined') counts.declined += 1;
+    else counts.unknown += 1;
+    return counts;
+  }, { confirmed: 0, pending: 0, declined: 0, unassigned: 0, unknown: 0 });
+}

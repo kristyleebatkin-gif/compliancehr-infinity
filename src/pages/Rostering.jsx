@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeRoster from '@/components/employee/EmployeeRoster';
-export default withEmployeeView(Rostering, EmployeeRoster);
+export default withEmployeeView(ScopedRostering, EmployeeRoster);
+
+function ScopedRostering(props) {
+  const { user } = useRole();
+  return <Rostering key={JSON.stringify([user?.id, user?.tenant_id || user?.data?.tenant_id, user?.role, props.profile?.id, props.profileKind])} {...props} />;
+}
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useRole } from '@/lib/useRole';
@@ -43,7 +48,7 @@ import RosterLeaveFeed from '@/components/rostering/RosterLeaveFeed';
 import BestInClassBenchmarkSuite from '@/components/operations/BestInClassBenchmarkSuite';
 import { RefreshCw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import { expandRecurrence, validRosterRange } from '@/lib/rostering';
+import { expandRecurrence, validRosterRange, confirmationCounts } from '@/lib/rostering';
 
 const StatCard = ({ icon: Icon, label, value, tone }) => (
   <Card>
@@ -174,7 +179,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     } else {
       const days = preset === 'next7' ? 7 : 30;
       setCalFrom(format(today, 'yyyy-MM-dd'));
-      setCalTo(format(addDays(today, days), 'yyyy-MM-dd'));
+      setCalTo(format(addDays(today, days - 1), 'yyyy-MM-dd'));
     }
   };
 
@@ -379,7 +384,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
               {new Set(boardShifts.map((s) => s.employee_name).filter(Boolean)).size} staff rostered
             </Badge>
             <Badge className="bg-warning/10 text-warning border-transparent">
-              {boardShifts.filter((s) => s.employee_name && s.staff_confirmation !== 'Confirmed').length} awaiting confirmation
+              {confirmationCounts(boardShifts).pending} awaiting confirmation
             </Badge>
             <div className="flex-1" />
             <Button variant="outline" size="sm" onClick={() => setSyncOpen(true)}><RefreshCw className="mr-2 h-3.5 w-3.5" /> Sync calendar</Button>
