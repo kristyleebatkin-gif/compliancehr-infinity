@@ -11,9 +11,6 @@ import QuickAppModuleList from '@/components/QuickAppModuleList';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import '@/components/executive/executiveGlass.css';
 
-const BRAND_GRADIENT =
-  'linear-gradient(120deg, #0072FF 0%, #5A00D6 50%, #FF2E9A 100%)';
-
 const APP_DESIGN_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
 export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shortcutsRef }) {
@@ -180,6 +177,46 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
           <div
             className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:hidden lg:grid lg:grid-cols-6 items-stretch lg:order-none"
           >
+            <div className="col-span-2 rounded-md border border-header-foreground/20 bg-workspace-navy/80 p-[1px] backdrop-blur-md sm:col-span-1 lg:col-span-2">
+              <div className="flex h-full flex-col justify-center gap-1 rounded-[5px] px-2 py-1.5">
+                <div className="flex min-w-0 items-center gap-1">
+                  <Zap className="h-2.5 w-2.5 shrink-0" style={{ color: '#00C6FF' }} />
+                  <span className="min-w-0 text-[11px] font-extrabold tracking-tight text-header-foreground">
+                    Quick App Bar
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  {[
+                    { id: 'pillars5', label: '5 Pillars' },
+                    { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
+                    { id: 'all', label: `All ${allAccessibleModules.length}` },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => switchRemoteMode(m.id)}
+                      aria-pressed={remoteMode === m.id}
+                      className={`min-h-6 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold transition focus-visible:ring-2 focus-visible:ring-white ${
+                        remoteMode === m.id
+                          ? 'bg-brand text-header-foreground'
+                          : 'text-header-foreground hover:bg-white/15'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
+                    className="inline-flex min-h-6 items-center gap-1 rounded-full border border-header-foreground/25 px-2 py-0.5 text-[10px] font-extrabold text-header-foreground transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <Search className="h-2.5 w-2.5" />
+                    Find a module
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
