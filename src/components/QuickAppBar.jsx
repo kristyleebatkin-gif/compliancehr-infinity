@@ -214,7 +214,9 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
 
           {/* LINE 2: 50%-Reduced Compact Section Modulars (Tight Grid Without Gaps) */}
           <div
-            className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:hidden lg:grid lg:grid-cols-6 items-stretch lg:order-none"
+            className={`grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:hidden lg:grid items-stretch lg:order-none ${
+              remoteMode === 'pillars5' ? 'lg:grid-cols-3' : 'lg:grid-cols-6'
+            }`}
           >
             {can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
