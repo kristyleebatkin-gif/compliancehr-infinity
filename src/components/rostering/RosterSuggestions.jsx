@@ -8,7 +8,7 @@ import { Loader2, Sparkles, UserCheck } from 'lucide-react';
 import { format } from 'date-fns';
 
 // AI-suggested roster assignments for unfilled shifts (Lumary/Deputy parity).
-export default function RosterSuggestions({ onChanged }) {
+export default function RosterSuggestions({ onReview }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState('');
@@ -33,12 +33,12 @@ export default function RosterSuggestions({ onChanged }) {
   const assign = async (s) => {
     setAssigning(s.shift_id);
     try {
-      await base44.entities.Shift.update(s.shift_id, { employee_name: s.suggested_worker });
-      setSuggestions((prev) => prev.filter((x) => x.shift_id !== s.shift_id));
-      toast({ title: `Shift assigned to ${s.suggested_worker}` });
-      onChanged?.();
+      const shift = await base44.entities.Shift.get(s.shift_id);
+      if (!shift?.id || shift.employee_name || shift.status === 'Cancelled') throw new Error('Shift is no longer unassigned.');
+      if (!onReview) throw new Error('Open the roster to review the proposed assignment.');
+      await onReview(shift);
     } catch (error) {
-      toast({ title: 'Could not assign shift', description: error.message, variant: 'destructive' });
+      toast({ title: 'Could not open shift review', description: error.message, variant: 'destructive' });
     } finally {
       setAssigning(null);
     }
@@ -52,7 +52,7 @@ export default function RosterSuggestions({ onChanged }) {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/10 text-brand"><Sparkles className="h-4 w-4" /></div>
             <div>
               <div className="font-bold font-display">AI roster suggestions</div>
-              <div className="text-[11px] text-muted-foreground">Matches unfilled shifts to staff by availability, continuity of support and skill.</div>
+              <div className="text-[11px] text-muted-foreground">Candidate suggestions only. Verify leave, availability, screening and service suitability in the roster before assigning.</div>
             </div>
           </div>
           <Button onClick={run} disabled={loading}>
@@ -84,7 +84,7 @@ export default function RosterSuggestions({ onChanged }) {
                 {s.suggested_worker && s.suggested_worker !== 'No suitable worker' && (
                   <Button size="sm" variant="outline" onClick={() => assign(s)} disabled={assigning === s.shift_id}>
                     {assigning === s.shift_id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserCheck className="h-3.5 w-3.5" />}
-                    Assign {s.suggested_worker}
+                    Review {s.suggested_worker}
                   </Button>
                 )}
               </div>

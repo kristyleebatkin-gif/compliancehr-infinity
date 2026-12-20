@@ -567,10 +567,10 @@ const AddItemRow = ({ onAdd }) => {
         placeholder="Add checklist / assessment item..."
         value={text}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
+        onKeyDown={async (e) => {
           if (e.key === 'Enter') {
-            onAdd(text);
-            setText('');
+            e.preventDefault();
+            if (await onAdd(text)) setText('');
           }
         }}
         className="h-8 text-sm"
@@ -578,10 +578,7 @@ const AddItemRow = ({ onAdd }) => {
       <Button aria-label="Add checklist item"
         size="sm"
         variant="outline"
-        onClick={() => {
-          onAdd(text);
-          setText('');
-        }}
+        onClick={async () => { if (await onAdd(text)) setText(''); }}
       >
         <Check className="h-4 w-4" />
       </Button>

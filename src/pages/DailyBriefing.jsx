@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { workforce } from '@/lib/workforceClient';
 import ModuleShell from '@/components/module/ModuleShell';
 import BriefingList from '@/components/briefing/BriefingList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -80,7 +81,7 @@ export default function DailyBriefing() {
         base44.entities.TrainingModule.count().catch(() => 0),
         base44.entities.ComplianceIssue.count().catch(() => 0),
         base44.entities.PerformanceReview.count().catch(() => 0),
-        base44.entities.LeaveRequest.count({ status: 'Pending' }).catch(() => 0),
+        workforce('listLeave').then(result => Array.isArray(result.items) ? result.items.filter(r => r.status === 'Pending').length : null).catch(() => null),
       ]);
 
       const overdueDays = (dateStr) => (dateStr ? Math.max(1, differenceInCalendarDays(parseISO(today), parseISO(String(dateStr)))) : 1);
@@ -326,7 +327,7 @@ export default function DailyBriefing() {
                           </span>
                         </div>
                         <span className="rounded-full bg-white px-1.5 py-0.2 text-[9.5px] font-black text-[#0A2B6D]">
-                          {item.value}
+                          {item.value ?? '—'}
                         </span>
                       </div>
                       <div className="flex min-h-[36px] flex-1 items-center justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1">

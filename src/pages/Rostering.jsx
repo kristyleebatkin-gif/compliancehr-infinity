@@ -207,11 +207,19 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
       }
       if (editingShift) {
         const { repeat_rule, repeat_until, ...fields } = scopedData;
-        await base44.entities.Shift.update(editingShift.id, fields);
+        const record = await base44.entities.Shift.update(editingShift.id, fields);
+        if (record?.id !== editingShift.id) throw new Error('Shift update not confirmed; refresh before retrying.');
       } else {
         const dates = expandRecurrence(scopedData, scopedData.repeat_rule, scopedData.repeat_until);
         const base = { ...scopedData, repeat_rule: scopedData.repeat_rule, repeat_until: scopedData.repeat_rule !== 'none' ? scopedData.repeat_until : undefined };
-        await base44.entities.Shift.bulkCreate(dates.map((d) => ({ ...base, date: d })));
+        if (dates.length === 1) {
+          const record = await base44.entities.Shift.create({ ...base, date: dates[0] });
+          if (!record?.id) throw new Error('Shift creation not confirmed; refresh the roster before retrying.');
+        } else {
+          const response = await base44.entities.Shift.bulkCreate(dates.map(d => ({ ...base, date: d })));
+          const receipts = Array.isArray(response) ? response : response?.items;
+          if (!Array.isArray(receipts) || receipts.length !== dates.length || receipts.some(r => !r?.id)) throw new Error('Not all repeating shift receipts could be confirmed. Check the roster before retrying to avoid duplicates.');
+        }
       }
       setFormOpen(false);
       setPrefillDate(null);
@@ -353,7 +361,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
         {statsError && <p role="alert" className="mb-2 rounded-md border border-destructive/30 bg-destructive/5 p-2 text-sm text-destructive">Shift summary counts are unavailable. <button type="button" className="underline" onClick={loadStats}>Retry</button></p>}
         <TabsContent value="roster" className="mt-4 space-y-4">
           <RosterWeekToolbar weekStart={weekStart} onWeekChange={setWeekStart} onRepeat={repeatLastWeek} onSchedule={() => openNew()} saving={saving} />
-          {!profile && <RosterSuggestions onChanged={refresh} />}
+          {!profile && <RosterSuggestions onReview={openFill} />}
           {registerError ? renderRegisterError() : loading ? (
             <Loading />
           ) : (
