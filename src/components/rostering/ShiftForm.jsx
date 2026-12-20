@@ -9,7 +9,7 @@ import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { SERVICE_TYPES, FUNDING_SOURCES, SHIFT_STATUSES, availabilityForDate, shiftHours, validRosterRange, expandRecurrence } from '@/lib/rostering';
 
 const AVAILABILITY_LABEL = {
-  available: { text: 'Free', cls: 'bg-safe/10 text-safe' },
+  available: { text: 'Availability recorded', cls: 'bg-safe/10 text-safe' },
   unavailable: { text: 'Unavailable', cls: 'bg-destructive/10 text-destructive' },
   none: null,
 };
@@ -31,6 +31,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   const [clearancesByStaff, setClearancesByStaff] = useState({});
   const [directoryError, setDirectoryError] = useState('');
   const [participantDirectoryReady, setParticipantDirectoryReady] = useState(false);
+  const [participantDirectoryFailed, setParticipantDirectoryFailed] = useState(false);
   const [clearanceReadError, setClearanceReadError] = useState(false);
   const [overrideExpiredClearance, setOverrideExpiredClearance] = useState(false);
   const [goalRead, setGoalRead] = useState({ participant: '', items: [], error: '', loading: false });
@@ -38,9 +39,9 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   useEffect(() => {
     if (!open || !form.date) { setAvailability([]); return; }
     let cancelled = false;
-    base44.entities.StaffAvailability.filter({ date: form.date }, { limit: 500 })
-      .then((p) => { if (!cancelled) setAvailability(p.items || []); })
-      .catch((e) => console.error(e));
+    setAvailability([]);
+    readDashboardCollection((options) => base44.entities.StaffAvailability.filter({ date: form.date }, options))
+      .then(({ items }) => { if (!cancelled) setAvailability(items); });
     return () => { cancelled = true; };
   }, [open, form.date]);
 
@@ -50,6 +51,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
       setStaff([]);
       setParticipants([]);
       setParticipantDirectoryReady(false);
+      setParticipantDirectoryFailed(false);
       setDirectoryError('');
       setClearancesByStaff({});
       setClearanceReadError(false);
@@ -76,6 +78,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
           if (cancelled) return;
           if (error) setDirectoryError('Participant directory could not be fully loaded. Reopen the form to retry.');
           setParticipantDirectoryReady(!error);
+          setParticipantDirectoryFailed(Boolean(error));
           setParticipants(items.map((i) => i.full_name).filter(Boolean));
         });
       Promise.all([
@@ -89,7 +92,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
         const checkItem = (name, docTitle, status, expiry) => {
           if (!name) return;
           if (!map[name]) map[name] = { expired: [], expiring: [] };
-          if (status === 'Expired' || (expiry && expiry < todayStr)) {
+          if (['Expired', 'Revoked'].includes(status) || (expiry && expiry < todayStr)) {
             map[name].expired.push(docTitle);
           } else if (status === 'Expiring Soon') {
             map[name].expiring.push(docTitle);
@@ -111,6 +114,10 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
     const participant = form.participant_name;
     setGoalRead({ participant, items: [], error: '', loading: Boolean(open && participant) });
     if (!open || !participant) return;
+    if (participantDirectoryFailed) {
+      setGoalRead({ participant, items: [], loading: false, error: 'Participant directory could not be fully loaded; goal lookup withheld.' });
+      return;
+    }
     if (!participantDirectoryReady) return;
     if (participants.filter((name) => name === participant).length !== 1) {
       setGoalRead({ participant, items: [], loading: false, error: 'Participant name is not uniquely matched in the active directory. Confirm the goal in the participant record.' });
@@ -122,10 +129,11 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
         if (!cancelled) setGoalRead({ participant, items: [...new Set(items.map((i) => i.goal).filter(Boolean))], error: error ? 'Goals could not be fully loaded. Reopen the form to retry.' : '', loading: false });
       });
     return () => { cancelled = true; };
-  }, [open, form.participant_name, participants, participantDirectoryReady]);
+  }, [open, form.participant_name, participants, participantDirectoryReady, participantDirectoryFailed]);
 
   const goalOptions = goalRead.participant === form.participant_name ? goalRead.items : [];
   const displayedGoals = [...new Set([form.participant_goal, ...goalOptions].filter(Boolean))];
+  const ambiguousIdentity = Boolean((form.employee_name && staff.filter((name) => name === form.employee_name).length > 1) || (form.participant_name && participants.filter((name) => name === form.participant_name).length > 1));
   const duration = shiftHours(form.start_time, form.end_time);
   const breakMinutes = Number(form.break_minutes || 0);
   let recurrenceError = '';
@@ -193,7 +201,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                           <span className="flex items-center gap-1">
                             {hasExpired ? (
                               <span className="whitespace-nowrap rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-700">
-                                Clearance Expired
+                                Invalid / expired record
                               </span>
                             ) : hasExpiring ? (
                               <span className="whitespace-nowrap rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800">
@@ -218,7 +226,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
               {form.employee_name && clearancesByStaff[form.employee_name]?.expired?.length > 0 && (
                 <div className="space-y-1.5 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
                   <p className="font-extrabold">
-                    Smart Roster Screening Gate: {form.employee_name} has expired clearance(s) ({clearancesByStaff[form.employee_name].expired.slice(0, 2).join(', ')}).
+                    Smart Roster Screening Gate: {form.employee_name} has invalid or expired record(s) ({clearancesByStaff[form.employee_name].expired.slice(0, 2).join(', ')}).
                   </p>
                   <label className="flex items-center gap-2 font-semibold cursor-pointer">
                     <input
@@ -291,7 +299,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5"><Label>Break (min)</Label><Input type="number" min="0" value={form.break_minutes} onChange={(e) => setForm({ ...form, break_minutes: e.target.value })} /></div>
             <div className="grid gap-1.5"><Label>Travel (km)</Label><Input type="number" min="0" value={form.travel_km} onChange={(e) => setForm({ ...form, travel_km: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Rate ($/hr)</Label><Input type="number" min="0" step="0.01" value={form.billable_rate} onChange={(e) => setForm({ ...form, billable_rate: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Billable rate ($/hr)</Label><Input type="number" min="0" step="0.01" value={form.billable_rate} onChange={(e) => setForm({ ...form, billable_rate: e.target.value })} /></div>
           </div>
           <div className="grid gap-1.5">
             <Label>NDIS support item number</Label>
@@ -360,12 +368,13 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                   </span>
                 </div>
               )}
-              {form.employee_name && !hasExpiredForSelected && <p className="text-xs text-muted-foreground">This document check does not establish worker eligibility. Review the workforce screening gate before allocation.</p>}
+              {form.employee_name && !hasExpiredForSelected && <p className="text-xs text-muted-foreground">This document check is not proof of eligibility for this shift. Review the workforce screening gate before allocation.</p>}
+              {ambiguousIdentity && <p role="alert" className="text-xs text-destructive">More than one active profile has the selected name. Review the records before allocating this shift.</p>}
               {invalidDuration && <p role="alert" className="text-xs text-destructive">Enter valid start and end times and a break shorter than the shift.</p>}
               {recurrenceError && <p role="alert" className="text-xs text-destructive">{recurrenceError}</p>}
               <DialogFooter>
                 <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button onClick={submit} disabled={saving || !validRosterRange(form.date, form.date) || guardrailBlocked || invalidDuration || Boolean(recurrenceError)}>
+                <Button onClick={submit} disabled={saving || !validRosterRange(form.date, form.date) || guardrailBlocked || ambiguousIdentity || invalidDuration || Boolean(recurrenceError)}>
                   {editing ? 'Save changes' : 'Schedule shift'}
                 </Button>
               </DialogFooter>
