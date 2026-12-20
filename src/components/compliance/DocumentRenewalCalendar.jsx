@@ -178,9 +178,9 @@ export default function DocumentRenewalCalendar() {
               <p className="text-xs text-foreground/50">Click a day to see every document due for renewal then.</p>
             </div>
             <div className="flex items-center gap-1">
-              <Button size="sm" variant="outline" onClick={() => setMonth((m) => subMonths(m, 1))}><ChevronLeft className="h-4 w-4" /></Button>
+              <Button aria-label="Previous month" size="sm" variant="outline" onClick={() => setMonth((m) => subMonths(m, 1))}><ChevronLeft className="h-4 w-4" /></Button>
               <span className="min-w-36 text-center text-sm font-semibold">{format(month, 'MMMM yyyy')}</span>
-              <Button size="sm" variant="outline" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
+              <Button aria-label="Next month" size="sm" variant="outline" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
             </div>
           </div>
 

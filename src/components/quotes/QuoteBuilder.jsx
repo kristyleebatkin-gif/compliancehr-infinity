@@ -154,7 +154,7 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
                         ))}
                       </SelectContent>
                     </Select>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setLines(lines.filter((_, i) => i !== index))}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                    <Button aria-label="Remove quote line" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setLines(lines.filter((_, i) => i !== index))}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                   </div>
                   <Input className="h-8 text-xs" placeholder="Description" value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} />
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

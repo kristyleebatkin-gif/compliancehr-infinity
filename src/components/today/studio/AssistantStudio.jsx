@@ -185,7 +185,7 @@ export default function AssistantStudio({ context }) {
           placeholder="Ask anything — or paste something to rewrite…"
           className="studio-textarea flex-1"
         />
-        <button type="submit" disabled={busy || !input.trim()} className="t-btn t-btn-primary disabled:opacity-50">
+        <button aria-label="Send message" type="submit" disabled={busy || !input.trim()} className="t-btn t-btn-primary disabled:opacity-50">
           <Send className="h-4 w-4" />
         </button>
       </form>

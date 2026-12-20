@@ -194,7 +194,7 @@ export default function AuditActions({ audits }) {
                       <SelectTrigger className="h-8 w-[130px] text-xs" disabled={a.status === 'Completed'}><SelectValue /></SelectTrigger>
                       <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                     </Select>
-                    <Button variant="ghost" size="icon" onClick={async () => { if (confirm('Delete this action?')) { await base44.entities.AuditAction.delete(a.id); await load(); } }}>
+                    <Button aria-label="Delete audit action" variant="ghost" size="icon" onClick={async () => { if (confirm('Delete this action?')) { await base44.entities.AuditAction.delete(a.id); await load(); } }}>
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>

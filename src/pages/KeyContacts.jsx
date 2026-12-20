@@ -83,7 +83,7 @@ export default function KeyContacts({ readOnly = false } = {}) {
       {c.phone && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { window.location.href = `tel:${c.phone}`; }}><Phone className="h-3 w-3" />Call</Button>}
       {c.after_hours_phone && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { window.location.href = `tel:${c.after_hours_phone}`; }}><Phone className="h-3 w-3" />After hours</Button>}
       {!readOnly && <Button variant="outline" size="sm" className="ml-auto h-7 text-xs" onClick={() => openEdit(c)}><Pencil className="h-3 w-3" />Edit</Button>}
-      {!readOnly && <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Contact.delete(c.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
+      {!readOnly && <Button aria-label="Delete contact" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Contact.delete(c.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
     </div>
   );
 

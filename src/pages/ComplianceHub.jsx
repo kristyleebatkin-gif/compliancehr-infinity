@@ -578,7 +578,7 @@ export default function ComplianceHub({ initialTab = 'standards-map' } = {}) {
                         </Button>
                         <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => setNewVersionPolicy(p)}><FilePlus className="mr-1 h-3.5 w-3.5" /> New version</Button>
                         <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => setHistoryPolicy(p)}><History className="mr-1 h-3.5 w-3.5" /> History &amp; diff</Button>
-                        <Button variant="ghost" size="icon" onClick={() => remove(base44.entities.Policy, p.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        <Button aria-label="Delete policy" variant="ghost" size="icon" onClick={() => remove(base44.entities.Policy, p.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </span>
                     </div>
                   </CardContent>
@@ -654,7 +654,7 @@ export default function ComplianceHub({ initialTab = 'standards-map' } = {}) {
                           <Eye className="mr-1 h-3.5 w-3.5" /> Open
                         </Button>
                         {safeUrl(r.official_url) && <a href={safeUrl(r.official_url)} target="_blank" rel="noreferrer" className="inline-flex"><ExternalLink className="h-4 w-4" /></a>}
-                        <Button variant="ghost" size="icon" onClick={() => remove(base44.entities.LegalRequirement, r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        <Button aria-label="Delete legal requirement" variant="ghost" size="icon" onClick={() => remove(base44.entities.LegalRequirement, r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </span>
                     </div>
                   </CardContent>

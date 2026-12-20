@@ -146,7 +146,7 @@ export default function StaffPerformanceTab({ staff }) {
                       <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                     </Select>
-                    <Button variant="ghost" size="icon" onClick={async () => { if (confirm('Delete this review?')) { await base44.entities.PerformanceReview.delete(r.id); await load(); } }}>
+                    <Button aria-label="Delete performance review" variant="ghost" size="icon" onClick={async () => { if (confirm('Delete this review?')) { await base44.entities.PerformanceReview.delete(r.id); await load(); } }}>
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>

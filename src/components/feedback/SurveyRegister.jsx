@@ -146,7 +146,7 @@ export default function SurveyRegister() {
                   )}
                   <Button variant="outline" size="sm" onClick={() => downloadSurveyDocument(s)}><FileText className="mr-2 h-3.5 w-3.5" />Survey document</Button>
                   <Button variant="ghost" size="sm" onClick={() => edit(s)}>Edit</Button>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (confirm('Delete this survey?')) { await base44.entities.Survey.delete(s.id); await load(); } }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <Button aria-label="Delete survey" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (confirm('Delete this survey?')) { await base44.entities.Survey.delete(s.id); await load(); } }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
                 {s.survey_file_name && <Badge variant="secondary" className="mt-2">{s.survey_file_name}</Badge>}
               </CardContent>

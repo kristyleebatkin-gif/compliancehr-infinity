@@ -111,7 +111,7 @@ export default function ReviewFormTemplates() {
                         <Button size="sm" variant="outline" onClick={() => duplicate(tpl)}>
                           <Copy className="h-4 w-4" /> Duplicate
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => remove(tpl)}>
+                        <Button aria-label="Delete review form template" size="sm" variant="ghost" className="text-destructive" onClick={() => remove(tpl)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </>

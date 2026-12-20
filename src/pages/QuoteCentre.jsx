@@ -258,7 +258,7 @@ export default function QuoteCentre() {
                     </Button>
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => openEdit(q)}><Pencil className="h-3 w-3" />Edit</Button>
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => duplicateQuote(q)}><Copy className="h-3 w-3" />Duplicate</Button>
-                    <Button variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { await base44.entities.Quote.delete(q.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                    <Button aria-label="Delete quote" variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { await base44.entities.Quote.delete(q.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                   </div>
                 </CardContent>
               </Card>

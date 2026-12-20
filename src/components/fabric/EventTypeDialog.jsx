@@ -133,7 +133,7 @@ export default function EventTypeDialog({ open, onOpenChange, eventType, catalog
                 >
                   {field.required ? 'Required' : 'Optional'}
                 </Button>
-                <Button type="button" size="icon" variant="ghost" onClick={() => set({ fields: form.fields.filter((_, i) => i !== index) })}>
+                <Button aria-label="Remove event field" type="button" size="icon" variant="ghost" onClick={() => set({ fields: form.fields.filter((_, i) => i !== index) })}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

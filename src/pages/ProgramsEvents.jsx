@@ -127,7 +127,7 @@ export default function ProgramsEvents({ embedded = false } = {}) {
                 <SelectTrigger className="ml-auto h-7 w-[110px] text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Event.delete(item.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+              <Button aria-label="Delete event" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Event.delete(item.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
             </div>
           </div>
         </CardContent>

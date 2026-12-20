@@ -218,7 +218,7 @@ function Feedback({ profile, embedded = false } = {}) {
                 </Button>
                 {i.form_uri && <Button variant="outline" size="sm" onClick={() => downloadForm(i)}><FileDown className="mr-1.5 h-3.5 w-3.5" />Download form</Button>}
                 <Button variant="ghost" size="sm" onClick={() => view(i)}>View all</Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (confirm('Delete this entry?')) { await base44.entities.Feedback.delete(i.id); await load(); } }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                <Button aria-label="Delete feedback entry" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (confirm('Delete this entry?')) { await base44.entities.Feedback.delete(i.id); await load(); } }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
               </div>
             </CardContent>
           </Card>

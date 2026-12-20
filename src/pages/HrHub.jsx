@@ -303,7 +303,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
                   </div>
                   <div className="module-action-bar mt-1.5 flex gap-1">
                     {isManager && r.status !== 'Completed' && <Button size="sm" variant="outline" onClick={() => completeReview(r)}>Mark completed</Button>}
-                    {isManager && <Button size="sm" variant="ghost" className="text-danger" onClick={() => remove(base44.entities.PerformanceReview, r.id)}><Trash2 className="h-4 w-4" /></Button>}
+                    {isManager && <Button aria-label="Delete performance review" size="sm" variant="ghost" className="text-danger" onClick={() => remove(base44.entities.PerformanceReview, r.id)}><Trash2 className="h-4 w-4" /></Button>}
                   </div>
                 </CardContent></Card>
               ))}

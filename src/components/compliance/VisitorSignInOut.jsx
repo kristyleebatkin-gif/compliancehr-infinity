@@ -170,8 +170,8 @@ export default function VisitorSignInOut() {
                             {isOnSite && canEdit && (
                               <Button variant="outline" size="sm" onClick={() => signOut(visitor)}><LogOut className="h-3.5 w-3.5" /> Sign out</Button>
                             )}
-                            {canEdit && <Button variant="ghost" size="sm" onClick={() => openEdit(visitor)}><Pencil className="h-3.5 w-3.5" /></Button>}
-                            {canDelete && <Button variant="ghost" size="sm" className="text-destructive" onClick={() => remove(visitor)}><Trash2 className="h-3.5 w-3.5" /></Button>}
+                            {canEdit && <Button aria-label="Edit visitor record" variant="ghost" size="sm" onClick={() => openEdit(visitor)}><Pencil className="h-3.5 w-3.5" /></Button>}
+                            {canDelete && <Button aria-label="Delete visitor record" variant="ghost" size="sm" className="text-destructive" onClick={() => remove(visitor)}><Trash2 className="h-3.5 w-3.5" /></Button>}
                           </div>
                         </td>
                       </tr>

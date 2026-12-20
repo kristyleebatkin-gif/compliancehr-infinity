@@ -142,7 +142,7 @@ export default function VisitorLogTable() {
                   <td className="px-3 py-2">
                     <div className="flex items-center justify-end gap-1">
                       {!v.time_out && canEdit && <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => signOut(v)}><LogOut className="mr-1 h-3 w-3" />Sign out</Button>}
-                      {canDelete && <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.VisitorLog.delete(v.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
+                      {canDelete && <Button aria-label="Delete visitor log" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.VisitorLog.delete(v.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
                     </div>
                   </td>
                 </tr>

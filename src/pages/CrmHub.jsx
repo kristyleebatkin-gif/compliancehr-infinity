@@ -236,10 +236,10 @@ export default function CrmHub({ embedded = false } = {}) {
                       >
                         {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
-                      <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => { setAllocating(allocating === l.id ? null : l.id); setAllocForm({ name: l.follow_up_allocated_to || '', email: '', due_date: l.follow_up_date || '' }); }}>
+                      <Button aria-label="Allocate follow-up" size="sm" variant="ghost" className="h-7 px-2" onClick={() => { setAllocating(allocating === l.id ? null : l.id); setAllocForm({ name: l.follow_up_allocated_to || '', email: '', due_date: l.follow_up_date || '' }); }}>
                         <UserPlus className="h-3.5 w-3.5 text-brand" />
                       </Button>
-                      <Button size="sm" variant="ghost" className="h-7 px-2 text-danger" onClick={async () => { await base44.entities.Lead.delete(l.id); load(); }}>
+                      <Button aria-label="Delete lead" size="sm" variant="ghost" className="h-7 px-2 text-danger" onClick={async () => { await base44.entities.Lead.delete(l.id); load(); }}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>

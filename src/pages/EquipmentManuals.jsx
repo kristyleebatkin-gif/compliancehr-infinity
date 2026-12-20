@@ -179,8 +179,8 @@ export default function EquipmentManuals({ actionTargets }) {
                   </Button>
                   {safeUrl(m.manual_url) && <a href={safeUrl(m.manual_url)} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center rounded-md px-2 text-xs font-semibold text-primary underline">Online manual</a>}
                   <div className="ml-auto flex">
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(m)}><Pencil className="h-3.5 w-3.5" /></Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.EquipmentManual.delete(m.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                    <Button aria-label="Edit equipment manual" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(m)}><Pencil className="h-3.5 w-3.5" /></Button>
+                    <Button aria-label="Delete equipment manual" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.EquipmentManual.delete(m.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                   </div>
                 </div>
               </CardContent>

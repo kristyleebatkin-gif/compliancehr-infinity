@@ -37,7 +37,7 @@ export default function StepsEditor({ value = [], onChange, workflows = [] } = {
             ) : (
               <Input value={step.note || ''} placeholder="What this step means, in words" onChange={(event) => update(index, { note: event.target.value })} />
             )}
-            <Button type="button" size="icon" variant="ghost" onClick={() => onChange(value.filter((_, i) => i !== index))}>
+            <Button aria-label="Remove workflow step" type="button" size="icon" variant="ghost" onClick={() => onChange(value.filter((_, i) => i !== index))}>
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>

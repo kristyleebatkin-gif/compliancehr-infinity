@@ -137,7 +137,7 @@ export default function ProfessionalEmail() {
               {files.map((f, i) => (
                 <span key={`${f.name}-${i}`} className="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">
                   <Paperclip className="h-3 w-3" />{f.name}
-                  <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))}><X className="h-3 w-3" /></button>
+                  <button aria-label="Remove attachment" type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))}><X className="h-3 w-3" /></button>
                 </span>
               ))}
             </div>

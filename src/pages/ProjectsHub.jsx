@@ -201,8 +201,8 @@ export default function ProjectsHub() {
                         </ul>
                       )}
                       <div className="flex items-center gap-1.5 border-t border-border/60 pt-2">
-                        <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => move(p, -1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
-                        <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => patch(p, { progress: Math.min(100, Number(p.progress || 0) + 10) })}><Plus className="h-3.5 w-3.5" /></Button>
+                        <Button aria-label="Move project to previous stage" size="sm" variant="ghost" className="h-7 px-2" onClick={() => move(p, -1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
+                        <Button aria-label="Increase project progress by 10 percent" size="sm" variant="ghost" className="h-7 px-2" onClick={() => patch(p, { progress: Math.min(100, Number(p.progress || 0) + 10) })}><Plus className="h-3.5 w-3.5" /></Button>
                         <select
                           className="h-7 flex-1 rounded-md border border-input bg-transparent px-1.5 text-xs"
                           value={p.status}
@@ -210,8 +210,8 @@ export default function ProjectsHub() {
                         >
                           {COLUMNS.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
-                        <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => move(p, 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
-                        <Button size="sm" variant="ghost" className="h-7 px-2 text-danger" onClick={async () => { await base44.entities.BusinessProject.delete(p.id); load(); }}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        <Button aria-label="Move project to next stage" size="sm" variant="ghost" className="h-7 px-2" onClick={() => move(p, 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
+                        <Button aria-label="Delete project" size="sm" variant="ghost" className="h-7 px-2 text-danger" onClick={async () => { await base44.entities.BusinessProject.delete(p.id); load(); }}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
                     </CardContent></Card>
                   );

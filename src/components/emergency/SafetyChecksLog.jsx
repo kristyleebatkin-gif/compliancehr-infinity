@@ -167,7 +167,7 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
                   {state && <Badge className={state.cls}>{state.label} {c.next_due_date ? format(new Date(c.next_due_date), 'd MMM yyyy') : ''}</Badge>}
                   <Badge variant="outline" className="text-[10px]">{c.result}</Badge>
                   {c.file_uri && <Button variant="ghost" size="icon" className="h-8 w-8" title="Download record" onClick={() => downloadRecord(c)}><Download className="h-4 w-4" /></Button>}
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.SafetyCheck.delete(c.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <Button aria-label="Delete safety check" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.SafetyCheck.delete(c.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
               </div>
             );

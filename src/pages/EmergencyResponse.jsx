@@ -187,7 +187,7 @@ export default function EmergencyResponse({ embedded = false } = {}) {
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge className={statusTone(d.outcome)}>{d.outcome}</Badge>
-                      <Button variant="ghost" size="icon" onClick={async () => { await base44.entities.EmergencyDrill.delete(d.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      <Button aria-label="Delete emergency drill" variant="ghost" size="icon" onClick={async () => { await base44.entities.EmergencyDrill.delete(d.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </div>
                   </CardContent>
                 </Card>

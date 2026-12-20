@@ -149,7 +149,7 @@ export default function AssetManagement() {
                   {a.location && <span>· {a.location}</span>}
                 </div>
                 <div className="module-action-bar mt-1 flex justify-end">
-                  <Button variant="ghost" size="icon" onClick={async () => { await base44.entities.Asset.delete(a.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <Button aria-label="Delete asset" variant="ghost" size="icon" onClick={async () => { await base44.entities.Asset.delete(a.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
               </CardContent>
             </Card>

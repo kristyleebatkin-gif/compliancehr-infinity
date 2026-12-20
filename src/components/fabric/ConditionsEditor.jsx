@@ -27,7 +27,7 @@ export default function ConditionsEditor({ value = [], onChange } = {}) {
             placeholder={condition.op === 'in' ? 'one, two, three' : condition.op === 'exists' ? 'true or false' : 'value'}
             onChange={(event) => update(index, { value: event.target.value })}
           />
-          <Button type="button" size="icon" variant="ghost" onClick={() => onChange(value.filter((_, i) => i !== index))}>
+          <Button aria-label="Remove condition" type="button" size="icon" variant="ghost" onClick={() => onChange(value.filter((_, i) => i !== index))}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>

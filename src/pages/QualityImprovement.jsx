@@ -171,7 +171,7 @@ export default function QualityImprovement() {
             </Button>
           )}
           <Button variant="ghost" size="sm" onClick={() => { setEditing(item); setDialogOpen(true); }}>Edit</Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (confirm('Delete this item?')) { await base44.entities.QualityItem.delete(item.id); await load(); } }}>
+          <Button aria-label="Delete improvement item" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (confirm('Delete this item?')) { await base44.entities.QualityItem.delete(item.id); await load(); } }}>
             <Trash2 className="h-4 w-4 text-destructive" />
           </Button>
         </div>

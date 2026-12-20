@@ -215,7 +215,7 @@ export default function VisualRoutine() {
             <Label className="flex items-center gap-1"><CalendarDays className="h-3 w-3" />Date</Label>
             <Input type="date" value={active?.routine_date || ''} onChange={(e) => setRoutineDate(e.target.value)} className="h-9 w-[150px]" disabled={!active} />
           </div>
-          <Button size="sm" variant="ghost" onClick={doDeleteRoutine} disabled={!active}><Trash2 className="h-3.5 w-3.5 text-destructive/60" /></Button>
+          <Button aria-label="Delete routine" size="sm" variant="ghost" onClick={doDeleteRoutine} disabled={!active}><Trash2 className="h-3.5 w-3.5 text-destructive/60" /></Button>
         </div>
       </div>
 

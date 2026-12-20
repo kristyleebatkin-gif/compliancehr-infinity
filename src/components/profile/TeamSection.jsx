@@ -36,7 +36,7 @@ export default function TeamSection({ title, description, values = [], kind, onU
           <span key={name} className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
             {name}
             {editable && (
-              <button onClick={() => onUpdate(values.filter((v) => v !== name))} className="rounded-full p-0.5 hover:bg-brand/20"><X className="h-3 w-3" /></button>
+              <button aria-label="Remove team member" onClick={() => onUpdate(values.filter((v) => v !== name))} className="rounded-full p-0.5 hover:bg-brand/20"><X className="h-3 w-3" /></button>
             )}
           </span>
         ))}

@@ -661,7 +661,7 @@ export default function Checklists() {
                             {fmt}
                           </Button>
                         ))}
-                        <Button
+                        <Button aria-label="Delete checklist"
                           variant="ghost"
                           size="icon"
                           onClick={async () => {
@@ -700,7 +700,7 @@ const AddItemRow = ({ onAdd }) => {
         }}
         className="h-8 text-sm"
       />
-      <Button
+      <Button aria-label="Add checklist item"
         size="sm"
         variant="outline"
         onClick={() => {

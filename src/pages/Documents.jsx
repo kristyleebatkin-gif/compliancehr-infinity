@@ -410,7 +410,7 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
                     {canEditDoc(d) && (
                       <Button variant="ghost" size="icon" title="Edit document" onClick={() => { setEditing(d); setOpen(true); }}><Pencil className="h-4 w-4 text-foreground/60" /></Button>
                     )}
-                    {canEditDoc(d) && <Button variant="ghost" size="icon" onClick={() => remove(d)}><Trash2 className="h-4 w-4 text-destructive" /></Button>}
+                    {canEditDoc(d) && <Button aria-label="Delete document" variant="ghost" size="icon" onClick={() => remove(d)}><Trash2 className="h-4 w-4 text-destructive" /></Button>}
                   </div>
                 </div>
                 <div className="mt-2"><DocumentAcknowledgements entity="EmployeeDocument" documentId={d.id} title={d.title} /></div>

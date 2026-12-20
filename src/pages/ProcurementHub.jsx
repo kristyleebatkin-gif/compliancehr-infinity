@@ -187,7 +187,7 @@ export default function ProcurementHub() {
                         {o.status === 'Approved' && <><PackageCheck className="mr-1 h-3.5 w-3.5" />Mark received</>}
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" className="text-danger" onClick={async () => { await base44.entities.PurchaseOrder.delete(o.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
+                    <Button aria-label="Delete purchase order" size="sm" variant="ghost" className="text-danger" onClick={async () => { await base44.entities.PurchaseOrder.delete(o.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </CardContent></Card>
               ))}
@@ -242,7 +242,7 @@ export default function ProcurementHub() {
                       <Button size="sm" variant="outline" onClick={async () => { await base44.entities.Supplier.update(s.id, { status: s.status === 'Active' ? 'Inactive' : 'Active' }); load(); }}>
                         {s.status === 'Active' ? 'Set inactive' : 'Reactivate'}
                       </Button>
-                      <Button size="sm" variant="ghost" className="text-danger" onClick={async () => { await base44.entities.Supplier.delete(s.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
+                      <Button aria-label="Delete supplier" size="sm" variant="ghost" className="text-danger" onClick={async () => { await base44.entities.Supplier.delete(s.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </CardContent></Card>
                 );

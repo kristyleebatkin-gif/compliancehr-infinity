@@ -67,7 +67,7 @@ export default function RemediationTable({ plans = [], onOpen } = {}) {
                   </span>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button size="sm" variant="ghost" onClick={(event) => { event.stopPropagation(); onOpen?.(row); }}>
+                  <Button aria-label="Open record details" size="sm" variant="ghost" onClick={(event) => { event.stopPropagation(); onOpen?.(row); }}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </TableCell>

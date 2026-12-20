@@ -147,7 +147,7 @@ export default function AuditChecklistLibrary() {
                   </div>
                   <div className="flex items-center gap-1">
                     <Button variant="outline" size="sm" onClick={() => downloadCopy(copy)}><Download className="mr-2 h-4 w-4" />Download</Button>
-                    <Button variant="ghost" size="icon" onClick={async () => { if (confirm('Delete this stored copy?')) { await base44.entities.AuditChecklistFile.delete(copy.id); await load(); } }}>
+                    <Button aria-label="Delete stored checklist copy" variant="ghost" size="icon" onClick={async () => { if (confirm('Delete this stored copy?')) { await base44.entities.AuditChecklistFile.delete(copy.id); await load(); } }}>
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>

@@ -205,7 +205,7 @@ export default function VolunteerDetail({ open, onOpenChange, volunteer, onSaved
                         <p className="truncate text-sm font-medium">{t.module_title}</p>
                         <p className="text-xs text-muted-foreground">{[t.completed_date ? `Completed ${format(new Date(t.completed_date), 'd MMM yyyy')}` : '', t.expiry_date ? `Expires ${format(new Date(t.expiry_date), 'd MMM yyyy')}` : '', t.training_provider, t.score != null ? `${t.score}%` : ''].filter(Boolean).join(' · ')}</p>
                       </div>
-                      <Button variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { await base44.entities.VolunteerTraining.delete(t.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      <Button aria-label="Delete volunteer training record" variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { await base44.entities.VolunteerTraining.delete(t.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                     </div>
                   ))}
                 </div>
@@ -235,8 +235,8 @@ export default function VolunteerDetail({ open, onOpenChange, volunteer, onSaved
                         <p className="text-xs text-muted-foreground">{[d.file_name, d.issue_date ? `Issued ${format(new Date(d.issue_date), 'd MMM yyyy')}` : '', d.expiry_date ? `Expires ${format(new Date(d.expiry_date), 'd MMM yyyy')}` : ''].filter(Boolean).join(' · ')}</p>
                       </div>
                       <div className="ml-auto flex">
-                        {d.file_uri && <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => downloadStored(d.file_uri, d.file_name)}><Download className="h-3.5 w-3.5" /></Button>}
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.VolunteerDocument.delete(d.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                        {d.file_uri && <Button aria-label="Download volunteer document" variant="ghost" size="icon" className="h-7 w-7" onClick={() => downloadStored(d.file_uri, d.file_name)}><Download className="h-3.5 w-3.5" /></Button>}
+                        <Button aria-label="Delete volunteer document" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.VolunteerDocument.delete(d.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                       </div>
                     </div>
                   ))}

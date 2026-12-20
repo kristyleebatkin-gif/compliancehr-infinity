@@ -647,7 +647,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
           <div className="w-full max-w-lg sm:max-w-2xl rounded-xl bg-card p-3 shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-lg font-semibold">{editingInvestigation ? 'Edit Investigation' : 'Add New Investigation'}</h3>
-              <button onClick={() => setShowInv(false)} className="rounded p-1.5 hover:bg-muted"><X className="h-4 w-4 text-foreground/50" /></button>
+              <button aria-label="Close investigation panel" onClick={() => setShowInv(false)} className="rounded p-1.5 hover:bg-muted"><X className="h-4 w-4 text-foreground/50" /></button>
             </div>
             <form onSubmit={saveInvestigation} className="compact-safety-form space-y-2">
               <Field label="Investigation Title" className="sm:col-span-2"><TextInput value={invForm.title} onChange={(e) => set('title', e.target.value)} required placeholder="e.g. Investigation - Slip incident 12 Aug" /></Field>

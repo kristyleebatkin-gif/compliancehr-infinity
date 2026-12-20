@@ -174,8 +174,8 @@ export default function ParticipantReviewRegister() {
                       <td className="px-3 py-2.5"><Badge className={statusTone(isOverdue(r) ? 'Overdue' : r.status)}>{isOverdue(r) ? 'Overdue' : r.status}</Badge></td>
                       <td className="px-3 py-2.5 text-right">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => openEdit(r)}><Pencil className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                          <Button aria-label="Edit participant review" variant="ghost" size="icon" onClick={() => openEdit(r)}><Pencil className="h-4 w-4" /></Button>
+                          <Button aria-label="Delete participant review" variant="ghost" size="icon" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                         </div>
                       </td>
                     </tr>

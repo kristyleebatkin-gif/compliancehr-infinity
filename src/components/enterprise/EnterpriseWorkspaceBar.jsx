@@ -726,7 +726,7 @@ export default function EnterpriseWorkspaceBar({
                   </p>
                 </div>
               </div>
-              <button
+              <button aria-label="Close workspace drawer"
                 type="button"
                 onClick={() => setDrawerMode(null)}
                 className="rounded-lg border border-white/30 bg-white/10 p-1 text-white hover:bg-white/20"

@@ -855,7 +855,7 @@ export default function ConsentAuthorityPrivacySuite() {
                                 <Undo2 className="h-3.5 w-3.5 text-[#FF2E9A]" />
                               </Button>
                             )}
-                            <Button
+                            <Button aria-label="Edit consent"
                               size="sm"
                               variant="ghost"
                               onClick={() => {
@@ -966,7 +966,7 @@ export default function ConsentAuthorityPrivacySuite() {
                               </Button>
                             )}
                             {st !== 'Withdrawn' && (
-                              <Button
+                              <Button aria-label="Withdraw employee consent"
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => handleWithdrawConsent(ec, 'employee')}
@@ -974,7 +974,7 @@ export default function ConsentAuthorityPrivacySuite() {
                                 <Undo2 className="h-3.5 w-3.5 text-[#FF2E9A]" />
                               </Button>
                             )}
-                            <Button
+                            <Button aria-label="Edit consent"
                               size="sm"
                               variant="ghost"
                               onClick={() => {

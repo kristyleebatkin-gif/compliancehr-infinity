@@ -35,9 +35,9 @@ export default function EventCalendar({ events, onSelect }) {
         <div className="mb-3 flex items-center justify-between">
           <p className="text-lg font-bold">{format(month, 'MMMM yyyy')}</p>
           <div className="flex gap-1.5">
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setMonth(subMonths(month, 1))}><ChevronLeft className="h-4 w-4" /></Button>
+            <Button aria-label="Previous month" variant="outline" size="icon" className="h-8 w-8" onClick={() => setMonth(subMonths(month, 1))}><ChevronLeft className="h-4 w-4" /></Button>
             <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setMonth(startOfMonth(new Date()))}>Today</Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setMonth(addMonths(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
+            <Button aria-label="Next month" variant="outline" size="icon" className="h-8 w-8" onClick={() => setMonth(addMonths(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
           </div>
         </div>
         <div className="grid grid-cols-7 gap-1">

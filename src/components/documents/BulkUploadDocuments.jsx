@@ -118,7 +118,7 @@ export default function BulkUploadDocuments({ staff, onDone }) {
                 <SelectContent>{DOC_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
               <Input type="date" value={row.expiry_date} onChange={(e) => updateRow(index, { expiry_date: e.target.value })} disabled={busy} />
-              <Button variant="ghost" size="icon" disabled={busy} onClick={() => setRows((current) => current.filter((_, i) => i !== index))}>
+              <Button aria-label="Remove upload row" variant="ghost" size="icon" disabled={busy} onClick={() => setRows((current) => current.filter((_, i) => i !== index))}>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>

@@ -23,9 +23,9 @@ export default function AuditCalendar({ audits }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Button variant="outline" size="icon" onClick={() => setMonth((m) => subMonths(m, 1))}><ChevronLeft className="h-4 w-4" /></Button>
+        <Button aria-label="Previous month" variant="outline" size="icon" onClick={() => setMonth((m) => subMonths(m, 1))}><ChevronLeft className="h-4 w-4" /></Button>
         <p className="text-lg font-semibold">{format(month, 'MMMM yyyy')}</p>
-        <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
+        <Button aria-label="Next month" variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
       </div>
 
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase tracking-wide text-foreground/40">

@@ -93,7 +93,7 @@ export default function StandardEvidence({ standard, controls, colour }) {
                     <p className="truncate text-muted-foreground">{[doc.control, doc.uploaded_by, doc.uploaded_date].filter(Boolean).join(' · ')}</p>
                   </div>
                   <Button variant="outline" size="sm" style={{ borderColor: colour, color: colour }} onClick={() => download(doc)}><FileDown className="mr-1 h-3.5 w-3.5" />Download</Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.AuditEvidenceFile.delete(doc.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                  <Button aria-label="Delete evidence file" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.AuditEvidenceFile.delete(doc.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                 </div>
               ))}
             </div>

@@ -98,7 +98,7 @@ export default function EmergencyResources() {
                   {r.description && <p className="truncate text-xs text-muted-foreground">{r.description}</p>}
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-foreground/40">{r.resource_type}</p>
                 </div>
-                <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={async () => { await base44.entities.EmergencyResource.delete(r.id); await load(); }}>
+                <Button aria-label="Delete emergency resource" variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={async () => { await base44.entities.EmergencyResource.delete(r.id); await load(); }}>
                   <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </Button>
               </div>

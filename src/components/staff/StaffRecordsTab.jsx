@@ -79,7 +79,7 @@ export default function StaffRecordsTab({ staff }) {
                   <p className="text-sm font-medium">{s.date} · {s.shift}</p>
                   <p className="text-xs text-muted-foreground">Buddy: {s.buddy_supervisor || 'Not recorded'}{s.comments ? ` · ${s.comments}` : ''}</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={async () => { await base44.entities.BuddyShift.delete(s.id); await load(); }}>
+                <Button aria-label="Delete buddy shift" variant="ghost" size="icon" onClick={async () => { await base44.entities.BuddyShift.delete(s.id); await load(); }}>
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               </div>

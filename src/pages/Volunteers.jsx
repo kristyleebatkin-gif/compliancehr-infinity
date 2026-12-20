@@ -163,7 +163,7 @@ export default function Volunteers({ embedded = false } = {}) {
                       <div className="flex justify-end gap-1">
                         <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setViewing(v)}><Eye className="h-3 w-3" />Details</Button>
                         {canManage && <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => { setEditing(v); setFormOpen(true); }}><Pencil className="h-3 w-3" />Edit</Button>}
-                        {canManage && <Button variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Volunteer.delete(v.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
+                        {canManage && <Button aria-label="Delete volunteer" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Volunteer.delete(v.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
                       </div>
                     </td>
                   </tr>

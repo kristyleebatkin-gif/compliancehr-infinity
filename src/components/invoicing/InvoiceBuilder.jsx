@@ -279,7 +279,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
                   <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Qty</Label><Input type="number" step="0.25" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} /></div>
                   <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Unit price ($)</Label><Input type="number" step="0.01" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} /></div>
                   <div className="sm:col-span-1 text-right text-sm font-semibold">${lineAmount(line).toFixed(2)}</div>
-                  <div className="sm:col-span-1 flex justify-end"><Button variant="ghost" size="icon" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
+                  <div className="sm:col-span-1 flex justify-end"><Button aria-label="Remove invoice line" variant="ghost" size="icon" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
                   <SupportLineFields line={line} onChange={(patch) => setLine(index, patch)} />
                 </div>
               ))}

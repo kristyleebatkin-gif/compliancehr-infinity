@@ -181,7 +181,7 @@ export default function ReceiptHub({ profile } = {}) {
                     {r.file_uri && <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => openReceiptFile(r)}>Open receipt</Button>}
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleReconcile(r)} title="Toggle reconciled"><CheckCircle2 className="h-4 w-4" /></Button>
                     {r.reimburse_to && <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => toggleReimbursed(r)}>{r.reimbursed ? 'Undo reimbursement' : 'Mark reimbursed'}</Button>}
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.Receipt.delete(r.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    <Button aria-label="Delete receipt" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.Receipt.delete(r.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                   </div>
                 </div>
               </CardContent>

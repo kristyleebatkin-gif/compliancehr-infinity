@@ -68,7 +68,7 @@ export default function MessageTemplatePicker({ open, onOpenChange, onSelect, in
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             {template && (
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setTemplate(null)}>
+              <Button aria-label="Back to template selection" variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setTemplate(null)}>
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             )}

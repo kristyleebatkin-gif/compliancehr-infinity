@@ -142,8 +142,8 @@ export default function BreachRegister() {
                 <div className="flex shrink-0 items-center gap-2">
                   <Badge className={statusTone(b.status)}>{b.status}</Badge>
                   {b.is_notifiable && <Badge variant="destructive">Notifiable</Badge>}
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(b)}><Pencil className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.DataBreach.delete(b.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <Button aria-label="Edit breach record" variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(b)}><Pencil className="h-4 w-4" /></Button>
+                  <Button aria-label="Delete breach record" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.DataBreach.delete(b.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
               </div>
               {b.description && <p className="mt-1.5 text-sm text-muted-foreground">{b.description}</p>}

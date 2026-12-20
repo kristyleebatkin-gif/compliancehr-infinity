@@ -102,7 +102,7 @@ export default function CommunicationDiary() {
               {[entry.entry_date, entry.entry_time, entry.sender_name].filter(Boolean).join(' · ')}
             </span>
             <Button variant="ghost" size="sm" onClick={() => setReplyTarget(entry)}><Reply className="h-3.5 w-3.5" />Reply</Button>
-            <Button variant="ghost" size="icon" onClick={async () => { await base44.entities.CommunicationEntry.delete(entry.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+            <Button aria-label="Delete diary entry" variant="ghost" size="icon" onClick={async () => { await base44.entities.CommunicationEntry.delete(entry.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
           </div>
         </div>
         {entry.attention && <p className="mt-1 text-xs text-muted-foreground">Attention: {entry.attention}</p>}

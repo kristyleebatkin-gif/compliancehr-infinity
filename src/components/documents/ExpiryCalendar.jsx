@@ -169,8 +169,8 @@ export default function ExpiryCalendar({ docs, pdocs = [], certs, viewDoc, edita
             <div className="mb-2 flex items-center justify-between">
               <span className="text-sm font-bold font-editorial text-foreground/80">{format(month, 'MMMM yyyy')}</span>
               <div className="flex gap-1">
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth((m) => addMonths(m, -1))}><ChevronLeft className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
+                <Button aria-label="Previous month" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth((m) => addMonths(m, -1))}><ChevronLeft className="h-4 w-4" /></Button>
+                <Button aria-label="Next month" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth((m) => addMonths(m, 1))}><ChevronRight className="h-4 w-4" /></Button>
               </div>
             </div>
 
