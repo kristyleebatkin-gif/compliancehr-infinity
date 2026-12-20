@@ -320,14 +320,12 @@ export default function AppLayout() {
             </div>
           )}
 
-          <WorkspaceNavigationTools moveShortcuts shortcutsTarget={shortcutsTarget} />
           <div>
             <div className="max-h-[35vh] overflow-y-auto md:max-h-none md:overflow-visible">
               <QuickAppBar workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} shortcutsRef={setShortcutsTarget} />
             </div>
-
-
           </div>
+          <WorkspaceNavigationTools moveShortcuts shortcutsTarget={shortcutsTarget} />
         </header>
 
         <main
