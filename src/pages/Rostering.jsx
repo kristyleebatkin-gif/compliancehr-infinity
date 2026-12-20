@@ -3,6 +3,9 @@ import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeRoster from '@/components/employee/EmployeeRoster';
 export default withEmployeeView(Rostering, EmployeeRoster);
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { useRole } from '@/lib/useRole';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 import ModuleShell from '@/components/module/ModuleShell';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { CalendarRange, ChevronLeft, ChevronRight, CalendarClock, Download } from 'lucide-react';
 import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
-import { addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, format } from 'date-fns';
+import { addDays, addMonths, startOfWeek, endOfWeek, startOfMonth, endOfMonth, format } from 'date-fns';
 import RosterBoard from '@/components/rostering/RosterBoard';
 import RosterWeekToolbar from '@/components/rostering/RosterWeekToolbar';
 import ShiftForm from '@/components/rostering/ShiftForm';
@@ -40,7 +43,7 @@ import RosterLeaveFeed from '@/components/rostering/RosterLeaveFeed';
 import BestInClassBenchmarkSuite from '@/components/operations/BestInClassBenchmarkSuite';
 import { RefreshCw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import { expandRecurrence } from '@/lib/rostering';
+import { expandRecurrence, validRosterRange } from '@/lib/rostering';
 
 const StatCard = ({ icon: Icon, label, value, tone }) => (
   <Card>
@@ -75,15 +78,11 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
   const [calFrom, setCalFrom] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [calTo, setCalTo] = useState(format(addDays(new Date(), 30), 'yyyy-MM-dd'));
   const [calStaff, setCalStaff] = useState('');
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const [staff, setStaff] = useState([]);
   const [participants, setParticipants] = useState([]);
-  const [boardShifts, setBoardShifts] = useState([]);
-  const [listShifts, setListShifts] = useState([]);
   const [listRange, setListRange] = useState({ from: format(addDays(new Date(), -30), 'yyyy-MM-dd'), to: format(addDays(new Date(), 90), 'yyyy-MM-dd') });
-  const [approvalShifts, setApprovalShifts] = useState([]);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
@@ -120,50 +119,34 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     }
   }, [scope, profileKind]);
 
-  const loadBoard = useCallback(async (start) => {
-    setLoading(true);
-    try {
-      const page = await base44.entities.Shift.filter({
-        ...scope,
-        date: { $gte: format(start, 'yyyy-MM-dd'), $lte: format(endOfWeek(start, { weekStartsOn: 1 }), 'yyyy-MM-dd') },
-      }, { sort: 'date', limit: 200 });
-      setBoardShifts(page.items);
-    } finally {
-      setLoading(false);
-    }
-  }, [scope]);
-
-  const loadList = useCallback(async (range) => {
-    setLoading(true);
-    try {
-      const page = await base44.entities.Shift.filter({ ...scope, date: { $gte: range.from, $lte: range.to } }, { sort: '-date', limit: 200 });
-      setListShifts(page.items);
-    } finally {
-      setLoading(false);
-    }
-  }, [scope]);
-
-  const loadCalendar = useCallback(async (from, to, staffName) => {
-    setLoading(true);
-    try {
-      const query = { ...scope, date: { $gte: from, $lte: to } };
-      if (staffName && profileKind !== 'staff') query.employee_name = staffName;
-      const page = await base44.entities.Shift.filter(query, { sort: 'date', limit: 300 });
-      setBoardShifts(page.items);
-    } finally {
-      setLoading(false);
-    }
-  }, [scope]);
-
-  const loadApprovals = useCallback(async () => {
-    setLoading(true);
-    try {
-      const page = await base44.entities.Shift.filter({ ...scope, approval_status: 'Pending Approval' }, { sort: '-date', limit: 100 });
-      setApprovalShifts(page.items);
-    } finally {
-      setLoading(false);
-    }
-  }, [scope]);
+  // Key each read by identity, profile, view and date range. A failed or superseded
+  // request cannot display another range or a partial page as a complete roster.
+  const { user } = useRole();
+  const weekRange = { from: format(weekStart, 'yyyy-MM-dd'), to: format(endOfWeek(weekStart, { weekStartsOn: 1 }), 'yyyy-MM-dd') };
+  const range = tab === 'roster' ? weekRange : tab === 'calendar' ? { from: calFrom, to: calTo } : listRange;
+  const usesRegister = ['roster', 'calendar', 'shifts', 'approvals'].includes(tab);
+  const validRange = tab === 'approvals' || validRosterRange(range.from, range.to);
+  const query = tab === 'approvals' ? { ...scope, approval_status: 'Pending Approval' }
+    : { ...scope, date: { $gte: range.from, $lte: range.to }, ...(tab === 'calendar' && calStaff && profileKind !== 'staff' ? { employee_name: calStaff } : {}) };
+  const shiftRegister = useQuery({
+    queryKey: ['roster-register', user?.id, user?.tenant_id || user?.data?.tenant_id, user?.role, profile?.id, profileKind, tab, query],
+    enabled: Boolean(user?.id && usesRegister && validRange),
+    queryFn: async () => {
+      const result = await readDashboardCollection((options) => base44.entities.Shift.filter(query, { sort: tab === 'shifts' || tab === 'approvals' ? '-date' : 'date', ...options }));
+      if (result.error) throw new Error(result.error);
+      return result.items;
+    },
+    placeholderData: undefined,
+  });
+  const loading = usesRegister && validRange && (shiftRegister.isPending || shiftRegister.isFetching);
+  const registerError = !validRange ? 'Choose a valid start and end date.' : shiftRegister.isError ? 'Shifts could not be loaded completely. Retry the request.' : null;
+  const rows = !loading && !registerError && validRange ? shiftRegister.data || [] : [];
+  const boardShifts = tab === 'roster' || tab === 'calendar' ? rows : [];
+  const listShifts = tab === 'shifts' ? rows : [];
+  const approvalShifts = tab === 'approvals' ? rows : [];
+  const renderRegisterError = () => <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+    {registerError}{validRange && <button type="button" className="ml-3 min-h-9 font-semibold underline" onClick={() => shiftRegister.refetch()}>Retry</button>}
+  </div>;
 
   useEffect(() => {
     Promise.all([
@@ -178,14 +161,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     }).catch((e) => console.error(e));
   }, [loadStats, ourView]);
 
-  useEffect(() => {
-    if (tab === 'roster') loadBoard(weekStart);
-    else if (tab === 'calendar') loadCalendar(calFrom, calTo, calStaff);
-    else if (tab === 'shifts') loadList(listRange);
-    else if (tab === 'approvals') loadApprovals();
-  }, [tab, weekStart, calFrom, calTo, calStaff, listRange, loadBoard, loadCalendar, loadList, loadApprovals]);
-
-  const refresh = () => { loadStats(); if (tab === 'roster') return loadBoard(weekStart); if (tab === 'calendar') return loadCalendar(calFrom, calTo, calStaff); if (tab === 'shifts') return loadList(listRange); return loadApprovals(); };
+  const refresh = () => { loadStats(); if (usesRegister && validRange) return shiftRegister.refetch(); };
 
   const setCalPreset = (preset) => {
     const today = new Date();
@@ -202,7 +178,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     }
   };
 
-  const openNew = (date) => { setEditingShift(null); setFormOpen(true); if (date) setPrefillDate(date); };
+  const openNew = (date) => { setEditingShift(null); setPrefillDate(date || null); setFormOpen(true); };
   const [prefillDate, setPrefillDate] = useState(null);
 
   const openEdit = (shift) => { setEditingShift(shift); setFormOpen(true); };
@@ -357,12 +333,12 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
         <TabsContent value="roster" className="mt-4 space-y-4">
           <RosterWeekToolbar weekStart={weekStart} onWeekChange={setWeekStart} onRepeat={repeatLastWeek} onSchedule={() => openNew()} saving={saving} />
           {!profile && <RosterSuggestions onChanged={refresh} />}
-          {loading ? (
+          {registerError ? renderRegisterError() : loading ? (
             <Loading />
           ) : (
             <RosterBoard weekStart={weekStart} shifts={boardShifts} onAdd={(date) => { setEditingShift(null); setPrefillDate(date); setFormOpen(true); }} onEdit={openEdit} />
           )}
-          {!profile && <><RosterWeeklySignOff shifts={boardShifts} weekStart={weekStart} />
+          {!profile && !loading && !registerError && <><RosterWeeklySignOff shifts={boardShifts} weekStart={weekStart} />
           <RosterExceptions shifts={boardShifts} onEdit={openEdit} />
           <RosterLabourForecast shifts={boardShifts} /></>}
         </TabsContent>
@@ -381,20 +357,20 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
             <Button variant="outline" size="sm" onClick={() => setCalPreset('next7')}>Next 7 days</Button>
             <Button variant="outline" size="sm" onClick={() => setCalPreset('next30')}>Next 30 days</Button>
             <Select value={calStaff || 'all'} onValueChange={(v) => setCalStaff(v === 'all' ? '' : v)}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Filter calendar by staff" className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All staff</SelectItem>
                 {staff.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Input type="date" value={calFrom} onChange={(e) => setCalFrom(e.target.value)} className="w-36" />
+            <Input aria-label="Calendar start date" type="date" value={calFrom} onChange={(e) => setCalFrom(e.target.value)} className="w-36" />
             <span className="text-sm text-muted-foreground">to</span>
-            <Input type="date" value={calTo} onChange={(e) => setCalTo(e.target.value)} className="w-36" />
-            <Button variant="outline" size="icon" title="Previous month" onClick={() => { const prev = addDays(new Date(calFrom + 'T00:00:00'), -1); setCalFrom(format(startOfMonth(prev), 'yyyy-MM-dd')); setCalTo(format(endOfMonth(prev), 'yyyy-MM-dd')); }}><ChevronLeft className="h-4 w-4" /></Button>
-            <Button variant="outline" size="icon" title="Next month" onClick={() => { const next = addDays(new Date(calFrom + 'T00:00:00'), 32); setCalFrom(format(startOfMonth(next), 'yyyy-MM-dd')); setCalTo(format(endOfMonth(next), 'yyyy-MM-dd')); }}><ChevronRight className="h-4 w-4" /></Button>
+            <Input aria-label="Calendar end date" type="date" value={calTo} onChange={(e) => setCalTo(e.target.value)} className="w-36" />
+            <Button variant="outline" size="icon" aria-label="Previous month" disabled={!validRosterRange(calFrom, calFrom)} onClick={() => { const prev = addMonths(new Date(calFrom + 'T00:00:00'), -1); setCalFrom(format(startOfMonth(prev), 'yyyy-MM-dd')); setCalTo(format(endOfMonth(prev), 'yyyy-MM-dd')); }}><ChevronLeft className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" aria-label="Next month" disabled={!validRosterRange(calFrom, calFrom)} onClick={() => { const next = addMonths(new Date(calFrom + 'T00:00:00'), 1); setCalFrom(format(startOfMonth(next), 'yyyy-MM-dd')); setCalTo(format(endOfMonth(next), 'yyyy-MM-dd')); }}><ChevronRight className="h-4 w-4" /></Button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {!loading && !registerError && <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-brand/10 text-brand border-transparent">{boardShifts.length} shifts</Badge>
             <Badge className="bg-warning/10 text-warning border-transparent">
               {boardShifts.filter((s) => !s.employee_name).length} unassigned
@@ -408,8 +384,8 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
             <div className="flex-1" />
             <Button variant="outline" size="sm" onClick={() => setSyncOpen(true)}><RefreshCw className="mr-2 h-3.5 w-3.5" /> Sync calendar</Button>
             <Button onClick={() => openNew()}><PlusIcon /> Schedule shift</Button>
-          </div>
-          {loading ? (
+          </div>}
+          {registerError ? renderRegisterError() : loading ? (
             <Loading />
           ) : (
             <ShiftCalendar from={calFrom} to={calTo} shifts={boardShifts} onAdd={(date) => { setEditingShift(null); setPrefillDate(date); setFormOpen(true); }} onEdit={openEdit} onConfirm={confirmShift} myName={myName} />
@@ -418,14 +394,14 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
 
         <TabsContent value="shifts" className="mt-4 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Input type="date" value={listRange.from} onChange={(e) => setListRange({ ...listRange, from: e.target.value })} className="w-36" />
+            <Input aria-label="Shift register start date" type="date" value={listRange.from} onChange={(e) => setListRange({ ...listRange, from: e.target.value })} className="w-36" />
             <span className="text-sm text-muted-foreground">to</span>
-            <Input type="date" value={listRange.to} onChange={(e) => setListRange({ ...listRange, to: e.target.value })} className="w-36" />
+            <Input aria-label="Shift register end date" type="date" value={listRange.to} onChange={(e) => setListRange({ ...listRange, to: e.target.value })} className="w-36" />
             <Button variant="outline" onClick={() => setBulkOpen(true)}>Bulk edit</Button>
             <div className="flex-1" />
             <Button onClick={() => openNew()}><PlusIcon /> Schedule shift</Button>
           </div>
-          {loading ? (
+          {registerError ? renderRegisterError() : loading ? (
             <Loading />
           ) : (
             <ShiftList shifts={listShifts} onEdit={openEdit} onDelete={deleteShift} onAdvance={advance} />
@@ -433,7 +409,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
         </TabsContent>
 
         <TabsContent value="approvals" className="mt-4">
-          {loading ? <Loading /> : <ApprovalsPanel shifts={approvalShifts} onChanged={refresh} />}
+          {registerError ? renderRegisterError() : loading ? <Loading /> : <ApprovalsPanel shifts={approvalShifts} onChanged={refresh} />}
         </TabsContent>
 
         <TabsContent value="ops" className="mt-4">
@@ -493,4 +469,4 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
 }
 
 const PlusIcon = () => <CalendarClock className="mr-2 h-4 w-4" />;
-const Loading = () => <div className="flex justify-center py-16"><div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" /></div>;
+const Loading = () => <div role="status" className="flex flex-col items-center gap-3 py-12 text-sm text-muted-foreground"><div aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />Loading shifts…</div>;
