@@ -184,7 +184,7 @@ test('shift form DOM: existing goal retained, changed participant clears goal, f
   };
   const { readDashboardCollection } = await import('../src/lib/dashboardRecords.js');
   const Form = compileComponent('src/components/rostering/ShiftForm.jsx', {
-    '@/components/ui/dialog': { Dialog: plain, DialogContent: plain, DialogHeader: plain, DialogTitle: plain, DialogFooter: plain },
+    '@/components/ui/dialog': { Dialog: ({ children }) => React.createElement('div', null, children), DialogContent: plain, DialogHeader: plain, DialogTitle: plain, DialogFooter: plain },
     '@/components/ui/button': { Button: button },
     '@/components/ui/input': { Input: (props) => React.createElement('input', props) },
     '@/components/ui/label': { Label: plain },
