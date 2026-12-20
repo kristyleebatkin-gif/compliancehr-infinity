@@ -6,7 +6,6 @@ import {
   Users, HeartHandshake, CalendarClock, MessagesSquare, Flame, FolderLock, DollarSign,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { Button } from '@/components/ui/button';
 import { downloadCsv } from '@/lib/csvExport';
 import {
   getHeaderView,
