@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { recordStatusLog, currentUserName } from '@/lib/statusLog';
+import { recordStatusLog } from '@/lib/statusLog';
+import { useAuth } from '@/lib/AuthContext';
+import { CERTIFICATE_REVIEW_ROLES, certificateReviewPayload } from '@/lib/certificateReview';
 import ModuleShell from '@/components/module/ModuleShell';
 import ModuleSearchBar from '@/components/module/ModuleSearchBar';
 import StatusBadge from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Plus, Award, Pencil, Trash2, Download, Trophy, Users, Heart, Sparkles } from 'lucide-react';
+import { Plus, Award, Pencil, Download, Trophy, Users, Heart, Sparkles } from 'lucide-react';
 import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
-import BulkEditBar from '@/components/documents/BulkEditBar';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import StaffRecognition from '@/components/staff/StaffRecognition';
 import EmployeeJourneyForm from '@/components/profile/EmployeeJourneyForm';
 import ParticipantJourneyBox from '@/components/profile/ParticipantJourneyBox';
 
 export default function Certificates() {
+  const { user } = useAuth();
+  const tenant = user?.tenant_id || user?.data?.tenant_id;
+  const canReview = CERTIFICATE_REVIEW_ROLES.includes(user?.role) && !!tenant;
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [evidence, setEvidence] = useState('');
+  const [declaration, setDeclaration] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState([]);
@@ -27,20 +35,21 @@ export default function Certificates() {
   const [selectedParticipantId, setSelectedParticipantId] = useState('');
   const [form, setForm] = useState({
     certificate_number: '', staff_id: '', staff_name: '', module_title: '', issue_date: '',
-    expiry_date: '', score: 0, status: 'Pending Verification', issued_by: ''
+    expiry_date: '', score: '', status: 'Pending Verification', issued_by: ''
   });
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { setShowForm(false); setItems([]); setStaffProfiles([]); setParticipantProfiles([]); load(); }, [user?.id, tenant]);
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
   const load = async () => {
     setLoading(true);
     setLoadError(false);
     try {
+      if (!tenant) throw new Error('Select a business first.');
       const [certRows, sList, pList] = await Promise.all([
-        fetchAllRecords(base44.entities.Certificate, {}, '-expiry_date'),
-        fetchAllRecords(base44.entities.StaffProfile, {}, 'full_name'),
-        fetchAllRecords(base44.entities.ParticipantProfile, {}, 'full_name'),
+        fetchAllRecords(base44.entities.Certificate, { tenant_id: tenant }, '-expiry_date'),
+        fetchAllRecords(base44.entities.StaffProfile, { tenant_id: tenant }, 'full_name'),
+        fetchAllRecords(base44.entities.ParticipantProfile, { tenant_id: tenant }, 'full_name'),
       ]);
       setItems(certRows);
       setStaffProfiles(sList);
@@ -48,12 +57,12 @@ export default function Certificates() {
       if (sList.length && !selectedStaffId) setSelectedStaffId(sList[0].id);
       if (pList.length && !selectedParticipantId) setSelectedParticipantId(pList[0].id);
     }
-    catch (e) { console.error(e); setLoadError(true); }
+    catch (e) { console.error(e); setLoadError(true); setItems([]); setStaffProfiles([]); setParticipantProfiles([]); }
     finally { setLoading(false); }
   };
 
-  const openNew = () => { setEditing(null); setForm({ certificate_number: '', staff_id: '', staff_name: '', module_title: '', issue_date: '', expiry_date: '', score: 0, status: 'Pending Verification', issued_by: '' }); setShowForm(true); };
-  const openEdit = (c) => { setEditing(c); setForm({ ...c }); setShowForm(true); };
+  const openNew = () => { if (!canReview) return; setSaveError(''); setEvidence(''); setDeclaration(false); setEditing(null); setForm({ certificate_number: '', staff_id: '', staff_name: '', module_title: '', issue_date: '', expiry_date: '', score: '', status: 'Pending Verification', issued_by: '' }); setShowForm(true); };
+  const openEdit = (c) => { if (!canReview) return; setSaveError(''); setEvidence(''); setDeclaration(false); setEditing(c); setForm({ ...c, score: c.score ?? '' }); setShowForm(true); };
 
   const selectStaff = (staffId) => {
     const staff = staffProfiles.find((profile) => profile.id === staffId);
@@ -66,46 +75,24 @@ export default function Certificates() {
 
   const save = async (e) => {
     e.preventDefault();
+    if (saving || !canReview) return;
+    setSaving(true); setSaveError('');
     try {
-      if (editing) {
-        await base44.entities.Certificate.update(editing.id, form);
-        await recordStatusLog('Certificate', { id: editing.id, title: form.certificate_number || form.module_title || '', status: editing.status }, form.status, await currentUserName().catch(() => ''), 'Immutable status trail').catch((error) => console.error(error));
-        await base44.functions.invoke('logUserAction', { action: 'Updated', entity_type: 'Certificate', record_id: editing.id, record_title: form.certificate_number || form.module_title }).catch((error) => console.error(error));
-      } else {
-        const rec = await base44.entities.Certificate.create(form);
-        await base44.functions.invoke('logUserAction', { action: 'Created', entity_type: 'Certificate', record_id: rec.id, record_title: form.certificate_number || form.module_title }).catch((error) => console.error(error));
-      }
-      setShowForm(false); load();
-    } catch (err) { console.error(err); }
-  };
-
-  const [selected, setSelected] = useState([]);
-  const [applying, setApplying] = useState(false);
-
-  const toggleSelect = (id, checked) => {
-    setSelected((s) => (checked ? [...s, id] : s.filter((x) => x !== id)));
-  };
-
-  // Bulk status change across selected certificates, with a single audit entry.
-  const bulkApply = async (status) => {
-    const targets = items.filter((c) => selected.includes(c.id));
-    if (!targets.length) return;
-    setApplying(true);
-    try {
-      await base44.entities.Certificate.bulkUpdate(targets.map((t) => ({ id: t.id, status })));
-      await base44.functions.invoke('logUserAction', { action: 'Bulk Updated', entity_type: 'Certificate', record_id: targets.map((t) => t.id).join(','), record_title: `${targets.length} certificates set to ${status}` }).catch((error) => console.error(error));
-      setSelected([]);
+      const staff = staffProfiles.find((profile) => profile.id === form.staff_id);
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const part = (type) => parts.find((p) => p.type === type)?.value;
+      const today = `${part('year')}-${part('month')}-${part('day')}`;
+      const payload = certificateReviewPayload(form, staff, user, declaration, evidence, editing, today);
+      const record = editing ? await base44.entities.Certificate.update(editing.id, payload) : await base44.entities.Certificate.create({ ...payload, tenant_id: tenant });
+      if (!record?.id || record.status !== payload.status) throw new Error('Save was not confirmed. Check the register before trying again.');
+      setShowForm(false);
+      try {
+        if (editing) await recordStatusLog('Certificate', { id: editing.id, title: form.certificate_number || form.module_title || '', status: editing.status }, payload.status, user.full_name || user.email, 'Certificate evidence review recorded');
+        await base44.functions.invoke('logUserAction', { action: editing ? 'Updated' : 'Created', entity_type: 'Certificate', record_id: record.id, record_title: form.certificate_number || form.module_title });
+      } catch { setSaveError('Record saved, but the separate audit log could not be confirmed. Reconcile with the administrator.'); }
       load();
-    } finally {
-      setApplying(false);
-    }
-  };
-
-  const del = async (c) => {
-    if (!confirm('Delete this certificate?')) return;
-    await base44.entities.Certificate.delete(c.id);
-    await base44.functions.invoke('logUserAction', { action: 'Deleted', entity_type: 'Certificate', record_id: c.id, record_title: c.certificate_number }).catch((error) => console.error(error));
-    load();
+    } catch (err) { setSaveError(err.message || 'Unable to confirm certificate record.'); }
+    finally { setSaving(false); }
   };
 
   const input = "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40";
@@ -144,13 +131,13 @@ export default function Certificates() {
           search={<ModuleSearchBar value={query} onChange={setQuery} placeholder="Search certificates, staff or modules…" />}
           actions={
             <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-[#0A2B6D] bg-white p-2 shadow-sm">
-              <Button className="border-2 border-[#0A2B6D]" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />Issue Certificate</Button>
+              {canReview && <Button className="border-2 border-[#0A2B6D]" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />Record certificate evidence</Button>}
               <Button variant="outline" className="border-2 border-[#0A2B6D] bg-white font-extrabold text-[#0A2B6D]" onClick={() => downloadCsv('Certificate-Register.csv', [
                 { key: 'staff_name', label: 'Staff' }, { key: 'module_title', label: 'Module' },
                 { key: 'certificate_number', label: 'Certificate Number' }, { key: 'issue_date', label: 'Issued' },
                 { key: 'expiry_date', label: 'Expiry' }, { key: 'score', label: 'Score (%)' },
                 { key: 'status', label: 'Status' }, { key: 'issued_by', label: 'Issued By' },
-              ], items)} disabled={loading || items.length === 0}><Download className="h-4 w-4 mr-1.5" />Export CSV</Button>
+              ], items)} disabled={loading || loadError || items.length === 0}><Download className="h-4 w-4 mr-1.5" />Export CSV</Button>
             </div>
           }
           small={[
@@ -288,7 +275,8 @@ export default function Certificates() {
         {(activeTab === 'all' || activeTab === 'certificates') && (
           <div className="space-y-4">
 
-      {showForm && (
+      {saveError && <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{saveError}</div>}
+      {showForm && canReview && (
         <form onSubmit={save} className="rounded-xl border border-border bg-card p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -302,15 +290,22 @@ export default function Certificates() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Certificate Number</label><input value={form.certificate_number} onChange={e => set('certificate_number', e.target.value)} className={input} /></div>
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Issued By</label><input value={form.issued_by} onChange={e => set('issued_by', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Actual certificate issuer</label><input value={form.issued_by} onChange={e => set('issued_by', e.target.value)} className={input} /></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Issue Date</label><input type="date" value={form.issue_date || ''} onChange={e => set('issue_date', e.target.value)} className={input} /></div>
             <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Expiry Date</label><input type="date" value={form.expiry_date || ''} onChange={e => set('expiry_date', e.target.value)} className={input} /></div>
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Score (%)</label><input type="number" value={form.score} onChange={e => set('score', Number(e.target.value))} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Score (%)</label><input type="number" value={form.score} min={0} max={100} onChange={e => set('score', e.target.value)} className={input} /></div>
           </div>
           <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Status</label><select value={form.status} onChange={e => set('status', e.target.value)} className={input}>{['Pending Verification','Current','Expiring Soon','Expired','Revoked'].map(c => <option key={c}>{c}</option>)}</select></div>
-          <div className="flex justify-end gap-3"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button><Button type="submit">Save Certificate</Button></div>
+          {form.status !== 'Pending Verification' && <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <label className="block text-sm font-medium" htmlFor="certificate-evidence">Reviewed evidence reference / revocation reason *</label>
+            <textarea id="certificate-evidence" required value={evidence} onChange={e => setEvidence(e.target.value)} className={input} rows={3} placeholder="Identify the source document or supervised assessment and the evidence reviewed." />
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" required checked={declaration} onChange={e => setDeclaration(e.target.checked)} className="mt-0.5 h-4 w-4" />I independently reviewed the actual evidence or documented revocation reason. I am not certifying my own competency.</label>
+            <p className="text-xs text-muted-foreground">This records your manual review; it does not independently authenticate or issue a certificate.</p>
+          </div>}
+          {editing?.notes && <div className="rounded-lg bg-muted/30 p-3 text-sm whitespace-pre-wrap break-words"><p className="font-medium">Existing review notes</p>{editing.notes}</div>}
+          <div className="flex justify-end gap-3"><Button type="button" variant="outline" disabled={saving} onClick={() => setShowForm(false)}>Cancel</Button><Button disabled={saving} type="submit">{saving ? 'Saving…' : 'Save reviewed record'}</Button></div>
         </form>
       )}
 
@@ -320,25 +315,13 @@ export default function Certificates() {
         ) : loadError ? (
           <div role="alert" className="flex items-center justify-between gap-3 p-4 text-sm text-amber-900">Certificate and profile records could not be confirmed.<Button variant="outline" size="sm" onClick={load}>Retry</Button></div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground"><Award className="h-8 w-8 mb-2" /><p className="text-sm">No certificates issued</p></div>
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground"><Award className="h-8 w-8 mb-2" /><p className="text-sm">No certificate records or review requests</p></div>
         ) : (
           <>
-          {selected.length > 0 && (
-            <div className="border-b border-border bg-primary/5 px-5 py-3">
-              <BulkEditBar
-                count={selected.length}
-                applying={applying}
-                onApply={(v) => bulkApply(v.status)}
-                onClear={() => setSelected([])}
-                options={['Current', 'Expiring Soon', 'Expired', 'Revoked'].map((s) => ({ value: s, label: s }))}
-              />
-            </div>
-          )}
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/40">
-                  <th className="w-10 px-4 py-3 text-left"><input type="checkbox" className="h-4 w-4 cursor-pointer rounded border-border accent-[hsl(var(--primary))]" checked={selected.length === items.length && items.length > 0} onChange={(e) => setSelected(e.target.checked ? items.map((c) => c.id) : [])} /></th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Staff</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Module</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Issued</th>
@@ -351,16 +334,14 @@ export default function Certificates() {
               <tbody className="divide-y divide-border">
                 {items.filter((c) => !query.trim() || [c.staff_name, c.module_title, c.certificate_number, c.status].some((f) => (f || '').toLowerCase().includes(query.trim().toLowerCase()))).map(c => (
                   <tr key={c.id} className="hover:bg-muted/50">
-                    <td className="px-4 py-3.5"><input type="checkbox" className="h-4 w-4 cursor-pointer rounded border-border accent-[hsl(var(--primary))]" checked={selected.includes(c.id)} onChange={(e) => toggleSelect(c.id, e.target.checked)} /></td>
                     <td className="px-5 py-3.5 text-sm font-medium text-foreground">{c.staff_name}</td>
                     <td className="px-5 py-3.5 text-sm text-muted-foreground">{c.module_title}</td>
                     <td className="px-5 py-3.5 text-sm text-muted-foreground">{c.issue_date ? new Date(c.issue_date).toLocaleDateString() : '—'}</td>
                     <td className="px-5 py-3.5 text-sm text-muted-foreground">{c.expiry_date ? new Date(c.expiry_date).toLocaleDateString() : '—'}</td>
-                    <td className="px-5 py-3.5 text-sm text-muted-foreground">{c.score ? `${c.score}%` : '—'}</td>
+                    <td className="px-5 py-3.5 text-sm text-muted-foreground">{c.score != null && c.score !== "" ? `${c.score}%` : "—"}</td>
                     <td className="px-5 py-3.5"><StatusBadge value={c.status} /></td>
                     <td className="px-5 py-3.5 text-right">
-                      <button onClick={() => openEdit(c)} aria-label="Edit certificate" className="p-1.5 rounded-lg hover:bg-muted"><Pencil className="h-4 w-4 text-muted-foreground" /></button>
-                      <button onClick={() => del(c)} aria-label="Delete certificate" className="p-1.5 rounded-lg hover:bg-muted"><Trash2 className="h-4 w-4 text-danger" /></button>
+                      {canReview && <button onClick={() => openEdit(c)} aria-label="Review certificate evidence" className="min-h-9 min-w-9 p-2 rounded-lg hover:bg-muted"><Pencil className="h-4 w-4 text-muted-foreground" /></button>}
                     </td>
                   </tr>
                 ))}
