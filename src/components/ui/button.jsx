@@ -5,20 +5,20 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-normal text-center leading-snug rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-normal text-center leading-snug rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-to-r from-[#0072FF] via-[#5A00D6] to-[#A100FF] text-white shadow-sm hover:opacity-95",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
         destructive:
-          "bg-[#FF2E9A] text-white shadow-sm hover:bg-[#FF2E9A]/90",
+          "bg-red-700 text-white shadow-sm hover:bg-red-800",
         outline:
-          "border border-[#C084FC]/60 bg-white text-[#0A2B6D] shadow-2xs hover:bg-[#F5F0FF] hover:text-[#5A00D6]",
+          "border border-input bg-card text-card-foreground shadow-sm hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "bg-[#F5F0FF] text-[#0A2B6D] border border-[#C084FC]/50 shadow-2xs hover:bg-[#EDE9FE]",
-        ghost: "text-[#0A2B6D] hover:bg-[#F5F0FF] hover:text-[#5A00D6]",
-        link: "text-[#0072FF] underline-offset-4 hover:text-[#5A00D6] hover:underline",
+          "bg-secondary text-secondary-foreground border border-border shadow-sm hover:bg-secondary/80",
+        ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "min-h-9 h-auto px-4 py-2",

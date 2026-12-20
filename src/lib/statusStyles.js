@@ -2,13 +2,15 @@
 // Tones use the app's semantic palette tokens (safe / warning / danger / teal / brand / muted).
 // Usage: import { statusTone } from '@/lib/statusStyles'; className={statusTone('Resolved')}
 
-const SAFE = 'bg-[#00C6FF]/15 text-[#0072FF] border-[#00C6FF]/50';
-const WARNING = 'bg-[#A100FF]/15 text-[#5A00D6] border-[#A100FF]/50';
-const DANGER = 'bg-[#FF2E9A]/15 text-[#FF2E9A] border-[#FF2E9A]/50';
-const TEAL = 'bg-[#0072FF]/15 text-[#0072FF] border-[#0072FF]/50';
-const BRAND = 'bg-[#5A00D6]/15 text-[#5A00D6] border-[#5A00D6]/50';
-const ORANGE = 'bg-[#FF6EDB]/20 text-[#A100FF] border-[#FF6EDB]/60';
-const MUTED = 'bg-[#C084FC]/20 text-[#0A2B6D] border-[#C084FC]/50';
+// Use the same semantic family for labels and dots. The filled badge has
+// an independent readable surface in both themes, including legacy white cards.
+const SAFE = 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-700';
+const WARNING = 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-700';
+const DANGER = 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950 dark:text-red-200 dark:border-red-700';
+const TEAL = 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950 dark:text-sky-200 dark:border-sky-700';
+const BRAND = 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950 dark:text-violet-200 dark:border-violet-700';
+const ORANGE = 'bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-950 dark:text-orange-200 dark:border-orange-700';
+const MUTED = 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600';
 
 // Module-specific statuses (ComplianceHR Portal registers)
 const EXTENDED_TONES = {
@@ -27,7 +29,7 @@ const STATUS_TONES = {
   // Positive / complete
   Completed: SAFE, Current: SAFE, Active: SAFE, Verified: SAFE, Received: SAFE,
   Closed: SAFE, Resolved: SAFE, OnTrack: SAFE, 'On Track': SAFE, Exceeded: SAFE,
-  Implemented: SAFE, UpToDate: SAFE, 'Up to Date': SAFE, Signed: SAFE, Acknowledged: TEAL,
+  Implemented: SAFE, UpToDate: SAFE, 'Up to Date': SAFE, Signed: SAFE, Confirmed: SAFE, Acknowledged: TEAL,
   // In progress
   InProgress: BRAND, 'In Progress': BRAND, Draft: BRAND, Scheduled: BRAND, Sent: BRAND,
   Identified: BRAND, Investigating: BRAND, Implementing: BRAND, Reviewing: TEAL,
@@ -36,11 +38,11 @@ const STATUS_TONES = {
   Open: WARNING, Reported: WARNING, Pending: WARNING, ActionRequired: WARNING,
   'Action Required': WARNING, AtRisk: WARNING, 'At Risk': WARNING, NotStarted: WARNING,
   'Not Started': WARNING, ExpiringSoon: ORANGE, 'Expiring Soon': ORANGE,
-  UnderInvestigation: WARNING, 'Under Investigation': WARNING, Revoked: WARNING,
+  UnderInvestigation: WARNING, 'Under Investigation': WARNING, 'Pending Confirmation': WARNING, 'Pending Approval': WARNING, Unassigned: WARNING,
   Due: ORANGE, Upcoming: ORANGE,
   // Negative / overdue
   Expired: DANGER, Overdue: DANGER, OffTrack: DANGER, 'Off Track': DANGER,
-  Suspended: DANGER, Inactive: DANGER, Cancelled: DANGER, Missing: DANGER,
+  Suspended: DANGER, Inactive: DANGER, Cancelled: DANGER, Missing: DANGER, Missed: DANGER, Revoked: DANGER, Rejected: DANGER,
   Damaged: DANGER, Disposed: MUTED, Archived: MUTED,
 };
 
@@ -57,27 +59,22 @@ export const ratingTone = {
 
 export function statusTone(status) {
   if (!status) return MUTED;
-  return TONES[status] || MUTED;
+  return Object.hasOwn(TONES, status) ? TONES[status] : MUTED;
 }
 
-// Dot colour for inline status indicators (matches tone families)
-const EXTENDED_DOTS = {
-  'In Maintenance': 'bg-brand', 'Retired': 'bg-foreground/40', 'Complete': 'bg-safe',
-  'Achieved': 'bg-safe', 'Approved': 'bg-safe', 'Paid': 'bg-safe', 'New': 'bg-brand',
-  'Onboarding': 'bg-teal', 'Planned': 'bg-brand', 'Mitigated': 'bg-safe',
-};
-
-const STATUS_DOTS = {
-  Completed: 'bg-safe', Active: 'bg-safe', Resolved: 'bg-safe', Closed: 'bg-safe', Current: 'bg-safe',
-  InProgress: 'bg-brand', 'In Progress': 'bg-brand', Draft: 'bg-brand',
-  Open: 'bg-warning', Reported: 'bg-warning', Pending: 'bg-warning', NotStarted: 'bg-warning', 'Not Started': 'bg-warning',
-  UnderInvestigation: 'bg-warning', 'Under Investigation': 'bg-warning',
-  Expired: 'bg-danger', Overdue: 'bg-danger', Suspended: 'bg-danger',
-};
+// Derive dots from the exact same family instead of maintaining a second map.
+const DOTS = new Map([
+  [SAFE, 'bg-emerald-600 dark:bg-emerald-400'],
+  [WARNING, 'bg-amber-600 dark:bg-amber-400'],
+  [DANGER, 'bg-red-600 dark:bg-red-400'],
+  [TEAL, 'bg-sky-600 dark:bg-sky-400'],
+  [BRAND, 'bg-violet-600 dark:bg-violet-400'],
+  [ORANGE, 'bg-orange-600 dark:bg-orange-400'],
+  [MUTED, 'bg-slate-500 dark:bg-slate-400'],
+]);
 
 export function statusDot(status) {
-  if (!status) return 'bg-foreground/40';
-  return { ...EXTENDED_DOTS, ...STATUS_DOTS }[status] || 'bg-foreground/40';
+  return DOTS.get(statusTone(status)) || DOTS.get(MUTED);
 }
 
 export default TONES;
