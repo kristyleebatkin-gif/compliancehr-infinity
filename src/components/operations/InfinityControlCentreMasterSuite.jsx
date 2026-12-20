@@ -11,6 +11,7 @@ import { downloadCsv } from '@/lib/csvExport';
 import {
   getHeaderView,
 } from '@/lib/fullColourTiles';
+import { useRole } from '@/lib/useRole';
 import { validRosterRange, timeToMinutes } from '@/lib/rostering';
 import { routeDiaryEntry } from '@/lib/commRouting';
 import { useToast } from '@/components/ui/use-toast';
@@ -29,7 +30,15 @@ import { EndOfShiftWorkflowTab, DevelopmentRegister31Tab } from '@/components/op
 const HEADER_GRADIENT =
   'linear-gradient(120deg, #0072FF 0%, #0A2B6D 13%, #5A00D6 26%, #A100FF 39%, #FF2E9A 50%, #A100FF 61%, #5A00D6 74%, #0A2B6D 87%, #0072FF 100%)';
 
-export default function InfinityControlCentreMasterSuite({ initialTab = 'control-centre' } = {}) {
+const COUNT_MODULES = { StaffProfile: 'our-staff', ParticipantProfile: 'our-participants', Shift: 'rostering', ShiftNote: 'communications', Incident: 'incidents', Risk: 'risks', TodoTask: 'tasks', Policy: 'compliance', EmployeeDocument: 'documents', LeaveRequest: 'human-resources', QualityItem: 'quality', Invoice: 'invoicing' };
+export default function InfinityControlCentreMasterSuite(props = {}) {
+  const { user, can } = useRole();
+  const tenantId = user?.tenant_id || user?.data?.tenant_id || '';
+  const allowed = Object.keys(COUNT_MODULES).filter(entity => can(COUNT_MODULES[entity])).join(',');
+  const canRecord = can('communications') && can('our-staff') && can('our-participants');
+  return <ScopedMasterSuite key={JSON.stringify([user?.id, tenantId, user?.role, allowed, canRecord])} {...props} tenantId={tenantId} allowed={allowed} canRecord={canRecord} />;
+}
+function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, canRecord }) {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(false);
@@ -84,6 +93,13 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
   // Tab 5: Development Register & Management Acceptance state (Sections 29, 30, 31)
   const [devSearch, setDevSearch] = useState('');
   const loadLiveTelemetry = useCallback(async () => {
+    if (!tenantId) return;
+    const canRead = entity => allowed.split(',').includes(entity);
+    const count = async entity => {
+      if (!canRead(entity)) return null;
+      try { const value = await base44.entities[entity].count({ tenant_id: tenantId }); return Number.isSafeInteger(value) && value >= 0 ? value : null; }
+      catch { return null; }
+    };
     setLoading(true);
     try {
       const [
@@ -102,26 +118,26 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
         pendingTasksPage,
         openIncidentsPage,
       ] = await Promise.all([
-        base44.entities.StaffProfile.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.ParticipantProfile.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.Shift.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.ShiftNote.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.Incident.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.Risk.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.TodoTask.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.Policy.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.EmployeeDocument.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.LeaveRequest.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.QualityItem.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.Invoice.count().then(v => Number.isSafeInteger(v) && v >= 0 ? v : null).catch(() => null),
-        base44.entities.TodoTask.filter(
-          { status: { $in: ['Pending', 'Pending Approval', 'In Progress', 'Overdue'] } },
+        count('StaffProfile'),
+        count('ParticipantProfile'),
+        count('Shift'),
+        count('ShiftNote'),
+        count('Incident'),
+        count('Risk'),
+        count('TodoTask'),
+        count('Policy'),
+        count('EmployeeDocument'),
+        count('LeaveRequest'),
+        count('QualityItem'),
+        count('Invoice'),
+        canRead('TodoTask') ? base44.entities.TodoTask.filter(
+          { tenant_id: tenantId, status: { $in: ['Pending', 'Pending Approval', 'In Progress', 'Overdue'] } },
           { sort: '-created_date', limit: 6 }
-        ).catch(() => null),
-        base44.entities.Incident.filter(
-          { status: { $in: ['Reported', 'Under Investigation', 'Action Required'] } },
+        ).catch(() => null) : null,
+        canRead('Incident') ? base44.entities.Incident.filter(
+          { tenant_id: tenantId, status: { $in: ['Reported', 'Under Investigation', 'Action Required'] } },
           { sort: '-created_date', limit: 4 }
-        ).catch(() => null),
+        ).catch(() => null) : null,
       ]);
 
       setCounts({
@@ -165,7 +181,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tenantId, allowed]);
 
   useEffect(() => {
     loadLiveTelemetry();
@@ -222,12 +238,13 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
   // Catalogue corrective tasks are records, not evidence or sign-off.
   const handleCreateCheckpointTask = async (chk) => {
     try {
+      if (!tenantId || !allowed.split(',').includes('TodoTask')) throw new Error('Approved task access in a business is required.');
       const title = `[${chk.id}] Audit Corrective Action: ${chk.subject}`;
-      const existing = await base44.entities.TodoTask.filter({ title, status: { $in: ['Pending', 'Open', 'In Progress', 'Pending Approval'] } }, { limit: 2 });
+      const existing = await base44.entities.TodoTask.filter({ tenant_id: tenantId, title, status: { $in: ['Pending', 'Open', 'In Progress', 'Pending Approval'] } }, { limit: 2 });
       if (!Array.isArray(existing?.items)) throw new Error('Could not check existing tasks.');
       if (existing.items.length) { toast({ title: 'An open corrective task already exists', description: 'Review the Tasks register.' }); return; }
       const task = await base44.entities.TodoTask.create({
-        title, task_type: 'Compliance Audit Remediation', module: chk.categoryTitle, priority: 'High', status: 'Pending',
+        tenant_id: tenantId, title, task_type: 'Compliance Audit Remediation', module: chk.categoryTitle, priority: 'High', status: 'Pending',
         how_to_complete: `Review ${chk.id} and link actual relevant evidence; proposed document reference ${chk.requiredDocCode}.`,
       });
       if (!task?.id) throw new Error('Corrective task write not confirmed.');
@@ -304,12 +321,13 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
 
   const handleFileDocToPolicyRegister = async (doc) => {
     try {
+      if (!tenantId || !allowed.split(',').includes('Policy')) throw new Error('Approved policy access in a business is required.');
       const documentName = `${doc.code} — ${doc.title}`;
-      const existing = await base44.entities.Policy.filter({ document_name: documentName }, { limit: 2 });
+      const existing = await base44.entities.Policy.filter({ tenant_id: tenantId, document_name: documentName }, { limit: 2 });
       if (!Array.isArray(existing?.items)) throw new Error('Existing policy lookup was not confirmed.');
       if (existing.items.length) { toast({ title: 'A matching policy already exists', description: 'Review the existing policy and its version history.' }); return; }
       const policy = await base44.entities.Policy.create({
-        document_name: documentName, category: 'Governance', version: 'Draft template', status: 'Draft',
+        tenant_id: tenantId, document_name: documentName, category: 'Governance', version: 'Draft template', status: 'Draft',
         description: 'Proposed catalogue template; requires content, applicability and approval review.',
         content: `${doc.purpose}\n\nResponsibilities: ${doc.responsibilities}\nRequired Fields: ${doc.requiredFields}`,
       });
@@ -328,15 +346,16 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
     setSavingEos(true);
     let record;
     try {
+      if (!tenantId || !canRecord) throw new Error('Approved business, communication and profile access is required.');
       const actor = await base44.auth.me();
-      if (!actor?.id || !actor.email) throw new Error('Sign in before recording observations.');
+      if (!actor?.id || !actor.email || (actor.tenant_id || actor.data?.tenant_id) !== tenantId) throw new Error('Sign in before recording observations.');
       const [person, worker] = await Promise.all([
-        base44.entities.ParticipantProfile.filter({ full_name: eosForm.participantName.trim() }, { limit: 2 }),
-        base44.entities.StaffProfile.filter({ full_name: eosForm.workerName.trim() }, { limit: 2 }),
+        base44.entities.ParticipantProfile.filter({ tenant_id: tenantId, full_name: eosForm.participantName.trim() }, { limit: 2 }),
+        base44.entities.StaffProfile.filter({ tenant_id: tenantId, full_name: eosForm.workerName.trim() }, { limit: 2 }),
       ]);
       if (person?.items?.length !== 1 || worker?.items?.length !== 1) throw new Error('Participant and worker must each match exactly one profile.');
       const note = await base44.entities.CommunicationEntry.create({
-        entry_kind: 'Shift Note', person_type: 'Participant', person_name: person.items[0].full_name, staff_involved: [worker.items[0].full_name],
+        tenant_id: tenantId, entry_kind: 'Shift Note', person_type: 'Participant', person_name: person.items[0].full_name, staff_involved: [worker.items[0].full_name],
         note_type: 'Shift Note', module: 'Communications', subject: 'End-of-shift observations — ' + person.items[0].full_name,
         body: 'Reported clock-out: ' + eosForm.clockOutTime + '\nActivities: ' + eosForm.activitiesCompleted + '\nGoal observations (not linked): ' + eosForm.goalProgress + '\nWellbeing: ' + eosForm.wellbeingObservations + '\nReported vehicle check: ' + eosForm.vehicleSafetyChecked + '\nIncident/hazard: ' + eosForm.incidentOrHazard + '\nHandover: ' + eosForm.handoverNotes + '\nDeclaration made by submitting account: ' + (actor.full_name || actor.email) + '. No independent verification or shift sign-off.',
         medication_supervised: eosForm.medicationSupervised, travel_km: Number(eosForm.travelKm), entry_date: eosForm.shiftDate, entry_time: eosForm.clockOutTime,
@@ -348,7 +367,8 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
       const warnings = [...routing.failures];
       if (eosForm.handoverNotes.trim()) {
         try {
-          const task = await base44.entities.TodoTask.create({ title: 'Review shift handover — ' + person.items[0].full_name, task_type: 'Shift Handover', module: 'Rostering & Shift Notes', due_date: eosForm.shiftDate, priority: 'Medium', status: 'Pending', linked_entity_type: 'CommunicationEntry', linked_entity_id: record.id, notes: 'Review the linked note and assign the handover recipient.' });
+          if (!allowed.split(',').includes('TodoTask')) throw new Error('Task access required');
+          const task = await base44.entities.TodoTask.create({ tenant_id: tenantId, title: 'Review shift handover — ' + person.items[0].full_name, task_type: 'Shift Handover', module: 'Rostering & Shift Notes', due_date: eosForm.shiftDate, priority: 'Medium', status: 'Pending', linked_entity_type: 'CommunicationEntry', linked_entity_id: record.id, notes: 'Review the linked note and assign the handover recipient.' });
           if (!task?.id) throw new Error('Handover task write not confirmed');
         } catch { warnings.push('Handover task not confirmed. Review Tasks before retrying.'); }
       }
@@ -405,7 +425,7 @@ export default function InfinityControlCentreMasterSuite({ initialTab = 'control
           {/* Subtitle: Dark Writing on Pure White Background */}
           <p className="mx-auto max-w-4xl text-center text-xs sm:text-sm font-extrabold leading-snug text-[#0A2B6D] bg-white">
             <span className="block text-[#0A2B6D]">
-              Unified Executive Oversight · Real Operational Evidence Verification
+              Unified Executive Oversight · Evidence review and source registers
             </span>
             <span className="block text-[#0A2B6D]">
               End-of-Shift Workflow · Full Word, PDF &amp; Excel Register Exports

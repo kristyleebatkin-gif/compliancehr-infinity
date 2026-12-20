@@ -118,7 +118,7 @@ export function MasterAudit356Tab({
           <tbody className="divide-y divide-purple-200 bg-card">
             {filteredCheckpoints.map((chk) => {
               const evidenced =
-                chk.hasOperationalEvidence || chk.assessmentResult === 'Operationally Evidenced';
+                chk.hasOperationalEvidence;
               return (
                 <tr key={chk.id} className="hover:bg-purple-50/60">
                   <td className="p-1.5 font-mono font-black text-foreground whitespace-nowrap">
@@ -145,7 +145,7 @@ export function MasterAudit356Tab({
                   <td className="p-1.5">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-black text-white ${
-                        evidenced ? 'bg-emerald-600' : 'bg-amber-600'
+                        evidenced ? 'bg-emerald-600' : 'bg-amber-700'
                       }`}
                     >
                       {chk.assessmentResult}
@@ -349,7 +349,7 @@ export function DocumentControl98Tab({
                   {doc.docType} · {doc.audience}
                 </td>
                 <td className="p-1.5 whitespace-nowrap">
-                  <span className="font-black text-foreground">{doc.version}</span> · Due {doc.reviewDate}
+                  <span className="font-black text-foreground">{doc.version}</span> · Review {doc.reviewDate || 'not set'}
                 </td>
                 <td className="p-1.5 font-mono text-xs font-bold text-purple-700">
                   {doc.linkedCheckpoints.join(', ')}
@@ -376,7 +376,7 @@ export function DocumentControl98Tab({
                       onClick={() => handleFileDocToPolicyRegister(doc)}
                       className="h-8 bg-[#A100FF] px-2 text-xs font-black text-white hover:bg-purple-700"
                     >
-                      + File to Register
+                      Save draft
                     </Button>
                   </div>
                 </td>
