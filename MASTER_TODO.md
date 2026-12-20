@@ -1419,4 +1419,3 @@ Each row below has current canonical registration and remains OPEN for complete 
 - All prior unresolved release gates continue: transaction/CAS/idempotency/outbox, file quarantine, MFA, quorum/conflict controls, backend/tenant/location ABAC, connectors, audit/evidence chain, load/DR, target architecture migration and F095. No marketing-readiness or production sign-off claimed.
 
 Next phase: authenticated test-account UAT per row above; inspect every visible command/form/action and permissions, capture reproducible evidence and expected-versus-actual result. Repair and retest in small checkpointed batches; only mark a feature verified after its acceptance evidence. No production publication performed.
-
