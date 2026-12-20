@@ -175,8 +175,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
 
           {/* Bar name, view filters and module finder, directly above the module tiles */}
           <div className="flex min-w-0 flex-wrap items-center gap-2 md:hidden lg:flex lg:flex-nowrap">
-            <span className="inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-              <Zap className="h-3 w-3 shrink-0" style={{ color: '#00C6FF' }} />
+            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5">
+              <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#00C6FF' }} />
               <span className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-wide text-header-foreground">
                 Quick App Bar
               </span>
