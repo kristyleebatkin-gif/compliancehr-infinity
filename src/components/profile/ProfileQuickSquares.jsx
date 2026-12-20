@@ -144,6 +144,7 @@ export default function ProfileQuickSquares({ profile, kind, personal = false })
             <MiniTitle icon={CalendarClock}>Availability</MiniTitle>
             {personal ? <MyAvailability />
               : availability.isPending ? <NoteBox>Loading availability…</NoteBox>
+              : availability.isError ? <NoteBox>Availability unavailable.</NoteBox>
               : availabilityList.length ? <ul className="space-y-1">{availabilityList.map((a) => <Row key={a.id}>{dateOnly(a.date)} · {a.type}{a.all_day ? ' · All day' : a.start_time ? ` · ${a.start_time}${a.end_time ? `-${a.end_time}` : ''}` : ''}</Row>)}</ul>
               : <NoteBox>No availability recorded yet.</NoteBox>}
           </div>

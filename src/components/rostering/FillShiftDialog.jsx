@@ -31,7 +31,7 @@ export default function FillShiftDialog({ open, onOpenChange, shift, shifts, sta
       if (status.unavailable || status.clashing || status.leave) throw new Error('Assignment now conflicts with availability, approved leave or another shift.');
       const existing = current.shifts.find(s => s.id === shift.id);
       if (!existing || existing.employee_name || existing.status === 'Cancelled' || existing.start_time !== shift.start_time || existing.end_time !== shift.end_time) throw new Error('Shift has changed. Close and reopen to review.');
-      const receipt = await base44.entities.Shift.update(shift.id, { employee_name: name, staff_confirmation: 'Pending' });
+      const receipt = await base44.entities.Shift.update(shift.id, { employee_name: name, staff_confirmation: 'Pending Confirmation' });
       if (receipt?.id !== shift.id || receipt.employee_name !== name) throw new Error('Assignment not confirmed; refresh the roster.');
       await onFilled(); onOpenChange(false);
     } catch (e) { setError(e.message || 'Unable to confirm assignment.'); }

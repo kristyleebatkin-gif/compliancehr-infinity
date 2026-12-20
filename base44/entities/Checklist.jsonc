@@ -32,7 +32,7 @@
     "outcome": {
       "type": "string",
       "title": "Assessment Outcome",
-      "default": "Compliant"
+      "default": ""
     },
     "recommendations": {
       "type": "string",
@@ -75,7 +75,7 @@
         "Approved",
         "Changes Required"
       ],
-      "default": "Approved",
+      "default": "Pending Approval",
       "title": "Approval Status"
     },
     "digital_signature": {
@@ -108,12 +108,12 @@
     },
     "ndis_compliant": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "NDIS Compliant"
     },
     "aged_care_compliant": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "Aged Care Compliant"
     },
     "items": {

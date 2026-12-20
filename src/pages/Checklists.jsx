@@ -19,17 +19,14 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
-import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
+import { downloadCsv } from '@/lib/csvExport';
 import { format } from 'date-fns';
 import ModuleShell from '@/components/module/ModuleShell';
 import ModuleSearchBar from '@/components/module/ModuleSearchBar';
-import {
-  exportControlledRecordAsPdf,
-  exportControlledRecordAsWord,
-  exportControlledRecordAsExcel,
-  exportControlledRecordAsCsv,
-  autoFileToVaultAndCompanySafe,
-} from '@/lib/enterpriseGovernanceStandard';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
+import { statusTone } from '@/lib/statusStyles';
+import { exportChecklistReference } from '@/lib/checklistReferenceExport';
+
 
 export const ASSESSMENT_14_STANDARD_TYPES = [
   'Risk Assessments',
@@ -51,26 +48,26 @@ export const ASSESSMENT_14_STANDARD_TYPES = [
 const BLANK_FORM = {
   title: '',
   category: 'Participant Risk Assessments',
-  status: 'Approved',
-  outcome: 'Compliant — Controls Verified',
+  status: 'Draft',
+  outcome: '',
   recommendations: '',
   actions: '',
   evidence_uri: '',
   evidence_name: '',
-  reviewer: 'Compliance Manager',
-  review_date: new Date().toISOString().slice(0, 10),
-  approved_by: 'Provider Administrator',
-  approval_date: new Date().toISOString().slice(0, 10),
-  approval_status: 'Approved',
+  reviewer: '',
+  review_date: '',
+  approved_by: '',
+  approval_date: '',
+  approval_status: 'Pending Approval',
   digital_signature: '',
   witness_signature: '',
   participant_id: '',
   participant_name: '',
   employee_id: '',
   employee_name: '',
-  ndis_compliant: true,
-  aged_care_compliant: true,
-  due_date: new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10),
+  ndis_compliant: false,
+  aged_care_compliant: false,
+  due_date: '',
   notes: '',
 };
 
@@ -82,6 +79,8 @@ export default function Checklists() {
   const [lists, setLists] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [employees, setEmployees] = useState([]);
+  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -91,175 +90,91 @@ export default function Checklists() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      setError('');
+      const tenant = user?.tenant_id || user?.data?.tenant_id;
+      if (!tenant) throw new Error('Select a business first.');
       const [page, pPage, ePage] = await Promise.all([
-        base44.entities.Checklist.filter({}, { sort: '-created_date', limit: 100 }),
-        base44.entities.ParticipantProfile.filter({}, { sort: 'full_name', limit: 100 }).catch(() => ({ items: [] })),
-        base44.entities.StaffProfile.filter({}, { sort: 'full_name', limit: 100 }).catch(() => ({ items: [] })),
+        readDashboardCollection(options => base44.entities.Checklist.filter({ tenant_id: tenant }, options)),
+        readDashboardCollection(options => base44.entities.ParticipantProfile.filter({ tenant_id: tenant }, { sort: 'full_name', ...options })),
+        readDashboardCollection(options => base44.entities.StaffProfile.filter({ tenant_id: tenant }, { sort: 'full_name', ...options })),
       ]);
-      setLists(page.items || []);
-      setParticipants(pPage.items || []);
-      setEmployees(ePage.items || []);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      if (page.error || pPage.error || ePage.error) throw new Error('Checklist or linked profile records could not be fully loaded.');
+      setLists(page.items); setParticipants(pPage.items); setEmployees(ePage.items);
+    } catch (e) { setError(e.message); setLists([]); setParticipants([]); setEmployees([]); }
+    finally { setLoading(false); }
+  }, [user?.id, user?.tenant_id, user?.data?.tenant_id]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   const handleUploadEvidence = async (file) => {
-    if (!file) return;
+    if (!file || saving || uploading) return;
+    if (file.size > 20 * 1024 * 1024 || !['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type)) { setActionError('Attach a PDF or image under 20 MB.'); return; }
+    setActionError('');
     setUploading(true);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      if (!file_uri) throw new Error('Private upload receipt not confirmed.');
       setForm((prev) => ({ ...prev, evidence_uri: file_uri, evidence_name: file.name }));
       toast({
         title: 'Assessment Evidence Attached',
         description: `${file.name} uploaded and stored privately.`,
       });
-    } finally {
+    } catch (e) { setActionError(e.message || 'Evidence could not be uploaded.'); } finally {
       setUploading(false);
     }
   };
 
-  const autoSaveToProfilesVaultAndSafe = async (record, formatLabel = 'PDF') => {
-    const today = new Date().toISOString().slice(0, 10);
-    const docNum = `CHR-ASM-${String(record.id || Date.now()).slice(-5).toUpperCase()}`;
-    const controlledRecord = {
-      documentName: `${record.title} (${record.category || 'Assessment'})`,
-      documentNumber: docNum,
-      recordId: `REC-${docNum}`,
-      versionNumber: 'v2026.1',
-      status: record.status || 'Approved',
-      module: 'Checklists & Assessments',
-      category: record.category || 'Compliance Checklists',
-      owner: record.reviewer || user?.full_name || 'Compliance Manager',
-      department: 'Clinical, Risk & Quality Assurance',
-      createdDate: today,
-      modifiedDate: today,
-      lastReviewDate: record.review_date || today,
-      nextReviewDate: record.due_date || today,
-      reviewFrequency: 'Quarterly',
-      approvedBy: record.approved_by || 'Provider Administrator',
-      approvalDate: record.approval_date || today,
-      purpose: `NDIS & Aged Care Compliant Assessment / Checklist (${record.category}).`,
-      scope: `Linked Participant: ${record.participant_name || 'N/A'} · Linked Employee: ${record.employee_name || 'N/A'}.`,
-      relatedDocuments: [
-        'NDIS Practice Standards — Risk, Medication & Quality Management',
-        'Strengthened Aged Care Quality Standards',
-      ],
-      mainFields: [
-        { key: 'status', label: 'Assessment Status', value: record.status || 'Approved' },
-        { key: 'outcome', label: 'Assessment Outcome', value: record.outcome || 'Compliant' },
-        { key: 'recommendations', label: 'Recommendations', value: record.recommendations || 'All controls active' },
-        { key: 'actions', label: 'Follow-Up Actions', value: record.actions || 'Routine monitoring' },
-        { key: 'reviewer', label: 'Reviewer & Review Date', value: `${record.reviewer || 'Compliance Manager'} (${record.review_date || today})` },
-        { key: 'approval', label: 'Approval & Digital Signature', value: `${record.approved_by || 'Provider Administrator'} — Sig: ${record.digital_signature || 'Digitally Signed'}` },
-      ],
-      evidenceItems: [
-        record.evidence_name ? `Attached Evidence: ${record.evidence_name}` : 'Checklist items & operational verification recorded',
-        'Automatically filed to Participant Profile, Employee Profile, Document Vault & Company Safe',
-      ],
-      actionsItems: (record.items || []).map((i) => `${i.done ? '[PASS]' : '[OPEN]'} ${i.text}`),
-    };
-
-    await Promise.allSettled([
-      autoFileToVaultAndCompanySafe(
-        controlledRecord,
-        `Checklist/Assessment (${formatLabel}) Filed to Document Vault & Company Safe`
-      ),
-      record.participant_id
-        ? base44.entities.ParticipantDocument.create({
-            participant_id: record.participant_id,
-            participant_name: record.participant_name || '',
-            document_type: 'Individual Risk Assessment',
-            title: `${record.title} (${record.category})`,
-            status: 'Verified',
-            review_outcome: 'Approved',
-            review_date: record.review_date || today,
-            responsible_staff: record.reviewer || 'Compliance Manager',
-            file_uri: record.evidence_uri || undefined,
-            document_summary: `Outcome: ${record.outcome || 'Compliant'} | Recommendations: ${record.recommendations || '—'}`,
-          })
-        : Promise.resolve(),
-      record.employee_name
-        ? base44.entities.EmployeeDocument.create({
-            title: `${record.title} (${record.category})`,
-            employee_id: record.employee_id || undefined,
-            employee_name: record.employee_name,
-            document_type: 'Other',
-            issue_date: today,
-            expiry_date: record.due_date || undefined,
-            status: 'Current',
-            file_uri: record.evidence_uri || undefined,
-            notes: `Assessment Outcome: ${record.outcome || 'Compliant'} | Approved by: ${record.approved_by || 'Provider Administrator'}`,
-          })
-        : Promise.resolve(),
-    ]);
-
-    return controlledRecord;
-  };
-
   const save = async () => {
-    if (!form.title.trim()) return;
-    setSaving(true);
+    if (!form.title.trim() || saving || uploading || error) return;
+    setSaving(true); setActionError('');
     try {
-      const nowStamp = new Date().toISOString();
+      const tenant_id = user?.tenant_id || user?.data?.tenant_id;
+      if (!tenant_id) throw new Error('Select a business first.');
+      const participant = form.participant_id ? participants.find(p => p.id === form.participant_id) : null;
+      const employee = form.employee_id ? employees.find(p => p.id === form.employee_id) : null;
+      if ((form.participant_id && !participant) || (form.employee_id && !employee)) throw new Error('Re-select the linked profile.');
       const payload = {
-        ...form,
-        signature_timestamp: nowStamp,
-        digital_signature: form.digital_signature || user?.full_name || 'Digitally Signed',
+        tenant_id, title: form.title.trim(), category: form.category,
+        status: ['Draft', 'In Progress', 'Under Review', 'Action Required'].includes(form.status) ? form.status : 'Draft',
+        outcome: form.outcome.trim(), recommendations: form.recommendations, actions: form.actions, notes: form.notes,
+        ...(form.due_date ? { due_date: form.due_date } : {}),
+        ...(participant ? { participant_id: participant.id, participant_name: participant.full_name } : {}),
+        ...(employee ? { employee_id: employee.id, employee_name: employee.full_name } : {}),
+        ...(form.evidence_uri ? { evidence_uri: form.evidence_uri, evidence_name: form.evidence_name } : {}),
+        approval_status: 'Pending Approval', ndis_compliant: false, aged_care_compliant: false,
         items: [
-          { text: 'NDIS Practice Standards & Aged Care compliance verified', done: true },
-          { text: 'Risk controls, recommendations and follow-up actions documented', done: true },
-          { text: 'Digital signature, reviewer and approval sign-off completed', done: true },
+          { text: 'Review relevant requirements and safeguards', done: false },
+          { text: 'Document observed risks, controls, evidence and follow-up actions', done: false },
+          { text: 'Submit assessment evidence for authorised review', done: false },
         ],
       };
       const created = await base44.entities.Checklist.create(payload);
-      await autoSaveToProfilesVaultAndSafe({ ...payload, id: created?.id }, 'CREATE');
-      setForm(BLANK_FORM);
-      setOpen(false);
-      await load();
-      toast({
-        title: 'Assessment / Checklist Created & Auto-Filed',
-        description: 'Saved to Participant/Employee Profile, Document Vault, and Company Safe.',
-      });
-    } finally {
-      setSaving(false);
-    }
+      if (!created?.id || created.status !== payload.status || created.approval_status !== 'Pending Approval') throw new Error('Checklist receipt not confirmed. Check the register before retrying.');
+      setForm(BLANK_FORM); setOpen(false); await load();
+      toast({ title: 'Checklist recorded', description: 'Pending independent review. Not approved, signed or filed as verified evidence.' });
+    } catch (e) { setActionError(e.message || 'Unable to confirm checklist.'); }
+    finally { setSaving(false); }
   };
 
-  const handleExportRecord = async (list, fmt) => {
-    const controlledRecord = await autoSaveToProfilesVaultAndSafe(list, fmt.toUpperCase());
-    if (fmt === 'pdf') exportControlledRecordAsPdf(controlledRecord);
-    if (fmt === 'word') exportControlledRecordAsWord(controlledRecord);
-    if (fmt === 'excel') exportControlledRecordAsExcel(controlledRecord);
-    if (fmt === 'csv') exportControlledRecordAsCsv(controlledRecord);
-    toast({
-      title: `Assessment Exported (${fmt.toUpperCase()}) & Filed`,
-      description: 'Saved to Linked Profiles, Document Vault, and Company Safe.',
-    });
+  const handleExportRecord = (list, fmt) => {
+    try { exportChecklistReference(list, fmt); toast({ title: 'Reference export prepared', description: 'No records changed or filed by export.' }); }
+    catch (e) { toast({ title: 'Export failed', description: e.message, variant: 'destructive' }); }
   };
 
-  const toggleItem = async (list, index) => {
-    const items = list.items.map((it, i) => (i === index ? { ...it, done: !it.done } : it));
-    await base44.entities.Checklist.update(list.id, { items });
-    await load();
+  const editable = list => ['Draft', 'In Progress', 'Under Review', 'Action Required'].includes(list.status) && list.approval_status !== 'Approved';
+  const updateItems = async (list, items) => {
+    if (!editable(list) || saving) return false;
+    setSaving(true);
+    try {
+      const updated = await base44.entities.Checklist.update(list.id, { items });
+      if (updated?.id !== list.id) throw new Error('Checklist update not confirmed.');
+      await load(); return true;
+    } catch (e) { toast({ title: 'Checklist update failed', description: e.message, variant: 'destructive' }); return false; }
+    finally { setSaving(false); }
   };
-
-  const addItem = async (list, text) => {
-    if (!text.trim()) return;
-    const items = [...(list.items || []), { text: text.trim(), done: false }];
-    await base44.entities.Checklist.update(list.id, { items });
-    await load();
-  };
-
-  const removeItem = async (list, index) => {
-    const items = list.items.filter((_, i) => i !== index);
-    await base44.entities.Checklist.update(list.id, { items });
-    await load();
-  };
+  const toggleItem = (list, index) => updateItems(list, list.items.map((it, i) => i === index ? { ...it, done: !it.done } : it));
+  const addItem = (list, text) => text.trim() && updateItems(list, [...(list.items || []), { text: text.trim(), done: false }]);
+  const removeItem = (list, index) => updateItems(list, list.items.filter((_, i) => i !== index));
 
   const progress = (items) => {
     if (!items || items.length === 0) return 0;
@@ -267,7 +182,7 @@ export default function Checklists() {
   };
 
   const exportRegister = async () => {
-    const rows = await fetchAllRecords(base44.entities.Checklist, {}, 'title');
+    const rows = lists;
     downloadCsv(
       'Checklist-Assessment-Evidence-Register.csv',
       [
@@ -303,29 +218,29 @@ export default function Checklists() {
       <ModuleShell
         icon={ClipboardList}
         title="Checklists, Assessments & Evidence Standard"
-        subtitle="14 NDIS & Aged Care compliant assessment & checklist registers with reviews, approvals, evidence attachments, digital signatures, 4-format exports, and automatic filing to Profiles, Document Vault & Company Safe."
+        subtitle="14 assessment and checklist categories. Record tasks, observations, evidence and follow-up actions for independent review."
         moduleKey="compliance"
         search={<ModuleSearchBar value={query} onChange={setQuery} placeholder="Search assessments, checklists, participants or staff…" />}
         small={[
           ['Assessments & Checklists', lists.length],
-          ['NDIS & Aged Care Compliant', lists.filter((l) => l.ndis_compliant !== false).length],
-          ['Approved & Signed', lists.filter((l) => l.status === 'Approved' || progress(l.items) === 100).length],
+          ['Pending review', lists.filter(l => l.approval_status === 'Pending Approval').length],
+          ['Historical approval label', lists.filter(l => l.approval_status === 'Approved').length],
           ['14 Standard Categories', 14],
         ].map(([label, value]) => (
           <div key={label}>
             <p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : value}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : error ? '—' : value}</p>
           </div>
         ))}
         actions={
           <>
-            <Button variant="outline" onClick={exportRegister} disabled={loading || !lists.length}>
+            <Button variant="outline" onClick={exportRegister} disabled={loading || !!error || !lists.length}>
               <Download className="mr-2 h-4 w-4" />
               Export Register (CSV)
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button disabled={loading || !!error}>
                   <Plus className="mr-2 h-4 w-4" /> New Assessment / Checklist
                 </Button>
               </DialogTrigger>
@@ -370,9 +285,9 @@ export default function Checklists() {
                         <option value="Draft">Draft</option>
                         <option value="In Progress">In Progress</option>
                         <option value="Under Review">Under Review</option>
-                        <option value="Approved">Approved</option>
+                        
                         <option value="Action Required">Action Required</option>
-                        <option value="Completed">Completed</option>
+                        
                       </select>
                     </div>
                     <div>
@@ -380,7 +295,7 @@ export default function Checklists() {
                       <Input
                         value={form.outcome}
                         onChange={(e) => setForm({ ...form, outcome: e.target.value })}
-                        placeholder="Compliant / Controls Verified"
+                        placeholder="Record observations, not a compliance declaration"
                       />
                     </div>
                     <div>
@@ -395,7 +310,7 @@ export default function Checklists() {
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <Label>Link to Participant Profile (Auto-Saves to Profile)</Label>
+                      <Label>Link to Participant Profile</Label>
                       <select
                         value={form.participant_id}
                         onChange={(e) => {
@@ -417,7 +332,7 @@ export default function Checklists() {
                       </select>
                     </div>
                     <div>
-                      <Label>Link to Employee Profile (Auto-Saves to Profile)</Label>
+                      <Label>Link to Employee Profile</Label>
                       <select
                         value={form.employee_id}
                         onChange={(e) => {
@@ -461,38 +376,8 @@ export default function Checklists() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                    <div>
-                      <Label>Reviewer</Label>
-                      <Input
-                        value={form.reviewer}
-                        onChange={(e) => setForm({ ...form, reviewer: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label>Review Date</Label>
-                      <Input
-                        type="date"
-                        value={form.review_date}
-                        onChange={(e) => setForm({ ...form, review_date: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label>Approved By</Label>
-                      <Input
-                        value={form.approved_by}
-                        onChange={(e) => setForm({ ...form, approved_by: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <Label>Digital Signature</Label>
-                      <Input
-                        value={form.digital_signature}
-                        onChange={(e) => setForm({ ...form, digital_signature: e.target.value })}
-                        placeholder="Typed signature"
-                      />
-                    </div>
-                  </div>
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Review, approval and regulatory compliance must be independently verified. This form records the assessment and evidence only.</p>
+                  {actionError && <p role="alert" className="text-sm text-danger">{actionError}</p>}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-2.5">
                     <div>
@@ -505,15 +390,15 @@ export default function Checklists() {
                       <UploadCloud className="h-3.5 w-3.5" />
                       <span>{uploading ? 'Uploading...' : 'Attach Evidence'}</span>
                       <input
-                        type="file"
+                        type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" disabled={saving || uploading}
                         className="hidden"
                         onChange={(e) => handleUploadEvidence(e.target.files?.[0])}
                       />
                     </label>
                   </div>
 
-                  <Button onClick={save} disabled={saving || !form.title.trim()}>
-                    Create &amp; Auto-File to Profiles, Document Vault &amp; Company Safe
+                  <Button onClick={save} disabled={saving || uploading || !!error || !form.title.trim()}>
+                    Save assessment for review
                   </Button>
                 </div>
               </DialogContent>
@@ -550,16 +435,17 @@ export default function Checklists() {
           ))}
         </div>
 
+        {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}<Button variant="outline" size="sm" onClick={load}>Retry</Button></div>}
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
           </div>
-        ) : filteredLists.length === 0 ? (
+        ) : error ? null : filteredLists.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
             modulePath="/checklists"
             title="No assessments or checklists match this filter"
-            message="Create a controlled checklist or assessment to track outcomes, recommendations, evidence, digital signatures and automatic Vault/Safe filing."
+            message="Create a checklist or assessment to record observations and evidence for review."
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -572,8 +458,8 @@ export default function Checklists() {
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge className="bg-[#5A00D6] text-white">{list.category || 'Compliance Checklists'}</Badge>
-                          <Badge className="bg-[#0072FF]/10 text-[#0072FF]">NDIS &amp; Aged Care Compliant</Badge>
-                          {list.status && <Badge variant="outline">{list.status}</Badge>}
+                          <Badge className="bg-amber-50 text-amber-900">Compliance unverified</Badge>
+                          {list.status && <Badge className={statusTone(list.status)}>{list.status} (recorded)</Badge>}
                         </div>
                         <p className="mt-1.5 font-semibold text-base text-[#0A2B6D]">{list.title}</p>
                         <p className="text-xs text-muted-foreground">
@@ -586,14 +472,14 @@ export default function Checklists() {
                             .join(' · ')}
                         </p>
                       </div>
-                      <Badge className={pct === 100 ? 'bg-safe/10 text-safe' : 'bg-brand/10 text-brand'}>{pct}%</Badge>
+                      <Badge variant="outline">{pct}% items checked</Badge>
                     </div>
 
                     {/* Assessment Metadata Summary */}
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs space-y-1">
                       <div>
                         <span className="font-extrabold text-[#0A2B6D]">Outcome: </span>
-                        <span>{list.outcome || 'Compliant'}</span>
+                        <span>{list.outcome || 'Not assessed'}</span>
                       </div>
                       {list.recommendations && (
                         <div>
@@ -608,8 +494,8 @@ export default function Checklists() {
                         </div>
                       )}
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#5A00D6] font-bold">
-                        <span>Reviewer: {list.reviewer || 'Compliance Manager'} ({list.review_date || 'Verified'})</span>
-                        <span>Approved: {list.approved_by || 'Provider Administrator'}</span>
+                        <span>Reviewer: {list.reviewer || 'Not recorded'} ({list.review_date || 'Date not recorded'})</span>
+                        <span>Recorded approver: {list.approved_by || 'Not recorded'}</span>
                       </div>
                       {list.evidence_name && (
                         <div className="text-[10.5px] font-extrabold text-[#0072FF]">
@@ -627,12 +513,12 @@ export default function Checklists() {
                     <div className="space-y-1.5">
                       {(list.items || []).map((item, idx) => (
                         <div key={idx} className="flex items-center gap-2 text-sm">
-                          <Checkbox checked={item.done} onCheckedChange={() => toggleItem(list, idx)} />
+                          <Checkbox disabled={!editable(list) || saving} checked={item.done} onCheckedChange={() => toggleItem(list, idx)} />
                           <span className={item.done ? 'flex-1 text-muted-foreground line-through' : 'flex-1'}>
                             {item.text}
                           </span>
                           <button
-                            onClick={() => removeItem(list, idx)}
+                            disabled={!editable(list) || saving} onClick={() => removeItem(list, idx)}
                             aria-label="Remove item"
                             className="text-muted-foreground hover:text-destructive"
                           >
@@ -642,12 +528,12 @@ export default function Checklists() {
                       ))}
                     </div>
 
-                    <AddItemRow onAdd={(text) => addItem(list, text)} />
+                    {editable(list) && <AddItemRow onAdd={(text) => addItem(list, text)} />}
 
                     {/* 4-Format Export & Auto-Filing Bar */}
                     <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2.5">
                       <span className="text-[10px] font-bold text-[#5A00D6]">
-                        Auto-Saved: Profile · Vault · Safe
+                        Reference export · No filing
                       </span>
                       <div className="flex flex-wrap items-center gap-1">
                         {['pdf', 'excel', 'word', 'csv'].map((fmt) => (
@@ -661,16 +547,6 @@ export default function Checklists() {
                             {fmt}
                           </Button>
                         ))}
-                        <Button aria-label="Delete checklist"
-                          variant="ghost"
-                          size="icon"
-                          onClick={async () => {
-                            await base44.entities.Checklist.delete(list.id);
-                            await load();
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
                       </div>
                     </div>
                   </CardContent>

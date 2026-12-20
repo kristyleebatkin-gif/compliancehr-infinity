@@ -38,7 +38,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   const [goalRead, setGoalRead] = useState({ participant: '', items: [], error: '', loading: false });
 
   useEffect(() => {
-    if (!open || !form.date) { setAvailability([]); return; }
+    if (!open || !validRosterRange(form.date, form.date)) { setAvailability([]); return; }
     let cancelled = false;
     setAvailability([]); setAvailabilityError('');
     const next = new Date(form.date + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1);
