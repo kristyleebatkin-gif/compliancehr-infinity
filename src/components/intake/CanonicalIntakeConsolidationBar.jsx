@@ -8,6 +8,10 @@ import { summarizeLegacyIntake } from '@/lib/intakeReconciliation';
 export default function CanonicalIntakeConsolidationBar() {
   const { user } = useAuth();
   const tenantId = user?.tenant_id || user?.data?.tenant_id;
+  return <Reconciliation key={`${user?.id || ""}:${tenantId || ""}`} tenantId={tenantId} />;
+}
+
+function Reconciliation({ tenantId }) {
   const [state, setState] = useState({ loading: true });
 
   const checkLegacyRecords = useCallback(async () => {

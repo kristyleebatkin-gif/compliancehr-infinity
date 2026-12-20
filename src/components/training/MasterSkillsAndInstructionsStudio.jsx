@@ -2,12 +2,11 @@ import React, { useState, useMemo } from 'react';
 import {
   Award, BookOpen, Download, FileText, Printer, Search,
 } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { downloadCsv } from '@/lib/csvExport';
-import { useToast } from '@/components/ui/use-toast';
 
 const HEADER_GRADIENT =
   'linear-gradient(120deg, #0072FF 0%, #0A2B6D 13%, #5A00D6 26%, #A100FF 39%, #FF2E9A 50%, #A100FF 61%, #5A00D6 74%, #0A2B6D 87%, #0072FF 100%)';
@@ -141,18 +140,13 @@ export const MASTER_SKILLS_REGISTER = [
   },
 ];
 
-export default function MasterSkillsAndInstructionsStudio({ onChanged }) {
-  const { toast } = useToast();
+export default function MasterSkillsAndInstructionsStudio() {
   const [businessName, setBusinessName] = useState(
     () => localStorage.getItem('chr_skill_business_name') || 'ComplianceHR Infinity'
   );
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [selectedSkill, setSelectedSkill] = useState(MASTER_SKILLS_REGISTER[0]);
-  const [staffName, setStaffName] = useState('');
-  const [supervisorName, setSupervisorName] = useState('Kristy Lee Whelan');
-  const [savingSignoff, setSavingSignoff] = useState(false);
-
   const filteredSkills = useMemo(() => {
     const q = search.trim().toLowerCase();
     return MASTER_SKILLS_REGISTER.filter((s) => {
@@ -170,55 +164,6 @@ export default function MasterSkillsAndInstructionsStudio({ onChanged }) {
   const handleSaveBusinessName = (val) => {
     setBusinessName(val);
     localStorage.setItem('chr_skill_business_name', val);
-  };
-
-  const handleRecordPracticalSignoff = async () => {
-    if (!staffName.trim()) {
-      toast({
-        title: 'Employee name required',
-        description: 'Enter the employee name to record their practical skill assessment sign-off.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    setSavingSignoff(true);
-    try {
-      const today = new Date().toISOString().slice(0, 10);
-      const nextYear = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-      const certNum = `CERT-${selectedSkill.id}-${Date.now().toString().slice(-5)}`;
-
-      await base44.entities.TrainingCompletion.create({
-        learner_name: staffName.trim(),
-        employee_name: staffName.trim(),
-        learner_type: 'Employee',
-        module_title: `${selectedSkill.id}: ${selectedSkill.skillName}`,
-        completed_date: today,
-        expiry_date: nextYear,
-        score: 100,
-        status: 'Completed',
-        certificate_number: certNum,
-        training_notes: `17-Point Practical Competency Verified by ${supervisorName} (${businessName}). Evidence: ${selectedSkill.competencyEvidence}`,
-      });
-
-      await base44.entities.Certificate.create({
-        staff_name: staffName.trim(),
-        module_title: `${selectedSkill.id}: ${selectedSkill.skillName}`,
-        certificate_number: certNum,
-        issue_date: today,
-        expiry_date: nextYear,
-        status: 'Active',
-        issued_by: supervisorName,
-      }).catch(() => null);
-
-      toast({
-        title: 'Practical Competency Verified & Certificate Issued',
-        description: `${staffName} signed off on ${selectedSkill.skillName} (${certNum}).`,
-      });
-      setStaffName('');
-      onChanged?.();
-    } finally {
-      setSavingSignoff(false);
-    }
   };
 
   const handleDownloadSkillWord = (skl) => {
@@ -405,7 +350,7 @@ export default function MasterSkillsAndInstructionsStudio({ onChanged }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-[8.5px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
               {[
                 ['1. Skill Name', `${selectedSkill.skillName} (${selectedSkill.id})`],
                 ['2. Skill Description', selectedSkill.description],
@@ -425,47 +370,18 @@ export default function MasterSkillsAndInstructionsStudio({ onChanged }) {
                 ['16. Supervisor Approval Authority', selectedSkill.supervisorApproval],
                 ['17. Scheduled Review Date', selectedSkill.reviewDate],
               ].map(([label, val]) => (
-                <div key={label} className="rounded-lg border border-teal-200 bg-white p-2">
-                  <div className="font-black uppercase text-teal-800 text-[7.5px]">{label}</div>
-                  <div className="mt-0.5 whitespace-pre-line font-semibold text-blue-950">{val}</div>
+                <div key={label} className="rounded-lg border border-teal-200 bg-white p-3">
+                  <div className="font-black uppercase text-teal-800 text-xs">{label}</div>
+                  <div className="mt-0.5 whitespace-pre-line break-words leading-relaxed text-blue-950">{val}</div>
                 </div>
               ))}
             </div>
 
-            {/* Supervisor Practical Competency Sign-Off Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#0072FF] bg-white p-2.5">
-              <div>
-                <div className="text-[9px] font-black uppercase text-blue-950">
-                  Supervisor Practical Demonstration &amp; Competency Sign-Off
-                </div>
-                <div className="text-[7.5px] font-semibold text-purple-800">
-                  Saves verified TrainingCompletion + issues active Certificate in the live database
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Input
-                  value={staffName}
-                  onChange={(e) => setStaffName(e.target.value)}
-                  placeholder="Employee Name (e.g. Sarah Jenkins)"
-                  className="h-7 w-44 text-xs"
-                />
-                <Input
-                  value={supervisorName}
-                  onChange={(e) => setSupervisorName(e.target.value)}
-                  placeholder="Approving Supervisor"
-                  className="h-7 w-44 text-xs"
-                />
-                <Button
-                  size="sm"
-                  onClick={handleRecordPracticalSignoff}
-                  disabled={savingSignoff}
-                  className="h-7 bg-emerald-600 px-3 text-[8.5px] font-black text-white hover:bg-emerald-700"
-                >
-                  <Award className="mr-1 h-3 w-3" />
-                  {savingSignoff ? 'Recording...' : 'Verify Competency & Issue Certificate'}
-                </Button>
-              </div>
-            </div>
+            <section className="rounded-xl border border-[#0A2B6D]/30 bg-white p-4">
+              <h3 className="text-sm font-semibold text-blue-950">Practical competency review</h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">Use this skill as draft assessment guidance. The authorised reviewer must verify the worker identity, prerequisites, supervised demonstration and actual evidence before recording a certificate. A typed name is not approval.</p>
+              <Link to="/certificates" className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0A2B6D] px-4 py-2 text-sm font-semibold text-white"><Award className="h-4 w-4" /> Open certificate register</Link>
+            </section>
           </div>
         )}
       </div>

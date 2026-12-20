@@ -28,11 +28,14 @@ function statusFor(title, completions) {
   const recs = completions.filter((c) => c.module_title === title && c.status === 'Completed');
   if (recs.length === 0) return { status: 'Not Started' };
   const latest = recs.sort((a, b) => (b.completed_date || '').localeCompare(a.completed_date || ''))[0];
-  const today = new Date();
-  const exp = latest.expiry_date ? new Date(latest.expiry_date) : null;
-  if (!exp || Number.isNaN(exp.getTime())) return { status: 'Validity Unconfirmed', completion: latest };
-  if (exp < today) return { status: 'Expired', completion: latest };
-  if ((exp - today) / 86400000 <= 30) return { status: 'Expiring Soon', completion: latest };
+  const dates = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type) => dates.find((p) => p.type === type)?.value;
+  const today = `${part('year')}-${part('month')}-${part('day')}`;
+  const expiry = latest.expiry_date;
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(expiry || '') ? new Date(expiry + 'T00:00:00Z') : null;
+  if (!parsed || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== expiry) return { status: 'Validity Unconfirmed', completion: latest };
+  if (expiry < today) return { status: 'Expired', completion: latest };
+  if ((parsed.getTime() - Date.parse(today + 'T00:00:00Z')) / 86400000 <= 30) return { status: 'Expiring Soon', completion: latest };
   return { status: 'Current', completion: latest };
 }
 
@@ -147,7 +150,7 @@ export default function Training({ profile, embedded = false } = {}) {
         <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">Training records could not be confirmed. Progress, insights, and competency summaries are unavailable until the load succeeds. <Button variant="outline" onClick={load}>Retry</Button></div>
       ) : view === 'skills' ? (
         <div className="space-y-4">
-          <MasterSkillsAndInstructionsStudio onChanged={load} />
+          <MasterSkillsAndInstructionsStudio />
           {loading ? (
             <div className="py-12 text-center text-sm text-foreground/40">Loading skills gaps...</div>
           ) : (
