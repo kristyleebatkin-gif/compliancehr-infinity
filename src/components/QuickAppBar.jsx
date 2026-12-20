@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Zap, ArrowRight, Cpu, LayoutGrid } from 'lucide-react';
+import { Zap, ArrowRight, Cpu, LayoutGrid, Search } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { PRIMARY_11_OS_NAV, FOCUSED_5_PILLAR_NAV } from '@/components/ObsidianSidebarRemote';
 import { useRole } from '@/lib/useRole';
@@ -161,47 +161,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
         <div className="overflow-hidden md:overflow-visible lg:overflow-hidden rounded-[10px] p-1.5 space-y-1 md:flex md:flex-col lg:block">
           {/* LINE 1: Quick Access Bar Title + AI Quick Ask & 4 Buttons Next To It + Mode Switcher */}
           <div className="flex flex-wrap items-center justify-start gap-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 md:hidden lg:flex">
-              <div
-                className="inline-flex min-w-0 items-center rounded-full p-[1px]"
-                style={{ background: BRAND_GRADIENT }}
-              >
-                <div className="inline-flex min-w-0 items-center gap-1 rounded-full bg-workspace-navy px-2 py-0.5">
-                  <Zap className="h-2.5 w-2.5 shrink-0" style={{ color: '#00C6FF' }} />
-                  <span className="min-w-0 text-xs font-extrabold tracking-tight text-white">
-                    Quick App Bar
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex min-w-0 flex-wrap items-center gap-1">
-              <div
-                className="inline-flex max-w-full items-center rounded-full p-[1px]"
-                style={{ background: BRAND_GRADIENT }}
-              >
-                <div className="flex max-w-full flex-wrap items-center gap-0.5 rounded-full bg-workspace-navy/80 p-0.5 backdrop-blur-md">
-                  {[
-                    { id: 'pillars5', label: '5 Pillars' },
-                    { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
-                    { id: 'all', label: `All ${allAccessibleModules.length}` },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => switchRemoteMode(m.id)}
-                      aria-pressed={remoteMode === m.id}
-                      className={`min-h-9 whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold transition ${
-                        remoteMode === m.id
-                          ? 'bg-brand text-header-foreground'
-                          : 'text-header-foreground hover:bg-workspace-navy'
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
+            <div className="hidden min-w-0 flex-wrap items-center gap-1.5 lg:flex">
               {remoteMode !== 'all' && expandedGroup?.path && (
                 <Link
                   to={expandedGroup.path}
@@ -211,7 +171,6 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   <ArrowRight className="h-2 w-2 text-[#0072FF]" />
                 </Link>
               )}
-              </div>
             </div>
             <TabletQuickAppControls sections={sourceSections} selected={expandedGroup} onSelect={(section) => handleSelectMajorSection(section, true)} mode={remoteMode} onModeChange={switchRemoteMode} moduleCount={allAccessibleModules.length} groupCount={PRIMARY_11_OS_NAV.length} showAiCore={can('assistant') && !sourceSections.some((section) => section.id === 'ai-core')} workspaceView={workspaceView} onSwitchWorkspaceView={onSwitchWorkspaceView} />
             <EnterpriseFloatingWorkspaceDock inline />
