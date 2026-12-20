@@ -1,26 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
-import { filterQuickModules, matchesModulePath } from '@/lib/navigationPreferences';
+import { matchesModulePath } from '@/lib/navigationPreferences';
 
 const TILE_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
 export default function QuickAppModuleList({ modules, pathname, tileStyle = false }) {
-  const [query, setQuery] = useState('');
-  const visible = filterQuickModules(modules, query);
   return (
     <div className="min-w-0 border-t border-white/10 pt-2 md:order-3 lg:order-none">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 text-white">
-          <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-          <input type="search" aria-label="Filter quick apps" placeholder="Filter quick apps" value={query} onChange={(event) => setQuery(event.target.value)} className="min-h-10 min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/80" />
-        </label>
-        {query && <button type="button" aria-label="Clear quick app filter" onClick={() => setQuery('')} className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 text-white"><X className="h-4 w-4" /></button>}
-        <span role="status" className="text-xs font-medium text-white">{visible.length} of {modules.length}</span>
-      </div>
       <nav aria-label="Quick app modules" className={`overflow-y-auto overscroll-contain rounded-lg p-1 ${tileStyle ? 'max-h-[26rem]' : 'max-h-32'}`}>
         <div className={`grid gap-1.5 ${tileStyle ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6'}`}>
-          {visible.map((module, index) => {
+          {modules.map((module, index) => {
             const Icon = module.icon;
             const active = matchesModulePath(pathname, module.path);
             if (tileStyle) {
@@ -55,7 +44,7 @@ export default function QuickAppModuleList({ modules, pathname, tileStyle = fals
             );
           })}
         </div>
-        {!visible.length && <p className="px-2 py-3 text-sm text-white">No matching quick apps.</p>}
+        {!modules.length && <p className="px-2 py-3 text-sm text-white">No quick apps available.</p>}
       </nav>
     </div>
   );
