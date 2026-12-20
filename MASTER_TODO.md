@@ -1289,3 +1289,134 @@ OPEN acceptance: authenticated browser/device/touch/accessibility journeys; depl
 All prior transaction/CAS/idempotency/outbox, scheduler/SLA, file quarantine/verification, quorum/conflicts, MFA, classified/location ABAC, adapters, load/DR, tenant/device UAT and F095 gates remain OPEN. Full platform scope and target migration are incomplete. No production publication performed.
 
 Final named restore point created after this log: All-in-One master — guarded Integrity Index and verified checks.
+
+## 20 December 2026 — Whole-app design/functionality audit against ShiftCare usability benchmark
+
+Owner requested every feature and function be accurate, effective, functional, readable, visually coherent and professionally presented. Benchmark general usability only; preserve ComplianceHR Infinity identity, existing canonical navigation/routes, header contract, role model, tenant boundaries and architecture. No proprietary interface copying. No new duplicate modules. No production data writes or publication.
+
+### Restore points and verification evidence
+
+- Original application/main: 6ac9f91f0d82b1f80ec6a25f. Before work checkpoint 6b279d25a210a4d8976cadfc, source 040618b1d26d16ea2d3a6c8f78167cfc24f077c3.
+- First repair checkpoint 6b279f55544cf1cf83431454, source 2a5511b6687d6a92f3e2b561f9058f2f505fcf52 (544 tests).
+- Second checkpoint 6b27a0a7f70fb0047c336d54, source e304dc456da8faa0048f56afb2e028b66257d9ba. Final verified test-only warning cleanup source 5ce7c16b47c6144bc4841f8fd7f6347ee0e8e4cd; 82 changed source/test files against original. Final register checkpoint follows this entry.
+- Baseline: lint, build, both configured typechecks, 230 Node tests + 308 Deno tests = 538 passing.
+- Final verification: npm run lint exit 0 (increased Node heap); npm test 238 passed, 0 failed; npm run test:deno 308 passed, 0 failed; npm run typecheck exit 0; npm run typecheck:v8000 exit 0; npm run build exit 0; git diff --check against original exit 0. Total 546 passing. Added eight regression tests (semantic status, quick access, date input, confirmation truthfulness, simple icon-only labels source scan, rendered mock calendar, Brisbane recurrence/time, rendered mock shift goal/screening). Existing configured JS checkJs=false and Deno --no-check mean typecheck is not comprehensive. Simulated components/backend tests do not prove deployed role/tenant/device behaviour.
+- Counted 72 canonical modules across 14 groups, 124 explicit routes, 113 page source files, 1,090 component files, 244 entity files, 135 backend function files and 68 workflow definitions. Inventory counts are not proof of functionality. Route navigation tests pass; no duplicate explicit routes. AST scan of 1,134 JSX/TSX files found 92 simple icon-only controls lacking accessible names; added action-specific labels in 65 files; detector now returns zero. Limited detector does not establish complete accessible names, contrast or WCAG conformance. Heuristic scan found no direct literal empty handlers, href="#" or Link to="#" or literal coming-soon/not-implemented-yet markers; indirect no-ops, placeholder outputs and runtime errors remain possible.
+
+### Repairs completed and source-tested
+
+- Shared visual system: clear solid primary, red destructive and outline/secondary actions, focus treatment; consistent readable semantic status badge/dot colours (completed/approved, pending, critical, informational, in progress and neutral unknown), softer card borders, responsive tabs and search controls, scrollable dialogs. Existing app branding and frozen PageHeader retained. Dark theme legacy surfaces still open for visual validation.
+- Quick access: only already-permitted modules searchable, compact scrollable group grid, correct counts, selection indication, active canonical/alias paths, retain favourites and excluded participant profiles; no new permission grants.
+- Roster: tenant/user/role/profile-sensitive query isolation, bounded complete pagination or explicit failure, loading/retry and no false empty state; date range validation, correct inclusive presets, chronological shifts and status counts, mobile agenda, expand hidden shifts, correct calendar date-string parsing and confirmation state handling. Source and mocked interaction tested.
+- Shift form: retained existing saved participant goal and made recorded goals selectable; changing participant explicitly clears stale goal and guards late goal reads; active duplicate name ambiguity blocks allocation. Directory/goal failures surfaced; profile-scoped default is now visible and locked to match save scope. Unknown screening is neutral, expired/revoked documentary records visible, incomplete read stated; no false green clearance. The old administrative override path is NOT evidence of approved eligibility and remains an unresolved server-authority policy gate.
+- Duration/recurrence: valid HH:MM, equal times do not pretend to be 24 hours, overnight duration and Brisbane date boundaries correct; invalid/reversed/excessive repeat series rejected rather than silently truncated; save failure indicated. Shared hours calculation feeds roster and payroll displays. Staff wage no longer auto-populates billable rate: billing estimate requires a supplied/price-guide billable rate. Do not interpret a price-guide suggestion as verified NDIS eligibility, approved rate, invoice or compliant payroll calculation. Existing payroll award/cross-midnight classification remains open for approved policy and independent testing.
+
+### Acceptance standard for every feature and control (review gates)
+
+1. Clear purpose and plain-language labels, uncluttered hierarchy.
+2. Consistent original brand, semantic colour and readable contrast; colour never only status signal.
+3. Typography, spacing, alignment, component and header consistency.
+4. Predictable navigation/search/filter/favourites and correct route permissions.
+5. Useful dashboards, correct totals, date ranges, freshness, source and unknown/empty/error distinctions.
+6. Forms, validation, exact identity, edit/save/cancel, duplicate prevention and safe deletion/confirmation.
+7. Responsive layouts, mobile/touch, keyboard focus, labels, accessible errors and modal overflow.
+8. Operational accuracy: correct data linkage, calculations, state transitions, approvals and evidence.
+9. Feedback: meaningful loading, failure, retry, truthful success, complete pagination and export.
+10. Security: deny-by-default role/tenant data, file and API operation controls; no permission expansion.
+11. Reliability: end-to-end lifecycle, workflow execution, notification delivery, reconciliation, performance and regression evidence.
+
+### Canonical module-by-module register
+
+Each row below has current canonical registration and remains OPEN for complete individual feature/CRUD/permission/visual/live-workflow acceptance. Shared source fixes apply where consumed, not proof that a module is completely repaired. Canonical labels, keys and route targets are preserved.
+
+| Navigation group | Module | Key | Path | Acceptance state |
+|---|---|---|---|---|
+| AI Core | AI Assistant | assistant | /assistant | Registered; per-feature live UAT open |
+| AI Core | Suggestions Hub | suggestions-hub | /suggestions | Registered; per-feature live UAT open |
+| My Workspace | Dashboard | dashboard | /dashboard | Registered; per-feature live UAT open |
+| My Workspace | Administration Workspace | today | /today | Registered; per-feature live UAT open |
+| My Workspace | Team Leader Workspace | team-leader | /team-leader | Registered; per-feature live UAT open |
+| My Workspace | My Profile | my-profile | /my-profile | Registered; per-feature live UAT open |
+| My Workspace | Daily Briefing | daily-briefing | /briefing | Registered; per-feature live UAT open |
+| My Workspace | Tasks | tasks | /tasks | Registered; per-feature live UAT open |
+| My Workspace | Approval Inbox | approvals | /approvals | Registered; per-feature live UAT open |
+| My Workspace | Approval Chains | approval-engine | /approval-engine | Registered; per-feature live UAT open |
+| My Workspace | Communication | communications | /communications | Registered; per-feature live UAT open |
+| My Workspace | Feedback & Surveys | feedback | /feedback | Registered; per-feature live UAT open |
+| My Workspace | Community Council Hub | community-council | /community-council | Registered; per-feature live UAT open |
+| Enterprise OS | Enterprise OS | enterprise-os | /enterprise-os | Registered; per-feature live UAT open |
+| Strategy & Transformation OS | Enterprise Strategy OS | enterprise-strategy | /enterprise-strategy | Registered; per-feature live UAT open |
+| Governance OS | Governance Layer | governance | /governance | Registered; per-feature live UAT open |
+| Governance OS | Workflow Studio | workflow-studio | /workflows | Registered; route permission mismatch review open |
+| Governance OS | Projects Hub | projects | /projects | Registered; per-feature live UAT open |
+| Governance OS | Board & CEO Copilots | board-ceo | /board-ceo | Registered; per-feature live UAT open |
+| Governance OS | Meetings | meetings | /meetings | Registered; per-feature live UAT open |
+| Governance OS | Key Personnel Contacts | key-contacts | /key-contacts | Registered; per-feature live UAT open |
+| Governance OS | Operations Centre | operations-centre | /operations-centre | Registered; per-feature live UAT open |
+| Compliance OS | Compliance & Evidence | compliance | /compliance | Registered; per-feature live UAT open |
+| Compliance OS | Evidence OS | evidence | /evidence | Registered; per-feature live UAT open |
+| Compliance OS | Assurance Audit Matrix | assurance-matrix | /assurance-matrix | Registered; route permission mismatch review open |
+| Compliance OS | AI Intelligence OS | ai-os | /ai-os | Registered; per-feature live UAT open |
+| Compliance OS | Knowledge Graph OS | knowledge-graph | /knowledge-graph | Registered; per-feature live UAT open |
+| Compliance OS | Decision Intelligence OS | decision-intelligence | /decision-intelligence | Registered; per-feature live UAT open |
+| Compliance OS | V8000 Evidence Fabric | v8000-command | /v8000 | Registered; per-feature live UAT open |
+| Compliance OS | Compliance Operations OS | compliance-operations | /compliance-operations | Registered; per-feature live UAT open |
+| Compliance OS | Digital Twin OS | digital-twin | /digital-twin | Registered; per-feature live UAT open |
+| Compliance OS | Automation Fabric | automation-fabric | /automation-fabric | Registered; per-feature live UAT open |
+| Compliance OS | AI Workforce OS | ai-workforce | /ai-workforce | Registered; per-feature live UAT open |
+| Compliance OS | PMM Product Factory | pmm-factory | /pmm-factory | Registered; per-feature live UAT open |
+| Compliance OS | Quality & Improvement | quality | /quality | Registered; per-feature live UAT open |
+| Compliance OS | Checklists | checklists | /checklists | Registered; per-feature live UAT open |
+| Compliance OS | Review Due Board | review-due | /review-due | Registered; per-feature live UAT open |
+| Compliance OS | Evidence & Guidance | user-success | /user-success | Registered; per-feature live UAT open |
+| Compliance OS | NDIS Provider Portal | ndis-provider | /ndis-portal | Registered; per-feature live UAT open |
+| Risk OS | Risk Management | risks | /risks | Registered; per-feature live UAT open |
+| Risk OS | Incidents | incidents | /incidents | Registered; per-feature live UAT open |
+| Risk OS | Emergency Response | emergency-response | /emergency-response | Registered; per-feature live UAT open |
+| Risk OS | Equipment Manuals & MSDS | equipment-manuals | /equipment-manuals | Registered; per-feature live UAT open |
+| Audit OS | Auditor Portal | auditor-portal | /auditor-portal | Registered; per-feature live UAT open |
+| Workforce OS | Employee Profiles | our-staff | /our-employees | Registered; per-feature live UAT open |
+| Workforce OS | HR Hub | human-resources | /hr | Registered; per-feature live UAT open |
+| Workforce OS | Rostering | rostering | /rostering | Source repairs + mock interactions passed; live UAT open |
+| Workforce OS | Frontline Rapid Hub | frontline-hub | /frontline-hub | Registered; per-feature live UAT open |
+| Workforce OS | Attendance & Availability | workforce-presence | /workforce-presence | Registered; per-feature live UAT open |
+| Workforce OS | Skill Development | training | /training | Registered; per-feature live UAT open |
+| Workforce OS | Certificates | certificates | /certificates | Registered; per-feature live UAT open |
+| Workforce OS | Volunteering & Placements | volunteering-placements | /volunteers | Registered; per-feature live UAT open |
+| Clinical & Allied Health OS | Clinical & Allied Health OS | clinical-os | /clinical-os | Registered; per-feature live UAT open |
+| Allied Health OS | Participant Profiles | our-participants | /our-participants | Registered; per-feature live UAT open |
+| Allied Health OS | Intake Centre | intake | /intake | Registered; per-feature live UAT open |
+| Allied Health OS | Referrals | community-referral | /referrals | Registered; per-feature live UAT open |
+| Allied Health OS | Goals | goals | /goals | Registered; per-feature live UAT open |
+| Allied Health OS | Visual Boards | visual-boards | /visual-boards | Registered; per-feature live UAT open |
+| Allied Health OS | Programs & Events | programs | /programs | Registered; per-feature live UAT open |
+| Enterprise Registers | Documents & Policies | documents | /documents | Registered; per-feature live UAT open |
+| Enterprise Registers | Asset Management | assets | /assets | Registered; per-feature live UAT open |
+| Enterprise Registers | Procurement | procurement | /procurement | Registered; per-feature live UAT open |
+| Enterprise Registers | Invoicing Centre | invoicing | /invoicing | Registered; per-feature live UAT open |
+| Enterprise Registers | Quote Centre | quotes | /quotes | Registered; per-feature live UAT open |
+| Enterprise Registers | Receipt Hub | receipts | /receipts | Registered; per-feature live UAT open |
+| Enterprise Registers | CRM & Leads | crm | /crm | Registered; per-feature live UAT open |
+| Reports & Analytics | Reports & Analytics | analytics | /analytics | Registered; per-feature live UAT open |
+| Reports & Analytics | Incident Analytics | incident-analytics | /incident-analytics | Registered; per-feature live UAT open |
+| Administration | Users & Permissions | users | /users | Registered; per-feature live UAT open |
+| Administration | Remote Access | remote-access | /remote-access | Registered; per-feature live UAT open |
+| Administration | NDIS Updates & News | ndis-news | /ndis-updates | Registered; per-feature live UAT open |
+| Administration | Help Centre | help | /help | Registered; per-feature live UAT open |
+
+### Critical open findings / release gates
+
+- P0: Authenticated desktop/tablet/mobile, role-denied routes and API/file access, tenant A/B separation, actual read/create/edit/approve/reject/archive/reopen/export flows, data integrity, all notifications and real-time/offline behaviours not proven. Cloud preview reached Base44 login; sign-in required. Do not use real participant or staff data for destructive testing. Use dedicated synthetic test tenant and authorised personas.
+- P0: Route-versus-menu mismatches: /assurance-matrix uses evidence gate although canonical key is assurance-matrix; /workflows uses compliance gate although canonical key is workflow-studio. Existing role matrix allows some direct route access absent matching menu access. Historical assurance specification explicitly shares evidence access; obtain owner-approved role matrix and negative access tests before changing. Do not widen permissions. Backend access must be verified independently.
+- P0: Name-based Shift/Goal/ParticipantProfile/StaffProfile relations remain ambiguous for historical/inactive names or duplicates and do not establish ID-based guaranteed progress posting. Active-name ambiguity is blocked in form; migrate using approved canonical identifiers with reconciliation and rollback; check shift-note goal progress mapping, participant goals, NDIS car safety check and 15 min/24 h/48 h reminders and configurable management escalations.
+- P0: Connected journey d (canonical worker eligibility) is read-only evidence preview and deliberately demotes ready to incomplete until cross-module acceptance. Shift form document summary is not a full authorisation, and the existing client administrative override lacks proven server permission, mandatory screening authority and audit/approval enforcement. Confirm policy; fail closed where required and test server-side assignment/recurrence/copy/import/override bypass paths with controlled data. Do not treat absence of expired records or override as clearance.
+- P0: Workflow entitlement observed false even though 68 workflow definitions are present; actual triggers/schedules/escalation/reminders/email delivery require deployment/entitlement check and runtime proof, not catalogue count. Existing scheduler/SLA release gate remains open.
+- P1: Direct deletion candidates for regulated records, including shift deletion; verify confirmation, authorisation, historical audit/retention and safe archival policy before mutation. No live deletions or changes performed.
+- P1: Week-copy operation uses bounded reads/duplicate heuristic and requires complete pagination, atomic/idempotent safe copy, eligibility and identity review; recurrence max 104 explicit but bulk-create atomicity remains unproven.
+- P1: Legacy dark theme surfaces, complete form label associations, contrast, overflow, screen-reader and touch acceptance; visual sign-off requires actual authenticated viewport review. Shared styles apply where used, not blanket pass.
+- P1: Verify staff billable rates vs wages, effective-date and support-item price-guide source, funding limits, payroll shift/break/split/overnight/SCHADS classification and Xero integrations under approved business rules; no financial/regulatory accuracy certification.
+- P1: Validate operational records for every module, actual NDIS/Aged Care requirement mappings, risk/WHS/MSDS, complaints/incidents, competency, policies, evidence validity and all workflows; independently verify rules before claiming compliance.
+- All prior unresolved release gates continue: transaction/CAS/idempotency/outbox, file quarantine, MFA, quorum/conflict controls, backend/tenant/location ABAC, connectors, audit/evidence chain, load/DR, target architecture migration and F095. No marketing-readiness or production sign-off claimed.
+
+Next phase: authenticated test-account UAT per row above; inspect every visible command/form/action and permissions, capture reproducible evidence and expected-versus-actual result. Repair and retest in small checkpointed batches; only mark a feature verified after its acceptance evidence. No production publication performed.
+
