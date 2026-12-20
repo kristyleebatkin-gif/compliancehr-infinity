@@ -75,9 +75,7 @@ export default function HrPaperworkDialog({ open, onOpenChange, staff, business,
         ordinary_weekly_hours: form.ordinary_weekly_hours ? Number(form.ordinary_weekly_hours) : undefined,
         hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : undefined,
         position_duties: form.position_duties,
-        contract_status: 'Sent',
-        completed_date: new Date().toISOString().slice(0, 10),
-        completed_by: userName,
+        contract_status: 'Draft',
       } : {
         staff_profile_id: form.staff_profile_id || '',
         employee_id: form.employee_id,
@@ -90,15 +88,20 @@ export default function HrPaperworkDialog({ open, onOpenChange, staff, business,
         essential_requirements: form.essential_requirements,
         qualifications_experience: form.qualifications_experience,
         performance_measures: form.performance_measures,
-        status: 'Issued',
+        status: 'Draft',
       };
-      const res = await base44.functions.invoke('hrPaperwork', { action: 'create', kind, data: payload });
-      const record = res.data.record;
-      if (kind === 'contract') downloadContractPdf(record, business, userName);
-      else downloadPositionDescriptionPdf(record, business, userName);
-      toast({ title: 'Document saved and PDF downloaded' });
-      onSaved();
-      onOpenChange(false);
+      const me = await base44.auth.me();
+      const tenant_id = me?.tenant_id || me?.data?.tenant_id;
+      if (!tenant_id) throw new Error('Select a business first.');
+      const res = await base44.functions.invoke('hrPaperwork', { action: 'create', kind, data: payload, tenant_id });
+      const record = res.data?.record;
+      if (!record?.id || (kind === 'contract' ? record.contract_status !== 'Draft' : record.status !== 'Draft')) throw new Error(res.data?.error || 'Draft save not confirmed.');
+      onSaved(); onOpenChange(false);
+      try {
+        if (kind === 'contract') downloadContractPdf(record, business, userName);
+        else downloadPositionDescriptionPdf(record, business, userName);
+        toast({ title: 'Draft saved; PDF export started', description: 'Not issued or signed. Review the terms and use the actual executed document as evidence.' });
+      } catch { toast({ title: 'Draft saved, but PDF export failed', description: 'Reopen the register to export again.', variant: 'destructive' }); }
     } catch (e) {
       toast({ title: 'Could not save document', description: e?.response?.data?.error || e.message, variant: 'destructive' });
     } finally {
@@ -111,7 +114,7 @@ export default function HrPaperworkDialog({ open, onOpenChange, staff, business,
       <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Prepare HR paperwork</DialogTitle>
-          <DialogDescription>Pick a staff member to prefill their details, edit the professional wording as needed, then save and download the branded document.</DialogDescription>
+          <DialogDescription>Pick a staff member to prefill their details, edit the professional wording as needed, then save and export a draft for review. No document is sent or signed automatically.</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-3">

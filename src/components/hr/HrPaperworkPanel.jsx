@@ -7,12 +7,11 @@ import { downloadContractPdf, downloadPositionDescriptionPdf } from '@/lib/hrPap
 import { downloadCsv } from '@/lib/csvExport';
 import HrPaperworkDialog from '@/components/hr/HrPaperworkDialog';
 import ContractSignDialog from '@/components/hr/ContractSignDialog';
-import { toast } from '@/components/ui/use-toast';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 import HrStarterTemplates from '@/components/hr/HrStarterTemplates';
 import { loadCompanyBranding } from '@/lib/companyBranding';
 
 const fmt = (d) => (d ? String(d).slice(0, 10) : '');
-const today = () => new Date().toISOString().slice(0, 10);
 
 const statusTone = (s) => (['Signed', 'Acknowledged', 'Active'].includes(s) ? 'bg-safe/10 text-safe' : ['Ended', 'Superseded'].includes(s) ? 'bg-muted text-muted-foreground' : 'bg-warning/10 text-warning');
 
@@ -26,52 +25,30 @@ export default function HrPaperworkPanel() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [documentKind, setDocumentKind] = useState('contract');
   const [signTarget, setSignTarget] = useState(null);
+  const [error, setError] = useState('');
+  const canReview = ['admin', 'Provider Administrator', 'Human Resources Manager'].includes(user?.role);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [c, p, s, b, me] = await Promise.all([
-      base44.entities.EmployeeEmploymentContract.filter({ archived: { $ne: true } }, { sort: '-created_date', limit: 200 }),
-      base44.entities.EmployeePositionDescription.filter({ archived: { $ne: true } }, { sort: '-created_date', limit: 200 }),
-      base44.entities.StaffProfile.filter({ status: { $ne: 'Inactive' } }, { sort: 'full_name', limit: 300 }),
-      base44.entities.BusinessDetails.list({ limit: 1 }),
-      base44.auth.me(),
-    ]);
-    setContracts(c.items || []);
-    setPds(p.items || []);
-    setStaff(s.items || []);
-    setBusiness((b.items || [])[0] || {});
-    setUser(me);
-    await loadCompanyBranding();
-    setLoading(false);
+    setError('');
+    try {
+      const me = await base44.auth.me();
+      const tenant = me?.tenant_id || me?.data?.tenant_id;
+      if (!tenant) throw new Error('Select a business first.');
+      const [c, p, s, b] = await Promise.all([
+        readDashboardCollection(options => base44.entities.EmployeeEmploymentContract.filter({ tenant_id: tenant, archived: { $ne: true } }, options)),
+        readDashboardCollection(options => base44.entities.EmployeePositionDescription.filter({ tenant_id: tenant, archived: { $ne: true } }, options)),
+        readDashboardCollection(options => base44.entities.StaffProfile.filter({ tenant_id: tenant, status: { $ne: 'Inactive' } }, { sort: 'full_name', ...options })),
+        base44.entities.BusinessDetails.filter({ tenant_id: tenant }, { limit: 2 }),
+      ]);
+      if (c.error || p.error || s.error || !Array.isArray(b.items) || b.items.length !== 1 || b.has_more || b.next_cursor) throw new Error('Paperwork, employee directory or business details could not be confirmed.');
+      setContracts(c.items); setPds(p.items); setStaff(s.items); setBusiness(b.items[0]); setUser(me);
+      await loadCompanyBranding();
+    } catch (e) { setError(e.message); setContracts([]); setPds([]); setStaff([]); }
+    finally { setLoading(false); }
   }, []);
 
   useEffect(() => { load(); }, [load]);
-
-  const markSigned = async (contract) => {
-    try {
-      await base44.functions.invoke('hrPaperwork', {
-        action: 'update', kind: 'contract', id: contract.id,
-        data: { contract_status: 'Signed', employee_signed_date: today(), employer_signed_date: today() },
-      });
-      toast({ title: `Contract marked as signed for ${contract.employee_name}` });
-      load();
-    } catch (e) {
-      toast({ title: 'Could not update contract', variant: 'destructive' });
-    }
-  };
-
-  const markAcknowledged = async (pd) => {
-    try {
-      await base44.functions.invoke('hrPaperwork', {
-        action: 'update', kind: 'position', id: pd.id,
-        data: { status: 'Acknowledged', acknowledged_date: today() },
-      });
-      toast({ title: `Position description acknowledged for ${pd.employee_name}` });
-      load();
-    } catch (e) {
-      toast({ title: 'Could not update position description', variant: 'destructive' });
-    }
-  };
 
   const businessInfo = () => ({
     business_name: business.business_name || 'ComplianceHR',
@@ -84,10 +61,11 @@ export default function HrPaperworkPanel() {
 
   return (
     <div className="space-y-4">
+      {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}<Button variant="outline" size="sm" onClick={load}>Retry</Button></div>}
       <HrStarterTemplates onPrepare={(kind) => { setDocumentKind(kind); setDialogOpen(true); }} />
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => setDialogOpen(true)}><FileSignature className="mr-2 h-4 w-4" />Prepare new document</Button>
-        <Button size="sm" variant="outline" onClick={() => {
+        <Button size="sm" disabled={loading || !!error} onClick={() => setDialogOpen(true)}><FileSignature className="mr-2 h-4 w-4" />Prepare new document</Button>
+        <Button size="sm" variant="outline" disabled={loading || !!error} onClick={() => {
           const rows = [
             ...contracts.map((c) => ({ document_type: 'Employment Contract', employee_name: c.employee_name, position_title: c.position_title, employment_type: c.employment_type, commencement_date: c.commencement_date, status: c.contract_status })),
             ...pds.map((p) => ({ document_type: 'Position Description', employee_name: p.employee_name, position_title: p.position_title, employment_type: p.employment_type, commencement_date: '', status: p.status })),
@@ -102,7 +80,7 @@ export default function HrPaperworkPanel() {
 
       {loading ? (
         <div className="flex justify-center py-10"><div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" /></div>
-      ) : (
+      ) : error ? null : (
         <>
           <Card>
             <CardContent className="p-0">
@@ -123,11 +101,11 @@ export default function HrPaperworkPanel() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${statusTone(c.contract_status)}`}>{c.contract_status}</span>
-                        <Button size="sm" variant="outline" onClick={() => downloadContractPdf(c, businessInfo(), user?.full_name)}><Download className="mr-1 h-3.5 w-3.5" />PDF</Button>
-                        {c.contract_status !== 'Signed' && (
-                          <Button size="sm" onClick={() => setSignTarget(c)}><PenLine className="mr-1 h-3.5 w-3.5" />Sign digitally</Button>
+                        <Button size="sm" variant="outline" onClick={() => downloadContractPdf(c, businessInfo(), user?.full_name)}><Download className="mr-1 h-3.5 w-3.5" />Reference PDF</Button>
+                        {canReview && ['Draft', 'Sent'].includes(c.contract_status) && (
+                          <Button size="sm" onClick={() => setSignTarget({ record: c, kind: "contract" })}><PenLine className="mr-1 h-3.5 w-3.5" />Record signed evidence</Button>
                         )}
-                        {c.signature && <span className="text-xs text-muted-foreground">✓ {c.signature}</span>}
+                        {c.source_employee_document_id ? <span className="text-xs text-muted-foreground">Source document linked</span> : c.contract_status === "Signed" && <span className="text-xs text-amber-800">Historical sign-off, evidence unconfirmed</span>}
                       </div>
                     </div>
                   ))}
@@ -155,9 +133,9 @@ export default function HrPaperworkPanel() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${statusTone(p.status)}`}>{p.status}</span>
-                        <Button size="sm" variant="outline" onClick={() => downloadPositionDescriptionPdf(p, businessInfo(), user?.full_name)}><Download className="mr-1 h-3.5 w-3.5" />PDF</Button>
-                        {p.status !== 'Acknowledged' && (
-                          <Button size="sm" variant="outline" onClick={() => markAcknowledged(p)}><PenLine className="mr-1 h-3.5 w-3.5" />Record acknowledged</Button>
+                        <Button size="sm" variant="outline" onClick={() => downloadPositionDescriptionPdf(p, businessInfo(), user?.full_name)}><Download className="mr-1 h-3.5 w-3.5" />Reference PDF</Button>
+                        {canReview && ['Draft', 'Issued'].includes(p.status) && (
+                          <Button size="sm" variant="outline" onClick={() => setSignTarget({ record: p, kind: "position" })}><PenLine className="mr-1 h-3.5 w-3.5" />Record acknowledgement evidence</Button>
                         )}
                       </div>
                     </div>
@@ -170,9 +148,8 @@ export default function HrPaperworkPanel() {
       )}
 
       <ContractSignDialog
-        contract={signTarget}
-        business={businessInfo()}
-        userName={user?.full_name || ''}
+        contract={signTarget?.record}
+        kind={signTarget?.kind}
         open={!!signTarget}
         onOpenChange={(next) => { if (!next) setSignTarget(null); }}
         onSigned={load}

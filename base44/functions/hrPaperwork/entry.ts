@@ -1,19 +1,18 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 
 import { HR_ROLES, hasAnyRole } from '../../shared/systemAuth.ts';
+import { validateDraft, recordPaperworkEvidence } from '../../shared/hrPaperworkEvidence.ts';
 import { readEmployeeFiles } from './readEmployeeFiles.ts';
 
 // Only these fields may be written, per document kind.
 const ALLOWED_FIELDS = {
-  contract: new Set(['staff_profile_id', 'employee_id', 'employee_user_id', 'employee_name', 'position_title',
+  contract: new Set(['staff_profile_id', 'position_title',
     'employment_type', 'classification', 'industrial_instrument', 'manager_name', 'commencement_date', 'end_date',
-    'probation_end_date', 'ordinary_weekly_hours', 'hourly_rate', 'position_duties', 'contract_status',
-    'employee_signed_date', 'employer_signed_date', 'completed_date', 'completed_by', 'document_url',
-    'source_employee_document_id', 'signature', 'notes', 'archived']),
-  position: new Set(['staff_profile_id', 'employee_id', 'employee_user_id', 'employee_name', 'position_title',
+    'probation_end_date', 'ordinary_weekly_hours', 'hourly_rate', 'position_duties',
+    'notes']),
+  position: new Set(['staff_profile_id', 'position_title',
     'reports_to', 'employment_type', 'position_purpose', 'key_responsibilities', 'essential_requirements',
-    'qualifications_experience', 'performance_measures', 'status', 'document_url', 'source_employee_document_id',
-    'acknowledged_date', 'notes', 'archived']),
+    'qualifications_experience', 'performance_measures', 'notes']),
 };
 
 /**
@@ -29,7 +28,7 @@ export default perBusiness(async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const body = await req.json();
     if (body.action === 'list') return await readEmployeeFiles(base44, user, body);
-    if (!hasAnyRole(user, HR_ROLES)) {
+    if (user.account_status !== 'Active' || user.access_approved !== true || !hasAnyRole(user, HR_ROLES)) {
       return Response.json({ error: 'HR access required' }, { status: 403 });
     }
 
@@ -38,7 +37,12 @@ export default perBusiness(async function(req) {
     const data = body.data || {};
     const id = body.id;
 
-    if (action !== 'create' && action !== 'update') {
+    if (action === 'recordEvidence') {
+      if (!body.tenant_id || body.tenant_id !== base44.businessId) return Response.json({ error: 'Select the current business' }, { status: 403 });
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      return Response.json({ record: await recordPaperworkEvidence(base44.asServiceRole.entities, user, kind, id, data, today) });
+    }
+    if (action !== 'create') {
       return Response.json({ error: 'Unknown action' }, { status: 400 });
     }
     if (kind !== 'contract' && kind !== 'position') {
@@ -51,6 +55,8 @@ export default perBusiness(async function(req) {
     );
 
     if (action === 'create') {
+      if (!body.tenant_id || body.tenant_id !== base44.businessId) return Response.json({ error: 'Select the current business' }, { status: 403 });
+      validateDraft(kind, cleanData);
       if (!cleanData.staff_profile_id || !String(cleanData.position_title || '').trim() || (kind === 'contract' && !cleanData.commencement_date)) {
         return Response.json({ error: 'Employee profile, position and contract commencement date are required' }, { status: 400 });
       }
@@ -58,12 +64,13 @@ export default perBusiness(async function(req) {
       if (!staff) return Response.json({ error: 'Employee profile not found' }, { status: 404 });
       cleanData.employee_name = staff.full_name;
       cleanData.employee_id = staff.employee_number || staff.id;
+      cleanData.employee_user_id = staff.linked_user_id || '';
+      if (kind === 'contract') cleanData.contract_status = 'Draft'; else cleanData.status = 'Draft';
       const record = await entity.create(cleanData);
+      if (!record?.id || (kind === 'contract' ? record.contract_status !== 'Draft' : record.status !== 'Draft')) throw new Error('Draft save not confirmed.');
       return Response.json({ record });
     }
-    if (!id) return Response.json({ error: 'id required' }, { status: 400 });
-    const record = await entity.update(id, cleanData);
-    return Response.json({ record });
+    return Response.json({ error: 'Unsupported operation' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

@@ -17,7 +17,7 @@ export function downloadContractPdf(data, business = {}, completedBy = '') {
   const abn = business.abn ? ` (ABN ${business.abn})` : '';
   const address = [business.address_line, business.suburb, business.state, business.postcode].filter(Boolean).join(', ') || 'the registered address of the Employer';
   const award = data.industrial_instrument || 'the applicable industrial instrument';
-  let y = drawFormHeader(doc, { title: 'Employment Contract', code: 'HR-CON', subtitle: company, completedBy, docType: 'Form' });
+  let y = drawFormHeader(doc, { title: 'Employment Contract — Reference Draft', code: 'HR-CON', subtitle: company, completedBy, docType: 'Form' });
 
   y = drawSectionHeading(doc, y, 'Parties');
   y = drawParagraph(doc, y, `This employment agreement ("Agreement") is made between ${company}${abn}, of ${address} ("the Employer"), and ${data.employee_name || 'the Employee'} ("the Employee"). The Employer delivers disability and community support services and the Employee agrees to work for the Employer on the completed terms set out in this Agreement. This Agreement cannot exclude or reduce entitlements under the National Employment Standards or an applicable award or enterprise agreement.`);
@@ -87,10 +87,8 @@ export function downloadContractPdf(data, business = {}, completedBy = '') {
   y = drawParagraph(doc, y, 'Before issue, the Employer must confirm the employment basis, award coverage, classification, pay, hours and any fixed-term restrictions, provide required information statements and obtain appropriate HR/legal review. The Employee must have an opportunity to ask questions and seek independent advice. An acknowledgement or signature does not waive minimum statutory rights.');
   y = drawParagraph(doc, y, `The parties agree that this Agreement records the entire terms of the employment relationship as at the commencement date, and that it may be varied in writing by mutual agreement.`);
 
-  if (data.signature) {
-    y = drawSectionHeading(doc, y, 'Recorded Electronic Signature');
-    y = drawParagraph(doc, y, `${data.signature}. Employee signed: ${fmt(data.employee_signed_date)}.`);
-  }
+  y = drawSectionHeading(doc, y, 'Reference copy — not execution evidence');
+  y = drawParagraph(doc, y, 'This generated copy is not an executed contract. Review the actual signed source document in the private employee vault.');
   y = drawSignatures(doc, y, {
     heading: 'Execution',
     left: `Employee: ${data.employee_name || ''} (Signature / Date)`,
@@ -101,14 +99,14 @@ export function downloadContractPdf(data, business = {}, completedBy = '') {
 
   y = drawManagementSignoff(doc, y);
   drawDocumentFooter(doc, { title: 'Employment Contract', code: 'HR-CON' });
-  doc.save(`Employment Contract - ${data.employee_name || 'Employee'}.pdf`);
+  doc.save(`REFERENCE DRAFT - Employment Contract - ${data.employee_name || 'Employee'}.pdf`);
 }
 
 /** Branded position description with acknowledgement panel. */
 export function downloadPositionDescriptionPdf(data, business = {}, completedBy = '') {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const company = business.business_name || 'ComplianceHR';
-  let y = drawFormHeader(doc, { title: 'Position Description', code: 'HR-PD', subtitle: company, completedBy, docType: 'Form' });
+  let y = drawFormHeader(doc, { title: 'Position Description — Reference Draft', code: 'HR-PD', subtitle: company, completedBy, docType: 'Form' });
 
   y = drawSectionHeading(doc, y, 'Position Details');
   y = drawFieldRows(doc, y, [
@@ -144,6 +142,6 @@ export function downloadPositionDescriptionPdf(data, business = {}, completedBy 
   });
 
   y = drawManagementSignoff(doc, y);
-  drawDocumentFooter(doc, { title: 'Position Description', code: 'HR-PD' });
+  drawDocumentFooter(doc, { title: 'Position Description — Reference Draft', code: 'HR-PD' });
   doc.save(`Position Description - ${data.employee_name || 'Employee'}.pdf`);
 }
