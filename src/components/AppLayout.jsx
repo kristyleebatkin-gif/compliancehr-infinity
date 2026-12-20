@@ -310,7 +310,7 @@ export default function AppLayout() {
                     </button>
                   </div>
                   <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
-                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
+                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
                   </Link>
                   <div className="flex min-w-0 flex-wrap items-center justify-start gap-1">
                   </div>

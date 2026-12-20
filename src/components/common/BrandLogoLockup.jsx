@@ -26,6 +26,7 @@ export default function BrandLogoLockup({
   logoClassName = '',
   nameClassName = '',
   tightGap = false,
+  cropLogo = false,
 }) {
   const isCustomName = companyName && companyName !== 'ComplianceHR Infinity';
 
@@ -62,7 +63,9 @@ export default function BrandLogoLockup({
           <Image
             src={logoUrl || DEFAULT_BRAND_LOGO}
             alt={companyName || 'ComplianceHR Infinity'}
-            fittingType="fit"
+            fittingType={cropLogo ? 'fill' : 'fit'}
+            focalPointX={cropLogo ? 0.5 : undefined}
+            focalPointY={cropLogo ? 0.41 : undefined}
             className={`h-full w-full object-contain ${lightBackground ? 'saturate-150 contrast-105' : ''}`}
           />
         </div>
