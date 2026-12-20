@@ -328,6 +328,8 @@ export default function AppLayout() {
           <WorkspaceNavigationTools moveShortcuts shortcutsTarget={shortcutsTarget} />
         </header>
 
+        <div aria-hidden="true" className="h-[0.5cm] w-full shrink-0 bg-white" />
+
         <main
           id="main-workspace-content"
           className="relative z-0 flex-1 overflow-x-hidden pb-20 md:pb-6"
