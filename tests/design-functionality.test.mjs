@@ -110,6 +110,7 @@ test('calendar DOM: date-string grid renders, every hidden shift can be expanded
   const plain = ({ children, ...props }) => React.createElement('div', props, children);
   const button = ({ children, variant, size, ...props }) => React.createElement('button', props, children);
   const Calendar = compileComponent('src/components/rostering/ShiftCalendar.jsx', {
+    'lucide-react': Object.fromEntries(['Plus', 'UserX', 'Check', 'AlertTriangle'].map(name => [name, () => React.createElement('span', { 'aria-hidden': true })])),
     '@/components/ui/card': { Card: plain, CardContent: plain },
     '@/components/ui/badge': { Badge: plain },
     '@/components/ui/button': { Button: button },
