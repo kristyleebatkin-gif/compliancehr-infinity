@@ -1,28 +1,24 @@
 import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
 import { parseLineItems, lineAmount } from '@/lib/ndisPriceGuide';
 
-// PRODA/PACE-ready NDIS bulk-claim export: one row per support line item, claim columns per
-// the NDIA bulk claim upload format. NDIS supports are GST-free (G0).
+// Internal review only; never infer service dates, GST treatment or claim readiness.
 export function prodaClaimRows(invoices) {
   const rows = [];
   invoices.forEach((inv) => {
     const lines = parseLineItems(inv.line_items);
-    const list = lines.length
-      ? lines
-      : [{ code: '', description: inv.description || 'Supports delivered', unit: '', qty: 1, unit_price: inv.subtotal || inv.amount || 0 }];
-    list.forEach((line) => {
+    lines.forEach((line) => {
       rows.push({
         claim_reference: inv.invoice_number || '',
         participant_name: inv.participant_name || '',
         ndis_number: inv.ndis_number || '',
-        service_date: inv.issue_date || '',
+        service_date: line.service_date || '',
         support_item_code: line.code || '',
         support_item_description: line.description || '',
         unit: line.unit || '',
-        quantity: line.qty ?? 1,
+        quantity: line.qty ?? '',
         unit_price: line.unit_price ?? '',
-        claimed_amount: lineAmount(line),
-        gst_code: 'G0 (GST-free)',
+        line_amount: lineAmount(line),
+        review_status: 'Not validated for submission',
         biller_type: inv.biller_type || '',
         payment_status: inv.paid_date ? 'Paid' : (inv.status || ''),
       });
@@ -32,7 +28,7 @@ export function prodaClaimRows(invoices) {
 }
 
 const COLUMNS = [
-  { key: 'claim_reference', label: 'Claim Reference' },
+  { key: 'claim_reference', label: 'Invoice Reference' },
   { key: 'participant_name', label: 'Participant Name' },
   { key: 'ndis_number', label: 'NDIS Number' },
   { key: 'service_date', label: 'Service Date' },
@@ -41,8 +37,8 @@ const COLUMNS = [
   { key: 'unit', label: 'Unit' },
   { key: 'quantity', label: 'Quantity' },
   { key: 'unit_price', label: 'Unit Price' },
-  { key: 'claimed_amount', label: 'Claimed Amount' },
-  { key: 'gst_code', label: 'GST Code' },
+  { key: 'line_amount', label: 'Invoice Line Amount' },
+  { key: 'review_status', label: 'Review Status' },
   { key: 'biller_type', label: 'Biller Type' },
   { key: 'payment_status', label: 'Payment Status' },
 ];
@@ -51,12 +47,14 @@ const COLUMNS = [
 // are never included, so an unchecked invoice cannot end up in a bulk claim to the NDIA.
 export const PRODA_CLAIMABLE_STATUSES = ['Sent', 'Paid', 'Overdue'];
 
-// Exports every issued invoice (uncapped via the cursor helper) as a PRODA/PACE bulk-claim file.
+// Exports every issued invoice (uncapped via the cursor helper) as a review-only CSV.
 // Returns the number of invoices exported; no file is downloaded when there are none.
 export default async function exportProdaClaims(entity) {
   const issued = await fetchAllRecords(entity, { status: { $in: PRODA_CLAIMABLE_STATUSES } }, '-issue_date');
   const claimable = issued.filter((inv) => PRODA_CLAIMABLE_STATUSES.includes(inv.status));
   if (!claimable.length) return 0;
-  downloadCsv('NDIS-PRODA-Claims.csv', COLUMNS, prodaClaimRows(claimable));
+  const rows = prodaClaimRows(claimable);
+  if (!rows.length) return 0;
+  downloadCsv('Invoice-Line-Review-NOT-FOR-UPLOAD.csv', COLUMNS, rows);
   return claimable.length;
 }

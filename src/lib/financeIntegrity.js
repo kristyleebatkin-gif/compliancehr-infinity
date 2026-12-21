@@ -31,7 +31,7 @@ export function sumLineCents(lines) {
 }
 export function exactPaymentMatch(line, invoice) {
   return Boolean(line && invoice && !line.reconciled && !line.matched_invoice_id && ['Sent', 'Overdue'].includes(invoice.status)
-    && isCalendarDate(line.date) && cents(line.amount) > 0 && cents(line.amount) === cents(invoice.amount));
+    && isCalendarDate(line.statement_date) && cents(line.amount) > 0 && cents(line.amount) === cents(invoice.amount));
 }
 export function invoiceNumber(prefix = 'INV') {
   return prefix + '-' + new Date().toISOString().slice(0,10).replaceAll('-', '') + '-' + globalThis.crypto.randomUUID().slice(0, 12).toUpperCase();

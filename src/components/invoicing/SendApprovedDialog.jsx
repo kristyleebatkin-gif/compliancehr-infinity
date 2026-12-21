@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
@@ -14,7 +14,7 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
   const { toast } = useToast();
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null);
-  const approved = (invoices || []).filter((inv) => inv.status === 'Approved');
+  const approved = (invoices || []).filter((inv) => inv.status === 'Approved' && inv.approved_by_user_id && !inv.send_attempt_at);
 
   useEffect(() => { if (open) setResult(null); }, [open]);
 
@@ -23,9 +23,16 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
     const outcome = await sendApprovedInvoices(approved, {
       businessName: business?.business_name,
       buildAttachment: (inv) => invoicePdfBase64(inv, business),
-      sendEmail: (payload) => base44.functions.invoke('sendAppEmail', payload),
+      prepare: async (inv) => {
+        const fresh = await base44.entities.Invoice.get(inv.id);
+        if (fresh.status !== 'Approved' || !fresh.approved_by_user_id || fresh.send_attempt_at || fresh.updated_date !== inv.updated_date || fresh.client_email !== inv.client_email || fresh.line_items !== inv.line_items) throw new Error('Invoice changed or already attempted. Review before sending.');
+        const result = await base44.entities.Invoice.update(inv.id, { send_attempt_at: new Date().toISOString() });
+        if (result?.id !== inv.id || !result.send_attempt_at) throw new Error('Send attempt could not be recorded. No email was requested.');
+      },
+      sendEmail: (payload) => base44.functions.invoke('sendAppEmail', { ...payload, tenant_id: getClientTenantContext().tenantId }),
       markSent: async (inv, patch) => {
-        await base44.entities.Invoice.update(inv.id, patch);
+        const saved = await base44.entities.Invoice.update(inv.id, patch);
+        if (saved?.id !== inv.id || saved.status !== "Sent") throw new Error("Status save could not be confirmed");
         logUserAction('Submit', 'Invoice', {
           record_id: inv.id,
           record_title: inv.invoice_number,
@@ -40,7 +47,7 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
     setResult(outcome);
     onChanged?.();
     if (outcome.sent.length) toast({ title: `${outcome.sent.length} invoice${outcome.sent.length === 1 ? '' : 's'} sent` });
-    if (outcome.failed.length) toast({ title: `${outcome.failed.length} not sent`, description: 'See the list for reasons. They stay Approved.', variant: 'destructive' });
+    if (outcome.failed.length) toast({ title: `${outcome.failed.length} require review`, description: 'Check delivery and records before retrying. Attempted invoices are blocked from automatic resend.', variant: 'destructive' });
   };
 
   return (
@@ -56,7 +63,7 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
             {result.sent.length > 0 && <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{result.sent.length} sent</p>}
             {result.failed.length > 0 && (
               <div>
-                <p className="flex items-center gap-2 font-semibold text-[#B0126A]"><AlertTriangle className="h-4 w-4" />{result.failed.length} not sent</p>
+                <p className="flex items-center gap-2 font-semibold text-[#B0126A]"><AlertTriangle className="h-4 w-4" />{result.failed.length} require review</p>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {result.failed.map(({ invoice, reason }) => <li key={invoice.id}>{invoice.invoice_number}: {reason}</li>)}
                 </ul>
@@ -65,7 +72,7 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
             <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
           </div>
         ) : approved.length === 0 ? (
-          <p className="py-6 text-sm text-muted-foreground">No approved invoices waiting to be sent.</p>
+          <p className="py-6 text-sm text-muted-foreground">No independently approved invoices ready to send. Previously attempted invoices require delivery reconciliation.</p>
         ) : (
           <div className="space-y-3">
             <ul className="divide-y text-sm">

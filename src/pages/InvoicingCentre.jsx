@@ -7,11 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { statusTone } from '@/lib/statusStyles';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import InvoiceBuilder from '@/components/invoicing/InvoiceBuilder';
 import InvoicePreview from '@/components/invoicing/InvoicePreview';
@@ -20,22 +16,17 @@ import InvoiceFileButton from '@/components/invoicing/InvoiceFileButton';
 import AgedReceivables from '@/components/invoicing/AgedReceivables';
 import BankReconciliation from '@/components/invoicing/BankReconciliation';
 import FinanceSummary from '@/components/invoicing/FinanceSummary';
-import { downloadInvoicePdf, printInvoicePdf, invoicePdfBase64 } from '@/lib/invoicePdf';
+import { downloadInvoicePdf, printInvoicePdf } from '@/lib/invoicePdf';
 import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
 import exportProdaClaims from '@/lib/prodaClaimExport';
 import BestInClassBenchmarkSuite from '@/components/operations/BestInClassBenchmarkSuite';
-import { Plus, Trash2, FileSpreadsheet, Printer, Send, FileDown, Loader2 } from 'lucide-react';
+import { Plus, FileSpreadsheet, Printer, Send, FileDown, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { loadCompanyBranding } from '@/lib/companyBranding';
 import SecondScreenSwitch from '@/components/shared/SecondScreenSwitch';
 import ApproveInvoicesDialog from '@/components/invoicing/ApproveInvoicesDialog';
 import SendApprovedDialog from '@/components/invoicing/SendApprovedDialog';
-import { MANUAL_INVOICE_STATUSES } from '@/lib/invoiceApproval';
-
-// Statuses offered in each invoice's menu. Approved and Sent are shown (greyed) only when an
-// invoice is already in that state: they are set by Review & approve and by a successful email.
-const statusOptions = (current) => (MANUAL_INVOICE_STATUSES.includes(current) ? MANUAL_INVOICE_STATUSES : [current, ...MANUAL_INVOICE_STATUSES]);
-
+import { invoiceLineCount } from '@/lib/invoiceApproval';
 
 export default function InvoicingCentre() {
   const { toast } = useToast();
@@ -45,9 +36,6 @@ export default function InvoicingCentre() {
   const [loadError, setLoadError] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [preview, setPreview] = useState(null);
-  const [sendTarget, setSendTarget] = useState(null);
-  const [sendForm, setSendForm] = useState({ to: '', subject: '', message: '', attach: true });
-  const [sending, setSending] = useState(false);
   const [approveOpen, setApproveOpen] = useState(false);
   const [sendApprovedOpen, setSendApprovedOpen] = useState(false);
 
@@ -72,21 +60,8 @@ export default function InvoicingCentre() {
 
   useEffect(() => { load(); }, [load]);
 
-  const outstanding = invoices.filter((i) => i.status !== 'Paid').reduce((sum, i) => sum + (i.amount || 0), 0);
+  const outstanding = invoices.filter((i) => ['Sent', 'Overdue'].includes(i.status)).reduce((sum, i) => sum + (i.amount || 0), 0);
   const paid = invoices.filter((i) => i.status === 'Paid').reduce((sum, i) => sum + (i.amount || 0), 0);
-  const setStatus = async (inv, status) => {
-    if (status === inv.status) return;
-    if (!MANUAL_INVOICE_STATUSES.includes(status)) {
-      toast({ title: 'Use Review & approve or Send', description: 'Approved and Sent are set by the approval screen and by emailing the invoice.', variant: 'destructive' });
-      return;
-    }
-    const patch = { status };
-    if (status === 'Paid') patch.paid_date = format(new Date(), 'yyyy-MM-dd');
-    await base44.entities.Invoice.update(inv.id, patch);
-    await load();
-    toast({ title: `Invoice ${inv.invoice_number} marked ${status.toLowerCase()}` });
-  };
-
   const exportCsv = () => {
     downloadCsv(
       'Invoices.csv',
@@ -106,42 +81,13 @@ export default function InvoicingCentre() {
   const exportProda = async () => {
     const count = await exportProdaClaims(base44.entities.Invoice);
     if (!count) {
-      toast({ title: 'Nothing to claim yet', description: 'Only sent, paid or overdue invoices are included. Drafts and approved invoices are left out until they are sent.' });
+      toast({ title: 'No invoice lines to review', description: 'Only issued invoice lines are included.' });
       return;
     }
-    toast({ title: 'PRODA claim file exported', description: `${count} issued invoice${count === 1 ? '' : 's'} included. Drafts and unsent approved invoices are left out.` });
+    toast({ title: 'Invoice line review exported', description: `${count} issued invoice${count === 1 ? '' : 's'} included. Internal review only; not a claim-upload file.` });
   };
 
-  const openSend = (inv) => {
-    setSendTarget(inv);
-    setSendForm({
-      to: inv.client_email || '',
-      subject: `Invoice ${inv.invoice_number} from ${business.business_name || 'our business'}`,
-      message: `Hi,\n\nPlease find attached invoice ${inv.invoice_number} for NDIS supports delivered to ${inv.participant_name || inv.client_name || 'the participant'}.\n\nTotal due: $${(inv.amount || 0).toFixed(2)}\nDue: ${inv.due_date || ''}\n\nPayment details are included on the invoice.\n\nKind regards,\n${business.business_name || ''}`,
-      attach: true,
-    });
-  };
-
-  const send = async () => {
-    setSending(true);
-    try {
-      const payload = { to: sendForm.to, subject: sendForm.subject, body: sendForm.message };
-      if (sendForm.attach) payload.attachments = [{ filename: `Invoice-${sendTarget.invoice_number}.pdf`, content: invoicePdfBase64(sendTarget, business) }];
-      const res = await base44.functions.invoke('sendAppEmail', payload);
-      if (res.data?.error) throw new Error(res.data.error);
-      const patch = { status: 'Sent', sent_at: new Date().toISOString() };
-      await base44.entities.Invoice.update(sendTarget.id, patch);
-      setSendTarget(null);
-      await load();
-      toast({ title: 'Invoice sent', description: `Emailed to ${sendForm.to} with the PDF attached.` });
-    } catch (error) {
-      toast({ title: 'Send failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const approvedCount = invoices.filter((i) => i.status === 'Approved').length;
+  const approvedCount = invoices.filter((i) => i.status === "Approved" && i.approved_by_user_id && !i.send_attempt_at).length;
   const draftCount = invoices.filter((i) => i.status === 'Draft').length;
 
   const summary = useMemo(() => ({
@@ -177,7 +123,7 @@ export default function InvoicingCentre() {
                 <FileDown className="mr-1.5 h-4 w-4" />Export CSV
               </Button>
               <Button size="sm" variant="outline" className="border-border bg-white text-[#0A2B6D]" onClick={exportProda} disabled={loading || invoices.length === 0}>
-                <FileSpreadsheet className="mr-1.5 h-4 w-4" />PRODA Claim Export
+                <FileSpreadsheet className="mr-1.5 h-4 w-4" />Invoice line review CSV
               </Button>
             </>
           }
@@ -218,22 +164,16 @@ export default function InvoicingCentre() {
                       <p className="text-sm text-muted-foreground">
                         {inv.issue_date ? `Issued ${format(new Date(inv.issue_date), 'd MMM yyyy')}` : ''}
                         {inv.due_date ? ` · Due ${format(new Date(inv.due_date), 'd MMM yyyy')}` : ''}
-                        {` · ${(JSON.parse(inv.line_items || '[]').length)} support line${(JSON.parse(inv.line_items || '[]').length) === 1 ? '' : 's'}`}
+                        {` · ${invoiceLineCount(inv)} support line${invoiceLineCount(inv) === 1 ? '' : 's'}`}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold">${(inv.amount || 0).toLocaleString('en-AU', { minimumFractionDigits: 2 })}</p>
                       <Badge className={statusTone(inv.status)}>{inv.status}</Badge>
-                      <Select value={inv.status} onValueChange={(v) => setStatus(inv, v)}>
-                        <SelectTrigger className="h-8 w-[110px] text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>{statusOptions(inv.status).map((s) => <SelectItem key={s} value={s} disabled={!MANUAL_INVOICE_STATUSES.includes(s)}>{s}</SelectItem>)}</SelectContent>
-                      </Select>
-                      <InvoiceFileButton invoice={inv} business={business} onChanged={load} />
+                      {["Sent", "Paid", "Overdue"].includes(inv.status) && <InvoiceFileButton invoice={inv} business={business} onChanged={load} />}
                       <Button variant="ghost" size="icon" title="Preview" onClick={() => setPreview(inv)}><FileSpreadsheet className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" title="Download PDF" onClick={() => downloadInvoicePdf(inv, business)}><FileDown className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" title="Print" onClick={() => printInvoicePdf(inv, business)}><Printer className="h-4 w-4" /></Button>
-                      <Button variant="ghost" size="icon" title="Send by email" onClick={() => openSend(inv)}><Send className="h-4 w-4" /></Button>
-                      <Button variant="ghost" size="icon" title="Delete" onClick={async () => { await base44.entities.Invoice.delete(inv.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -274,19 +214,6 @@ export default function InvoicingCentre() {
         </DialogContent>
       </Dialog>
 
-      {/* Send dialog */}
-      <Dialog open={!!sendTarget} onOpenChange={(next) => { if (!next) setSendTarget(null); }}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Send invoice {sendTarget?.invoice_number}</DialogTitle></DialogHeader>
-          <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>To *</Label><Input value={sendForm.to} onChange={(e) => setSendForm({ ...sendForm, to: e.target.value })} placeholder="biller@example.com" /></div>
-            <div className="grid gap-1.5"><Label>Subject</Label><Input value={sendForm.subject} onChange={(e) => setSendForm({ ...sendForm, subject: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Message</Label><Textarea rows={5} value={sendForm.message} onChange={(e) => setSendForm({ ...sendForm, message: e.target.value })} /></div>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={sendForm.attach} onChange={(e) => setSendForm({ ...sendForm, attach: e.target.checked })} />Attach the invoice PDF</label>
-            <Button onClick={send} disabled={sending || !sendForm.to.trim()}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}Send invoice</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

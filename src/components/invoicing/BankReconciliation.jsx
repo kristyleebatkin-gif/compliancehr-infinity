@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Loader2, Landmark, CheckCircle2, Trash2, Upload, Split, BookmarkPlus, FileUp } from 'lucide-react';
-import { format } from 'date-fns';
+import { Loader2, Landmark, CheckCircle2, Trash2, Upload, BookmarkPlus, FileUp } from 'lucide-react';
+import { fetchAllRecords } from '@/lib/csvExport';
+import { exactPaymentMatch, isCalendarDate, cents } from '@/lib/financeIntegrity';
 import { suggestFor, describeKeyword, recordRuleUse, saveRule, deleteRule, parseStatementCsv } from '@/lib/bankMatchRules';
 import { isUnsentInvoice } from '@/lib/invoiceApproval';
 
@@ -20,17 +21,18 @@ export default function BankReconciliation({ invoices, onChanged }) {
   const { toast } = useToast();
   const [lines, setLines] = useState(null);
   const [rules, setRules] = useState([]);
+  const [loadError, setLoadError] = useState(false);
   const [csv, setCsv] = useState('');
   const [busy, setBusy] = useState(null);
 
   const load = () => {
-    setLines(null);
+    setLines(null); setLoadError(false);
     Promise.all([
-      base44.entities.BankStatementLine.filter({}, { sort: '-statement_date', limit: 200 }),
+      fetchAllRecords(base44.entities.BankStatementLine, {}, '-statement_date'),
       base44.entities.BankRule.filter({ direction: 'money_in' }, { limit: 200 }),
     ])
-      .then(([p, r]) => { setLines(p.items || []); setRules(r.items || []); })
-      .catch(() => { setLines([]); setRules([]); });
+      .then(([p, r]) => { setLines(p || []); setRules(r.items || []); })
+      .catch(() => { setLoadError(true); setLines(null); setRules([]); });
   };
 
   useEffect(() => { load(); }, []);
@@ -41,12 +43,18 @@ export default function BankReconciliation({ invoices, onChanged }) {
       toast({ title: 'Nothing to import', description: 'Use one line per statement row: date,description,amount', variant: 'destructive' });
       return;
     }
+    if (parsed.some(line => !isCalendarDate(line.statement_date) || cents(line.amount) === null || !String(line.description || '').trim())) { toast({ title: 'Invalid statement row', description: 'Check dates, descriptions and amounts.', variant: 'destructive' }); return; }
     setBusy('import');
-    await base44.entities.BankStatementLine.bulkCreate(parsed);
-    setCsv('');
-    setBusy(null);
-    load();
-    toast({ title: `${parsed.length} statement line${parsed.length === 1 ? '' : 's'} imported` });
+    try {
+      const saved = await fetchAllRecords(base44.entities.BankStatementLine, {}, '-statement_date');
+      const key = l => JSON.stringify([l.statement_date, String(l.description).trim(), cents(l.amount)]);
+      const keys = new Set(saved.map(key));
+      const fresh = parsed.filter(l => { const k = key(l); if (keys.has(k)) return false; keys.add(k); return true; });
+      if (fresh.length) await base44.entities.BankStatementLine.bulkCreate(fresh);
+      toast({ title: 'Statement import reviewed', description: `${fresh.length} new, ${parsed.length - fresh.length} possible duplicates skipped. Check repeated identical payments separately.` });
+      setCsv(''); load();
+    } catch (error) { toast({ title: 'Import could not be confirmed', description: error.message, variant: 'destructive' }); }
+    finally { setBusy(null); }
   };
 
   // Open invoices as matcher entries, keyed by billed-to name. Only invoices that have actually
@@ -72,45 +80,28 @@ export default function BankReconciliation({ invoices, onChanged }) {
   };
 
   const confirmMatch = async (line, inv, rule) => {
+    if (!exactPaymentMatch(line, inv)) { toast({ title: 'Exact issued-invoice payment required', description: 'Partial, duplicate or unissued payments need separate review.', variant: 'destructive' }); return; }
+    if (!window.confirm(`Confirm actual bank receipt ${money(line.amount)} on ${line.statement_date} for ${inv.invoice_number}? Verify payer and reference against the original statement.`)) return;
     setBusy(line.id);
-    if (rule) await recordRuleUse(rule).catch(() => {});
-    const me = await base44.auth.me().catch(() => null);
-    await base44.entities.Invoice.update(inv.id, {
-      status: 'Paid',
-      paid_date: format(new Date(), 'yyyy-MM-dd'),
-    });
-    await base44.entities.BankStatementLine.update(line.id, {
-      matched_invoice_id: inv.id,
-      reconciled: true,
-      reconciled_at: new Date().toISOString(),
-      reconciled_by: me?.full_name || me?.email || 'Unknown user',
-    });
-    setBusy(null);
-    load();
-    onChanged();
-    toast({ title: `Reconciled: ${inv.invoice_number} marked Paid` });
-  };
-
-  const unmatch = async (line) => {
-    setBusy(line.id);
-    if (line.matched_invoice_id) {
-      const inv = invoices.find((i) => i.id === line.matched_invoice_id);
-      if (inv) await base44.entities.Invoice.update(inv.id, { status: 'Sent', paid_date: '' });
-    }
-    await base44.entities.BankStatementLine.update(line.id, {
-      matched_invoice_id: '', reconciled: false, reconciled_at: '', reconciled_by: '',
-    });
-    setBusy(null);
-    load();
-    onChanged();
-  };
-
-  const clearAll = async () => {
-    if (!window.confirm('Delete all imported statement lines? Invoices stay untouched; only reconciled ones keep their Paid status.')) return;
-    setBusy('clear');
-    await base44.entities.BankStatementLine.deleteMany({ reconciled: false });
-    setBusy(null);
-    load();
+    let linked = false;
+    try {
+      const me = await base44.auth.me();
+      const [freshLine, freshInvoice, existing] = await Promise.all([
+        base44.entities.BankStatementLine.get(line.id),
+        base44.entities.Invoice.get(inv.id),
+        base44.entities.BankStatementLine.filter({ matched_invoice_id: inv.id }, { limit: 2 }),
+      ]);
+      if (!me?.id || !exactPaymentMatch(freshLine, freshInvoice) || existing.items?.length) throw new Error('Record changed, duplicate match, or invalid payment. Reload.');
+      const savedLine = await base44.entities.BankStatementLine.update(line.id, { matched_invoice_id: inv.id, reconciled: true, reconciled_at: new Date().toISOString(), reconciled_by: me.full_name || me.email || me.id });
+      if (savedLine?.id !== line.id || !savedLine.reconciled) throw new Error('Bank link not confirmed. Reload before retrying.');
+      linked = true;
+      const saved = await base44.entities.Invoice.update(inv.id, { status: 'Paid', paid_date: freshLine.statement_date });
+      if (saved?.id !== inv.id || saved.status !== 'Paid') throw new Error('Invoice status not confirmed.');
+      if (rule) await recordRuleUse(rule).catch(() => {});
+      toast({ title: `Reconciled: ${inv.invoice_number} marked Paid` });
+    } catch (error) {
+      toast({ title: linked ? 'Bank evidence saved; invoice reconciliation pending' : 'Match could not be confirmed', description: error.message + ' Check records before retrying.', variant: 'destructive' });
+    } finally { setBusy(null); load(); onChanged?.(); }
   };
 
   const TONE = (line) => {
@@ -133,13 +124,11 @@ export default function BankReconciliation({ invoices, onChanged }) {
             <p className="text-xs text-muted-foreground">Import statement lines, match them to invoices, and mark invoices paid.</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            {lines !== null && <Badge className={unreconciledCount ? 'bg-warning/15 text-warning border-transparent' : 'bg-safe/15 text-safe border-transparent'}>{unreconciledCount ? `${unreconciledCount} to reconcile` : 'All reconciled'}</Badge>}
-            {lines !== null && lines.length > 0 && (
-              <Button variant="ghost" size="sm" className="text-destructive" onClick={clearAll} disabled={busy === 'clear'}><Trash2 className="h-3.5 w-3.5" />Clear unreconciled</Button>
-            )}
+            {lines !== null && <Badge className={unreconciledCount ? 'bg-warning/15 text-warning border-transparent' : 'bg-safe/15 text-safe border-transparent'}>{unreconciledCount ? `${unreconciledCount} to reconcile` : lines.length ? 'All imported lines reconciled' : 'No statement lines'}</Badge>}
           </div>
         </div>
 
+        {loadError && <p role="alert" className="mb-3 text-sm text-destructive">Statement records could not be loaded. <Button variant="outline" onClick={load}>Retry</Button></p>}
         <div className="grid gap-1.5">
           <Label>Paste bank statement lines (one per row: date,description,amount)</Label>
           <Textarea rows={4} placeholder={'2026-10-20,Direct deposit INV-0001,1250.00\n2026-10-21,Card fee,15.00'} value={csv} onChange={(e) => setCsv(e.target.value)} />
@@ -178,7 +167,7 @@ export default function BankReconciliation({ invoices, onChanged }) {
                       <Badge className={TONE(line)}>{line.reconciled ? 'Reconciled' : basis === 'rule' ? 'Rule match' : basis === 'amount' ? 'Amount match' : basis === 'name' ? 'Name match' : 'No match'}</Badge>
                       {!line.reconciled && inv && (
                         <>
-                          <Button size="sm" onClick={() => confirmMatch(line, inv, rule)} disabled={busy === line.id}>
+                          <Button size="sm" onClick={() => confirmMatch(line, inv, rule)} disabled={busy === line.id || !exactPaymentMatch(line, inv)}>
                             {busy === line.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}Match & mark paid
                           </Button>
                           {basis !== 'rule' && (
@@ -188,7 +177,7 @@ export default function BankReconciliation({ invoices, onChanged }) {
                           )}
                         </>
                       )}
-                      {!line.reconciled && !inv && line.amount > 0 && invoices.some((i) => i.status !== 'Paid' && !isUnsentInvoice(i)) && (
+                      {!line.reconciled && !inv && line.amount > 0 && invoices.some((i) => exactPaymentMatch(line, i)) && (
                         <select
                           className="h-8 max-w-[220px] rounded-md border border-input bg-background px-2 text-xs"
                           defaultValue=""
@@ -196,14 +185,12 @@ export default function BankReconciliation({ invoices, onChanged }) {
                           disabled={busy === line.id}
                         >
                           <option value="">Match to an invoice...</option>
-                          {invoices.filter((i) => i.status !== 'Paid' && !isUnsentInvoice(i)).map((i) => (
+                          {invoices.filter((i) => exactPaymentMatch(line, i)).map((i) => (
                             <option key={i.id} value={i.id}>{i.invoice_number} - {money(i.amount)}</option>
                           ))}
                         </select>
                       )}
-                      {line.reconciled && (
-                        <Button size="sm" variant="ghost" onClick={() => unmatch(line)} disabled={busy === line.id}><Split className="h-3.5 w-3.5" />Unmatch</Button>
-                      )}
+                      {line.reconciled && <span className="text-xs text-muted-foreground">Corrections require an authorised reconciliation review.</span>}
                     </div>
                   </div>
                 </div>

@@ -86,6 +86,8 @@ export async function sendApprovedInvoices(invoices, deps) {
       const payload = { to: email.to, subject: email.subject, body: email.body };
       const content = deps.buildAttachment ? deps.buildAttachment(invoice) : undefined;
       if (content) payload.attachments = [{ filename: `Invoice-${invoice.invoice_number}.pdf`, content }];
+      if (deps.buildAttachment && !content) throw new Error("Invoice PDF could not be generated.");
+      if (deps.prepare) await deps.prepare(invoice);
       const res = await deps.sendEmail(payload);
       if (res?.data?.ok !== true) throw new Error(res?.data?.error || 'Email delivery not confirmed; reconcile before retrying.');
       const patch = { status: 'Sent', sent_at: (deps.now ? deps.now() : new Date()).toISOString() };
