@@ -31,7 +31,7 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
       .then((rows) => {
         if (cancelled) return;
         setDrafts(rows);
-        setSelected(new Set(rows.filter((inv) => invoiceApprovalProblems(inv).length === 0).map((inv) => inv.id)));
+        setSelected(new Set());
       })
       .catch((error) => { if (!cancelled) setLoadError(error?.message || 'Draft invoices could not be loaded.'); });
     return () => { cancelled = true; };
@@ -63,8 +63,11 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
         // Re-check the live record so an invoice changed by someone else is not approved by mistake.
         const fresh = await base44.entities.Invoice.get(inv.id);
         const problems = invoiceApprovalProblems(fresh);
+        if (fresh.updated_date !== inv.updated_date || fresh.line_items !== inv.line_items || fresh.amount !== inv.amount || fresh.client_email !== inv.client_email) problems.push("Changed since review; reload required");
+        if (!user?.id || !fresh.created_by || [user.id, user.email].includes(fresh.created_by)) problems.push("Independent reviewer required");
         if (problems.length) { failures.push(`${inv.invoice_number}: ${problems.join(', ')}`); continue; }
-        await base44.entities.Invoice.update(inv.id, patch);
+        const saved = await base44.entities.Invoice.update(inv.id, { ...patch, approved_by_user_id: user.id });
+        if (saved?.id !== inv.id || saved.status !== "Approved") throw new Error("Approval was not confirmed");
         done += 1;
         logUserAction('Approve', 'Invoice', {
           record_id: inv.id,
@@ -88,7 +91,7 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
       // Reload so the list shows what is still waiting.
       fetchAllRecords(base44.entities.Invoice, { status: 'Draft' }, 'due_date').then((rows) => {
         setDrafts(rows);
-        setSelected(new Set(rows.filter((r) => invoiceApprovalProblems(r).length === 0).map((r) => r.id)));
+        setSelected(new Set());
       }).catch(() => {});
     }
   };

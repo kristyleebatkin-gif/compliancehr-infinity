@@ -135,6 +135,15 @@
     "pdf_library_document_id": {
       "type": "string",
       "title": "Filed Invoice Document"
+    },
+    "approved_by_user_id": {
+      "type": "string",
+      "title": "Approving user ID"
+    },
+    "send_attempt_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Unconfirmed or completed send attempt"
     }
   },
   "required": [

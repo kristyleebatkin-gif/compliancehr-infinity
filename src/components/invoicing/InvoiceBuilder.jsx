@@ -7,27 +7,26 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Loader2, Plus, Search, Trash2, Users, Clock, ListPlus, Eye, Save } from 'lucide-react';
+import { Loader2, Plus, Search, Trash2, Users, Clock, Eye, Save } from 'lucide-react';
 import { format } from 'date-fns';
 import InvoicePreview from '@/components/invoicing/InvoicePreview';
 import AiItemSuggest from '@/components/invoicing/AiItemSuggest';
 import financeDocumentDefaults from '@/components/invoicing/financeDocumentDefaults';
 import SupportLineFields from '@/components/invoicing/SupportLineFields';
 import { loadCompanyBranding } from '@/lib/companyBranding';
-import invoiceArchive from '@/components/invoicing/invoiceArchive';
-import { SUPPORT_ITEMS, PRICE_GUIDE_VERSION, PRICE_GUIDE_NOTE, classifyShift, lineAmount } from '@/lib/ndisPriceGuide';
+import { SUPPORT_ITEMS, PRICE_GUIDE_VERSION, PRICE_GUIDE_NOTE, lineAmount } from '@/lib/ndisPriceGuide';
+
+import { validateInvoiceLines, sumLineCents, invoiceNumber, isCalendarDate } from '@/lib/financeIntegrity';
 
 const today = () => format(new Date(), 'yyyy-MM-dd');
 
-export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 0 }) {
+export default function InvoiceBuilder({ open, onClose, onSaved }) {
   const { toast } = useToast();
   const [business, setBusiness] = useState(null);
   const [participants, setParticipants] = useState([]);
-  const [shifts, setShifts] = useState([]);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [showGuide, setShowGuide] = useState(false);
-  const [period, setPeriod] = useState({ from: '', to: '' });
   const [form, setForm] = useState(null);
 
   useEffect(() => {
@@ -45,7 +44,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
       const issue = today();
       const due = format(new Date(new Date(issue).getTime() + termsDays * 86400000), 'yyyy-MM-dd');
       setForm({
-        invoice_number: `INV-${format(new Date(), 'yyyyMMdd')}-${String(invoiceCount + 1).padStart(3, '0')}`,
+        invoice_number: invoiceNumber(),
         participant_id: '', participant_name: '', ndis_number: '', participant_address: '',
         client_name: '', client_email: '', client_address: '', biller_type: 'Plan Manager',
         issue_date: issue, due_date: due, payment_terms_days: termsDays,
@@ -55,7 +54,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
         lines: [],
       });
     })();
-  }, [open, invoiceCount]);
+  }, [open]);
 
   const setF = (patch) => setForm({ ...form, ...patch });
 
@@ -63,56 +62,23 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
   const chooseParticipant = (participantId) => {
     const p = participants.find((x) => x.id === participantId);
     if (!p) return;
+    if (form.participant_id && form.participant_id !== p.id && form.lines.length && !window.confirm('Changing the participant clears the current support lines. Continue?')) return;
     setF({
+      lines: form.participant_id === p.id ? form.lines : [],
       participant_id: p.id,
       participant_name: p.full_name,
       ndis_number: p.ndis_number || '',
       participant_address: p.address || '',
       biller_type: p.plan_manager ? 'Plan Manager' : 'Participant',
       client_name: p.plan_manager || p.full_name,
-      client_email: p.plan_manager_email || p.email || '',
+      client_email: p.plan_manager ? (p.plan_manager_email || '') : (p.email || ''),
       client_address: p.plan_manager ? '' : (p.address || ''),
     });
-    setShifts([]);
-  };
-
-  /* Rostered shifts for the participant in the billing period, not yet invoiced. */
-  const loadShifts = async () => {
-    if (!form.participant_name) return;
-    const query = { participant_name: form.participant_name, status: 'Completed', invoiced: { $ne: true } };
-    if (period.from || period.to) {
-      query.date = {};
-      if (period.from) query.date.$gte = period.from;
-      if (period.to) query.date.$lte = period.to;
-    }
-    const page = await base44.entities.Shift.filter(query, { sort: 'date', limit: 200 });
-    setShifts(page.items || []);
-    if (!page.items?.length) toast({ title: 'No un-invoiced completed shifts found for that period' });
-  };
-
-  const importShifts = () => {
-    const newLines = shifts.map((s) => {
-      const item = classifyShift(s.date, s.start_time, s.end_time);
-      return {
-        code: item.code,
-        description: `${item.description} - ${format(new Date(`${s.date}T00:00:00`), 'd MMM yyyy')}${s.employee_name ? ` (${s.employee_name})` : ''}`,
-        unit: item.unit,
-        qty: item.hours || 1,
-        unit_price: item.rate,
-        shift_id: s.id,
-        support_worker: s.employee_name || '',
-        service_date: s.date || '',
-        start_time: s.start_time || '',
-        end_time: s.end_time || '',
-      };
-    });
-    setF({ lines: [...form.lines, ...newLines] });
-    toast({ title: `${newLines.length} rostered shift${newLines.length === 1 ? '' : 's'} added to the invoice` });
   };
 
   const addGuideItem = (item) => {
     setF({
-      lines: [...form.lines, { code: item.code, description: item.description, unit: item.unit, qty: 1, unit_price: item.rate }],
+      lines: [...form.lines, { code: item.code, description: item.description, unit: item.unit, qty: 1, unit_price: 0 }],
     });
     setShowGuide(false);
     setSearch('');
@@ -139,7 +105,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
     setF({ payment_terms_days: days, due_date: due });
   };
 
-  const total = useMemo(() => (form?.lines || []).reduce((sum, line) => sum + lineAmount(line), 0), [form]);
+  const total = useMemo(() => sumLineCents(form?.lines || []) / 100, [form]);
   const filteredItems = useMemo(() => {
     const term = search.trim().toLowerCase();
     return term ? SUPPORT_ITEMS.filter((i) => `${i.code} ${i.description} ${i.group}`.toLowerCase().includes(term)) : SUPPORT_ITEMS;
@@ -148,36 +114,21 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
   if (!form) return null;
 
   const save = async () => {
-    if (!form.lines.length) {
-      toast({ title: 'Add at least one support line before saving', variant: 'destructive' });
-      return;
-    }
+    const problems = validateInvoiceLines(form.lines);
+    if (!form.participant_id || !form.client_name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.client_email.trim())) problems.push('Select the participant and confirm the billing name and email.');
+    if (!isCalendarDate(form.issue_date) || !isCalendarDate(form.due_date) || form.due_date < form.issue_date) problems.push('Enter a valid issue and due date.');
+    if (problems.length) { toast({ title: 'Review invoice draft', description: problems.slice(0, 4).join(' · '), variant: 'destructive' }); return; }
     setSaving(true);
     try {
-      const payload = {
-        ...form,
-        line_items: JSON.stringify(form.lines),
-        subtotal: total,
-        amount: total,
-        payment_terms_days: undefined,
-      };
-      delete payload.payment_terms_days;
-      const created = await base44.entities.Invoice.create(payload);
-      const shiftIds = form.lines.map((l) => l.shift_id).filter(Boolean);
-      if (shiftIds.length) {
-        await base44.entities.Shift.bulkUpdate(shiftIds.map((id) => ({ id, invoiced: true, invoice_id: created.id })));
-      }
-      try {
-        await invoiceArchive(created, business || {});
-        toast({ title: 'Invoice created and PDF filed', description: 'The original PDF is stored privately in the Document Vault and linked to the invoice.' });
-      } catch (error) {
-        toast({ title: 'Invoice created, PDF filing incomplete', description: `${error.message} Use Save PDF or Retry filing on this invoice; do not create it again.`, variant: 'destructive' });
-      }
-      await onSaved();
+      const { lines, payment_terms_days: _terms, ...fields } = form;
+      const created = await base44.entities.Invoice.create({ ...fields, status: 'Draft', line_items: JSON.stringify(lines), subtotal: total, amount: total });
+      if (!created?.id) throw new Error('Creation not confirmed. Reload the register before retrying.');
+      toast({ title: 'Invoice draft saved', description: 'No shifts marked invoiced; no PDF filed as an issued invoice. Review and approve separately.' });
       onClose();
-    } finally {
-      setSaving(false);
-    }
+      await onSaved();
+    } catch (error) {
+      toast({ title: 'Invoice draft could not be confirmed', description: error.message, variant: 'destructive' });
+    } finally { setSaving(false); }
   };
 
   return (
@@ -228,20 +179,9 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
             </div>
           </section>
 
-          {/* Rostered shifts */}
-          <section className="rounded-xl border border-border/60 p-4">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground/50"><Clock className="h-3.5 w-3.5" />Rostered shifts (auto-updates for the selected participant)</div>
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="grid gap-1.5"><Label>From</Label><Input type="date" value={period.from} onChange={(e) => setPeriod({ ...period, from: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>To</Label><Input type="date" value={period.to} onChange={(e) => setPeriod({ ...period, to: e.target.value })} /></div>
-              <Button variant="outline" onClick={loadShifts} disabled={!form.participant_name}>Find shifts</Button>
-              {shifts.length > 0 && <Button onClick={importShifts}><ListPlus className="h-4 w-4" />Add {shifts.length} shift{shifts.length === 1 ? '' : 's'} as support lines</Button>}
-            </div>
-            {shifts.length > 0 && (
-              <div className="mt-2 max-h-32 space-y-1 overflow-y-auto text-xs text-muted-foreground">
-                {shifts.map((s) => <div key={s.id}>{s.date} · {s.start_time || ''}{s.end_time ? `-${s.end_time}` : ''}{s.employee_name ? ` · ${s.employee_name}` : ''}</div>)}
-              </div>
-            )}
+          <section className="rounded-xl border border-warning/30 bg-warning/5 p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4" />Verify delivered supports</div>
+            <p className="mt-1 text-sm text-muted-foreground">Legacy roster entries are name-linked, not participant-ID linked. Enter confirmed delivered services below using approved timesheets and applicable agreed rates. Saving a draft does not mark shifts invoiced.</p>
           </section>
 
           {/* Supports & lines */}
@@ -249,7 +189,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-semibold uppercase tracking-wide text-foreground/50">NDIS supports &amp; line items</div>
               <div className="flex gap-2">
-                <AiItemSuggest mode="invoice" onAdd={(newLines) => setF({ lines: [...form.lines, ...newLines] })} />
+                <AiItemSuggest mode="invoice" onAdd={(newLines) => setF({ lines: [...form.lines, ...newLines.map(line => ({ ...line, unit_price: 0, evidence_reference: "" }))] })} />
                 <Button variant="outline" size="sm" onClick={() => setShowGuide(!showGuide)}><Search className="h-4 w-4" />Price guide</Button>
                 <Button variant="outline" size="sm" onClick={addCustomLine}><Plus className="h-4 w-4" />Custom line</Button>
               </div>
@@ -269,7 +209,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
                 </div>
               </div>
             )}
-            {form.lines.length === 0 && <div className="py-3 text-center text-xs text-muted-foreground">No lines yet. Import rostered shifts or pick a support from the price guide.</div>}
+            {form.lines.length === 0 && <div className="py-3 text-center text-xs text-muted-foreground">No lines yet. Choose a reference support code or add a verified service manually.</div>}
             <div className="space-y-2">
               {form.lines.map((line, index) => (
                 <div key={index} className="grid items-end gap-2 rounded-lg border border-border/60 p-2 sm:grid-cols-12">
@@ -281,6 +221,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
                   <div className="sm:col-span-1 text-right text-sm font-semibold">${lineAmount(line).toFixed(2)}</div>
                   <div className="sm:col-span-1 flex justify-end"><Button aria-label="Remove invoice line" variant="ghost" size="icon" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
                   <SupportLineFields line={line} onChange={(patch) => setLine(index, patch)} />
+                  <div className="grid gap-1 sm:col-span-12"><Label>Service and agreed-rate evidence reference *</Label><Input value={line.evidence_reference || ""} onChange={e => setLine(index, { evidence_reference: e.target.value })} placeholder="Approved timesheet / service agreement / rate reference" /></div>
                 </div>
               ))}
             </div>
@@ -313,7 +254,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved, invoiceCount = 
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose}>Close</Button>
             <PreviewToggle form={form} business={business} />
-            <Button onClick={save} disabled={saving || !form.lines.length}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save invoice</Button>
+            <Button onClick={save} disabled={saving || !form.lines.length}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save draft</Button>
           </div>
         </div>
       </DialogContent>

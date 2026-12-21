@@ -1,3 +1,4 @@
+import { validateInvoiceLines, sumLineCents, cents, isCalendarDate } from './financeIntegrity.js';
 // Invoice approval rules: Draft -> Approved -> Sent -> Paid (Overdue once a sent invoice passes its due date).
 // "Approved" means checked and ready to go out. Only a successful email marks an invoice "Sent".
 // Pure helpers (no SDK imports) so they can be unit tested.
@@ -6,7 +7,7 @@ export const INVOICE_STATUSES = ['Draft', 'Approved', 'Sent', 'Paid', 'Overdue']
 
 // Statuses a person can pick by hand from the status menu. "Approved" comes only from the
 // review-and-approve screen and "Sent" only from a successful email.
-export const MANUAL_INVOICE_STATUSES = ['Draft', 'Paid', 'Overdue'];
+export const MANUAL_INVOICE_STATUSES = [];
 
 // Not yet issued to the biller: these must not be chased for payment or matched to bank lines.
 export function isUnsentInvoice(invoice) {
@@ -35,7 +36,12 @@ export function invoiceApprovalProblems(invoice) {
   else if (!EMAIL_PATTERN.test(email)) problems.push('Billing email looks wrong');
   const amount = Number(invoice.amount);
   if (!Number.isFinite(amount) || amount <= 0) problems.push('Total is $0 or missing');
-  if (invoiceLineCount(invoice) === 0) problems.push('No line items');
+  let lines = [];
+  try { lines = JSON.parse(invoice.line_items || '[]'); } catch { /* invalid */ }
+  problems.push(...validateInvoiceLines(lines));
+  if (!invoice.participant_id || !String(invoice.client_name || '').trim()) problems.push('Participant and billing identity required');
+  if (!isCalendarDate(invoice.issue_date) || !isCalendarDate(invoice.due_date) || invoice.due_date < invoice.issue_date) problems.push('Valid issue and due dates required');
+  if (sumLineCents(lines) !== cents(invoice.amount)) problems.push('Line total does not match invoice total');
   return problems;
 }
 
@@ -81,7 +87,7 @@ export async function sendApprovedInvoices(invoices, deps) {
       const content = deps.buildAttachment ? deps.buildAttachment(invoice) : undefined;
       if (content) payload.attachments = [{ filename: `Invoice-${invoice.invoice_number}.pdf`, content }];
       const res = await deps.sendEmail(payload);
-      if (res?.data?.error) throw new Error(res.data.error);
+      if (res?.data?.ok !== true) throw new Error(res?.data?.error || 'Email delivery not confirmed; reconcile before retrying.');
       const patch = { status: 'Sent', sent_at: (deps.now ? deps.now() : new Date()).toISOString() };
       try {
         await deps.markSent(invoice, patch);
