@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/AuthContext';
 import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
 import TabletQuickAppControls from '@/components/TabletQuickAppControls';
 import QuickAppModuleList from '@/components/QuickAppModuleList';
+import QuickAppBarActions from '@/components/QuickAppBarActions';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import '@/components/executive/executiveGlass.css';
 
@@ -227,6 +228,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
               Find a module
             </button>
           </div>
+
+          <QuickAppBarActions />
 
           {/* LINE 2: 50%-Reduced Compact Section Modulars (Tight Grid Without Gaps) */}
           <div
