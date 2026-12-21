@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,11 +30,11 @@ export default function StaffPayrollTab() {
     const [d, s, l] = await Promise.all([
       base44.entities.StaffPayrollDetail.filter({}, { sort: 'employee_name', limit: 300 }),
       base44.entities.StaffProfile.filter({}, { sort: 'full_name', limit: 300, fields: ['full_name', 'email', 'employee_number', 'hourly_rate', 'position'] }),
-      base44.entities.PayrollChangeLog.filter({}, { sort: '-changed_at', limit: 30 }),
+      base44.functions.invoke('updatePayrollDetail', { action: 'logs', tenant_id: getClientTenantContext().tenantId }),
     ]);
     setDetails(d.items || []);
     setStaff(s.items || []);
-    setLogs(l.items || []);
+    setLogs(l.data?.items || []);
     setLoading(false);
   }, []);
 
@@ -43,9 +43,9 @@ export default function StaffPayrollTab() {
   const runImport = async () => {
     setImporting(true);
     try {
-      const res = await base44.functions.invoke('importPayrollFromIntake', {});
-      if (res.data?.error) throw new Error(res.data.error);
-      toast({ title: 'Payroll details imported', description: `${res.data?.created || 0} created, ${res.data?.updated || 0} updated from employee intake.` });
+      const res = await base44.functions.invoke('importPayrollFromIntake', { tenant_id: getClientTenantContext().tenantId });
+      if (res.data?.ok !== true) throw new Error(res.data?.error || 'Operation could not be confirmed.');
+      toast({ title: 'Intake review ready', description: `${res.data.eligible_cases} approved or converted cases. No payroll records changed.` });
       await load();
     } catch (error) {
       toast({ title: 'Import failed', description: error.message, variant: 'destructive' });
@@ -59,19 +59,15 @@ export default function StaffPayrollTab() {
     const f = new FormData(e.target);
     const staffProfile = staff.find((s) => s.id === f.get('staff_profile_id'));
     setSaving(true);
-    await base44.entities.StaffPayrollDetail.create({
-      staff_profile_id: staffProfile?.id || '',
-      employee_name: staffProfile?.full_name || f.get('staff_profile_id'),
-      employee_email: staffProfile?.email || '',
-      employee_id: staffProfile?.employee_number || '',
-      hourly_rate: Number(f.get('hourly_rate') || 0),
-      pay_cycle: f.get('pay_cycle') || 'Fortnightly',
-      super_rate: 12,
-      extracted_from_intake: false,
-    });
-    setSaving(false);
-    setShowAdd(false);
-    load();
+    try {
+      const res = await base44.functions.invoke('updatePayrollDetail', { action: 'create', tenant_id: getClientTenantContext().tenantId, staff_profile_id: staffProfile?.id, hourly_rate: f.get('hourly_rate'), pay_cycle: f.get('pay_cycle') });
+      if (res.data?.ok !== true) throw new Error(res.data?.error || 'Creation not confirmed.');
+      setShowAdd(false);
+      toast({ title: 'Draft payroll record created', description: 'Independent verification required.' });
+      await load();
+    } catch (error) {
+      toast({ title: 'Unable to create payroll record', description: error.message, variant: 'destructive' });
+    } finally { setSaving(false); }
   };
 
   const openEdit = (d) => {
@@ -90,10 +86,10 @@ export default function StaffPayrollTab() {
         if (String(editForm[f] ?? '') !== String(editing[f] ?? '')) changes[f] = editForm[f];
       }
       if (Object.keys(changes).length) {
-        const res = await base44.functions.invoke('updatePayrollDetail', { id: editing.id, changes, note: 'Updated from payroll register' });
-        if (res.data?.error) throw new Error(res.data.error);
+        const res = await base44.functions.invoke('updatePayrollDetail', { id: editing.id, changes, tenant_id: getClientTenantContext().tenantId });
+        if (res.data?.ok !== true) throw new Error(res.data?.error || 'Operation could not be confirmed.');
+        toast({ title: 'Payroll details saved', description: [res.data.message, ...(res.data.warnings || [])].join(' ') });
       }
-      toast({ title: 'Payroll details saved', description: 'Every change was logged with the date, time and your name.' });
       setEditing(null);
       await load();
     } catch (error) {
@@ -109,7 +105,7 @@ export default function StaffPayrollTab() {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <Button onClick={runImport} disabled={importing}>
-          {importing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Upload className="h-4 w-4" />}Import payroll details from intake
+          {importing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Upload className="h-4 w-4" />}Review approved intake cases
         </Button>
         <Button variant="outline" onClick={() => setShowAdd(!showAdd)}><Plus className="h-4 w-4" />Add manually</Button>
       </div>
@@ -122,7 +118,7 @@ export default function StaffPayrollTab() {
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
               </select>
             </div>
-            <div className="grid gap-1.5"><Label>Hourly rate ($)</Label><Input name="hourly_rate" type="number" step="0.01" /></div>
+            <div className="grid gap-1.5"><Label>Hourly rate ($)</Label><Input name="hourly_rate" type="number" min="0" step="0.01" required /></div>
             <div className="grid gap-1.5"><Label>Pay cycle</Label>
               <select name="pay_cycle" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                 {['Weekly', 'Fortnightly', 'Monthly'].map((c) => <option key={c}>{c}</option>)}
@@ -139,7 +135,7 @@ export default function StaffPayrollTab() {
       {loading ? (
         <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Loading payroll details...</CardContent></Card>
       ) : details.length === 0 ? (
-        <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">No payroll details yet. Import from employee intake to pull banking, super and TFN details automatically.</CardContent></Card>
+        <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">No payroll details yet. Create a linked payroll record and confirm details from authorised documents.</CardContent></Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {details.map((d) => (
@@ -174,7 +170,7 @@ export default function StaffPayrollTab() {
           <div className="space-y-1.5 text-xs">
             {logs.map((l) => (
               <div key={l.id} className="rounded-md bg-muted/40 px-2.5 py-1.5">
-                <span className="font-semibold">{l.employee_name}</span> · <span className="font-mono">{l.field}</span>: {l.old_value || '(empty)'} → {l.new_value} · by {l.changed_by}
+                <span className="font-semibold">{l.employee_name}</span> · <span className="font-mono">{l.field}</span>: Changed (values private) · by {l.changed_by}
                 {l.changed_at ? ` · ${String(l.changed_at).replace('T', ' ').slice(0, 16)}` : ''}
               </div>
             ))}

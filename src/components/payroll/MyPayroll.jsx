@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ export default function MyPayroll() {
   const load = async () => {
     let res;
     try {
-      res = await base44.functions.invoke('myPayrollOverview', {});
+      res = await base44.functions.invoke('myPayrollOverview', { tenant_id: getClientTenantContext().tenantId });
     } catch (err) {
       const message = err?.response?.data?.error || err?.message || 'Please try again.';
       toast({ title: 'Could not load payroll', description: message, variant: 'destructive' });
@@ -33,8 +33,8 @@ export default function MyPayroll() {
       setForm(Object.fromEntries(EMPLOYEE_FIELDS.map((f) => [f, ''])));
       return;
     }
-    if (res?.data?.error) {
-      toast({ title: 'Could not load payroll', description: res.data.error, variant: 'destructive' });
+    if (res?.data?.ok !== true) {
+      toast({ title: 'Could not load payroll', description: res?.data?.error || "Payroll load could not be confirmed.", variant: 'destructive' });
       setData({ profile: null, payroll_detail: null, payslips: [], timesheets: [], change_log: [] });
       setForm(Object.fromEntries(EMPLOYEE_FIELDS.map((f) => [f, ''])));
       return;
@@ -64,9 +64,9 @@ export default function MyPayroll() {
         toast({ title: 'No changes to save' });
         return;
       }
-      const res = await base44.functions.invoke('updatePayrollDetail', { id: current.id, changes, note: 'Updated by employee in My payroll' });
-      if (res.data?.error) throw new Error(res.data.error);
-      toast({ title: 'Details saved', description: 'Your change was logged and administrators were alerted.' });
+      const res = await base44.functions.invoke('updatePayrollDetail', { id: current.id, changes, tenant_id: getClientTenantContext().tenantId });
+      if (res.data?.ok !== true) throw new Error(res.data?.error || 'Save could not be confirmed.');
+      toast({ title: 'Details saved', description: [res.data.message, ...(res.data.warnings || [])].join(' ') });
       await load();
     } catch (error) {
       toast({ title: 'Save failed', description: error.message, variant: 'destructive' });
@@ -94,8 +94,8 @@ export default function MyPayroll() {
               <p>Employee ID: {detail.employee_id || 'not recorded'}</p>
               <p>Hourly rate: {money(detail.hourly_rate)}</p>
               <p>Pay cycle: {detail.pay_cycle || 'Fortnightly'}</p>
-              <p>Super rate: {detail.super_rate ?? 12}%</p>
-              <p>TFN: {detail.tfn_number ? 'recorded (private)' : 'not recorded - contact payroll'}</p>
+              <p>Super rate: {detail.super_rate ?? "Not recorded"}%</p>
+              <p>TFN: {detail.tfn_recorded ? 'recorded (private)' : 'not recorded - contact payroll'}</p>
               <p>Tax declaration: {detail.tax_declaration || 'not recorded'}</p>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -109,7 +109,7 @@ export default function MyPayroll() {
             <Button size="sm" className="mt-3" onClick={saveDetails} disabled={saving}>
               <Save className="h-3.5 w-3.5" />{saving ? 'Saving...' : 'Update my payroll details'}
             </Button>
-            <p className="mt-1.5 text-[11px] text-muted-foreground">You can update your bank and super details at any time. Every change is logged with the date, time and your name, and payroll administrators are alerted.</p>
+            <p className="mt-1.5 text-[11px] text-muted-foreground">You can update your bank and super details at any time. Changes require independent payroll verification before payment.</p>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">No payroll record yet - your details appear here once payroll sets you up.</p>
@@ -122,7 +122,7 @@ export default function MyPayroll() {
           <p className="text-sm font-bold">My timesheets</p>
         </div>
         {data.timesheets.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No shifts recorded yet.</p>
+          <p className="text-sm text-muted-foreground">{data.timesheet_note || "No verified timesheet records available."}</p>
         ) : (
           <div className="space-y-1 text-xs">
             {data.timesheets.map((s) => (
@@ -167,7 +167,7 @@ export default function MyPayroll() {
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/50">My change history</p>
           <div className="space-y-1 text-xs text-muted-foreground">
             {data.change_log.map((l) => (
-              <div key={l.id}>{String(l.changed_at || '').replace('T', ' ').slice(0, 16)} · {l.field}: {l.old_value || '(empty)'} → {l.new_value}</div>
+              <div key={l.id}>{String(l.changed_at || '').replace('T', ' ').slice(0, 16)} · {l.field}: Changed (values private)</div>
             ))}
           </div>
         </CardContent></Card>
