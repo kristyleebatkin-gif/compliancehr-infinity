@@ -94,6 +94,14 @@
     "status_log": {
       "type": "string",
       "title": "Status History"
+    },
+    "participant_id": {
+      "type": "string",
+      "title": "Linked participant ID"
+    },
+    "staff_profile_id": {
+      "type": "string",
+      "title": "Linked staff profile ID"
     }
   },
   "required": [

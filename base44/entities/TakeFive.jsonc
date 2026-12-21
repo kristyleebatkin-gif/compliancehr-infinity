@@ -217,9 +217,16 @@
               }
             },
             {
-              "user_condition": {
-                "role": "Support Worker"
-              }
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Support Worker"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             }
           ]
         },
