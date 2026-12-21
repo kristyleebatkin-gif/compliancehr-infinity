@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { safeUrl } from '@/lib/safeUrl';
+import { secureDocumentUrl as safeUrl } from '@/lib/safetyDocumentIntegrity';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
+import {useRole} from '@/lib/useRole';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
-import { ExternalLink, Link2, Loader2, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Link2, Loader2, Plus } from 'lucide-react';
 
 const RESOURCE_TYPES = ['Weather & Warnings', 'Local Disaster Management', 'Emergency Contact', 'Other'];
 
@@ -20,6 +22,9 @@ const STATIC_CONTACTS = [
 
 export default function EmergencyResources() {
   const { toast } = useToast();
+  const {user}=useRole();
+  const canEdit=['admin','Provider Administrator','Compliance Manager','Compliance Administrator','Administration'].includes(user?.role);
+  const [loadError,setLoadError]=useState(false);
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -29,8 +34,8 @@ export default function EmergencyResources() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const page = await base44.entities.EmergencyResource.filter({}, { sort: 'resource_type', limit: 100 });
-      setResources(page.items);
+      setResources(await readSafetyRegister(base44.entities.EmergencyResource,{},'resource_type'));setLoadError(false);
+    } catch {setLoadError(true);setResources([]);
     } finally {
       setLoading(false);
     }
@@ -39,13 +44,14 @@ export default function EmergencyResources() {
   useEffect(() => { load(); }, [load]);
 
   const save = async () => {
-    if (!form.name.trim() || !form.url.trim()) return;
+    if (!canEdit || !form.name.trim() || !safeUrl(form.url)) return toast({title:'Enter a resource name and valid HTTPS URL',variant:'destructive'});
     setSaving(true);
     try {
-      await base44.entities.EmergencyResource.create(form);
+      const record=await base44.entities.EmergencyResource.create({...form,url:safeUrl(form.url)});if(!record?.id) throw new Error('No save receipt');
       setForm({ name: '', url: '', resource_type: 'Local Disaster Management', description: '' });
       setOpen(false);
-      await load();
+      toast({title:'Resource link saved; verify its contents separately'});await load();
+    } catch {toast({title:'Resource save not confirmed',variant:'destructive'});
     } finally {
       setSaving(false);
     }
@@ -57,7 +63,7 @@ export default function EmergencyResources() {
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-semibold"><Link2 className="h-4 w-4 text-brand" />Weather, warnings &amp; disaster links</div>
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button variant="outline" size="sm" className="h-8 text-xs"><Plus className="mr-1 h-3 w-3" />Add link</Button></DialogTrigger>
+            <DialogTrigger asChild><Button disabled={!canEdit} variant="outline" size="sm" className="h-8 text-xs"><Plus className="mr-1 h-3 w-3" />Add link</Button></DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>Add emergency resource link</DialogTitle></DialogHeader>
               <div className="grid gap-3">
@@ -77,7 +83,7 @@ export default function EmergencyResources() {
             </DialogContent>
           </Dialog>
         </div>
-        {loading ? (
+        {loadError ? <div role="alert">Resource register unavailable. <Button size="sm" onClick={load}>Retry</Button></div> : loading ? (
           <div className="py-6 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : resources.length === 0 ? (
           <p className="py-4 text-sm text-muted-foreground">Add your local disaster management dashboard link and weather warning sources.</p>
@@ -98,9 +104,6 @@ export default function EmergencyResources() {
                   {r.description && <p className="truncate text-xs text-muted-foreground">{r.description}</p>}
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-foreground/40">{r.resource_type}</p>
                 </div>
-                <Button aria-label="Delete emergency resource" variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={async () => { await base44.entities.EmergencyResource.delete(r.id); await load(); }}>
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                </Button>
               </div>
             ))}
           </div>

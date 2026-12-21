@@ -107,6 +107,16 @@
           "user_condition": {
             "role": "Volunteer"
           }
+        },
+        {
+          "user_condition": {
+            "role": "Compliance Administrator"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "Employee"
+          }
         }
       ]
     },
@@ -136,12 +146,7 @@
             },
             {
               "user_condition": {
-                "role": "Support Worker"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Participant"
+                "role": "Compliance Administrator"
               }
             }
           ]
@@ -175,6 +180,11 @@
             {
               "user_condition": {
                 "role": "Administration"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
               }
             }
           ]

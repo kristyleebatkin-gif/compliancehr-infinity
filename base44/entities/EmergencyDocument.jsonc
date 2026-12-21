@@ -67,6 +67,10 @@
     "notes": {
       "type": "string",
       "title": "Notes"
+    },
+    "participant_id": {
+      "type": "string",
+      "title": "Linked participant profile ID"
     }
   },
   "required": [
@@ -100,6 +104,11 @@
             {
               "user_condition": {
                 "role": "Team Leader"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
               }
             }
           ]
@@ -144,12 +153,7 @@
             },
             {
               "user_condition": {
-                "role": "Support Worker"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Participant"
+                "role": "Compliance Administrator"
               }
             }
           ]
@@ -190,6 +194,11 @@
             {
               "user_condition": {
                 "role": "Administration"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
               }
             }
           ]

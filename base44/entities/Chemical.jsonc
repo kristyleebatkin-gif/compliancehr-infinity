@@ -44,6 +44,22 @@
     "sds_url": {
       "type": "string",
       "title": "SDS Link (optional override)"
+    },
+    "manufacturer": {
+      "type": "string",
+      "title": "Manufacturer"
+    },
+    "sds_revision_date": {
+      "type": "string",
+      "title": "Sds Revision Date"
+    },
+    "sds_file_uri": {
+      "type": "string",
+      "title": "Sds File Uri"
+    },
+    "sds_file_name": {
+      "type": "string",
+      "title": "Sds File Name"
     }
   },
   "required": [
@@ -128,6 +144,16 @@
               "user_condition": {
                 "role": "Volunteer"
               }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "Employee"
+              }
             }
           ]
         },
@@ -168,6 +194,11 @@
               "user_condition": {
                 "role": "Administration"
               }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
+              }
             }
           ]
         },
@@ -207,6 +238,11 @@
             {
               "user_condition": {
                 "role": "Administration"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
               }
             }
           ]

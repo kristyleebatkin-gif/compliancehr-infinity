@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { safeUrl } from '@/lib/safeUrl';
+import { secureDocumentUrl as safeUrl, validSafetyPdf } from '@/lib/safetyDocumentIntegrity';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
+import { useRole } from '@/lib/useRole';
+import { brisbaneStamp } from '@/lib/attendanceIntegrity';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
-import { BookOpen, Download, Loader2, Search, Trash2, UploadCloud, FileText, Pencil, Eye } from 'lucide-react';
+import { BookOpen, Download, Loader2, Search, UploadCloud, FileText, Pencil, Eye } from 'lucide-react';
 import EquipmentManualActions from '@/components/equipment/EquipmentManualActions';
 import { format } from 'date-fns';
 import { downloadCsv } from '@/lib/csvExport';
@@ -25,6 +28,9 @@ const EMPTY_FORM = {
 
 export default function EquipmentManuals({ actionTargets }) {
   const { toast } = useToast();
+  const {user}=useRole();
+  const canEdit=['admin','Provider Administrator','Administration'].includes(user?.role);
+  const [loadError,setLoadError]=useState(false);
   const [manuals, setManuals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -39,23 +45,18 @@ export default function EquipmentManuals({ actionTargets }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const query = {};
-      if (category !== 'All') query.category = category;
-      const term = search.trim();
-      if (term) {
-        query.$or = ['title', 'equipment_name', 'manufacturer', 'model'].map((f) => ({ [f]: { $regex: term, $options: 'i' } }));
-      }
-      const page = await base44.entities.EquipmentManual.filter(query, { sort: 'title', limit: 300 });
-      setManuals(page.items);
+      setManuals(await readSafetyRegister(base44.entities.EquipmentManual,{},'title'));setLoadError(false);
+    } catch {setManuals([]);setLoadError(true);
     } finally {
       setLoading(false);
     }
-  }, [search, category]);
+  }, []);
 
   useEffect(() => { load(); }, [load]);
 
-  const openNew = () => { setEditingId(null); setForm(EMPTY_FORM); setOpen(true); };
+  const openNew = () => { if(!canEdit) return; setEditingId(null); setForm(EMPTY_FORM); setOpen(true); };
   const openEdit = (m) => {
+    if(!canEdit) return;
     setEditingId(m.id);
     setForm({
       title: m.title || '', equipment_name: m.equipment_name || '', category: m.category || 'Office Equipment',
@@ -67,25 +68,29 @@ export default function EquipmentManuals({ actionTargets }) {
   };
 
   const save = async () => {
-    if (!form.title.trim()) return;
+    if (!canEdit || !form.title.trim() || !form.equipment_name.trim() || (form.manual_url.trim() && !safeUrl(form.manual_url))) return toast({title:'Enter manual and equipment name and a valid HTTPS link, if supplied',variant:'destructive'});
     setSaving(true);
     try {
-      if (editingId) await base44.entities.EquipmentManual.update(editingId, form);
-      else await base44.entities.EquipmentManual.create(form);
+      const record=editingId ? await base44.entities.EquipmentManual.update(editingId,form) : await base44.entities.EquipmentManual.create(form);
+      if(!record?.id || (editingId && record.id!==editingId)) throw new Error('Save not confirmed. Refresh before retrying.');
       setOpen(false);
       await load();
       toast({ title: editingId ? 'Manual updated' : 'Manual added' });
+    } catch(error) {toast({title:'Manual save not confirmed',description:error.message,variant:'destructive'});
     } finally {
       setSaving(false);
     }
   };
 
   const uploadManualFile = async (manual, file) => {
-    if (!file) return;
+    if (!canEdit || manual.manual_file_uri) return toast({title:'Use a new version record to preserve the previous file',variant:'destructive'});
+    if (!validSafetyPdf(file)) return toast({title:'Select a PDF file under 20 MB',variant:'destructive'});
     setUploadingId(manual.id);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-      await base44.entities.EquipmentManual.update(manual.id, { manual_file_uri: file_uri, manual_file_name: file.name });
+      if(!file_uri) throw new Error('Upload not confirmed');
+      const record=await base44.entities.EquipmentManual.update(manual.id,{manual_file_uri:file_uri,manual_file_name:file.name});
+      if(record?.id!==manual.id) throw new Error('File association not confirmed');
       await load();
       toast({ title: 'Manual file stored' });
     } catch (error) {
@@ -98,18 +103,21 @@ export default function EquipmentManuals({ actionTargets }) {
   const openManualFile = async (m) => {
     try {
       const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: m.manual_file_uri });
-      window.open(signed_url, '_blank');
+      if(!safeUrl(signed_url)) throw new Error('No secure download URL');
+      window.open(signed_url, '_blank', 'noopener,noreferrer');
     } catch (error) {
       toast({ title: 'Unable to open manual', description: error.message, variant: 'destructive' });
     }
   };
 
   const exportRegister = () => {
+    if(loadError||loading) return toast({title:'Complete register unavailable',variant:'destructive'});
     downloadCsv('Equipment-Manual-Register.csv', manualCsvColumns(), manuals);
     toast({ title: 'Manual register exported' });
   };
 
   const exportAccess = async () => {
+    if(!canEdit) return;
     try {
       const count = await exportModuleAccessLog('/equipment-manuals', 'Equipment-Manuals-Access-Log.csv');
       toast({ title: 'Access log exported', description: `${count} access records for Equipment Manuals.` });
@@ -126,7 +134,7 @@ export default function EquipmentManuals({ actionTargets }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <EquipmentManualActions targets={actionTargets} onAdd={openNew} onExport={exportRegister} onAccess={exportAccess} exportDisabled={loading || manuals.length === 0} />
+        <EquipmentManualActions targets={actionTargets} onAdd={openNew} onExport={exportRegister} onAccess={exportAccess} canEdit={canEdit} exportDisabled={loading || loadError || manuals.length === 0} />
         <div className="relative min-w-52 flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input className="pl-8" placeholder="Search equipment, manufacturer or model..." value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -140,7 +148,8 @@ export default function EquipmentManuals({ actionTargets }) {
         </Select>
       </div>
 
-      {loading ? (
+      <p className="text-sm text-muted-foreground">Reference records only. Confirm the current manufacturer manual, equipment model and applicable safety instructions before use.</p>
+      {loadError ? <div role="alert" className="rounded-lg border p-3">Manual register unavailable. <Button size="sm" variant="outline" onClick={load}>Retry</Button></div> : loading ? (
         <div className="flex justify-center py-16"><div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" /></div>
       ) : visible.length === 0 ? (
         <Card><CardContent className="p-10 text-center text-muted-foreground">No manuals found for this filter.</CardContent></Card>
@@ -158,7 +167,7 @@ export default function EquipmentManuals({ actionTargets }) {
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       {m.category && <Badge variant="secondary">{m.category}</Badge>}
-                      {m.review_date && <span className="text-xs text-muted-foreground">Review {format(new Date(m.review_date), 'd MMM yyyy')}</span>}
+                      {m.review_date && <span className="text-xs text-muted-foreground">{m.review_date < brisbaneStamp().date ? 'Review overdue' : 'Review due'} {format(new Date(m.review_date+'T00:00:00'), 'd MMM yyyy')}</span>}
                     </div>
                   </div>
                 </div>
@@ -170,17 +179,16 @@ export default function EquipmentManuals({ actionTargets }) {
                       <FileText className="h-3 w-3" />Download manual
                     </Button>
                   )}
-                  <label className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-input bg-transparent px-2.5 text-xs font-semibold shadow-sm hover:bg-accent ${uploadingId === m.id ? 'pointer-events-none opacity-50' : ''}`}>
+                  {canEdit && !m.manual_file_uri && <label className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-input bg-transparent px-2.5 text-xs font-semibold shadow-sm hover:bg-accent ${uploadingId === m.id ? 'pointer-events-none opacity-50' : ''}`}>
                     {uploadingId === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <UploadCloud className="h-3 w-3" />}{m.manual_file_uri ? 'Replace file' : 'Upload file'}
-                    <input type="file" className="hidden" accept=".pdf,.doc,.docx" onChange={(e) => uploadManualFile(m, e.target.files?.[0])} />
-                  </label>
+                    <input type="file" className="hidden" accept="application/pdf" onChange={(e) => uploadManualFile(m, e.target.files?.[0])} />
+                  </label>}
                   <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => downloadManualRecordPdf(m)}>
                     <Download className="h-3 w-3" />Record PDF
                   </Button>
                   {safeUrl(m.manual_url) && <a href={safeUrl(m.manual_url)} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center rounded-md px-2 text-xs font-semibold text-primary underline">Online manual</a>}
                   <div className="ml-auto flex">
-                    <Button aria-label="Edit equipment manual" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(m)}><Pencil className="h-3.5 w-3.5" /></Button>
-                    <Button aria-label="Delete equipment manual" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.EquipmentManual.delete(m.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                    {canEdit && <Button aria-label="Edit equipment manual" variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(m)}><Pencil className="h-3.5 w-3.5" /></Button>}
                   </div>
                 </div>
               </CardContent>
