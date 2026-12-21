@@ -8,8 +8,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
-import { Download, Loader2, Plus, Trash2, UploadCloud } from 'lucide-react';
-import { format, addMonths, isBefore, addDays } from 'date-fns';
+import { Download, Loader2, Plus, UploadCloud } from 'lucide-react';
+import { format } from 'date-fns';
+import { brisbaneStamp } from '@/lib/attendanceIntegrity';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
 
 const CHECK_TYPES = [
   'Smoke Alarm Test', 'Fire Safety Equipment Check', 'Fire Extinguisher Check', 'Emergency Lighting Test',
@@ -21,18 +23,21 @@ const ALL_CHECKS = {};
 export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
   const { toast } = useToast();
   const [checks, setChecks] = useState([]);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [file, setFile] = useState(null);
-  const [form, setForm] = useState({ title: '', check_type: 'Smoke Alarm Test', location: '', date_completed: '', next_due_date: '', completed_by: '', result: 'Pass', issues_found: '', action_taken: '', notes: '' });
+  const [form, setForm] = useState({ title: '', check_type: 'Smoke Alarm Test', location: '', date_completed: '', next_due_date: '', completed_by: '', result: '', issues_found: '', action_taken: '', notes: '' });
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const page = await base44.entities.SafetyCheck.filter(scope, { sort: '-date_completed', limit: 200 });
-      setChecks(page.items);
+      setChecks(await readSafetyRegister(base44.entities.SafetyCheck, scope, '-date_completed'));
+      setLoadError(false);
+    } catch {
+      setChecks([]); setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -40,16 +45,16 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const onDateCompleted = (value) => {
-    setForm((prev) => ({
-      ...prev,
-      date_completed: value,
-      next_due_date: value ? format(addMonths(new Date(value), 6), 'yyyy-MM-dd') : prev.next_due_date,
-    }));
-  };
+  const onDateCompleted = value => setForm(prev => ({...prev, date_completed: value}));
 
   const save = async () => {
-    if (!form.title.trim()) return;
+    const today = brisbaneStamp().date;
+    const invalid = !form.title.trim() || !form.location.trim() || !RESULTS.includes(form.result) || !form.next_due_date ||
+      (form.result !== 'Scheduled' && (!form.date_completed || form.date_completed > today || !form.completed_by.trim() || form.next_due_date < form.date_completed)) ||
+      (form.result === 'Scheduled' && (form.date_completed || form.completed_by.trim())) ||
+      (form.result === 'Issues Found' && (!form.issues_found.trim() || !form.action_taken.trim()));
+    if (invalid) return toast({title: 'Complete the required check details', description: 'Enter location, explicit result and verified due date. Completed checks require performer/date; issues require findings and actions. Scheduled checks must not claim completion.', variant:'destructive'});
+    if (file && (file.size > 20 * 1024 * 1024 || !['application/pdf','image/jpeg','image/png'].includes(file.type))) return toast({title:'Choose PDF, JPEG or PNG up to 20 MB',variant:'destructive'});
     setSaving(true);
     setUploading(Boolean(file));
     try {
@@ -57,15 +62,17 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
       let file_name;
       if (file) {
         const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
+        if (!uploaded?.file_uri) throw new Error('Attachment upload was not confirmed.');
         file_uri = uploaded.file_uri;
         file_name = file.name;
       }
-      await base44.entities.SafetyCheck.create({ ...form, file_uri, file_name });
-      setForm({ title: '', check_type: 'Smoke Alarm Test', location: '', date_completed: '', next_due_date: '', completed_by: '', result: 'Pass', issues_found: '', action_taken: '', notes: '' });
+      const record = await base44.entities.SafetyCheck.create({ ...form, date_completed: form.date_completed || undefined, file_uri, file_name });
+      if (!record?.id) throw new Error('Record save was not confirmed. Refresh before retrying.');
+      setForm({ title: '', check_type: 'Smoke Alarm Test', location: '', date_completed: '', next_due_date: '', completed_by: '', result: '', issues_found: '', action_taken: '', notes: '' });
       setFile(null);
       setOpen(false);
       await load();
-      toast({ title: 'Check logged', description: 'Next due date set 6 months out.' });
+      toast({ title: 'Check logged', description: 'Saved with the due date and result you entered.' });
     } catch (error) {
       toast({ title: 'Could not save check', description: error.message, variant: 'destructive' });
     } finally {
@@ -85,19 +92,16 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
 
   const dueState = (next_due_date) => {
     if (!next_due_date) return null;
-    const due = new Date(next_due_date);
-    const today = new Date();
-    if (isBefore(due, today)) return { label: 'Overdue', cls: 'bg-danger/10 text-danger' };
-    if (isBefore(due, addDays(today, 30))) return { label: 'Due soon', cls: 'bg-warning/10 text-warning' };
-    return { label: 'Current', cls: 'bg-safe/10 text-safe' };
+    const today = brisbaneStamp().date;
+    if (next_due_date < today) return { label: 'Overdue', cls: 'bg-danger/10 text-danger' };
+    if (next_due_date <= brisbaneStamp(new Date(Date.now() + 30*86400000)).date) return { label: 'Due soon', cls: 'bg-warning/10 text-warning' };
+    return { label: 'Future due date', cls: 'bg-muted text-muted-foreground' };
   };
-
-  const overdue = checks.filter((c) => c.next_due_date && isBefore(new Date(c.next_due_date), new Date())).length;
-
+  const overdue = checks.filter(c => c.next_due_date && c.next_due_date < brisbaneStamp().date).length;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Every check is logged here with its next 6-month due date. {overdue > 0 ? `${overdue} check${overdue === 1 ? '' : 's'} overdue.` : 'All checks within cycle.'}</p>
+        <p className="text-sm text-muted-foreground">Record actual outcomes and due dates based on your verified schedule. {loadError ? 'Register unavailable.' : loading ? 'Loading…' : `${overdue} recorded due dates overdue; this is not a statement of safety compliance.`}</p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button size="sm"><Plus className="mr-2 h-4 w-4" />Log check</Button></DialogTrigger>
           <DialogContent>
@@ -115,12 +119,12 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Date completed</Label><Input type="date" value={form.date_completed} onChange={(e) => onDateCompleted(e.target.value)} /></div>
-                <div className="grid gap-1.5"><Label>Next due (auto 6 months)</Label><Input type="date" value={form.next_due_date} onChange={(e) => setForm({ ...form, next_due_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Next due (verified schedule) *</Label><Input type="date" value={form.next_due_date} onChange={(e) => setForm({ ...form, next_due_date: e.target.value })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Completed by</Label><Input value={form.completed_by} onChange={(e) => setForm({ ...form, completed_by: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Result</Label>
-                  <Select value={form.result} onValueChange={(v) => setForm({ ...form, result: v })}>
+                <div className="grid gap-1.5"><Label>Result *</Label>
+                  <Select value={form.result} onValueChange={(v) => setForm({ ...form, result: v, ...(v === 'Scheduled' ? {date_completed:'',completed_by:''} : {}) })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>{RESULTS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                   </Select>
@@ -137,7 +141,7 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
                 <Label>Attach completed record (optional)</Label>
                 <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-muted">
                   {file ? file.name : <><UploadCloud className="h-4 w-4" />Choose file</>}
-                  <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+                  <input type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
                 </label>
               </div>
               <Button onClick={save} disabled={saving || !form.title.trim()}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Log check</Button>
@@ -146,7 +150,7 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
         </Dialog>
       </div>
 
-      {loading ? (
+      {loadError ? <div role="alert" className="rounded-lg border p-3 text-sm">Safety checks unavailable. <Button variant="outline" size="sm" onClick={load}>Retry</Button></div> : loading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : checks.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">No checks logged yet. Log your first smoke alarm test, kit check or equipment inspection above.</p>
@@ -167,7 +171,6 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
                   {state && <Badge className={state.cls}>{state.label} {c.next_due_date ? format(new Date(c.next_due_date), 'd MMM yyyy') : ''}</Badge>}
                   <Badge variant="outline" className="text-[10px]">{c.result}</Badge>
                   {c.file_uri && <Button variant="ghost" size="icon" className="h-8 w-8" title="Download record" onClick={() => downloadRecord(c)}><Download className="h-4 w-4" /></Button>}
-                  <Button aria-label="Delete safety check" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.SafetyCheck.delete(c.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
               </div>
             );

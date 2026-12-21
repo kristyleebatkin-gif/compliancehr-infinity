@@ -12,9 +12,12 @@ import { statusTone } from '@/lib/statusStyles';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import EmergencyDrillDialog from '@/components/emergency/EmergencyDrillDialog';
 import EmergencyDownloads from '@/components/emergency/EmergencyDownloads';
-import { Plus, Trash2, Siren, Flame, ClipboardCheck, FileText, AlertTriangle, Download } from 'lucide-react';
-import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
-import { format, isBefore, addDays } from 'date-fns';
+import { Plus, Siren, Flame, ClipboardCheck, FileText, AlertTriangle, Download } from 'lucide-react';
+import { downloadCsv } from '@/lib/csvExport';
+import { format } from 'date-fns';
+import { useToast } from '@/components/ui/use-toast';
+import { brisbaneStamp } from '@/lib/attendanceIntegrity';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
 import SafetyChecksLog from '@/components/emergency/SafetyChecksLog';
 import EmergencyDocumentsLibrary from '@/components/emergency/EmergencyDocumentsLibrary';
 import VisitorLogTable from '@/components/emergency/VisitorLogTable';
@@ -27,6 +30,8 @@ import WorkforcePresenceSafetyCentre from '@/components/emergency/WorkforcePrese
 
 export default function EmergencyResponse({ embedded = false } = {}) {
   const { user } = useRole();
+  const { toast } = useToast();
+  const [loadError, setLoadError] = useState(false);
   const employee = user?.role === 'Employee';
   const scope = useMemo(() => employee ? { created_by_id: user.id } : {}, [employee, user?.id]);
   const [drills, setDrills] = useState([]);
@@ -37,19 +42,20 @@ export default function EmergencyResponse({ embedded = false } = {}) {
   const [documentOpen, setDocumentOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('drills');
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ title: '', drill_type: 'Fire Evacuation', date: '', location: '', attendees_count: '', outcome: 'Completed', notes: '' });
+  const [form, setForm] = useState({ title: '', drill_type: 'Fire Evacuation', date: '', location: '', attendees_count: '', outcome: '', notes: '' });
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const [drillPage, checkPage, docPage] = await Promise.all([
-        base44.entities.EmergencyDrill.filter(scope, { sort: '-date', limit: 100 }),
-        base44.entities.SafetyCheck.filter(scope, { sort: '-date_completed', limit: 200 }),
+        readSafetyRegister(base44.entities.EmergencyDrill, scope, '-date'),
+        readSafetyRegister(base44.entities.SafetyCheck, scope, '-date_completed'),
         employee ? Promise.resolve(0) : base44.entities.EmergencyDocument.count({}),
       ]);
-      setDrills(drillPage.items);
-      setChecks(checkPage.items);
-      setDocCount(docPage);
+      setDrills(drillPage);
+      setChecks(checkPage);
+      setDocCount(docPage); setLoadError(false);
+    } catch { setDrills([]); setChecks([]); setDocCount(null); setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -58,31 +64,35 @@ export default function EmergencyResponse({ embedded = false } = {}) {
   useEffect(() => { load(); }, [load]);
 
   const save = async () => {
-    if (!form.title.trim()) return;
+    if (!form.title.trim() || !form.date || form.date > brisbaneStamp().date || !form.location.trim() || !['Completed','Partial','Issues Found'].includes(form.outcome) || form.attendees_count === '' || !Number.isInteger(Number(form.attendees_count)) || Number(form.attendees_count) < 0 || (form.outcome !== 'Completed' && !form.notes.trim())) return toast({title:'Complete drill details',description:'Enter the actual date, location, count, outcome and notes for partial drills or issues.',variant:'destructive'});
     setSaving(true);
     try {
-      await base44.entities.EmergencyDrill.create({ ...form, attendees_count: Number(form.attendees_count) || undefined });
-      setForm({ title: '', drill_type: 'Fire Evacuation', date: '', location: '', attendees_count: '', outcome: 'Completed', notes: '' });
+      const record = await base44.entities.EmergencyDrill.create({ ...form, attendees_count: Number(form.attendees_count) });
+      if (!record?.id) throw new Error('Save not confirmed');
+      setForm({ title: '', drill_type: 'Fire Evacuation', date: '', location: '', attendees_count: '', outcome: '', notes: '' });
       setOpen(false);
+      toast({title:'Drill record saved'});
       await load();
+    } catch { toast({title:'Unable to confirm drill record',description:'Refresh the register before retrying.',variant:'destructive'});
     } finally {
       setSaving(false);
     }
   };
 
   const overdueChecks = useMemo(
-    () => checks.filter((c) => c.next_due_date && isBefore(new Date(c.next_due_date), new Date())).length,
+    () => checks.filter((c) => c.next_due_date && c.next_due_date < brisbaneStamp().date).length,
     [checks],
   );
   const dueSoonChecks = useMemo(
-    () => checks.filter((c) => c.next_due_date && !isBefore(new Date(c.next_due_date), new Date()) && isBefore(new Date(c.next_due_date), addDays(new Date(), 30))).length,
+    () => checks.filter((c) => c.next_due_date && c.next_due_date >= brisbaneStamp().date && c.next_due_date <= brisbaneStamp(new Date(Date.now()+30*86400000)).date).length,
     [checks],
   );
 
   const exportSafetyChecks = async () => {
-    const rows = await fetchAllRecords(base44.entities.SafetyCheck, scope, '-date_completed');
+    const rows = await readSafetyRegister(base44.entities.SafetyCheck, scope, '-date_completed').catch(() => null);
+    if (!rows) return toast({title:'Export unavailable',variant:'destructive'});
     downloadCsv('Safety-Check-Register.csv', [
-      { key: 'name', label: 'Check Name' }, { key: 'check_type', label: 'Check Type' },
+      { key: 'title', label: 'Check Name' }, { key: 'check_type', label: 'Check Type' },
       { key: 'location', label: 'Location' }, { key: 'date_completed', label: 'Date Completed' },
       { key: 'result', label: 'Result' }, { key: 'issues_found', label: 'Issues Found' },
       { key: 'action_taken', label: 'Action Taken' }, { key: 'completed_by', label: 'Completed By' },
@@ -117,14 +127,15 @@ export default function EmergencyResponse({ embedded = false } = {}) {
             Section 17 — Emergency &amp; Business Continuity Readiness (Category 13 Audit Standard)
           </h3>
           <p className="text-[10px] font-semibold text-red-800">
-            Tracks 6-monthly fire &amp; evacuation drills, smoke alarm &amp; extinguisher tests, natural disaster kits, PEEPs, and visitor sign-in/out logs.
+            Tracks recorded fire and evacuation drills, equipment inspections, disaster kits, evacuation plans and attendance.
           </p>
         </div>
         <Badge className="bg-[#b91c1c] text-white text-[10px]">
-          {drills.length} Drills · {checks.length} Safety Checks
+          {loading || loadError ? 'Register not confirmed' : `${drills.length} drills · ${checks.length} checks`}
         </Badge>
       </div>
 
+      {loadError && <div role="alert" className="rounded-lg border p-3 text-sm">Emergency register unavailable. <Button variant="outline" size="sm" onClick={load}>Retry</Button></div>}
       <WorkforcePresenceSafetyCentre />
       {!employee && <EmergencyQuickDial />}
 
@@ -141,7 +152,7 @@ export default function EmergencyResponse({ embedded = false } = {}) {
               <CardContent className="flex items-center gap-3 p-4">
                 <div className={`rounded-lg p-2 ${s.alert ? 'bg-danger/10 text-danger' : 'bg-brand/10 text-brand'}`}><Icon className="h-4 w-4" /></div>
                 <div>
-                  <p className="text-xl font-bold">{s.value}</p>
+                  <p className="text-xl font-bold">{loading || loadError ? '—' : s.value}</p>
                   <p className="text-xs text-muted-foreground">{s.label}</p>
                 </div>
               </CardContent>
@@ -180,14 +191,13 @@ export default function EmergencyResponse({ embedded = false } = {}) {
                       <div>
                         <p className="font-medium">{d.title}</p>
                         <p className="text-sm text-muted-foreground">
-                          {[d.drill_type, d.date ? format(new Date(d.date), 'd MMM yyyy') : '', d.location, d.attendees_count ? `${d.attendees_count} participants` : ''].filter(Boolean).join(' · ')}
+                          {[d.drill_type, d.date ? format(new Date(d.date), 'd MMM yyyy') : '', d.location, d.attendees_count != null ? `${d.attendees_count} participants` : ''].filter(Boolean).join(' · ')}
                         </p>
                         {d.notes && <p className="mt-1 text-xs text-muted-foreground">{d.notes}</p>}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge className={statusTone(d.outcome)}>{d.outcome}</Badge>
-                      <Button aria-label="Delete emergency drill" variant="ghost" size="icon" onClick={async () => { await base44.entities.EmergencyDrill.delete(d.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </div>
                   </CardContent>
                 </Card>

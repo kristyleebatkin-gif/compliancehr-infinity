@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -64,7 +63,7 @@ const SECURITY_7_ROLES = [
 ];
 
 export default function EnterpriseOperationsAttendancePayrollFramework() {
-  const { user } = useAuth();
+  
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('executive-hub');
   const [saving, setSaving] = useState(false);
@@ -186,181 +185,12 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
     }));
   };
 
-  // Single-Entry Universal Routing: Clock-Out + Shift Integrity + SCHADS Payroll + Service Delivery + Vault + Safe
-  const handleCompleteShiftAndUniversalRoute = async () => {
-    if (!shiftCalculation.mandatoryDocsComplete) {
-      toast({
-        title: 'Shift Remains Incomplete — Mandatory Documentation Required',
-        description:
-          'Every completed shift must include Shift Note, Progress Note, Service Record, Goal Update, Risk Update & Incident Check.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (
-      shiftCalculation.hasVariance &&
-      (!shiftForm.variance_reason.trim() || !shiftForm.manager_approved_by.trim())
-    ) {
-      toast({
-        title: 'Manager Approval Required for Roster Variance',
-        description:
-          'No increase or reduction to rostered support hours may occur without a documented Reason, Notes, and Manager Approval.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const summaryText = `Planned: ${shiftCalculation.plannedHours}h (${shiftForm.planned_start}-${shiftForm.planned_finish}) | Actual: ${shiftCalculation.actualHours}h (${shiftForm.actual_start}-${shiftForm.actual_finish}) | Variance: ${shiftCalculation.varianceHours}h | Approved By: ${shiftForm.manager_approved_by} | SCHADS: ${shiftCalculation.cat.label} ($${shiftCalculation.totalGross} inc. $${shiftCalculation.allowanceTotal} allowances) | NDIS Billing: $${shiftCalculation.ndisBillingAmount}`;
-
-      await Promise.all([
-        // 1. Attendance Register (VisitorLog)
-        base44.entities.VisitorLog.create({
-          visitor_name: shiftForm.employee_name,
-          attendance_type: 'Employee',
-          site: shiftForm.site,
-          department: 'Service Delivery & SCHADS Operations',
-          host: shiftForm.participant_name,
-          date: today,
-          time_in: shiftForm.actual_start,
-          time_out: shiftForm.actual_finish,
-          total_hours: Number(shiftCalculation.actualHours),
-          attendance_exceptions: shiftCalculation.hasVariance
-            ? `Variance ${shiftCalculation.varianceHours}h Approved by ${shiftForm.manager_approved_by}: ${shiftForm.variance_reason}`
-            : 'Zero Variance — Matched Rostered Shift',
-          purpose: `Completed Shift & Service Delivery (${shiftCalculation.cat.label})`,
-          digital_signature: `${shiftForm.employee_name} & ${shiftForm.manager_approved_by}`,
-          emergency_accountability_status: 'Signed Out',
-          notes: summaryText,
-        }).catch(() => {}),
-        // 2. Shift Note & Progress Note
-        base44.entities.ShiftNote.create({
-          participant_name: shiftForm.participant_name,
-          staff_name: shiftForm.employee_name,
-          shift_date: today,
-          shift_type: shiftCalculation.cat.label,
-          summary: `Service Delivery Completed. ${shiftForm.variance_notes}`,
-          goals_worked_on: 'Daily Living, Community Participation & Medication Supervision',
-          notes: summaryText,
-        }).catch(() => {}),
-        // 3. Document Vault (Workforce, Service Delivery & Payroll)
-        base44.entities.ChecklistDocument.create({
-          title: `[Universal Route · Shift, SCHADS & Service Delivery] ${shiftForm.employee_name} → ${shiftForm.participant_name} (${today})`,
-          category: 'Workforce & Service Delivery Integrity',
-          status: 'Approved',
-          uploaded_by: user?.full_name || shiftForm.manager_approved_by,
-          uploaded_date: today,
-          notes: summaryText,
-        }).catch(() => {}),
-        // 4. Company Safe Protected Copy
-        base44.entities.CompanySafeDocument.create({
-          title: `[Company Safe · SCHADS Payroll & Shift Integrity Record] ${shiftForm.employee_name} (${today})`,
-          category: 'Payroll & Shift Integrity',
-          status: 'Active',
-          uploaded_by: user?.full_name || shiftForm.manager_approved_by,
-          uploaded_date: today,
-          review_date: today,
-          notes: `Protected Master Record v1.0 | ${summaryText}`,
-        }).catch(() => {}),
-        // 5. Global Audit Trail
-        base44.functions
-          .invoke('logUserAction', {
-            action: 'Approve',
-            entity_type: 'UniversalShiftPayrollServiceRoute',
-            record_title: `${shiftForm.employee_name} Shift & SCHADS Calculation (${today})`,
-            details: summaryText,
-            route: window.location.pathname,
-          })
-          .catch(() => {}),
-      ]);
-
-      await loadTelemetry();
-      toast({
-        title: 'Entered Once — Automatically Routed to All 9 Enterprise Destinations',
-        description:
-          'Updated Employee Profile, Participant Profile, Attendance, SCHADS Payroll, NDIS Billing, Compliance, Executive Hub, Document Vault & Company Safe.',
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Log Medication Competency / Vehicle Check / 6-Monthly Fire Drill / 6-Monthly Infection Control & Clinical Waste
-  const handleRecordSpecialistCompliance = async () => {
-    setSaving(true);
-    try {
-      const nextReviewDate = new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
-      const recordNotes = `Domain: ${specialistForm.domain} | Frequency: ${specialistForm.check_frequency} | Next Due: ${nextReviewDate} | Findings: ${specialistForm.findings} | Recommendations: ${specialistForm.recommendations} | Corrective Actions: ${specialistForm.corrective_actions}`;
-
-      await Promise.all([
-        base44.entities.SafetyCheck.create({
-          title: `[${specialistForm.domain}] ${specialistForm.subject_name}`,
-          check_type: 'Other',
-          location: 'All Organisational Sites',
-          date_completed: today,
-          next_due_date: nextReviewDate,
-          completed_by: user?.full_name || 'Compliance & Safety Officer',
-          result: 'Pass',
-          issues_found: specialistForm.findings,
-          action_taken: `${specialistForm.recommendations} | ${specialistForm.corrective_actions}`,
-          notes: recordNotes,
-        }).catch(() => {}),
-        base44.entities.ChecklistDocument.create({
-          title: `[Document Vault · ${specialistForm.domain}] ${specialistForm.subject_name} (${today})`,
-          category: specialistForm.domain,
-          status: 'Approved',
-          uploaded_by: user?.full_name || 'Compliance Officer',
-          uploaded_date: today,
-          notes: recordNotes,
-        }).catch(() => {}),
-        base44.entities.CompanySafeDocument.create({
-          title: `[Company Safe · ${specialistForm.domain}] ${specialistForm.subject_name} (${today})`,
-          category: specialistForm.domain,
-          status: 'Active',
-          uploaded_by: user?.full_name || 'Compliance Officer',
-          uploaded_date: today,
-          review_date: nextReviewDate,
-          notes: `Protected 6-Monthly Governance Evidence v1.0 | ${recordNotes}`,
-        }).catch(() => {}),
-      ]);
-
-      await loadTelemetry();
-      toast({
-        title: `${specialistForm.domain} Recorded & Routed`,
-        description: `Saved to Profile, Register, Document Vault & Company Safe with 30/14/7/3/1-Day automatic reminders scheduled for ${nextReviewDate}.`,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Run Escalation & 30/14/7/3/1-Day Reminder Engine
+  // This form is a planning preview, not a source of payroll or compliance evidence.
+  const handleCompleteShiftAndUniversalRoute = () => toast({title:'Review the actual rostered shift',description:'This calculator is indicative only. Use Rostering to record actual time, obtain manager approval and submit the timesheet. No payroll or participant record was created.'});
+  const handleRecordSpecialistCompliance = () => toast({title:'Record the actual specialist check',description:'Use Emergency Response, the vehicle register or Skill Development for the relevant evidence. This preview cannot certify a check or schedule reminders.'});
   const handleRunEscalationAndReminderEngine = async () => {
-    setSaving(true);
-    try {
-      await base44.entities.TodoTask.create({
-        title: `[7-Day Escalation & 30/14/7/3/1-Day Compliance Sweep] Verified Mandatory Shift Docs & 6-Monthly Reviews (${today})`,
-        task_type: 'Compliance Escalation & Reminder Sweep',
-        module: 'Enterprise Operations & Compliance',
-        due_date: today,
-        priority: 'High',
-        status: 'Completed',
-        completed_date: today,
-        completed_by: user?.full_name || 'Automated Compliance Engine',
-        notes:
-          'Executed Immediate, 24h, 48h, 72h, Day-5 Manager/TL & Day-7 Compliance Action escalation rules plus 30/14/7/3/1/Overdue reminders across Medication, Vehicles, Fire Drills & Infection Control.',
-      }).catch(() => {});
-
-      await loadTelemetry();
-      toast({
-        title: 'Escalation & Automatic Reminder Engine Executed',
-        description:
-          'Immediate/24h/48h/72h/5d/7d missing-documentation escalations and 30/14/7/3/1/Overdue review alerts dispatched and logged.',
-      });
-    } finally {
-      setSaving(false);
-    }
+    await loadTelemetry();
+    toast({title:'Register counts refreshed',description:'No escalation or reminder dispatch was performed. Check the configured workflow and notification logs.'});
   };
 
   const handleExportEnterprisePack = (formatType) => {
@@ -382,7 +212,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
       {
         pillar: 'Service Delivery & Mandatory Shift Docs',
         metric: '6 Mandatory Shift Outputs Verified',
-        status: shiftCalculation.mandatoryDocsComplete ? '100% Complete' : 'Incomplete Blocked',
+        status: 'Planning checklist only — not verified',
         rule: 'Shift Note + Progress Note + Service + Goal + Risk + Incident Check',
         storage: 'Participant Profile · NDIS Billing · Document Vault · Company Safe',
       },
@@ -432,7 +262,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
 
     toast({
       title: `${selectedPack} (${formatType.toUpperCase()}) Exported`,
-      description: 'Complete audit-ready pack generated with full traceability.',
+      description: 'Reference overview prepared; it is not verified audit evidence.',
     });
   };
 
@@ -442,7 +272,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
     { label: '2. Attendance Compliance', value: 'Not measured yet', sub: 'Sign-In & Clock-In', tone: '#0A2B6D' },
     { label: '3. Service Delivery Integrity', value: 'Not measured yet', sub: `${telemetry.shiftNotes} Mandatory Notes`, tone: '#5A00D6' },
     { label: '4. Payroll Exceptions', value: 'Not measured yet', sub: 'SCHADS categories', tone: '#0072FF' },
-    { label: '5. Shift Variances', value: `${shiftCalculation.varianceHours}h`, sub: 'Manager Approval Enforced', tone: '#A100FF' },
+    { label: '5. Shift Variances', value: `${shiftCalculation.varianceHours}h`, sub: 'Manager approval required separately', tone: '#A100FF' },
     { label: '6. Vehicle Compliance', value: 'Not measured yet', sub: `${telemetry.vehicles} Vehicle Checks Logged`, tone: '#0A2B6D' },
     { label: '7. Medication Compliance', value: 'Not measured yet', sub: 'Competencies & Refreshers', tone: '#5A00D6' },
     { label: '8. Emergency Preparedness', value: 'Not measured yet', sub: `${telemetry.safetyChecks} Safety Checks Logged`, tone: '#0072FF' },
@@ -768,6 +598,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                 </div>
               </div>
 
+              <p className="text-sm text-muted-foreground">Illustrative amounts only; not current award rates, verified billing, or approved payroll.</p><a className="text-sm font-semibold text-primary underline" href="/rostering">Open Rostering &amp; timesheets</a>
               <Button
                 onClick={handleCompleteShiftAndUniversalRoute}
                 disabled={saving}
@@ -775,8 +606,8 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               >
                 <CheckCircle2 className="mr-1.5 h-4 w-4 text-[#00C6FF]" />
                 {saving
-                  ? 'Routing Across All 9 Enterprise Systems...'
-                  : 'Complete Shift & Auto-Route to Attendance, SCHADS Payroll, Participant Billing, Vault & Safe'}
+                  ? 'Refreshing…'
+                  : 'Review shift estimate (no submission)'}
               </Button>
             </div>
           </div>
@@ -847,13 +678,14 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                 />
               </div>
             </div>
+            <a className="text-sm font-semibold text-primary underline" href="/emergency-response">Open the safety checks register</a>
             <Button
               onClick={handleRecordSpecialistCompliance}
               disabled={saving}
               className="w-full bg-[#5A00D6] text-white font-extrabold"
             >
               <ShieldCheck className="mr-1.5 h-4 w-4" />
-              Save &amp; Route to Profile, Register, Document Vault, Company Safe &amp; 6-Monthly Reminder Schedule
+              Review specialist check pathway
             </Button>
           </div>
 

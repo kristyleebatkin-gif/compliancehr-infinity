@@ -208,12 +208,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
 
   // Smart Checklists State (✓ Yes / ✗ No / Comments)
   const [selectedChecklistKey, setSelectedChecklistKey] = useState('vehicle');
-  const [checklistAnswers, setChecklistAnswers] = useState({
-    0: { status: 'Yes', comment: '' },
-    1: { status: 'Yes', comment: '' },
-    2: { status: 'Yes', comment: '' },
-    3: { status: 'Yes', comment: '' },
-  });
+  const [checklistAnswers, setChecklistAnswers] = useState({});
 
   const today = new Date().toISOString().slice(0, 10);
   const nowTime = new Date().toTimeString().slice(0, 5);
@@ -289,212 +284,38 @@ export default function FrontlineWorkerMobileRapidSuite() {
     });
   };
 
-  // AI-Assisted Documentation (Preserves Original + Requires Human Review)
+  // Draft helpers do not certify service delivery or imply an approved record.
   const handleAiAssistDocumentation = () => {
-    const enhanced = [
-      `[AI-Assisted Clinical & NDIS Summary — Original Preserved]`,
-      `• Participant & Service: ${quickNote.participant} | ${quickNote.service} at ${quickNote.site}`,
-      `• Original Frontline Note (Preserved Verbatim): "${quickNote.raw_note}"`,
-      `• Professional NDIS Shift & Progress Summary: During today's rostered support shift (${today}), active person-centred support was delivered in alignment with ${quickNote.goal}. Outcome achieved: ${quickNote.outcome}. All WHS, medication supervision, and safeguard controls were maintained throughout service delivery.`,
-      `• Goal Milestone & Next Step: Continue current capacity-building prompts on next rostered shift.`,
-    ].join('\n');
-
-    setQuickNote((prev) => ({
-      ...prev,
-      ai_enhanced_note: enhanced,
-      human_reviewed: true,
-    }));
-
-    toast({
-      title: 'AI-Assisted Documentation Generated',
-      description:
-        'Original note preserved verbatim. Please review the AI summary and click Save.',
-    });
+    if (!quickNote.raw_note.trim()) return toast({title:'Enter an observation first',variant:'destructive'});
+    setQuickNote(prev => ({...prev, ai_enhanced_note: ['Draft notes — verify before submission', prev.raw_note].join('\n'), human_reviewed:false}));
+    toast({title:'Draft prepared',description:'Review your original observations. No new clinical claims have been added.'});
   };
-
-  // Save Quick Note (Online or Offline Queue)
-  const handleSaveQuickNote = async () => {
-    if (quickNote.ai_enhanced_note && !quickNote.human_reviewed) {
-      toast({
-        title: 'Human Review Required',
-        description: 'Please tick the Human Review confirmation before saving AI-assisted notes.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    const finalBody = quickNote.ai_enhanced_note || quickNote.raw_note;
-
-    if (offlineMode) {
-      const queuedItem = {
-        id: `offline-${Date.now()}`,
-        type: currentTemplate.type,
-        participant: quickNote.participant,
-        site: quickNote.site,
-        goal: quickNote.goal,
-        outcome: quickNote.outcome,
-        body: finalBody,
-        signature: digitalSignature,
-        timestamp: `${today} ${nowTime}`,
-      };
-      setOfflineQueue((prev) => [queuedItem, ...prev]);
-      toast({
-        title: 'Saved to Offline Device Queue',
-        description:
-          'Will automatically synchronise to Profile, Document Vault & Company Safe when connection returns.',
-      });
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await Promise.all([
-        base44.entities.ShiftNote.create({
-          participant_name: quickNote.participant,
-          staff_name: user?.full_name || digitalSignature,
-          shift_date: today,
-          shift_type: currentTemplate.type,
-          summary: finalBody,
-          goals_worked_on: `${quickNote.goal} — ${quickNote.outcome}`,
-          notes: `Site: ${quickNote.site} | Service: ${quickNote.service} | Signed: ${digitalSignature}`,
-        }).catch(() => {}),
-        base44.entities.ChecklistDocument.create({
-          title: `[Frontline Rapid ${currentTemplate.type}] ${quickNote.participant} (${today})`,
-          category: currentTemplate.type,
-          status: 'Approved',
-          uploaded_by: user?.full_name || digitalSignature,
-          uploaded_date: today,
-          notes: `${finalBody} | Goal: ${quickNote.goal} | Outcome: ${quickNote.outcome} | Signed: ${digitalSignature}`,
-        }).catch(() => {}),
-      ]);
-
-      setFinishShiftChecks((prev) => ({
-        ...prev,
-        shift_note: true,
-        progress_note: true,
-        goal_updates: true,
-      }));
-
-      toast({
-        title: `${currentTemplate.type} Saved in 1 Click`,
-        description: 'Linked to Participant Profile, Goals, Document Vault & Shift Completion Gate.',
-      });
-    } finally {
-      setSaving(false);
-    }
+  const handleSaveQuickNote = () => toast({title:'Draft has not been submitted',description:'Use the participant-linked shift note in Communications or Rostering to submit a verified service record. Copy your draft first.'});
+  const handleSyncOfflineQueue = () => {
+    setOfflineMode(false);
+    toast({title:'Offline draft mode closed',description:'No verified offline sync is configured here. Use the actual record workflow when connected.'});
   };
-
-  // Sync Offline Queue
-  const handleSyncOfflineQueue = async () => {
-    if (offlineQueue.length === 0) {
-      setOfflineMode(false);
-      toast({
-        title: 'Online & Synchronised',
-        description: 'All frontline records are up to date.',
-      });
-      return;
-    }
-    setSaving(true);
-    try {
-      await Promise.all(
-        offlineQueue.map((item) =>
-          base44.entities.ShiftNote.create({
-            participant_name: item.participant,
-            staff_name: user?.full_name || item.signature,
-            shift_date: today,
-            shift_type: item.type,
-            summary: item.body,
-            goals_worked_on: `${item.goal} — ${item.outcome}`,
-            notes: `[Auto-Synced from Offline Queue at ${nowTime}] Signed: ${item.signature}`,
-          }).catch(() => {})
-        )
-      );
-      const count = offlineQueue.length;
-      setOfflineQueue([]);
-      setOfflineMode(false);
-      toast({
-        title: `Synchronised ${count} Offline Record${count === 1 ? '' : 's'}`,
-        description: 'All offline notes, checks & signatures are now live in Vault & Company Safe.',
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // One-Click Completion Handler (6 Rapid Actions)
-  const handleOneClickAction = async (actionLabel, gateKey) => {
-    setSaving(true);
-    try {
-      await Promise.all([
-        base44.entities.ChecklistDocument.create({
-          title: `[1-Click Frontline Completion · ${actionLabel}] ${
-            user?.full_name || digitalSignature
-          } (${today} ${nowTime})`,
-          category: 'Frontline Rapid Completion',
-          status: 'Approved',
-          uploaded_by: user?.full_name || digitalSignature,
-          uploaded_date: today,
-          notes: `Completed via Mobile-First 1-Click Bar | Participant: ${quickNote.participant} | Site: ${quickNote.site} | Signed: ${digitalSignature}`,
-        }).catch(() => {}),
-        base44.functions
-          .invoke('logUserAction', {
-            action: 'Submit',
-            entity_type: 'FrontlineOneClickCompletion',
-            record_title: `${actionLabel} (${today})`,
-            details: `Completed in 1 click by ${user?.full_name || digitalSignature}`,
-            route: window.location.pathname,
-          })
-          .catch(() => {}),
-      ]);
-
-      if (gateKey) {
-        setFinishShiftChecks((prev) => ({ ...prev, [gateKey]: true }));
-      }
-
-      toast({
-        title: `${actionLabel} — Completed in 1 Click`,
-        description: 'Automatically linked to Profile, Compliance Register & Document Vault.',
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Save Smart Checklist (✓ Yes / ✗ No / Comments)
+  const handleOneClickAction = (actionLabel) => toast({title:actionLabel,description:'Complete the relevant action in the actual roster, participant, safety or document register. This shortcut has not submitted or approved any record.'});
   const handleCompleteSmartChecklist = async () => {
     const currentList = SMART_6_CHECKLISTS[selectedChecklistKey];
+    if (!digitalSignature.trim() || !quickNote.site.trim() || currentList.items.some((_,i) => !['Yes','No'].includes(checklistAnswers[i]?.status) || (checklistAnswers[i]?.status === 'No' && !checklistAnswers[i]?.comment?.trim()))) return toast({title:'Answer every item, enter site and typed acknowledgement, and explain No answers',variant:'destructive'});
     setSaving(true);
     try {
-      const summary = currentList.items
-        .map(
-          (item, idx) =>
-            `${checklistAnswers[idx]?.status === 'No' ? '✗ NO' : '✓ YES'}: ${item}${
-              checklistAnswers[idx]?.comment ? ` (${checklistAnswers[idx].comment})` : ''
-            }`
-        )
-        .join(' | ');
-
-      await base44.entities.Checklist.create({
-        title: `[Smart Checklist · ${currentList.title}] ${quickNote.site} (${today})`,
-        category: currentList.title,
-        status: 'Completed',
-        outcome: 'Compliant',
-        digital_signature: digitalSignature,
-        signature_timestamp: `${today} ${nowTime}`,
-        items: currentList.items.map((text, idx) => ({
-          text,
-          done: checklistAnswers[idx]?.status !== 'No',
-        })),
-        notes: summary,
-      }).catch(() => {});
-
-      toast({
-        title: `${currentList.title} Completed`,
-        description: 'Saved with ✓ Yes / ✗ No outcomes and digital signature to Document Vault.',
+      const hasNo = currentList.items.some((_,i)=>checklistAnswers[i].status === 'No');
+      const record = await base44.entities.Checklist.create({
+        title: '[Smart Checklist] ' + currentList.title + ' — ' + quickNote.site + ' (' + today + ')',
+        category: currentList.title, status: hasNo ? 'Action Required' : 'Under Review',
+        outcome: hasNo ? 'Issues reported; review required' : 'Responses recorded; review required',
+        approval_status:'Pending Approval', digital_signature:digitalSignature.trim(),
+        signature_timestamp:new Date().toISOString(),
+        items:currentList.items.map((text,i)=>({text,done:checklistAnswers[i].status === 'Yes'})),
+        notes:currentList.items.map((text,i)=>checklistAnswers[i].status + ': ' + text + ' ' + (checklistAnswers[i].comment || '')).join(' | '),
       });
-    } finally {
-      setSaving(false);
-    }
+      if (!record?.id) throw new Error('Missing checklist receipt');
+      toast({title:'Checklist saved for review',description:'No compliance certification or document approval was issued.'});
+      setChecklistAnswers({});
+    } catch { toast({title:'Checklist save not confirmed',description:'Check the register before retrying.',variant:'destructive'}); }
+    finally {setSaving(false);}
   };
 
   // "FINISH MY SHIFT" Master Verification Button
@@ -510,68 +331,9 @@ export default function FrontlineWorkerMobileRapidSuite() {
 
   const missingFinishItems = finishShiftItems.filter((it) => !finishShiftChecks[it.key]);
 
-  const handleFinishMyShift = async () => {
-    if (missingFinishItems.length > 0) {
-      const firstMissing = missingFinishItems[0];
-      setActiveTab(firstMissing.targetTab);
-      toast({
-        title: `Action Needed Before Finishing Shift: ${firstMissing.label}`,
-        description: `Taking you directly to "${firstMissing.label}" so you can complete it in one click.`,
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const summary = `All 7 Frontline Shift Gates Verified: Clock Out (${nowTime}), Shift Note, Progress Note, Goal Updates, Incident Check, Risk Review & Digital Signature (${digitalSignature}) for ${quickNote.participant} at ${quickNote.site}.`;
-      await Promise.all([
-        base44.entities.VisitorLog.create({
-          visitor_name: user?.full_name || digitalSignature,
-          attendance_type: 'Employee',
-          site: quickNote.site,
-          department: 'Frontline Support Delivery',
-          host: quickNote.participant,
-          date: today,
-          time_in: '08:00',
-          time_out: nowTime,
-          total_hours: 8,
-          purpose: 'Completed Shift via Finish My Shift 7-Gate Verification',
-          digital_signature: digitalSignature,
-          emergency_accountability_status: 'Signed Out',
-          notes: summary,
-        }).catch(() => {}),
-        base44.entities.ChecklistDocument.create({
-          title: `[Finish My Shift · 100% Verified Bundle] ${
-            user?.full_name || digitalSignature
-          } → ${quickNote.participant} (${today})`,
-          category: 'Shift Completion & Service Delivery',
-          status: 'Approved',
-          uploaded_by: user?.full_name || digitalSignature,
-          uploaded_date: today,
-          notes: summary,
-        }).catch(() => {}),
-        base44.entities.CompanySafeDocument.create({
-          title: `[Company Safe · Verified Shift Completion Pack] ${
-            user?.full_name || digitalSignature
-          } (${today})`,
-          category: 'Frontline Shift Records',
-          status: 'Active',
-          uploaded_by: user?.full_name || digitalSignature,
-          uploaded_date: today,
-          review_date: today,
-          notes: `Protected Master Copy v1.0 | ${summary}`,
-        }).catch(() => {}),
-      ]);
-
-      toast({
-        title: 'Shift Finished & 100% Verified!',
-        description:
-          'Clock Out, Shift Note, Progress Note, Goals, Risks, Incidents & Signatures routed to Payroll, Profile, Vault & Company Safe.',
-      });
-    } finally {
-      setSaving(false);
-    }
+  const handleFinishMyShift = () => {
+    if (missingFinishItems.length) setActiveTab(missingFinishItems[0].targetTab);
+    toast({title: missingFinishItems.length ? 'Review remaining checklist items' : 'Self-check reviewed',description:'Checklist ticks are not evidence of shift completion. Finalise actual rostered time and participant records in Rostering and Communications; no payroll or attendance was generated.'});
   };
 
   return (
@@ -579,6 +341,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
       aria-label="Frontline Worker, Mobile-First & Rapid Completion Standard"
       className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-4 shadow-md space-y-4"
     >
+      <div className="rounded-xl border bg-muted/30 p-3 text-sm space-y-1"><p>Preparation and self-check workspace. Actual shifts, participant notes, and signatures must be submitted in their registers.</p><div className="flex gap-4 flex-wrap"><a href="/rostering" className="font-semibold underline text-primary">Rostering &amp; timesheets</a><a href="/communications" className="font-semibold underline text-primary">Communications &amp; shift notes</a><a href="/emergency-response" className="font-semibold underline text-primary">Safety registers</a></div></div>
       {/* Top Banner + "Finish My Shift" Button + Offline Toggle */}
       <div
         className="rounded-2xl p-4 text-white shadow-sm"
@@ -617,7 +380,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               ) : (
                 <>
                   <Wifi className="mr-1.5 h-3.5 w-3.5 text-[#00C6FF]" />
-                  Online &amp; Auto-Sync Active
+                  Online draft mode
                 </>
               )}
             </Button>
@@ -630,7 +393,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
             >
               <CheckCircle2 className="mr-1.5 h-4 w-4 text-[#0072FF]" />
               <span style={{ color: '#0A2B6D' }}>
-                Finish My Shift ({7 - missingFinishItems.length}/7 Verified)
+                Finish My Shift ({7 - missingFinishItems.length}/7 self-checked)
               </span>
             </Button>
           </div>
@@ -778,7 +541,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               <CheckCircle2 className="mr-1.5 h-4 w-4 text-[#00C6FF]" />
               {missingFinishItems.length > 0
                 ? `Finish My Shift — Open Missing Item (${missingFinishItems[0].label})`
-                : 'Finish My Shift — Finalise Clock-Out, Notes, Goals, Risks & Vault Filing'}
+                : 'Review self-check — submit in Rostering'}
             </Button>
           </div>
         </div>
@@ -1111,7 +874,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
             </div>
 
             {SMART_6_CHECKLISTS[selectedChecklistKey].items.map((itemText, idx) => {
-              const ans = checklistAnswers[idx] || { status: 'Yes', comment: '' };
+              const ans = checklistAnswers[idx] || { status: '', comment: '' };
               return (
                 <div
                   key={itemText}

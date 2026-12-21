@@ -53,7 +53,7 @@
         "Issues Found",
         "Scheduled"
       ],
-      "default": "Pass",
+      "default": "Scheduled",
       "title": "Result"
     },
     "issues_found": {
