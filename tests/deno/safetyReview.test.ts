@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assert, assertEquals, assertRejects } from 'jsr:@std/assert@1';
 import { approvedSafetyActor, safetyRecord, safetyPages, prepareIncidentFollowUp, brisbaneCalendarDate } from '../../base44/shared/safetyReview.ts';
 const mgr = { id:'reviewer', full_name:'Reviewer', account_status:'Active', access_approved:true, role:'Compliance Manager' };
 const worker = { ...mgr, id:'reporter', role:'Support Worker' };
