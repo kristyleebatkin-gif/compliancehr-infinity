@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -37,9 +37,10 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
     return () => { cancelled = true; };
   }, [open]);
 
-  const ready = useMemo(() => (drafts || []).filter((inv) => invoiceApprovalProblems(inv).length === 0), [drafts]);
-  const blocked = useMemo(() => (drafts || []).filter((inv) => invoiceApprovalProblems(inv).length > 0), [drafts]);
-  const chosen = useMemo(() => ready.filter((inv) => selected.has(inv.id)), [ready, selected]);
+  const reviewProblems = (inv) => [...invoiceApprovalProblems(inv), ...(!user?.id || !(inv.created_by_id || inv.created_by) || [user.id, user.email].includes(inv.created_by_id || inv.created_by) ? ['Independent reviewer required'] : [])];
+  const ready = (drafts || []).filter(inv => reviewProblems(inv).length === 0);
+  const blocked = (drafts || []).filter(inv => reviewProblems(inv).length > 0);
+  const chosen = ready.filter((inv) => selected.has(inv.id));
   const total = sumInvoices(chosen);
 
   const toggle = (id, on) => {
@@ -64,7 +65,7 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
         const fresh = await base44.entities.Invoice.get(inv.id);
         const problems = invoiceApprovalProblems(fresh);
         if (fresh.updated_date !== inv.updated_date || fresh.line_items !== inv.line_items || fresh.amount !== inv.amount || fresh.client_email !== inv.client_email) problems.push("Changed since review; reload required");
-        if (!user?.id || !fresh.created_by || [user.id, user.email].includes(fresh.created_by)) problems.push("Independent reviewer required");
+        if (!user?.id || !(fresh.created_by_id || fresh.created_by) || [user.id, user.email].includes(fresh.created_by_id || fresh.created_by)) problems.push("Independent reviewer required");
         if (problems.length) { failures.push(`${inv.invoice_number}: ${problems.join(', ')}`); continue; }
         const saved = await base44.entities.Invoice.update(inv.id, { ...patch, approved_by_user_id: user.id });
         if (saved?.id !== inv.id || saved.status !== "Approved") throw new Error("Approval was not confirmed");
@@ -149,14 +150,14 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
             {blocked.length > 0 && (
               <section>
                 <h3 className="text-sm font-bold">Needs fixing first ({blocked.length})</h3>
-                <ul className="divide-y">{blocked.map((inv) => row(inv, invoiceApprovalProblems(inv)))}</ul>
+                <ul className="divide-y">{blocked.map((inv) => row(inv, reviewProblems(inv)))}</ul>
               </section>
             )}
 
             <div className="sticky bottom-0 space-y-2 border-t bg-background pt-3 md:static">
               {confirming ? (
                 <div role="alert" className="rounded-lg border border-[#5A00D6]/40 bg-[#F5F0FF] p-3 text-sm text-[#0A2B6D]">
-                  Approve <strong>{chosen.length}</strong> invoice{chosen.length === 1 ? '' : 's'} totalling <strong>{formatAud(total)}</strong>? They will not be emailed yet.
+                  Confirm that you reviewed the original service evidence, agreed rates and billing identity. Approve <strong>{chosen.length}</strong> invoice{chosen.length === 1 ? '' : 's'} totalling <strong>{formatAud(total)}</strong>? They will not be emailed yet.
                   <div className="mt-2 flex gap-2">
                     <Button size="sm" onClick={approve} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Yes, approve</Button>
                     <Button size="sm" variant="outline" onClick={() => setConfirming(false)} disabled={saving}>Go back</Button>

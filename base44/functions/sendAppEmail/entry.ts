@@ -11,6 +11,7 @@ export default perBusiness(async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
+    if (!body.tenant_id || body.tenant_id !== base44.businessId) return Response.json({ error: 'Select a specific business before sending.' }, { status: 400 });
     const to = String(body.to || '').trim();
     const subject = String(body.subject || '').trim().slice(0, 200);
     const message = String(body.body || '').trim().slice(0, 5000);

@@ -69,6 +69,10 @@ const scopedEntities = createTenantScopedEntitiesProxy(rawClient.entities, () =>
 export const base44 = new Proxy(rawClient, {
   get(target, prop) {
     if (prop === 'entities') return scopedEntities;
+    if (prop === 'functions') return new Proxy(target.functions, { get(functions, key) {
+      if (key === 'invoke') return (name, body = {}, ...args) => functions.invoke(name, name === 'sendAppEmail' ? { ...body, tenant_id: activeTenantContext.tenantId } : body, ...args);
+      return functions[key];
+    } });
     return target[prop];
   },
 });

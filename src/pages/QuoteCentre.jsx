@@ -1,3 +1,4 @@
+import { cents, invoiceNumber, isCalendarDate, sumLineCents } from '@/lib/financeIntegrity';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -7,7 +8,7 @@ import { statusTone } from '@/lib/statusStyles';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
-import { ClipboardList, Download, FileDown, Eye, Loader2, Mail, Plus, Trash2, Pencil, FileText, Search, Copy, BadgeCheck, TrendingUp, CalendarClock } from 'lucide-react';
+import { ClipboardList, Download, FileDown, Eye, Loader2, Mail, Plus, Pencil, FileText, Search, Copy, BadgeCheck, TrendingUp, CalendarClock } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import { Input } from '@/components/ui/input';
 import { format, addDays } from 'date-fns';
@@ -72,13 +73,17 @@ export default function QuoteCentre() {
   const openEdit = (q) => { setEditing(q); setBuilderOpen(true); };
 
   const sendQuote = async (q) => {
+    if (q.status !== 'Draft' || q.send_attempt_at || !window.confirm('Confirm you reviewed the rates, tax treatment, billing identity and recipient before sending this quote.')) return;
     if (!q.client_email) {
       toast({ title: 'No client email', description: 'Add a client email to send this quote.', variant: 'destructive' });
       return;
     }
     setSending(q.id);
     try {
-      const lines = parseLineItems(q.line_items);
+      const fresh = await base44.entities.Quote.get(q.id);
+      if (fresh.status !== "Draft" || fresh.send_attempt_at || fresh.updated_date !== q.updated_date) throw new Error("Quote changed or already attempted. Reload and review.");
+      const lines = parseLineItems(fresh.line_items);
+      if (!lines.length || !isCalendarDate(fresh.expiry_date) || fresh.expiry_date < todayStr || sumLineCents(lines) !== cents(fresh.total) || lines.some(l => !l.evidence_reference || !l.code || !l.description || !(Number(l.qty) > 0) || !(cents(l.unit_price) > 0))) throw new Error("Quote needs reviewed rates, complete lines and valid dates.");
       const total = lines.length ? lines.reduce((sum, l) => sum + lineAmount(l), 0) : (Number(q.total) || 0);
       const body = [
         `Dear ${q.client_name || 'Client'},`,
@@ -88,22 +93,25 @@ export default function QuoteCentre() {
         '',
         ...(lines.length ? lines.map((l) => `- ${l.description}: ${l.qty} ${l.unit || ''} x $${Number(l.unit_price || 0).toFixed(2)} = $${lineAmount(l).toFixed(2)}`) : []),
         '',
-        `QUOTE TOTAL: $${total.toFixed(2)} (NDIS supports are GST free)`,
+        `QUOTE TOTAL: $${total.toFixed(2)} (tax treatment subject to confirmed terms)`,
         '',
         q.terms_conditions || business.quote_terms || '',
         '',
         'To accept this quotation, sign the attached PDF and return it to us. We will then prepare a formal service agreement.',
       ].filter(Boolean).join('\n').slice(0, 5000);
+      const attempt = await base44.entities.Quote.update(q.id, { send_attempt_at: new Date().toISOString() });
+      if (attempt?.id !== q.id || !attempt.send_attempt_at) throw new Error('Send attempt not recorded. No email requested.');
       const res = await base44.functions.invoke('sendAppEmail', {
         to: q.client_email,
         subject: `Quotation ${q.quote_number} - ${business.business_name || 'Support Services'}`,
         body,
         attachments: [{ filename: quotePdfFilename(q), content: quotePdfBase64(q, business) }],
       });
-      if (res.data?.error) {
-        toast({ title: 'Could not send', description: res.data.error, variant: 'destructive' });
+      if (res.data?.ok !== true) {
+        toast({ title: 'Could not send', description: res.data?.error || "Delivery unconfirmed; reconcile before retrying.", variant: 'destructive' });
       } else {
-        await base44.entities.Quote.update(q.id, { status: q.status === 'Draft' ? 'Sent' : q.status, sent_at: new Date().toISOString(), sent_to: q.client_email });
+        const saved = await base44.entities.Quote.update(q.id, { status: 'Sent', sent_at: new Date().toISOString(), sent_to: q.client_email });
+        if (saved?.id !== q.id || saved.status !== 'Sent') throw new Error('Email accepted but quote status not confirmed. Reconcile before retrying.');
         await load();
         toast({ title: 'Quote sent', description: `Emailed to ${q.client_email} with the PDF attached.` });
       }
@@ -145,11 +153,11 @@ export default function QuoteCentre() {
 
   const duplicateQuote = async (q) => {
     try {
-      const count = await base44.entities.Quote.count({});
-      const { id, created_date, updated_date, created_by_id, ...rest } = q;
+      const keys = ['client_name','client_email','client_address','biller_type','participant_name','ndis_number','participant_address','terms_conditions','notes','line_items','subtotal','total'];
+      const rest = Object.fromEntries(keys.map(key => [key, q[key]]));
       await base44.entities.Quote.create({
         ...rest,
-        quote_number: `Q-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`,
+        quote_number: invoiceNumber('Q'),
         issue_date: format(new Date(), 'yyyy-MM-dd'),
         expiry_date: format(addDays(new Date(), Number(business.quote_validity_days) || 30), 'yyyy-MM-dd'),
         status: 'Draft',
@@ -212,7 +220,10 @@ export default function QuoteCentre() {
       ) : (
         <div className="space-y-3">
           {visibleQuotes.map((q) => {
-            const lines = parseLineItems(q.line_items);
+            const fresh = await base44.entities.Quote.get(q.id);
+      if (fresh.status !== "Draft" || fresh.send_attempt_at || fresh.updated_date !== q.updated_date) throw new Error("Quote changed or already attempted. Reload and review.");
+      const lines = parseLineItems(fresh.line_items);
+      if (!lines.length || !isCalendarDate(fresh.expiry_date) || fresh.expiry_date < todayStr || sumLineCents(lines) !== cents(fresh.total) || lines.some(l => !l.evidence_reference || !l.code || !l.description || !(Number(l.qty) > 0) || !(cents(l.unit_price) > 0))) throw new Error("Quote needs reviewed rates, complete lines and valid dates.");
             const total = lines.length ? lines.reduce((sum, l) => sum + lineAmount(l), 0) : (Number(q.total) || 0);
             return (
               <Card key={q.id} className={`quote-record ${q.status === 'Accepted' ? 'finance-tone-safe' : q.status === 'Sent' ? 'finance-tone-evidence' : q.status === 'Declined' || q.status === 'Expired' ? 'finance-tone-danger' : 'finance-tone-primary'}`}>
@@ -233,10 +244,6 @@ export default function QuoteCentre() {
                       ) : q.expiry_date <= soonStr ? (
                         <Badge className="bg-warning/10 text-warning text-[10px]">Expiring soon</Badge>
                       ) : null)}
-                      <Select value={q.status} onValueChange={async (v) => { await base44.entities.Quote.update(q.id, { status: v }); await load(); }}>
-                        <SelectTrigger className="h-8 w-[110px] text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                      </Select>
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border/60 pt-3">
@@ -253,12 +260,11 @@ export default function QuoteCentre() {
                       }}><FileText className="h-3 w-3" />Stored copy</Button>
                     )}
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => printQuotePdf(q, business)}><Eye className="h-3 w-3" />Print</Button>
-                    <Button variant="outline" size="sm" className="h-7 text-xs" disabled={sending === q.id} onClick={() => sendQuote(q)}>
+                    <Button variant="outline" size="sm" className="h-7 text-xs" disabled={sending === q.id || q.status !== "Draft" || !!q.send_attempt_at} onClick={() => sendQuote(q)}>
                       {sending === q.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Mail className="h-3 w-3" />}Send quote
                     </Button>
-                    <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => openEdit(q)}><Pencil className="h-3 w-3" />Edit</Button>
+                    <Button variant="outline" size="sm" className="h-7 text-xs" disabled={q.status !== "Draft" || !!q.send_attempt_at} onClick={() => openEdit(q)}><Pencil className="h-3 w-3" />Edit</Button>
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => duplicateQuote(q)}><Copy className="h-3 w-3" />Duplicate</Button>
-                    <Button aria-label="Delete quote" variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { await base44.entities.Quote.delete(q.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                   </div>
                 </CardContent>
               </Card>

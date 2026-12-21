@@ -109,6 +109,11 @@
       "type": "string",
       "format": "date",
       "title": "PDF Copy Filed On"
+    },
+    "send_attempt_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Send attempt timestamp"
     }
   },
   "required": [

@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { SUPPORT_ITEMS, lineAmount, PRICE_GUIDE_VERSION } from '@/lib/ndisPriceGuide';
 import { Plus, Trash2 } from 'lucide-react';
 import { format, addDays } from 'date-fns';
-import { archiveQuoteCopy } from '@/lib/quoteArchive';
+import { cents, isCalendarDate, invoiceNumber, sumLineCents } from '@/lib/financeIntegrity';
+import { parseLineItems } from '@/lib/ndisPriceGuide';
 import { useToast } from '@/components/ui/use-toast';
 import QuotePreview from '@/components/quotes/QuotePreview';
 import AiItemSuggest from '@/components/invoicing/AiItemSuggest';
@@ -30,7 +31,7 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
     setShowPreview(false);
     if (editing) {
       setForm({ ...editing, terms_conditions: editing.terms_conditions ?? financeDocumentDefaults(business).terms_conditions });
-      setLines(JSON.parse(editing.line_items || '[]'));
+      setLines(parseLineItems(editing.line_items));
     } else {
       const validity = Number(business?.quote_validity_days) || 30;
       setForm({
@@ -43,45 +44,35 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
     }
   }, [open, editing, business]);
 
-  const subtotal = useMemo(() => lines.reduce((sum, line) => sum + lineAmount(line), 0), [lines]);
+  const subtotal = useMemo(() => sumLineCents(lines) / 100, [lines]);
 
   const setLine = (index, patch) => setLines((prev) => prev.map((l, i) => (i === index ? { ...l, ...patch } : l)));
   const pickItem = (index, itemIndex) => {
     const item = SUPPORT_ITEMS[itemIndex];
-    setLine(index, { code: item.code, description: item.description, unit: item.unit, unit_price: item.rate });
+    setLine(index, { code: item.code, description: item.description, unit: item.unit, unit_price: 0 });
   };
 
   const save = async () => {
-    if (!form.client_name?.trim() || !lines.length) return;
+    if (!form.client_name?.trim() || !lines.length || !isCalendarDate(form.issue_date) || !isCalendarDate(form.expiry_date) || form.expiry_date < form.issue_date || lines.some(l => !l.description?.trim() || !l.code?.trim() || !l.unit?.trim() || !Number.isFinite(Number(l.qty)) || Number(l.qty) <= 0 || !(cents(l.unit_price) > 0) || !l.evidence_reference?.trim())) {
+      toast({ title: 'Review quote details', description: 'Provide valid dates, item code, description, unit, positive quantity, price and rate reference for every line.', variant: 'destructive' }); return;
+    }
     setSaving(true);
     try {
-      const data = {
-        ...form,
-        line_items: JSON.stringify(lines.filter((l) => l.description || l.code)),
-        subtotal: Math.round(subtotal * 100) / 100,
-        total: Math.round(subtotal * 100) / 100,
-      };
+      const keys = ['client_name','client_email','client_address','biller_type','participant_name','ndis_number','participant_address','issue_date','expiry_date','terms_conditions','notes'];
+      const data = { ...Object.fromEntries(keys.map(k => [k, form[k]])), status: 'Draft', line_items: JSON.stringify(lines), subtotal, total: subtotal };
       let saved;
       if (editing) {
-        await base44.entities.Quote.update(editing.id, data);
-        saved = { ...editing, ...data };
+        const fresh = await base44.entities.Quote.get(editing.id);
+        if (fresh.status !== 'Draft' || fresh.send_attempt_at || fresh.updated_date !== editing.updated_date) throw new Error('This quote has changed or is no longer editable. Duplicate it for a new draft.');
+        saved = await base44.entities.Quote.update(editing.id, data);
       } else {
-        const count = await base44.entities.Quote.count({});
-        data.quote_number = data.quote_number || `Q-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
-        saved = await base44.entities.Quote.create(data);
+        saved = await base44.entities.Quote.create({ ...data, quote_number: invoiceNumber('Q') });
       }
-      // Automated filing: generate the branded PDF and store copies on the quote and client file.
-      try {
-        await archiveQuoteCopy(saved, business);
-        toast({ title: 'Quote filed', description: 'A branded PDF copy was generated and saved to the client file.' });
-      } catch (pdfError) {
-        toast({ title: 'Quote saved, PDF copy pending', description: pdfError.message });
-      }
-      onSaved();
-      onOpenChange(false);
-    } finally {
-      setSaving(false);
-    }
+      if (!saved?.id) throw new Error('Save not confirmed. Reload the register before retrying.');
+      toast({ title: 'Quote draft saved', description: 'Review the draft before sending. No issued copy has been automatically filed.' });
+      onOpenChange(false); await onSaved();
+    } catch (error) { toast({ title: 'Quote save could not be confirmed', description: error.message, variant: 'destructive' }); }
+    finally { setSaving(false); }
   };
 
   if (!form) return null;
@@ -121,22 +112,17 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5"><Label>Quote date</Label><Input type="date" value={form.issue_date || ''} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></div>
             <div className="grid gap-1.5"><Label>Valid until</Label><Input type="date" value={form.expiry_date || ''} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Status</Label>
-              <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{['Draft', 'Sent', 'Accepted', 'Declined', 'Expired'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
+            <div className="grid gap-1.5"><Label>Status</Label><p className="text-sm font-semibold">Draft</p></div>
           </div>
 
           <div className="rounded-xl border border-border/60 p-3">
             <div className="mb-2 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-foreground/50">Support line items</p>
-                <p className="text-[10px] text-muted-foreground">{PRICE_GUIDE_VERSION} — rates editable on every line</p>
+                <p className="text-[10px] text-muted-foreground">{PRICE_GUIDE_VERSION} — reference only; enter reviewed prices</p>
               </div>
               <div className="flex items-center gap-2">
-                <AiItemSuggest mode="quote" onAdd={(newLines) => setLines([...lines, ...newLines])} />
+                <AiItemSuggest mode="quote" onAdd={(newLines) => setLines([...lines, ...newLines.map(line => ({ ...line, unit_price: 0, evidence_reference: "" }))])} />
                 <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setLines([...lines, { code: '', description: '', unit: 'hour', qty: 1, unit_price: 0 }])}>
                   <Plus className="h-3 w-3" />Add line
                 </Button>
@@ -164,11 +150,12 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
                     <Input className="h-8 text-xs" type="number" step="0.01" placeholder="Rate" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} />
                   </div>
                   <SupportLineFields line={line} onChange={(patch) => setLine(index, patch)} />
+                  <Label>Rate source / agreement reference *</Label><Input value={line.evidence_reference || ""} onChange={e => setLine(index, { evidence_reference: e.target.value })} />
                   <p className="text-right text-xs font-medium">Amount: ${lineAmount(line).toFixed(2)}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex justify-end border-t border-border/60 pt-2 text-sm font-bold">Quote total: ${subtotal.toFixed(2)} <span className="ml-2 text-xs font-normal text-muted-foreground">(GST-free)</span></div>
+            <div className="mt-2 flex justify-end border-t border-border/60 pt-2 text-sm font-bold">Quote total: ${subtotal.toFixed(2)} <span className="ml-2 text-xs font-normal text-muted-foreground">(tax treatment requires review)</span></div>
           </div>
 
           <div className="grid gap-1.5"><Label>Quote terms and conditions</Label><Textarea rows={3} value={form.terms_conditions || ''} onChange={(e) => setForm({ ...form, terms_conditions: e.target.value })} /></div>
