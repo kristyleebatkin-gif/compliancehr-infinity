@@ -41,12 +41,10 @@
     },
     "site": {
       "type": "string",
-      "default": "Head Office",
       "title": "Site / Facility"
     },
     "building": {
       "type": "string",
-      "default": "Main Building",
       "title": "Building"
     },
     "areas_accessed": {
@@ -55,7 +53,6 @@
     },
     "program": {
       "type": "string",
-      "default": "NDIS & Aged Care",
       "title": "Program"
     },
     "manager": {
@@ -138,7 +135,7 @@
     },
     "id_verified": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "Identification Verified"
     },
     "badge_number": {
@@ -166,27 +163,27 @@
     },
     "ack_privacy": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "Privacy Notice Acknowledged"
     },
     "ack_confidentiality": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "Confidentiality Notice Acknowledged"
     },
     "ack_whs": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "WHS Information Acknowledged"
     },
     "ack_emergency": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "Emergency Procedures Acknowledged"
     },
     "ack_conditions": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "title": "Visitor / Site Conditions Acknowledged"
     },
     "digital_signature": {
@@ -202,7 +199,6 @@
         "Tablet",
         "Web Desk"
       ],
-      "default": "Kiosk",
       "title": "Sign-In Method"
     },
     "emergency_accountability_status": {
@@ -224,6 +220,18 @@
     "notes": {
       "type": "string",
       "title": "Notes"
+    },
+    "signed_out_date": {
+      "type": "string",
+      "title": "Signed Out Date"
+    },
+    "emergency_event_id": {
+      "type": "string",
+      "title": "Emergency Event Id"
+    },
+    "emergency_status_recorded_at": {
+      "type": "string",
+      "title": "Emergency Status Recorded At"
     }
   },
   "required": [
@@ -321,19 +329,40 @@
               }
             },
             {
-              "user_condition": {
-                "role": "Support Worker"
-              }
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Support Worker"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             },
             {
-              "user_condition": {
-                "role": "Volunteer"
-              }
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Volunteer"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             },
             {
-              "user_condition": {
-                "role": "Participant"
-              }
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Participant"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             }
           ]
         },
@@ -376,14 +405,28 @@
               }
             },
             {
-              "user_condition": {
-                "role": "Support Worker"
-              }
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Support Worker"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             },
             {
-              "user_condition": {
-                "role": "Volunteer"
-              }
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Volunteer"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             }
           ]
         },

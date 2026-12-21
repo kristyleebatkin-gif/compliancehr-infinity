@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
+import { brisbaneStamp, unclosedAttendance, currentRollCallStatus, rollCallSummary, attendanceElapsed, validateAttendanceSignIn } from '@/lib/attendanceIntegrity';
 import { exportUniversalData } from '@/lib/universalStorageAndExportEngine';
 import {
   Siren,
@@ -31,14 +33,6 @@ const ATTENDANCE_9_ROLES = [
   'Auditor',
   'Consultant',
   'Service Provider',
-];
-
-// Choices North Queensland's real sites. Add each new location here until sites
-// move to the business record (per-business settings, audit Stage 2).
-// 'Head Office' is kept so the existing sign-in record from 30 Oct 2026 still filters.
-const SITES = [
-  'Head Office — Unit 5, 14 Keane Street, Currajong QLD 4812',
-  'Head Office',
 ];
 
 const EMERGENCY_EVENTS = [
@@ -75,10 +69,13 @@ export default function WorkforcePresenceSafetyCentre() {
   const [searchQuery, setSearchQuery] = useState('');
   const [siteFilter, setSiteFilter] = useState('All');
 
-  const today = new Date().toISOString().slice(0, 10);
-  const currentTime = new Date().toTimeString().slice(0, 5);
+  const { date: today } = brisbaneStamp();
+  const [eventId, setEventId] = useState('');
+  const [eventSite, setEventSite] = useState('');
+  const [exportTarget, setExportTarget] = useState('');
+  const canReview = ['admin', 'Provider Administrator', 'Compliance Manager', 'Administration'].includes(user?.role);
 
-  const [form, setForm] = useState({
+  const blankForm = () => ({
     visitor_name: '',
     attendance_type: 'Employee',
     employee_id: '',
@@ -110,18 +107,19 @@ export default function WorkforcePresenceSafetyCentre() {
     ack_emergency: false,
     ack_conditions: false,
     digital_signature: '',
-    sign_in_method: 'Kiosk',
+    sign_in_method: 'Web Desk',
   });
+  const [form, setForm] = useState(blankForm);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const results = await Promise.allSettled([
-        base44.entities.VisitorLog.filter({}, { sort: '-created_date', limit: 100 }),
+        readSafetyRegister(base44.entities.VisitorLog),
         base44.entities.AuditLog.filter({}, { sort: '-created_date', limit: 35 }),
       ]);
       const errors = {};
-      if (results[0].status === 'fulfilled' && Array.isArray(results[0].value?.items)) setEntries(results[0].value.items);
+      if (results[0].status === 'fulfilled' && Array.isArray(results[0].value)) setEntries(results[0].value);
       else { errors.attendance = 'Attendance records unavailable'; setEntries([]); }
       if (results[1].status === 'fulfilled' && Array.isArray(results[1].value?.items)) setActivityLogs(results[1].value.items);
       else { errors.activity = 'Activity log unavailable'; setActivityLogs([]); }
@@ -132,15 +130,18 @@ export default function WorkforcePresenceSafetyCentre() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (canReview) loadData();
+  }, [loadData, canReview]);
 
   // Live On-Site vs Signed-Out calculations
   const currentlyOnSite = useMemo(
-    () => entries.filter((e) => !e.time_out && ['Present', 'Accounted For'].includes(e.emergency_accountability_status)),
+    () => entries.filter(unclosedAttendance),
     [entries]
   );
 
+  const sites = [...new Set(entries.map(e => e.site).filter(Boolean))].sort();
+  const rollCallRows = currentlyOnSite.filter(e => eventSite && (e.site === eventSite || !e.site));
+  const rollCall = rollCallSummary(rollCallRows, eventId);
   const occupancyStats = useMemo(() => {
     const employees = currentlyOnSite.filter((e) =>
       ['Employee', 'Manager', 'Executive'].includes(e.attendance_type || 'Employee')
@@ -149,7 +150,7 @@ export default function WorkforcePresenceSafetyCentre() {
       ['Contractor', 'Service Provider', 'Consultant'].includes(e.attendance_type)
     ).length;
     const visitors = currentlyOnSite.filter((e) =>
-      ['Visitor', 'Auditor'].includes(e.attendance_type || 'Visitor')
+      ['Visitor', 'Auditor'].includes(e.attendance_type || 'Not recorded')
     ).length;
     const volunteers = currentlyOnSite.filter((e) => e.attendance_type === 'Volunteer').length;
     const firstAid = currentlyOnSite.filter((e) => e.first_aid_officer).length;
@@ -175,7 +176,7 @@ export default function WorkforcePresenceSafetyCentre() {
   const filteredEntries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return entries.filter((e) => {
-      if (siteFilter !== 'All' && (e.site || SITES[0]) !== siteFilter) return false;
+      if (siteFilter !== 'All' && e.site !== siteFilter) return false;
       if (!q) return true;
       return [
         e.visitor_name,
@@ -194,223 +195,132 @@ export default function WorkforcePresenceSafetyCentre() {
     });
   }, [entries, searchQuery, siteFilter]);
 
+  const fail = (description) => toast({ title: 'Action not confirmed', description, variant: 'destructive' });
   const handleSignIn = async () => {
-    if (!form.visitor_name.trim()) {
-      toast({
-        title: 'Enter Person Name',
-        description: 'Name is required to sign into the site attendance & emergency register.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (!form.ack_privacy || !form.ack_whs || !form.ack_emergency) {
-      toast({
-        title: 'Mandatory Site Acknowledgements Required',
-        description: 'Please acknowledge Privacy, WHS, and Emergency Procedures before signing in.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
+    const error = validateAttendanceSignIn(form);
+    if (error) return fail(error);
+    if (saving || loading || loadErrors.attendance) return;
+    if (currentlyOnSite.some(e => e.visitor_name?.trim().toLowerCase() === form.visitor_name.trim().toLowerCase() && e.site === form.site.trim())) return fail('An open attendance record already matches this name and site. Review it before another sign-in.');
     setSaving(true);
     try {
-      const sig = form.digital_signature.trim() || `${form.visitor_name} (${currentTime})`;
+      const stamp = brisbaneStamp();
       const created = await base44.entities.VisitorLog.create({
-        ...form,
-        date: today,
-        time_in: currentTime,
-        digital_signature: sig,
-        emergency_accountability_status: 'Present',
-        notes: `${form.attendance_type} Sign-In via ${form.sign_in_method} | Site: ${form.site} | Areas: ${form.areas_accessed} | Signed: ${sig}`,
+        ...form, visitor_name: form.visitor_name.trim(), site: form.site.trim(),
+        date: stamp.date, time_in: stamp.time, emergency_accountability_status: 'Present',
+        digital_signature: form.digital_signature.trim(),
       });
-
-      // Automatically file to Document Vault (Attendance & Visitor Management) + Company Safe + Audit Log
-      await Promise.all([
-        base44.entities.ChecklistDocument.create({
-          title: `[Document Vault · ${
-            form.attendance_type === 'Visitor' ? 'Visitor Management' : 'Attendance'
-          }] ${form.visitor_name} (${form.attendance_type}) — ${today}`,
-          category: form.attendance_type === 'Visitor' ? 'Visitor Management' : 'Attendance',
-          status: 'Approved',
-          uploaded_by: user?.full_name || form.visitor_name,
-          uploaded_date: today,
-          notes: `Site: ${form.site} | In: ${currentTime} | Purpose: ${form.purpose} | Badge: ${form.badge_number} | Signature: ${sig}`,
-        }).catch(() => {}),
-        base44.entities.CompanySafeDocument.create({
-          title: `[Company Safe · Attendance & Visitor Register] ${form.visitor_name} (${today})`,
-          category: 'Attendance Records',
-          status: 'Active',
-          uploaded_by: user?.full_name || form.visitor_name,
-          uploaded_date: today,
-          review_date: today,
-          notes: `Protected Copy v1.0 | ${form.attendance_type} at ${form.site} | WHS, Privacy & Emergency Acknowledged | Signed: ${sig}`,
-        }).catch(() => {}),
-        base44.functions
-          .invoke('logUserAction', {
-            action: 'Create',
-            entity_type: 'WorkforcePresenceSignIn',
-            record_id: created?.id || form.badge_number,
-            record_title: `${form.visitor_name} (${form.attendance_type}) Sign-In at ${form.site}`,
-            details: `Signed in via ${form.sign_in_method} at ${currentTime}. Filed to Profile, Document Vault (Attendance/Visitor Management) & Company Safe.`,
-            route: window.location.pathname,
-          })
-          .catch(() => {}),
-      ]);
-
-      toast({
-        title: `${form.visitor_name} Signed On Site (${form.site})`,
-        description: 'Filed to Live Occupancy, Emergency Roll Call, Document Vault & Company Safe.',
-      });
-      setForm((prev) => ({
-        ...prev,
-        visitor_name: '',
-        digital_signature: '',
-        badge_number: `BDG-${String(Math.floor(100 + Math.random() * 900))}`,
-      }));
+      if (!created?.id) throw new Error('No saved record receipt.');
+      setForm(blankForm());
+      toast({title: 'Attendance recorded', description: 'Saved to the attendance register. No document approval or payroll action was performed.'});
       await loadData();
-    } finally {
-      setSaving(false);
-    }
+    } catch { fail('Sign-in could not be confirmed. Refresh the register before retrying.'); }
+    finally { setSaving(false); }
+  };
+
+  const updateAttendance = async (entry, changes, title) => {
+    if (saving || loading || loadErrors.attendance || !unclosedAttendance(entry)) return;
+    setSaving(true);
+    try {
+      const record = await base44.entities.VisitorLog.update(entry.id, changes);
+      if (record?.id !== entry.id) throw new Error('Missing receipt');
+      toast({title, description: 'Attendance register updated.'});
+      await loadData();
+    } catch { fail('Update could not be confirmed. Refresh the register before retrying.'); }
+    finally { setSaving(false); }
   };
 
   const handleSignOut = async (entry) => {
-    const outTime = new Date().toTimeString().slice(0, 5);
-    await base44.entities.VisitorLog.update(entry.id, {
-      time_out: outTime,
-      emergency_accountability_status: 'Signed Out',
-      total_hours: entry.total_hours || 7.5,
-    });
-    await base44.functions
-      .invoke('logUserAction', {
-        action: 'Save',
-        entity_type: 'WorkforcePresenceSignOut',
-        record_id: entry.id,
-        record_title: `${entry.visitor_name} Signed Out (${outTime})`,
-        details: `Signed out from ${entry.site || 'Head Office'} at ${outTime}.`,
-        route: window.location.pathname,
-      })
-      .catch(() => {});
-    toast({
-      title: `${entry.visitor_name} Signed Out (${outTime})`,
-      description: 'Attendance duration calculated and saved to Document Vault & Company Safe.',
-    });
-    await loadData();
+    if (entry.break_start && !entry.break_end) return fail('End the recorded break before signing out.');
+    const stamp = brisbaneStamp();
+    const hours = attendanceElapsed(entry, stamp.date, stamp.time);
+    if (hours === undefined) return fail('Arrival date/time is missing, inconsistent or more than 24 hours old. A manager must reconcile this record before sign-out.');
+    if (eventId && (entry.site === eventSite || !entry.site)) return fail('Save and close the active roll-call snapshot before signing out.');
+    await updateAttendance(entry, {time_out: stamp.time, signed_out_date: stamp.date, emergency_accountability_status: 'Signed Out', total_hours: hours}, 'Departure recorded — elapsed attendance only');
   };
 
   const handleLogBreak = async (entry) => {
-    const nowTime = new Date().toTimeString().slice(0, 5);
-    const updated = entry.break_start
-      ? { break_end: nowTime }
-      : { break_start: nowTime };
-    await base44.entities.VisitorLog.update(entry.id, updated);
-    toast({
-      title: entry.break_start ? `Break Ended (${nowTime})` : `Break Started (${nowTime})`,
-      description: `${entry.visitor_name} break timestamp recorded.`,
-    });
-    await loadData();
+    const stamp = brisbaneStamp();
+    if (entry.date !== stamp.date) return fail('Resolve the older attendance record before recording a break.');
+    if (entry.break_start && entry.break_end) return fail('This register supports one break interval; use the timesheet for additional breaks.');
+    await updateAttendance(entry, entry.break_start ? {break_end: stamp.time} : {break_start: stamp.time}, entry.break_start ? 'Break ended' : 'Break started');
   };
 
   const handleSiteTransfer = async (entry) => {
-    const currentIdx = SITES.indexOf(entry.site);
-    const nextSite = SITES[(currentIdx + 1) % SITES.length];
-    await base44.entities.VisitorLog.update(entry.id, {
-      site: nextSite,
-      site_transfer_to: nextSite,
-    });
-    toast({
-      title: `Site Transfer Recorded → ${nextSite}`,
-      description: `${entry.visitor_name} transferred and live site occupancy updated.`,
-    });
-    await loadData();
+    if (!canReview || eventId) return fail('A reviewer must resolve any active roll call before transferring sites.');
+    const nextSite = window.prompt('Enter the actual destination site after confirming arrival:', '');
+    if (!nextSite?.trim() || nextSite.trim() === entry.site) return;
+    await updateAttendance(entry, {site: nextSite.trim(), site_transfer_to: nextSite.trim()}, 'Site transfer recorded');
   };
 
   const handleEmergencyStatusChange = async (entry, status) => {
-    await base44.entities.VisitorLog.update(entry.id, {
-      emergency_accountability_status: status,
-      emergency_event_type: emergencyType,
-    });
-    toast({
-      title: `${entry.visitor_name} → ${status}`,
-      description: `Emergency Roll Call (${emergencyType}) updated in real time.`,
-    });
-    await loadData();
+    if (!canReview || !eventId || !rollCallRows.some(e => e.id === entry.id)) return;
+    await updateAttendance(entry, {
+      emergency_accountability_status: status, emergency_event_type: emergencyType,
+      emergency_event_id: eventId, emergency_status_recorded_at: new Date().toISOString(),
+    }, 'Roll-call observation recorded');
   };
 
   const handleArchiveEmergencyRollCall = async () => {
+    if (!canReview || !eventId || !eventSite || saving || loading || loadErrors.attendance) return;
     setSaving(true);
     try {
-      const accounted = entries.filter((e) => e.emergency_accountability_status === 'Accounted For').length;
-      const present = currentlyOnSite.length;
-      await Promise.all([
-        base44.entities.EmergencyDrill.create({
-          title: `[Live Emergency Roll Call] ${emergencyType} — ${today}`,
-          drill_type: emergencyType,
-          date: today,
-          location: siteFilter === 'All' ? 'All Organisational Facilities' : siteFilter,
-          attendees_count: present,
-          outcome: 'Completed',
-          notes: `Present On Site: ${present} | Accounted For: ${accounted} | First Aid Officers: ${occupancyStats.firstAid} | Fire Wardens: ${occupancyStats.fireWardens}`,
-        }).catch(() => {}),
-        base44.entities.ChecklistDocument.create({
-          title: `[Document Vault · Emergency Management] ${emergencyType} Roll Call (${today})`,
-          category: 'Emergency Management',
-          status: 'Approved',
-          uploaded_by: user?.full_name || 'Emergency Coordinator',
-          uploaded_date: today,
-          notes: `Filed to Document Vault -> Emergency Management | On Site: ${present} | Accounted: ${accounted}`,
-        }).catch(() => {}),
-        base44.entities.CompanySafeDocument.create({
-          title: `[Company Safe · Emergency Roll Call & Evacuation Report] ${emergencyType} (${today})`,
-          category: 'Emergency Roll Calls',
-          status: 'Active',
-          uploaded_by: user?.full_name || 'Emergency Coordinator',
-          uploaded_date: today,
-          review_date: today,
-          notes: `Protected Master Roll Call v1.0 | Event: ${emergencyType} | Total On Site: ${present}`,
-        }).catch(() => {}),
-      ]);
-
-      toast({
-        title: 'Emergency Roll Call Saved to Vault & Company Safe',
-        description: `Filed under Document Vault → Emergency Management and Company Safe Protected Records.`,
+      const fresh = await readSafetyRegister(base44.entities.VisitorLog);
+      const rows = fresh.filter(e => unclosedAttendance(e) && (e.site === eventSite || !e.site));
+      const counts = rollCallSummary(rows, eventId);
+      const stamp = brisbaneStamp();
+      const receipt = await base44.entities.EmergencyDrill.create({
+        title: 'Roll-call snapshot: ' + emergencyType + ' — ' + stamp.date,
+        drill_type: ['Fire Evacuation', 'Natural Disaster', 'Medical Emergency'].includes(emergencyType) ? emergencyType : 'Other',
+        date: stamp.date, location: eventSite, attendees_count: counts.total,
+        outcome: counts.missing || counts.unconfirmed ? 'Issues Found' : 'Partial',
+        notes: JSON.stringify({eventId, emergencyType, capturedAt: new Date().toISOString(), ...counts, records: rows.map(e => ({attendanceId:e.id, status:currentRollCallStatus(e,eventId)})), limitation: 'Register observations only; not emergency clearance.'}),
       });
-    } finally {
-      setSaving(false);
-    }
+      if (!receipt?.id) throw new Error('No snapshot receipt');
+      toast({title: 'Roll-call snapshot saved', description: 'Review the Emergency Drill register. No clearance or approved document was issued.'});
+      setEventId(''); setEventSite('');
+      await loadData();
+    } catch { fail('Snapshot save could not be confirmed. Check the drill register before retrying.'); }
+    finally { setSaving(false); }
   };
 
   const handleRunAutomatedSweep = async () => {
-    const missingSignOuts = currentlyOnSite.length;
-    await base44.functions
-      .invoke('logUserAction', {
-        action: 'Review',
-        entity_type: 'WorkforcePresenceAutomationSweep',
-        record_title: `Automated Sign-Out Reminder & Unusual Attendance Sweep (${today})`,
-        details: `Checked ${entries.length} site attendance records. ${missingSignOuts} currently active on site; reminders queued & managers notified.`,
-        route: window.location.pathname,
-      })
-      .catch(() => {});
-    toast({
-      title: 'Automated Attendance & Safety Sweep Complete',
-      description: `Verified ${entries.length} records, sent sign-out reminders for ${missingSignOuts} active attendees, and confirmed First Aid (${occupancyStats.firstAid}) & Fire Warden (${occupancyStats.fireWardens}) coverage.`,
-    });
+    await loadData();
+    toast({title: 'Register refresh requested', description: 'Review unclosed and older records below. No reminders or safety-coverage confirmation are sent.'});
   };
 
-  const handleExportReport = async (formatType) => {
+  const handleExportReport = async (formatType, reportId = selectedReport) => {
+    if (!canReview || loading || loadErrors.attendance) return fail('Complete register unavailable.');
+    if (reportId === 'emergency' && !eventId) return fail('Start a roll call for the actual site before exporting.');
     const reportObj =
-      ATTENDANCE_8_REPORTS.find((r) => r.id === selectedReport) || ATTENDANCE_8_REPORTS[0];
-    const rows = filteredEntries.map((e, idx) => ({
+      ATTENDANCE_8_REPORTS.find((r) => r.id === reportId) || ATTENDANCE_8_REPORTS[0];
+    if (exportScope !== 'Organisation Export' && reportId !== 'emergency' && !exportTarget.trim()) return fail('Enter the exact export scope value.');
+    const cutoff = (days) => brisbaneStamp(new Date(Date.now() - days * 86400000)).date;
+    const source = reportId === 'emergency' ? rollCallRows : entries.filter(e => {
+      if (exportScope === 'Individual Export' && e.visitor_name !== exportTarget.trim()) return false;
+      if (exportScope === 'Site Export' && e.site !== exportTarget.trim()) return false;
+      if (exportScope === 'Department Export' && e.department !== exportTarget.trim()) return false;
+      if (reportId === 'daily') return e.date === today;
+      if (reportId === 'weekly') return e.date >= cutoff(6) && e.date <= today;
+      if (reportId === 'monthly') return e.date?.slice(0,7) === today.slice(0,7) && e.date <= today;
+      if (reportId === 'visitor') return ['Visitor','Auditor'].includes(e.attendance_type);
+      if (reportId === 'contractor') return ['Contractor','Service Provider','Consultant'].includes(e.attendance_type);
+      if (reportId === 'after-hours') return e.after_hours === true;
+      if (reportId === 'workforce-presence') return unclosedAttendance(e);
+      return true;
+    });
+    const scopeLabel = reportId === 'emergency' ? eventSite : exportScope;
+    const rows = source.map((e, idx) => ({
       index: idx + 1,
       visitor_name: e.visitor_name || '',
-      attendance_type: e.attendance_type || 'Visitor',
-      site: e.site || SITES[0],
-      department: e.department || 'General',
-      organisation: e.organisation || 'ComplianceHR Infinity',
-      host: e.host || 'Site Coordinator',
-      purpose: e.purpose || 'Site Attendance',
-      date: e.date || today,
+      attendance_type: e.attendance_type || 'Not recorded',
+      site: e.site || '',
+      department: e.department || '',
+      organisation: e.organisation || '',
+      host: e.host || '',
+      purpose: e.purpose || 'Not recorded',
+      date: e.date || '',
       time_in: e.time_in || '',
-      time_out: e.time_out || (['Present', 'Accounted For'].includes(e.emergency_accountability_status) ? 'On site' : 'Unconfirmed'),
+      time_out: e.time_out || 'No departure recorded',
       break_window: e.break_start ? `${e.break_start} - ${e.break_end || 'Active'}` : 'None',
       safety_roles: [
         e.first_aid_officer ? 'First Aid Officer' : '',
@@ -419,14 +329,14 @@ export default function WorkforcePresenceSafetyCentre() {
       ]
         .filter(Boolean)
         .join(', ') || 'Standard',
-      emergency_status: e.emergency_accountability_status || 'Unconfirmed',
-      sign_in_method: e.sign_in_method || 'Kiosk',
-      digital_signature: e.digital_signature || 'Signed',
+      emergency_status: reportId === 'emergency' ? currentRollCallStatus(e,eventId) : 'Not assessed in this report',
+      sign_in_method: e.sign_in_method || '',
+      digital_signature: e.digital_signature || '',
     }));
 
     exportUniversalData(
       formatType,
-      `${exportScope}-${selectedReport}-${today}`,
+      `${scopeLabel}-${reportId}-${today}`,
       [
         { key: 'visitor_name', label: 'Person Name' },
         { key: 'attendance_type', label: 'Role / Category' },
@@ -445,15 +355,16 @@ export default function WorkforcePresenceSafetyCentre() {
         { key: 'digital_signature', label: 'Digital Signature' },
       ],
       rows,
-      `${exportScope} — ${reportObj.label}`
+      `${scopeLabel} — ${reportObj.label}`
     );
 
     toast({
-      title: `${reportObj.label} (${formatType.toUpperCase()}) Exported`,
-      description: `${rows.length} attendance records exported under ${exportScope}.`,
+      title: `${reportObj.label} (${formatType.toUpperCase()}) Prepared`,
+      description: `${rows.length} records prepared for export. Check the download or print dialog.`,
     });
   };
 
+  if (!canReview) return <section className="rounded-xl border bg-card p-5 space-y-2"><h2 className="font-semibold">Site attendance</h2><p className="text-sm text-muted-foreground">The organisation-wide attendance and roll-call register is restricted to authorised attendance reviewers. Use your designated self-service attendance workflow.</p></section>;
   return (
     <section
       aria-label="Workforce Presence, Visitor Management, Site Attendance & Emergency Accountability Centre"
@@ -479,7 +390,7 @@ export default function WorkforcePresenceSafetyCentre() {
               Workforce Presence &amp; Safety Centre — Live Site Occupancy, 9-Role Sign-In/Out, Contractor &amp; Visitor Registers &amp; Emergency Roll Call
             </h2>
             <p className="text-xs font-medium text-white/95">
-              Real-time accountability across Employees, Managers, Executives, Contractors, Volunteers, Visitors, Auditors, Consultants &amp; Service Providers — auto-filed to Profile, Document Vault &amp; Company Safe.
+              Attendance observations for staff and visitors. Unclosed records include old or unconfirmed arrivals and do not verify physical presence or safety coverage.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -489,12 +400,12 @@ export default function WorkforcePresenceSafetyCentre() {
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-slate-100"
             >
               <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-[#5A00D6]" />
-              <span style={{ color: '#0A2B6D' }}>Run Sign-Out &amp; Safety Coverage Sweep</span>
+              <span style={{ color: '#0A2B6D' }}>Refresh attendance register</span>
             </Button>
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handleExportReport('pdf')}
+              onClick={() => handleExportReport('pdf', 'emergency')}
               className="border-white bg-white/15 text-white font-extrabold hover:bg-white/25"
             >
               <Printer className="mr-1.5 h-3.5 w-3.5" />
@@ -507,14 +418,14 @@ export default function WorkforcePresenceSafetyCentre() {
       {/* Live Occupancy & Safety Officer Coverage Strip (8 KPIs) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
         {[
-          { label: 'Currently On Site', value: occupancyStats.totalOnSite, sub: 'All Facilities', tone: '#0072FF' },
-          { label: 'Employees On Site', value: occupancyStats.employees, sub: 'Staff & Execs', tone: '#0A2B6D' },
-          { label: 'Contractors On Site', value: occupancyStats.contractors, sub: 'Trades & Providers', tone: '#5A00D6' },
-          { label: 'Visitors & Auditors', value: occupancyStats.visitors, sub: 'Badge Verified', tone: '#A100FF' },
-          { label: 'Volunteers On Site', value: occupancyStats.volunteers, sub: 'Active Shifts', tone: '#0072FF' },
-          { label: 'First Aid Officers', value: occupancyStats.firstAid, sub: 'On-Site Coverage', tone: '#0A2B6D' },
-          { label: 'Fire Wardens', value: occupancyStats.fireWardens, sub: 'Evacuation Ready', tone: '#FF2E9A' },
-          { label: 'Managers On Site', value: occupancyStats.managers, sub: `${occupancyStats.afterHoursCount} After-Hours`, tone: '#5A00D6' },
+          { label: 'Unclosed attendance', value: occupancyStats.totalOnSite, sub: 'Accessible records', tone: '#0072FF' },
+          { label: 'Employee records', value: occupancyStats.employees, sub: 'Staff & Execs', tone: '#0A2B6D' },
+          { label: 'Contractor records', value: occupancyStats.contractors, sub: 'Trades & Providers', tone: '#5A00D6' },
+          { label: 'Visitors & Auditors', value: occupancyStats.visitors, sub: 'Recorded category', tone: '#A100FF' },
+          { label: 'Volunteer records', value: occupancyStats.volunteers, sub: 'Unclosed records', tone: '#0072FF' },
+          { label: 'First Aid Officers', value: occupancyStats.firstAid, sub: 'Recorded designation', tone: '#0A2B6D' },
+          { label: 'Fire Wardens', value: occupancyStats.fireWardens, sub: 'Recorded designation', tone: '#FF2E9A' },
+          { label: 'Manager records', value: occupancyStats.managers, sub: `${occupancyStats.afterHoursCount} After-Hours`, tone: '#5A00D6' },
         ].map((kpi) => (
           <div
             key={kpi.label}
@@ -524,7 +435,7 @@ export default function WorkforcePresenceSafetyCentre() {
               {kpi.label}
             </div>
             <div className="mt-0.5 text-xl font-black" style={{ color: kpi.tone }}>
-              {kpi.value}
+              {loading || loadErrors.attendance ? '—' : kpi.value}
             </div>
             <div className="text-[10px] font-bold text-[#0A2B6D]">{kpi.sub}</div>
           </div>
@@ -615,17 +526,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Site / Facility Location</Label>
-                <select
-                  value={form.site}
-                  onChange={(e) => setForm({ ...form, site: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
-                >
-                  {SITES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+                <Input value={form.site} onChange={e => setForm({...form, site:e.target.value})} placeholder="Actual site or facility" className="mt-1" />
               </div>
 
               <div>
@@ -758,7 +659,7 @@ export default function WorkforcePresenceSafetyCentre() {
                 <Button
                   size="sm"
                   onClick={handleSignIn}
-                  disabled={saving}
+                  disabled={saving || loading || Boolean(loadErrors.attendance)}
                   className="bg-[#0A2B6D] text-white font-extrabold"
                 >
                   <LogIn className="mr-1.5 h-3.5 w-3.5 text-[#00C6FF]" />
@@ -783,7 +684,7 @@ export default function WorkforcePresenceSafetyCentre() {
                 className="h-9 rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
               >
                 <option value="All">All Sites &amp; Facilities</option>
-                {SITES.map((s) => (
+                {sites.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
@@ -791,7 +692,7 @@ export default function WorkforcePresenceSafetyCentre() {
               </select>
             </div>
             <Badge className="bg-[#0A2B6D] text-white text-xs">
-              {filteredEntries.length} Attendance Records · {currentlyOnSite.length} Currently On Site
+              {filteredEntries.length} Attendance Records · {currentlyOnSite.length} Unclosed attendance
             </Badge>
           </div>
 
@@ -808,8 +709,8 @@ export default function WorkforcePresenceSafetyCentre() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 bg-white">
-                {filteredEntries.slice(0, 25).map((e) => {
-                  const isOnSite = !e.time_out && e.emergency_accountability_status !== 'Signed Out';
+                {filteredEntries.map((e) => {
+                  const isOnSite = unclosedAttendance(e);
                   return (
                     <tr key={e.id} className="hover:bg-[#F5F0FF]/40">
                       <td className="p-2">
@@ -827,11 +728,11 @@ export default function WorkforcePresenceSafetyCentre() {
                       </td>
                       <td className="p-2">
                         <div className="font-bold text-[#0A2B6D]">Host: {e.host || 'Not recorded'}</div>
-                        <div className="text-[10px] text-muted-foreground">{e.purpose || 'Site Attendance'}</div>
+                        <div className="text-[10px] text-muted-foreground">{e.purpose || 'Not recorded'}</div>
                       </td>
                       <td className="p-2">
                         <div className="font-extrabold text-[#0072FF]">
-                          In: {e.time_in || 'Not recorded'} · Out: {e.time_out || (['Present', 'Accounted For'].includes(e.emergency_accountability_status) ? 'On site' : 'Unconfirmed')}
+                          In: {e.time_in || 'Not recorded'} · Out: {e.time_out || 'No departure recorded'}
                         </div>
                         <div className="text-[10px] text-muted-foreground">
                           {e.date} {e.break_start ? `· Break: ${e.break_start}-${e.break_end || 'Active'}` : ''}
@@ -926,7 +827,7 @@ export default function WorkforcePresenceSafetyCentre() {
                       </div>
                     </div>
                     <Badge className="bg-[#0A2B6D] text-white text-[10px]">
-                      {e.time_in || 'Time not recorded'} → {e.time_out || (['Present', 'Accounted For'].includes(e.emergency_accountability_status) ? 'On site' : 'Status unconfirmed')}
+                      {e.time_in || 'Time not recorded'} → {e.time_out || ('No departure recorded')}
                     </Badge>
                   </div>
                 ))}
@@ -1001,13 +902,13 @@ export default function WorkforcePresenceSafetyCentre() {
                 Live Emergency Roll Call &amp; Evacuation Accountability Console
               </div>
               <p className="text-[11px] font-bold text-[#0A2B6D]">
-                Mark every person Present, Accounted For, Not Accounted For, Signed Out, or Off Site and archive the official Evacuation Roll Call to Document Vault &amp; Company Safe.
+                Start a site-specific roll call and confirm each person in accordance with your emergency procedures. The register is not proof of physical presence or an all-clear.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={emergencyType}
-                onChange={(e) => setEmergencyType(e.target.value)}
+                disabled={Boolean(eventId)} onChange={(e) => setEmergencyType(e.target.value)}
                 className="h-8 rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-extrabold text-[#0A2B6D]"
               >
                 {EMERGENCY_EVENTS.map((ev) => (
@@ -1016,18 +917,21 @@ export default function WorkforcePresenceSafetyCentre() {
                   </option>
                 ))}
               </select>
+              <Input aria-label="Roll-call site" placeholder="Actual site" value={eventSite} disabled={Boolean(eventId)} onChange={e=>setEventSite(e.target.value)} />
+              <Button size="sm" variant="outline" disabled={!canReview || !eventSite.trim() || Boolean(eventId) || loading || Boolean(loadErrors.attendance)} onClick={()=>{setEventSite(eventSite.trim());setEventId(crypto.randomUUID());}}>Start new roll call</Button>
               <Button
                 size="sm"
                 onClick={handleArchiveEmergencyRollCall}
-                disabled={saving}
+                disabled={saving || !eventId || loading || Boolean(loadErrors.attendance)}
                 className="bg-[#FF2E9A] text-white font-extrabold"
               >
                 <Siren className="mr-1.5 h-3.5 w-3.5" />
-                Save Official Emergency Roll Call to Vault &amp; Safe
+                Save roll-call snapshot
               </Button>
             </div>
           </div>
 
+          <p className="text-sm" role="status">{eventId ? `${rollCall.total} unclosed records · ${rollCall.accounted} accounted for · ${rollCall.missing} not accounted for · ${rollCall.unconfirmed} unconfirmed` : "Start a new roll call to assess attendance."} Unknown-site records are included for review.</p>
           <div className="max-h-72 overflow-y-auto rounded-xl border-2 border-[#0A2B6D]">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#0A2B6D] text-white">
@@ -1039,10 +943,10 @@ export default function WorkforcePresenceSafetyCentre() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 bg-white">
-                {entries.slice(0, 20).map((e) => (
+                {rollCallRows.map((e) => (
                   <tr key={e.id}>
                     <td className="p-2 font-extrabold text-[#0A2B6D]">
-                      {e.visitor_name} ({e.attendance_type || 'Visitor'})
+                      {e.visitor_name} ({e.attendance_type || 'Not recorded'})
                     </td>
                     <td className="p-2 text-[11px] font-semibold text-[#0A2B6D]">
                       {e.site || 'Site not recorded'} · {e.areas_accessed || 'Area not recorded'}
@@ -1050,14 +954,14 @@ export default function WorkforcePresenceSafetyCentre() {
                     <td className="p-2">
                       <Badge
                         className={
-                          e.emergency_accountability_status === 'Not Accounted For'
+                          currentRollCallStatus(e,eventId) === 'Not Accounted For'
                             ? 'bg-[#FF2E9A] text-white'
-                            : e.emergency_accountability_status === 'Accounted For'
+                            : currentRollCallStatus(e,eventId) === 'Accounted For'
                             ? 'bg-[#0072FF] text-white'
                             : 'bg-[#0A2B6D] text-white'
                         }
                       >
-                        {e.emergency_accountability_status || (e.time_out ? 'Signed Out' : 'Unconfirmed')}
+                        {currentRollCallStatus(e,eventId)}
                       </Badge>
                     </td>
                     <td className="p-2">
@@ -1066,15 +970,13 @@ export default function WorkforcePresenceSafetyCentre() {
                           'Present',
                           'Accounted For',
                           'Not Accounted For',
-                          'Signed Out',
-                          'Off Site',
                         ].map((st) => (
                           <button
                             key={st}
                             type="button"
-                            onClick={() => handleEmergencyStatusChange(e, st)}
+                            disabled={!eventId || saving || loading || !canReview} onClick={() => handleEmergencyStatusChange(e, st)}
                             className={`rounded border px-2 py-0.5 text-[10px] font-extrabold transition ${
-                              e.emergency_accountability_status === st
+                              currentRollCallStatus(e,eventId) === st
                                 ? 'border-[#0A2B6D] bg-[#0A2B6D] text-white'
                                 : 'border-slate-300 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
                             }`}
@@ -1181,6 +1083,7 @@ export default function WorkforcePresenceSafetyCentre() {
               </div>
             </div>
 
+            {exportScope !== 'Organisation Export' && <Input aria-label="Exact scope name" placeholder={exportScope === 'Individual Export' ? 'Exact person name' : exportScope === 'Site Export' ? 'Exact site name' : 'Exact department'} value={exportTarget} onChange={e=>setExportTarget(e.target.value)} />}
             <div className="border-t border-slate-200 pt-2.5">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 Export in PDF, Word, Excel or CSV
