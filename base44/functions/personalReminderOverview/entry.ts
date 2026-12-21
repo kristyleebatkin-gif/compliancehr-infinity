@@ -2,7 +2,7 @@ import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantS
 import { readWorkflowRecords } from '../../shared/workflowSafety.ts';
 import { hasApprovedAccess } from '../../shared/roleMatrix.ts';
 import { activeServiceLinks, assessServiceEvidence } from '../../shared/serviceEvidence.ts';
-import { auDate, hours, localTime, shiftEnd, shiftNoteStage, uniqueProfile, shiftBelongsTo, taskDueStatus, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN } from '../../shared/personalReminders.ts';
+import { auDate, hours, localTime, shiftEnd, shiftNoteStage, uniqueProfile, shiftBelongsTo, taskDueStatus, dateValid, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN } from '../../shared/personalReminders.ts';
 
 const MANAGERS = ['admin','Provider Administrator','Management','Team Leader','Compliance Manager','Compliance Administrator'];
 const CONFIG_ROLES = ['admin','Provider Administrator'];
@@ -81,6 +81,23 @@ export default perBusiness(async function(req) {
         ]);
         for(const d of docs.filter(r=>r.employee_id===profile.id&&expiryDue(r,today,soon))) add('doc:'+d.id,d.expiry_date<today?'Employee document expired':'Employee document renewal due',String(d.title||d.document_type||'Document')+' · '+d.expiry_date,'/my-profile?tab=documents','Warning');
         for(const c of certs.filter(r=>r.staff_id===profile.id&&expiryDue(r,today,soon))) add('cert:'+c.id,c.expiry_date<today?'Certificate expired':'Certificate renewal due',String(c.module_title||'Certificate')+' · '+c.expiry_date,'/my-profile','Warning');
+      }),
+      run('Appraisal reminders',async()=>{
+        if(!EMPLOYEE_ROLES.includes(me.role)) return;
+        const staff=await scan(service.StaffProfile,tenant,{},['email','full_name','status']);
+        const profile=uniqueProfile(staff,email);
+        if(!profile||!['Active','On Leave'].includes(profile.status)) return;
+        const reviews=await scan(service.PerformanceReview,tenant,{staff_id:profile.id,status:{$in:['Scheduled','In Progress']},review_date:{$lte:soon}},['staff_id','staff_name','review_type','review_date','status']);
+        for(const review of reviews.filter(r=>r.staff_id===profile.id&&r.staff_name===profile.full_name&&dateValid(r.review_date))) add('appraisal:'+review.id,review.review_date<today?'Performance review overdue':'Performance review due',String(review.review_type||'Review')+' · '+review.review_date,'/my-profile','Warning');
+      }),
+      run('Audit and compliance actions',async()=>{
+        if(!EMPLOYEE_ROLES.includes(me.role))return;
+        const actions=await scan(service.AuditAction,tenant,{status:{$in:['Open','In Progress']},due_date:{$lte:soon}},['allocated_email','title','status','due_date']);
+        for(const action of actions.filter(a=>exactEmail(a.allocated_email,email)&&dateValid(a.due_date)))add('audit:'+action.id,action.due_date<today?'Audit action overdue':'Audit action due',String(action.title||'Assigned audit action')+' · '+action.due_date,'/compliance','Warning');
+        if(['admin','Provider Administrator','Compliance Manager','Compliance Administrator'].includes(me.role)){
+          const issues=await scan(service.ComplianceIssue,tenant,{status:{$in:['Open','In Progress']},target_date:{$lt:today}},['target_date','status']);
+          if(issues.length)add('compliance-issue-review','Overdue compliance issues require review',issues.length+' unresolved issues have passed their recorded target date. Review the compliance register and confirm assigned owners; no recipient is inferred from names.','/compliance','Warning');
+        }
       }),
       run('Roster, vehicle and shift-note reminders',async()=>{
         if(!EMPLOYEE_ROLES.includes(me.role)&&me.role!=='Participant') return;
