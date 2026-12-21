@@ -1,6 +1,6 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 import { hasApprovedAccess } from '../../shared/roleMatrix.ts';
-import { activeServiceLinks, assessServiceEvidence, readServiceEvidenceNotes } from '../../shared/serviceEvidence.ts';
+import { activeServiceLinks, assessServiceEvidence } from '../../shared/serviceEvidence.ts';
 import { auDate, hours, localTime, shiftEnd, shiftNoteStage, uniqueProfile, shiftBelongsTo, taskDueStatus, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN } from '../../shared/personalReminders.ts';
 
 const MANAGERS = ['admin','Provider Administrator','Management','Team Leader','Compliance Manager','Compliance Administrator'];
@@ -39,7 +39,7 @@ export default perBusiness(async function(req) {
     const email=normalizeEmail(me.email);
     if(!EMAIL_PATTERN.test(email) || accounts.filter(a=>normalizeEmail(a.email)===email).length!==1) return Response.json({error:'Unique registered account required. Ask an administrator to review duplicate accounts.'},{status:409});
     const managers=accounts.filter(a=>approved(a)&&MANAGERS.includes(a.role)&&members.some(m=>isMember(m,a.id,tenant,today)));
-    const business=await scan(service.BusinessDetails,tenant,{},['shift_note_reminder_manager_ids']);
+    const business=await scan(service.BusinessDetails,tenant,{},['shift_note_reminder_manager_ids']).catch(()=>[]);
     const config=business.length===1?business[0]:null;
     const configured=(Array.isArray(config?.shift_note_reminder_manager_ids)?config.shift_note_reminder_manager_ids:[]).filter(id=>managers.some(a=>a.id===id));
     if(body.action==='save_settings'){
@@ -125,7 +125,13 @@ export default perBusiness(async function(req) {
         if(due.length){
           const allEvents=await scan(service.ServiceEvidenceLink,tenant,{});
           const active=activeServiceLinks(allEvents);
-          const scopedNotes=await readServiceEvidenceNotes(service,[...new Set(due.map(s=>s.date))]);
+          const relevant=active.filter(link=>due.some(s=>s.id===link.shift_id));
+          const notes=await Promise.all(['ShiftNote','CommunicationEntry'].map(async (kind)=>{
+            const ids=[...new Set(relevant.filter(l=>l.note_entity===kind&&l.note_id).map(l=>l.note_id))];
+            if(!ids.length) return [];
+            return (await scan(service[kind],tenant,{id:{$in:ids}})).map(note=>({...note,note_entity:kind}));
+          }));
+          const scopedNotes=notes.flat();
           const result=await assessServiceEvidence(due,scopedNotes,allEvents,tenant);
           for(const s of due){
             const stage=shiftNoteStage(s,now);

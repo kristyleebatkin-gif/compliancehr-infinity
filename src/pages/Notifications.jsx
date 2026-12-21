@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { useRole } from '@/lib/useRole';
 import { useToast } from '@/components/ui/use-toast';
+import PersonalReminderPanel from '@/components/PersonalReminderPanel';
 import ModuleShell from '@/components/module/ModuleShell';
 import { Button } from '@/components/ui/button';
 import { Image } from '@/components/ui/image';
@@ -143,7 +144,7 @@ export default function Notifications() {
     <div className="space-y-4">
       <ModuleShell
         title="Notification Centre"
-        subtitle="Every alert, reminder and escalation across the platform, in one live feed."
+        subtitle="Stored notifications, personal reminders and workflow delivery review."
         icon={Bell}
         moduleKey="notifications"
         actions={
@@ -152,6 +153,8 @@ export default function Notifications() {
           </Button>
         }
       />
+
+      <PersonalReminderPanel />
 
       {/* Summary + filters */}
       <div className="module-filter-bar flex flex-wrap items-center">
