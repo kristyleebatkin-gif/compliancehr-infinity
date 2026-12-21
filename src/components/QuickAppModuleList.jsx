@@ -5,12 +5,12 @@ import { matchesModulePath } from '@/lib/navigationPreferences';
 const TILE_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
 const MODULE_GRADIENTS = [
-  'linear-gradient(135deg, #0072FF 0%, #00C6FF 100%)',
-  'linear-gradient(135deg, #0A2B6D 0%, #0072FF 100%)',
-  'linear-gradient(135deg, #A855F7 0%, #5A00D6 100%)',
-  'linear-gradient(135deg, #0072FF 0%, #5A00D6 100%)',
-  'linear-gradient(135deg, #FF2E9A 0%, #D9006C 100%)',
-  'linear-gradient(135deg, #00C6FF 0%, #5A00D6 100%)',
+  'linear-gradient(135deg, #0754B7 0%, #075A8C 100%)',
+  'linear-gradient(135deg, #0A2B6D 0%, #1459B6 100%)',
+  'linear-gradient(135deg, #7135B8 0%, #4D2296 100%)',
+  'linear-gradient(135deg, #1355B3 0%, #5228AE 100%)',
+  'linear-gradient(135deg, #B41E68 0%, #942057 100%)',
+  'linear-gradient(135deg, #146B87 0%, #4D2296 100%)',
 ];
 
 export default function QuickAppModuleList({ modules, pathname, tileStyle = false }) {

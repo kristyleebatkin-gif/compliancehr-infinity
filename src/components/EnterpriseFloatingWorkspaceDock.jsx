@@ -42,7 +42,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
             aria-expanded={aiPopupOpen}
             className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-extrabold text-white shadow-2xs transition hover:opacity-95 whitespace-nowrap"
             style={{
-              background: 'linear-gradient(115deg, #0072FF 0%, #5A00D6 55%, #FF2E9A 100%)',
+              background: 'linear-gradient(115deg, #1459B6 0%, #5A00D6 55%, #AA2066 100%)',
             }}
           >
             <Bot className="h-3.5 w-3.5 text-[#00C6FF] shrink-0" />
@@ -59,7 +59,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
 
           {can('auditor-portal') && <Link
             to="/auditor-portal"
-            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#00C6FF] bg-[#0072FF] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#00C6FF] bg-[#125ABA] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <ClipboardCheck className="h-3.5 w-3.5 text-white shrink-0" />
             <span>Auditor View</span>
@@ -67,7 +67,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
 
           {can('compliance') && <Link
             to="/compliance"
-            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-white/30 bg-[#FF2E9A] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-white/30 bg-[#B52066] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-white shrink-0" />
             <span>Audit Ready</span>
