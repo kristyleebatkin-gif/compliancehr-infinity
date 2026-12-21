@@ -315,7 +315,7 @@ export default function AppLayout() {
                   <div className="flex min-w-0 flex-wrap items-center justify-start gap-1">
                   </div>
                 </div>
-                <BrandSlogan size="md" lightBackground className="mt-0 text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
+                <BrandSlogan size="md" lightBackground className="mt-0 mb-3 text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
               </div>
             </div>
           )}
