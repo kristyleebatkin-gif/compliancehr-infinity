@@ -105,6 +105,14 @@
       "type": "string",
       "title": "Signed At",
       "format": "date-time"
+    },
+    "submission_id": {
+      "type": "string",
+      "title": "Inspection submission ID"
+    },
+    "recorded_via": {
+      "type": "string",
+      "title": "Inspection source"
     }
   },
   "required": [
@@ -118,28 +126,9 @@
     "create": {
       "$and": [
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Provider Administrator"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Compliance Manager"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Administration"
-              }
-            }
-          ]
+          "user_condition": {
+            "role": "__service_role_only__"
+          }
         },
         {
           "$or": [
@@ -201,28 +190,9 @@
     "update": {
       "$and": [
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Provider Administrator"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Compliance Manager"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Administration"
-              }
-            }
-          ]
+          "user_condition": {
+            "role": "__service_role_only__"
+          }
         },
         {
           "$or": [
@@ -241,18 +211,9 @@
     "delete": {
       "$and": [
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "role": "Provider Administrator"
-              }
-            }
-          ]
+          "user_condition": {
+            "role": "__service_role_only__"
+          }
         },
         {
           "$or": [

@@ -1,5 +1,6 @@
 // Scoped notification-only sweeps. Scheduling/plan entitlement is independent.
 // No name-based routing, outbound email, fake note completion or broad manager fanout.
+import { verifiedVehiclePass,latestVehicleCheck } from './vehicleSafety.ts';
 import { hasApprovedAccess } from './roleMatrix.ts';
 import { readWorkflowRecords } from './workflowSafety.ts';
 import { activeServiceLinks, assessServiceEvidence } from './serviceEvidence.ts';
@@ -88,7 +89,7 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
           const checks=await scan('VehicleSafetyCheck',{shift_id:{$in:due.map(s=>s.id)}});
           for(const s of due){
             const account=workerAccount(s);
-            if(!checks.some(c=>c.shift_id===s.id&&c.staff_id===s.staff_profile_id&&c.staff_user_id===account?.id&&c.inspection_result==='Successful'&&c.safe_to_operate===true&&c.signed_at))add(account,'Shift',s.id,'before transport','If transport is required, complete and review the linked vehicle safety check before driving.','/rostering');
+            if(!verifiedVehiclePass(s,checks,account?.id)){const failed=latestVehicleCheck(s,checks,account?.id)?.inspection_result==='Unsuccessful';add(account,'Shift',s.id,'before transport',failed?'Unsafe inspection: do not use the vehicle. Follow isolation and supervisor reporting procedures.':'If transport is required, complete and review the linked vehicle safety check before driving.','/frontline-hub?vehicle-check=1',failed?'Critical':'Warning');}
           }
         }
       }else if(mode==='shift-note'){

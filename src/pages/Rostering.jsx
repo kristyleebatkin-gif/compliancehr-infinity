@@ -7,6 +7,7 @@ function ScopedRostering(props) {
   const { user } = useRole();
   return <Rostering key={JSON.stringify([user?.id, user?.tenant_id || user?.data?.tenant_id, user?.role, props.profile?.id, props.profileKind])} {...props} />;
 }
+import VehicleSafetyCheckPanel from '@/components/rostering/VehicleSafetyCheckPanel';
 import { base44, getClientTenantContext } from '@/api/base44Client';
 import { confirmedRosterRecipients } from '@/lib/rosterRecipientIdentity';
 import { useQuery } from '@tanstack/react-query';
@@ -328,6 +329,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
           <LiveRegulatorPosters />
         </>
       )}
+      {!embedded && <VehicleSafetyCheckPanel />}
       <Tabs value={tab} onValueChange={setTab}>
         <ModuleShell
           embedded={embedded}

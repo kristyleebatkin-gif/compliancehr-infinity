@@ -1,4 +1,5 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+import { verifiedVehiclePass,latestVehicleCheck } from '../../shared/vehicleSafety.ts';
 import { readWorkflowRecords } from '../../shared/workflowSafety.ts';
 import { hasApprovedAccess } from '../../shared/roleMatrix.ts';
 import { activeServiceLinks, assessServiceEvidence } from '../../shared/serviceEvidence.ts';
@@ -127,8 +128,9 @@ export default perBusiness(async function(req) {
         const checkShifts=ownShifts.filter(s=>{const start=localTime(s.date,s.start_time);const end=shiftEnd(s);return start!==null&&end!==null&&['Scheduled','In Progress'].includes(s.status)&&start-now<=10*60000&&end>=now});
         if(checkShifts.length){
           const checks=await scan(service.VehicleSafetyCheck,tenant,{staff_id:workerProfile.id,shift_id:{$in:checkShifts.map(s=>s.id)}},['shift_id','staff_id','staff_user_id','inspection_result','safe_to_operate','signed_at']);
-          for(const s of checkShifts)if(!checks.some(c=>c.shift_id===s.id&&c.staff_id===workerProfile.id&&c.staff_user_id===me.id&&c.inspection_result==='Successful'&&c.safe_to_operate===true&&c.signed_at)){
-            add('vehicle:'+s.id,'Vehicle safety check','If transport is required, complete and review the vehicle check before driving. No successful linked check is confirmed for '+s.date+' '+s.start_time+'.','/rostering','Warning');
+          for(const s of checkShifts)if(!verifiedVehiclePass(s,checks,me.id)){
+            const failed=latestVehicleCheck(s,checks,me.id)?.inspection_result==='Unsuccessful';
+            add('vehicle:'+s.id,failed?'Unsafe vehicle inspection — review required':'Vehicle safety check',failed?'Do not use the vehicle. Follow isolation and supervisor reporting procedures.':'If transport is required, complete the linked vehicle check before driving. No verified successful check is confirmed for '+s.date+' '+s.start_time+'.','/frontline-hub?vehicle-check=1',failed?'Critical':'Warning');
           }
         }
         const due=(managed?shifts:ownShifts).filter(s=>shiftNoteStage(s,now)!==null&&staff.some(p=>shiftBelongsTo(s,p,'worker'))&&people.some(p=>shiftBelongsTo(s,p,'participant')));
