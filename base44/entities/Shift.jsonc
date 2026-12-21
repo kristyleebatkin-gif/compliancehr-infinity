@@ -171,6 +171,14 @@
       "type": "boolean",
       "default": false,
       "title": "Reminder Sent"
+    },
+    "staff_profile_id": {
+      "type": "string",
+      "title": "Linked employee profile ID"
+    },
+    "participant_id": {
+      "type": "string",
+      "title": "Linked participant profile ID"
     }
   },
   "required": [

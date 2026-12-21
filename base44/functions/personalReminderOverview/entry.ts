@@ -1,0 +1,144 @@
+import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+import { hasApprovedAccess } from '../../shared/roleMatrix.ts';
+import { activeServiceLinks, assessServiceEvidence, readServiceEvidenceNotes } from '../../shared/serviceEvidence.ts';
+import { auDate, hours, localTime, shiftEnd, shiftNoteStage, uniqueProfile, shiftBelongsTo, taskDueStatus, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN } from '../../shared/personalReminders.ts';
+
+const MANAGERS = ['admin','Provider Administrator','Management','Team Leader','Compliance Manager','Compliance Administrator'];
+const CONFIG_ROLES = ['admin','Provider Administrator'];
+const EMPLOYEE_ROLES = ['Employee','Support Worker','Team Leader','Management','Rostering Coordinator','Administration','Compliance Manager','Compliance Administrator','Human Resources Manager','Finance & Accounts Officer','Provider Administrator','admin'];
+const ownTenant = (r:any) => r?.tenant_id || r?.data?.tenant_id;
+const approved = (u:any) => u?.account_status==='Active' && u.access_approved===true && hasApprovedAccess(u);
+const isMember = (m:any,id:string,tenant:string,today:string) => m.user_id===id && m.tenant_id===tenant && m.status==='Active' && (!m.starts_on || m.starts_on<=today) && (!m.ends_on || m.ends_on>=today);
+async function scan(dao:any,tenant:string,query:any={},fields?:string[]) {
+  const items:any[]=[]; const seen=new Set<string>(); let cursor:string|undefined;
+  for(let i=0;i<30;i++){
+    const result=await dao.filter(query,{limit:200,sort:'id',...(cursor?{cursor}:{}),...(fields?{fields:[...new Set(['id','tenant_id',...fields])]}:{})});
+    const page=Array.isArray(result)?result:result?.items;
+    if(!Array.isArray(page)) throw new Error('Invalid reminder source page.');
+    for(const row of page){if(!row?.id || seen.has(row.id) || ownTenant(row)!==tenant) throw new Error('Reminder source identity or pagination was not confirmed.'); seen.add(row.id); items.push(row);}
+    if(Array.isArray(result)){if(page.length>=200) throw new Error('Reminder source pagination unavailable.');return items;}
+    if(!result.has_more) return items;
+    if(!result.next_cursor || result.next_cursor===cursor) throw new Error('Incomplete reminder source.');
+    cursor=result.next_cursor;
+  }
+  throw new Error('Reminder source exceeded review limit.');
+}
+
+export default perBusiness(async function(req) {
+  try {
+    const base44=createScopedClientFromRequest(req);
+    const me=await base44.auth.me().catch(()=>null);
+    const body=await req.json().catch(()=>({}));
+    const tenant=base44.businessId;
+    if(!me?.id || !approved(me) || !tenant || body.tenant_id!==tenant || ownTenant(me)!==tenant) return Response.json({error:'Approved account and explicit business required.'},{status:403});
+    const service=base44.asServiceRole.entities;
+    const now=Date.now(), today=auDate(now), soon=auDate(now+7*24*hours), from=auDate(now-30*24*hours), next=auDate(now+2*24*hours);
+    const members=await scan(service.TenantMembership,tenant,{status:'Active'},['user_id','status','starts_on','ends_on']);
+    if(!members.some(m=>isMember(m,me.id,tenant,today))) return Response.json({error:'Active business membership required.'},{status:403});
+    const accounts=await scan(service.User,tenant,{},['email','full_name','role','account_status','access_approved','data']);
+    const email=normalizeEmail(me.email);
+    if(!EMAIL_PATTERN.test(email) || accounts.filter(a=>normalizeEmail(a.email)===email).length!==1) return Response.json({error:'Unique registered account required. Ask an administrator to review duplicate accounts.'},{status:409});
+    const managers=accounts.filter(a=>approved(a)&&MANAGERS.includes(a.role)&&members.some(m=>isMember(m,a.id,tenant,today)));
+    const business=await scan(service.BusinessDetails,tenant,{},['shift_note_reminder_manager_ids']);
+    const config=business.length===1?business[0]:null;
+    const configured=(Array.isArray(config?.shift_note_reminder_manager_ids)?config.shift_note_reminder_manager_ids:[]).filter(id=>managers.some(a=>a.id===id));
+    if(body.action==='save_settings'){
+      if(!CONFIG_ROLES.includes(me.role) || !config) return Response.json({error:'A provider administrator and one unambiguous business record are required.'},{status:403});
+      const ids=body.manager_ids;
+      if(!Array.isArray(ids)||ids.length>30||ids.some(id=>typeof id!=='string'||!managers.some(a=>a.id===id))) return Response.json({error:'Select approved management accounts within this business.'},{status:400});
+      const saved=await service.BusinessDetails.update(config.id,{shift_note_reminder_manager_ids:[...new Set(ids)]});
+      if(saved?.id!==config.id) return Response.json({error:'Settings update not confirmed.'},{status:502});
+      return Response.json({ok:true});
+    }
+    if(body.action && body.action!=='list') return Response.json({error:'Unsupported reminder action.'},{status:400});
+    const reminders:any[]=[]; const errors:string[]=[];
+    const add=(id:string,title:string,message:string,href:string,priority='Info')=>reminders.push({id,title,message,href,priority});
+    const run=async(name:string,fn:()=>Promise<void>)=>{try{await fn()}catch{errors.push(name)}};
+    const canManage=MANAGERS.includes(me.role);
+    // Explicit assignments/invites only; no display-name routing or inferred recipients.
+    await Promise.all([
+      run('Tasks',async()=>{
+        const tasks=await scan(service.TodoTask,tenant,{},['title','due_date','status','archived','assigned_email','responsible_emails']);
+        for(const t of tasks){
+          const assigned=exactEmail(t.assigned_email,email)||exactEmail(t.responsible_emails,email);
+          if(!assigned) continue;
+          const status=taskDueStatus(t,today,soon);
+          if(status) add('task:'+t.id,status==='overdue'?'Overdue task':status==='review'?'Task awaiting review':status==='due'?'Task due soon':'Assigned task',String(t.title||'Assigned task')+(t.due_date?' · due '+t.due_date:''),'/tasks',status==='overdue'?'Critical':status==='due'?'Warning':'Info');
+        }
+      }),
+      run('Meetings and events',async()=>{
+        const [meetings,events]=await Promise.all([
+          scan(service.Meeting,tenant,{date:{$gte:today,$lte:next},status:'Scheduled'},['title','date','time','attendee_emails']),
+          scan(service.Event,tenant,{date:{$gte:today,$lte:next},status:'Planned'},['title','date','start_time','invited_to'])
+        ]);
+        for(const m of [...meetings.map(r=>({...r,kind:'meeting',time:r.time,recipients:r.attendee_emails})),...events.map(r=>({...r,kind:'event',time:r.start_time,recipients:r.invited_to}))]){
+          if(!exactEmail(m.recipients,email)) continue;
+          const start=localTime(m.date,m.time);
+          if(start!==null && start>=now && start-now<=24*hours) add(m.kind+':'+m.id,(m.kind==='meeting'?'Meeting':'Event')+(start-now<=12*hours?' within 12 hours':' within 24 hours'),String(m.title||'Scheduled event')+' · '+m.date+' '+m.time,m.kind==='meeting'?'/meetings':'/events');
+        }
+      }),
+      run('Employee compliance',async()=>{
+        if(!EMPLOYEE_ROLES.includes(me.role)) return;
+        const staff=await scan(service.StaffProfile,tenant,{},['email','full_name','status']);
+        const profile=uniqueProfile(staff,email);
+        if(!profile || profile.status==='Inactive') return;
+        const [docs,certs]=await Promise.all([
+          scan(service.EmployeeDocument,tenant,{employee_id:profile.id,expiry_date:{$lte:soon}},['title','document_type','expiry_date','status','employee_id']),
+          scan(service.Certificate,tenant,{staff_id:profile.id,expiry_date:{$lte:soon}},['module_title','expiry_date','status','staff_id'])
+        ]);
+        for(const d of docs.filter(r=>r.employee_id===profile.id&&expiryDue(r,today,soon))) add('doc:'+d.id,d.expiry_date<today?'Employee document expired':'Employee document renewal due',String(d.title||d.document_type||'Document')+' · '+d.expiry_date,'/my-profile?tab=documents','Warning');
+        for(const c of certs.filter(r=>r.staff_id===profile.id&&expiryDue(r,today,soon))) add('cert:'+c.id,c.expiry_date<today?'Certificate expired':'Certificate renewal due',String(c.module_title||'Certificate')+' · '+c.expiry_date,'/my-profile','Warning');
+      }),
+      run('Roster, vehicle and shift-note reminders',async()=>{
+        if(!EMPLOYEE_ROLES.includes(me.role)&&me.role!=='Participant') return;
+        const [staff,people,shifts]=await Promise.all([
+          scan(service.StaffProfile,tenant,{},['email','full_name','status']),
+          scan(service.ParticipantProfile,tenant,{},['email','full_name','status','admin_approved']),
+          scan(service.Shift,tenant,{date:{$gte:from,$lte:next}},['staff_profile_id','participant_id','employee_name','participant_name','date','start_time','end_time','clock_out','status','staff_confirmation','service_type'])
+        ]);
+        const worker=EMPLOYEE_ROLES.includes(me.role)?uniqueProfile(staff,email):null;
+        const person=me.role==='Participant'?uniqueProfile(people,email):null;
+        const workerProfile=worker&&worker.status!=='Inactive'?worker:null;
+        const participantProfile=person?.admin_approved===true&&person.status==='Active'?person:null;
+        const ownShifts=shifts.filter(s=>shiftBelongsTo(s,workerProfile,'worker'));
+        const participantShifts=shifts.filter(s=>shiftBelongsTo(s,participantProfile,'participant'));
+        const managed=configured.includes(me.id);
+        if(canManage){
+          const ambiguous=shifts.filter(s=>['Scheduled','In Progress','Completed'].includes(s.status)&&(
+            (s.employee_name && !staff.some(p=>shiftBelongsTo(s,p,'worker')))||
+            (s.participant_name && !people.some(p=>shiftBelongsTo(s,p,'participant'))))).length;
+          if(ambiguous) add('routing-review','Roster recipient review required',ambiguous+' roster records in the 30-day lookback / 2-day lookahead lack a verified profile link. Reopen the relevant shift and confirm both people before notifying.','/rostering','Warning');
+          if(!configured.length) add('shift-manager-config','Shift note escalation recipients needed','Choose approved management accounts in Notification Centre. No manager escalation is inferred.','/notifications','Warning');
+        }
+        for(const s of [...ownShifts,...participantShifts]){
+          const start=localTime(s.date,s.start_time);
+          if(s.status==='Scheduled'&&start!==null&&start>=now&&start-now<=24*hours) add('shift:'+s.id,'Upcoming shift',s.date+' · '+s.start_time+(s.end_time?'–'+s.end_time:''),participantProfile?'/my-profile':'/rostering');
+        }
+        const checkShifts=ownShifts.filter(s=>{const start=localTime(s.date,s.start_time);const end=shiftEnd(s);return start!==null&&end!==null&&['Scheduled','In Progress'].includes(s.status)&&start-now<=10*60000&&end>=now});
+        if(checkShifts.length){
+          const checks=await scan(service.VehicleSafetyCheck,tenant,{staff_id:workerProfile.id,shift_id:{$in:checkShifts.map(s=>s.id)}},['shift_id','staff_id','staff_user_id','inspection_result','safe_to_operate','signed_at']);
+          for(const s of checkShifts)if(!checks.some(c=>c.shift_id===s.id&&c.staff_id===workerProfile.id&&c.staff_user_id===me.id&&c.inspection_result==='Successful'&&c.safe_to_operate===true&&c.signed_at)){
+            add('vehicle:'+s.id,'Vehicle safety check','If transport is required, complete and review the vehicle check before driving. No successful linked check is confirmed for '+s.date+' '+s.start_time+'.','/rostering','Warning');
+          }
+        }
+        const due=(managed?shifts:ownShifts).filter(s=>shiftNoteStage(s,now)!==null&&staff.some(p=>shiftBelongsTo(s,p,'worker'))&&people.some(p=>shiftBelongsTo(s,p,'participant')));
+        if(due.length){
+          const allEvents=await scan(service.ServiceEvidenceLink,tenant,{});
+          const active=activeServiceLinks(allEvents);
+          const scopedNotes=await readServiceEvidenceNotes(service,[...new Set(due.map(s=>s.date))]);
+          const result=await assessServiceEvidence(due,scopedNotes,allEvents,tenant);
+          for(const s of due){
+            const stage=shiftNoteStage(s,now);
+            const exact=active.find(l=>l.shift_id===s.id&&l.worker_id===s.staff_profile_id&&l.participant_id===s.participant_id);
+            if(exact&&result.some(r=>r.shift_id===s.id&&r.state==='linked')) continue;
+            if(shiftBelongsTo(s,workerProfile,'worker')) add('note:'+s.id,'Shift note '+(stage===15?'due after 15 minutes':stage+' hours overdue'),'No verified service-note association for '+s.date+' '+s.start_time+'. Complete or link the correct note; do not duplicate an existing note.','/communications',stage===48?'Critical':'Warning');
+            if(managed&&stage!==15) add('note-manager:'+s.id,'Manager shift-note review: '+stage+' hours','Review outstanding note association for shift '+s.id+'. Confirm the actual worker, participant and existing note.','/rostering',stage===48?'Critical':'Warning');
+          }
+        }
+      })
+    ]);
+    return Response.json({ok:true,checked_at:new Date(now).toISOString(),reminders:reminders.sort((a,b)=>({Critical:0,Warning:1,Info:2}[a.priority]??3)-({Critical:0,Warning:1,Info:2}[b.priority]??3)||a.id.localeCompare(b.id)),unavailable:errors,settings:CONFIG_ROLES.includes(me.role)?{can_edit:!!config,manager_ids:configured,options:managers.map(a=>({id:a.id,name:a.full_name||a.email,role:a.role}))}:null});
+  } catch {
+    return Response.json({error:'Personal reminders could not be verified. Retry or contact your administrator.'},{status:503});
+  }
+});

@@ -1439,6 +1439,21 @@
       "type": "number",
       "title": "Quote Validity (Days)",
       "default": 30
+    },
+    "shift_note_reminder_manager_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Shift note escalation recipient user IDs",
+      "description": "Approved management accounts selected for in-app 24 and 48 hour shift note review.",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "__service_role_only__"
+          }
+        }
+      }
     }
   },
   "required": [
