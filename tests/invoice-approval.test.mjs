@@ -5,7 +5,7 @@ import {
   approvalPatch, sumInvoices, sendApprovedInvoices,
 } from '../src/lib/invoiceApproval.js';
 
-const good = { id: '1', invoice_number: 'INV-1', status: 'Draft', client_email: 'pm@example.com', amount: 120.5, line_items: JSON.stringify([{ code: '01_011_0107_1_1' }]) };
+const good = { id: '1', invoice_number: 'INV-1', status: 'Draft', client_email: 'pm@example.com', amount: 120.5, participant_id: 'p1', client_name: 'Biller', issue_date: '2026-11-17', due_date: '2026-12-01', line_items: JSON.stringify([{ code: '01_011_0107_1_1', description: 'Support', unit: 'hour', qty: 2, unit_price: 60.25, service_date: '2026-11-16', evidence_reference: 'reviewed record 1' }]) };
 
 test('status flow includes Approved between Draft and Sent', () => {
   assert.deepEqual(INVOICE_STATUSES, ['Draft', 'Approved', 'Sent', 'Paid', 'Overdue']);
@@ -81,10 +81,22 @@ test('each invoice is marked Sent only after its own email succeeds', async () =
 
 test('an email that went out but failed to save is reported, not silently retried', async () => {
   const result = await sendApprovedInvoices([{ ...good, status: 'Approved' }], {
-    sendEmail: async () => ({ data: {} }),
+    sendEmail: async () => ({ data: { ok: true } }),
     markSent: async () => { throw new Error('network'); },
   });
   assert.equal(result.sent.length, 0);
   assert.equal(result.failed[0].emailed, true);
   assert.match(result.failed[0].reason, /Email sent but status not saved/);
+});
+
+test('missing email delivery receipt never marks sent', async () => {
+  const outcome = await sendApprovedInvoices([{...good, status: 'Approved'}], { sendEmail: async () => ({ data: {} }), markSent: async () => assert.fail('must not mark Sent') });
+  assert.equal(outcome.sent.length, 0);
+  assert.match(outcome.failed[0].reason, /not confirmed/);
+});
+test('draft checks totals and actual evidence', () => {
+  assert.ok(invoiceApprovalProblems({...good, amount: 5}).includes('Line total does not match invoice total'));
+  const lines = JSON.parse(good.line_items); delete lines[0].service_date; delete lines[0].evidence_reference;
+  assert.equal(invoiceApprovalProblems({...good, line_items: JSON.stringify(lines)}).length, 2);
+  assert.ok(!MANUAL_INVOICE_STATUSES.includes('Paid'));
 });

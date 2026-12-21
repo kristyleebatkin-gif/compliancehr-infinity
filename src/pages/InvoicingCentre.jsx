@@ -20,7 +20,7 @@ import { downloadInvoicePdf, printInvoicePdf } from '@/lib/invoicePdf';
 import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
 import exportProdaClaims from '@/lib/prodaClaimExport';
 import BestInClassBenchmarkSuite from '@/components/operations/BestInClassBenchmarkSuite';
-import { Plus, FileSpreadsheet, Printer, Send, FileDown, Loader2 } from 'lucide-react';
+import { Plus, FileSpreadsheet, Printer, Send, FileDown } from 'lucide-react';
 import { format } from 'date-fns';
 import { loadCompanyBranding } from '@/lib/companyBranding';
 import SecondScreenSwitch from '@/components/shared/SecondScreenSwitch';
