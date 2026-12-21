@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import CopilotDock from '@/components/v8000/CopilotDock';
-import { usePersonalReminders } from '@/lib/usePersonalReminders';
+import { usePersonalReminders,useUnreadNotificationCount } from '@/lib/usePersonalReminders';
 import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
 import { LayoutGrid, Star, Bell, CircleHelp, LayoutDashboard, UserRound, Settings, Zap, LogOut, Moon, Sun, History, SlidersHorizontal, GitBranch, Inbox, Megaphone, MessageSquare, MapPin, ShieldCheck, UsersRound } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
@@ -27,6 +27,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   const [favouritesOpen, setFavouritesOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
   const reminderQuery = usePersonalReminders();
+  const unreadQuery=useUnreadNotificationCount();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
   const [storageUnavailable, setStorageUnavailable] = useState(false);
@@ -116,7 +117,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
           </DialogContent>
         </Dialog>
         {link('dashboard','/dashboard','Dashboard',LayoutDashboard)}
-        {can('notifications') && <Link to="/notifications" className={buttonClass}><Bell size={16} className="text-[#B91C58] shrink-0" />Notifications &amp; Alerts {unread>0 && <span title="Unread among the ten latest notifications" className="rounded-full bg-[#FCE7F3] px-1.5 text-[#9D174D]">{unread}</span>}{reminderQuery.data?.reminders?.length>0 && <span className="rounded-full bg-amber-100 px-1.5 text-amber-900">{reminderQuery.data.reminders.length} due</span>}</Link>}
+        {can('notifications') && <Link to="/notifications" className={buttonClass}><Bell size={16} className="text-[#B91C58] shrink-0" />Notifications &amp; Alerts {unreadQuery.data>0 && <span title="Unread stored notifications" className="rounded-full bg-[#FCE7F3] px-1.5 text-[#9D174D]">{unreadQuery.data}</span>}{reminderQuery.data?.reminders?.length>0 && <span className="rounded-full bg-amber-100 px-1.5 text-amber-900">{reminderQuery.data.reminders.length} due</span>}</Link>}
         {link('help','/help','Help Centre',CircleHelp)}
         {link('my-profile','/my-profile','My Profile',UserRound)}
         {link('my-profile','/my-profile?tab=details','My Account',Settings)}

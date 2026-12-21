@@ -36,7 +36,7 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
   const candidates:any[]=[];const keys=new Set<string>();let unmatched=0;
   const add=(account:any,entity:string,id:string,phase:string,message:string,route:string,severity='Warning')=>{
     if(!account){unmatched++;return;}
-    const title='['+mode+' · '+phase+'] '+message;
+    const title='['+(['overdue-task','task-expiry','compliance'].includes(mode)&&entity==='TodoTask'?'task':mode)+' · '+phase+'] '+message;
     const key=account.id+'|'+entity+'|'+id+'|'+title;
     if(keys.has(key))return;keys.add(key);
     candidates.push({recipient_id:account.id,recipient:account.email,linked_entity_type:entity,linked_entity_id:id,message:title,type:'General',severity,action_url:route,read:false});

@@ -17,3 +17,18 @@ export function usePersonalReminders() {
     staleTime:45000,refetchInterval:60000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,retry:false,
   });
 }
+
+export function useUnreadNotificationCount(){
+  const {user,can}=useRole();
+  const tenant=user?.tenant_id||user?.data?.tenant_id;
+  return useQuery({
+    queryKey:['notification-unread-count',tenant,user?.id],
+    enabled:!!tenant&&!!user?.id&&can('notifications'),
+    queryFn:async()=>{
+      const result=await base44.entities.Notification.count({recipient_id:user.id,tenant_id:tenant,read:false});
+      const count=typeof result==='number'?result:result?.count;
+      if(!Number.isInteger(count)||count<0)throw new Error('Unread count unavailable');
+      return count;
+    },staleTime:30000,refetchInterval:45000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,retry:false,
+  });
+}

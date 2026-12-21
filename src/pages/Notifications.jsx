@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRole } from '@/lib/useRole';
 import { useToast } from '@/components/ui/use-toast';
 import PersonalReminderPanel from '@/components/PersonalReminderPanel';
@@ -51,7 +52,7 @@ const ENTITY_LINKS = {
 };
 
 const resolveLink = (n) => {
-  if (n.action_url) return n.action_url;
+  if (typeof n.action_url==='string' && (/^\/(?!\/)/.test(n.action_url) || /^https:\/\//i.test(n.action_url))) return n.action_url;
   const type = n.linked_entity_type || '';
   if (ENTITY_LINKS[type]) return ENTITY_LINKS[type](n.linked_entity_id);
   const mod = MODULE_DIRECTORY.find((m) => m.label === type);
@@ -60,6 +61,11 @@ const resolveLink = (n) => {
 
 export default function Notifications() {
   const { user } = useRole();
+  const queryClient=useQueryClient();
+  const identity=user?.tenant_id||user?.data?.tenant_id;
+  const requestId=useRef(0);
+  const [loadError,setLoadError]=useState('');
+  const [writing,setWriting]=useState(false);
   const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [cursor, setCursor] = useState(null);
@@ -69,75 +75,61 @@ export default function Notifications() {
   const [typeFilter, setTypeFilter] = useState('all');
 
   const buildQuery = useCallback(() => {
-    const query = { recipient_id: user.id };
+    const query = { recipient_id: user.id, tenant_id:identity };
     if (readFilter === 'unread') query.read = false;
     if (typeFilter !== 'all') query.type = typeFilter;
     return query;
-  }, [user.id, readFilter, typeFilter]);
+  }, [user.id, identity, readFilter, typeFilter]);
 
   const load = useCallback(async (nextCursor = null) => {
-    setLoading(true);
+    const request=++requestId.current;
+    setLoading(true);setLoadError('');
+    if(!nextCursor){setItems([]);setHasMore(false);setCursor(null);}
     try {
-      const page = await base44.entities.Notification.filter(buildQuery(), { sort: '-created_date', limit: PAGE_SIZE, cursor: nextCursor });
-      setItems(nextCursor ? [...items, ...page.items] : page.items);
-      setCursor(page.next_cursor);
-      setHasMore(page.has_more);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-     
-  }, [buildQuery]);
-
-  // Reload when filters change
-  useEffect(() => { load(null); }, [readFilter, typeFilter, user?.id]);
-
-  // Live updates
-  useEffect(() => {
-    if (!user?.id) return;
-    const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      if (event.type === 'create' && event.data?.recipient_id === user.id) {
-        setItems((prev) => {
-          if (prev.some((n) => n.id === event.data.id)) return prev;
-          const matches = (readFilter === 'all' || !event.data.read) && (typeFilter === 'all' || event.data.type === typeFilter);
-          return matches ? [event.data, ...prev] : prev;
-        });
-      } else {
-        load(cursor, true);
+      if(!identity)throw new Error('Business identity not verified.');
+      const page=await base44.entities.Notification.filter(buildQuery(),{sort:'-created_date',limit:PAGE_SIZE,...(nextCursor?{cursor:nextCursor}:{})});
+      const rows=Array.isArray(page)?page:page?.items;
+      if(!Array.isArray(rows)||rows.some(n=>n.recipient_id!==user.id||n.tenant_id!==identity)||page?.has_more&&!page?.next_cursor)throw new Error('Notification results could not be verified.');
+      if(request!==requestId.current)return;
+      setItems(prev=>nextCursor?[...new Map([...prev,...rows].map(n=>[n.id,n])).values()]:rows);
+      setCursor(page.next_cursor||null);setHasMore(!!page.has_more);
+    } catch(error){if(request===requestId.current)setLoadError(error.message||'Unable to load notifications.');}
+    finally{if(request===requestId.current)setLoading(false);}
+  },[buildQuery,identity,user.id]);
+  useEffect(()=>{load(null);return()=>{requestId.current++;};},[load]);
+  useEffect(()=>{
+    if(!user?.id||!identity)return;
+    const unsubscribe=base44.entities.Notification.subscribe(event=>{
+      if(event.data?.recipient_id===user.id&&event.data?.tenant_id===identity){
+        load(null);queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,user.id]});
       }
     });
     return unsubscribe;
-     
-  }, [user?.id, readFilter, typeFilter]);
-
+  },[user.id,identity,load,queryClient]);
   const unreadCount = items.filter((n) => !n.read).length;
 
   const markRead = async (notification) => {
-    if (notification.read) return;
-    setItems((prev) => prev.map((n) => (n.id === notification.id ? { ...n, read: true } : n)));
-    try {
-      await base44.entities.Notification.update(notification.id, { read: true });
-    } catch (error) {
-      console.error(error);
-      load(null);
-    }
+    if(notification.read||notification.recipient_id!==user.id||notification.tenant_id!==identity)return;
+    try{
+      const receipt=await base44.entities.Notification.update(notification.id,{read:true});
+      if(receipt?.id!==notification.id||receipt.read!==true)throw new Error('Update not confirmed');
+      setItems(prev=>readFilter==='unread'?prev.filter(n=>n.id!==notification.id):prev.map(n=>n.id===notification.id?{...n,read:true}:n));
+      queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,user.id]});
+    }catch{toast({title:'Notification read status not confirmed',variant:'destructive'});}
   };
-
-  const markAllRead = async () => {
-    const unreadItems = items.filter((n) => !n.read);
-    if (unreadItems.length) {
-      try {
-        await base44.entities.Notification.updateMany(
-          { id: { $in: unreadItems.map((n) => n.id) } },
-          { $set: { read: true } }
-        );
-      } catch (error) {
-        console.error(error);
-      }
-      setItems(items.map((n) => ({ ...n, read: true })));
-    }
-    toast({ title: 'All notifications marked as read' });
+  const markAllRead=async()=>{
+    setWriting(true);
+    try{
+      // Match all unread personal notifications, not merely the current filtered page.
+      const match={tenant_id:identity,recipient_id:user.id,read:false};
+      await base44.entities.Notification.updateMany(match,{$set:{read:true}});
+      const result=await base44.entities.Notification.count(match);
+      const remaining=typeof result==='number'?result:result?.count;
+      if(remaining!==0)throw new Error('Unread notifications remain or could not be verified.');
+      toast({title:'All stored notifications marked as read'});
+      await load(null);
+    }catch{toast({title:'Could not confirm all notifications were read',variant:'destructive'});await load(null);}
+    finally{queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,user.id]});setWriting(false);}
   };
 
   return (
@@ -148,7 +140,7 @@ export default function Notifications() {
         icon={Bell}
         moduleKey="notifications"
         actions={
-          <Button variant="outline" size="sm" onClick={markAllRead} disabled={unreadCount === 0 && !hasMore} className="gap-2 border-border bg-white text-[#0A2B6D]">
+          <Button variant="outline" size="sm" onClick={markAllRead} disabled={writing||!identity} className="gap-2 border-border bg-white text-[#0A2B6D]">
             <CheckCheck className="h-4 w-4" /> Mark all read
           </Button>
         }
@@ -188,11 +180,12 @@ export default function Notifications() {
           </div>
         )}
 
-        {!loading && items.length === 0 && (
+        {loadError && <div role="alert" className="rounded-lg border border-amber-300 p-3 text-sm">{loadError} <Button variant="outline" size="sm" onClick={()=>load(null)}>Retry</Button></div>}
+        {!loading && !loadError && items.length === 0 && (
           <div className="flex flex-col items-center rounded-2xl border border-border/60 bg-card py-14 text-center shadow-sm">
             <Inbox className="h-10 w-10 text-brand/40" />
             <div className="mt-3 font-semibold text-foreground">No notifications here</div>
-            <div className="mt-1 text-sm text-foreground/50">You're all caught up. New alerts will appear here live.</div>
+            <div className="mt-1 text-sm text-foreground/50">No stored notifications match the current filters. Check personal reminders above.</div>
           </div>
         )}
 
