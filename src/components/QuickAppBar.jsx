@@ -150,7 +150,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     );
   };
 
-  const controlClass = 'min-h-10 max-w-full rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-foreground';
+  const controlClass = 'min-h-10 min-w-0 max-w-[min(100%,18rem)] rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-foreground';
   return (
     <>
       {controlsTarget && createPortal(
@@ -179,9 +179,9 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
         </div>, controlsTarget)}
       <div id="main-view-navigator-remote" className="mx-auto w-full max-w-[1440px] min-w-0 px-2 sm:px-3">
         <section aria-label="Quick App Bar" className="rounded-2xl border-2 border-[#6561C9] bg-[#112C60] p-3 shadow-md">
-          <div className="flex items-center gap-2 pb-2">
+          <div className="flex flex-wrap items-center gap-2 pb-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#6846C6] text-white"><Zap className="h-4 w-4" /></span>
-            <h2 className="text-sm font-extrabold text-white">Quick App Bar · Modules</h2>
+            <h2 className="text-base font-extrabold text-white">Quick App Bar · Modules</h2>
             {expandedGroup && <span className="ml-auto text-xs font-semibold text-[#C8DEFF]">{expandedGroup.modules.length} of {allAccessibleModules.length} · {expandedGroup.label}</span>}
           </div>
           {expandedGroup?.modules?.length > 0 ? <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} tileStyle={remoteMode === 'all'} /> : <p className="p-2 text-sm text-[#DCEAFF]">No modules available for your role.</p>}

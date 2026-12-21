@@ -6,7 +6,9 @@ export function isVehicleCheckWindow(shift:any,now:number){
 }
 export function latestVehicleCheck(shift:any,checks:any[],userId?:string){
  if(!shift?.id||!shift.staff_profile_id)return null;
- return checks.filter(c=>c.tenant_id===shift.tenant_id&&c.shift_id===shift.id&&c.staff_id===shift.staff_profile_id&&c.staff_user_id&&(!userId||c.staff_user_id===userId)&&c.recorded_via==='worker_self_service_v1'&&Number.isFinite(Date.parse(c.signed_at))).sort((a,b)=>String(b.signed_at).localeCompare(String(a.signed_at))||String(b.id).localeCompare(String(a.id)))[0]||null;
+ const matched=checks.filter(c=>c.tenant_id===shift.tenant_id&&c.shift_id===shift.id&&c.staff_id===shift.staff_profile_id&&c.staff_user_id&&(!userId||c.staff_user_id===userId)&&c.recorded_via==='worker_self_service_v1'&&Number.isFinite(Date.parse(c.signed_at))).sort((a,b)=>String(b.signed_at).localeCompare(String(a.signed_at))||String(b.id).localeCompare(String(a.id)));
+ if(matched.length>1&&matched[0].signed_at===matched[1].signed_at)return {...matched[0],inspection_result:'Unsuccessful',safe_to_operate:false};
+ return matched[0]||null;
 }
 export function verifiedVehiclePass(shift:any,checks:any[],userId?:string){
  const latest=latestVehicleCheck(shift,checks,userId);

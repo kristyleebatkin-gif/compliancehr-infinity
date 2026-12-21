@@ -87,7 +87,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   return <section aria-label="Workspace controls and shortcuts" className="mx-auto w-full max-w-[1440px] min-w-0 px-2 pt-2 sm:px-3">
     <div className="rounded-2xl border border-[#9CC8F8] bg-gradient-to-br from-[#EFF7FF] to-white p-3 text-[#123D80] shadow-sm">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#1754A6] text-white"><SlidersHorizontal size={17}/></span>Workspace Controls &amp; Shortcuts</h2>
+        <h2 className="flex items-center gap-2 text-base font-extrabold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#1754A6] text-white"><SlidersHorizontal size={17}/></span>Workspace Controls &amp; Shortcuts</h2>
         <nav aria-label="Breadcrumb" className="min-w-0 break-words text-xs font-semibold">{active? <span aria-current="page">{active.label}</span>:'Workspace'}</nav>
       </div>
       <div className={groupClass}>

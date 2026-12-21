@@ -1,3 +1,4 @@
+import { verifiedVehiclePass,latestVehicleCheck } from '../../../base44/shared/vehicleSafety.ts';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { readServiceEvidence } from '@/lib/serviceEvidenceClient';
 import ServiceEvidenceLinker from '@/components/rostering/ServiceEvidenceLinker';
@@ -24,17 +25,17 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
       setError('');
       const [shiftPage, checks] = await Promise.all([
         readDashboardCollection(options => base44.entities.Shift.filter({ status: 'Completed', date: { $gte: range.from, $lte: range.to } }, { ...options, sort: 'id' })),
-        readDashboardCollection(options => base44.entities.VehicleSafetyCheck.filter({ check_date: { $gte: range.from, $lte: range.to } }, { ...options, sort: 'id' })),
+        readDashboardCollection(options => base44.entities.VehicleSafetyCheck.filter({ check_date: { $gte: format(addDays(new Date(range.from+'T00:00:00'),-1),'yyyy-MM-dd'), $lte: format(addDays(new Date(range.to+'T00:00:00'),1),'yyyy-MM-dd') } }, { ...options, sort: 'id' })),
       ]);
       if (shiftPage.error || checks.error) throw new Error(shiftPage.error || checks.error);
       const shifts = shiftPage.items;
       const evidence = await readServiceEvidence(shifts);
       if (evidence.error) throw new Error(evidence.error);
       const linkedShiftIds = new Set(evidence.items.filter(row => row.state === 'linked').map(row => row.shift_id));
-      const checkShiftIds = new Set(checks.items.map(check => check.shift_id));
       const missingNotes = shifts.filter(shift => !linkedShiftIds.has(shift.id));
-      const travelShifts = shifts; // Provider policy: check every shift.
-      const missingChecks = travelShifts.filter((s) => !checkShiftIds.has(s.id));
+      const travelShifts = shifts; // Review all completed shifts; transport requirement is not inferred from a missing check.
+      const missingChecks = travelShifts.filter(s=>!verifiedVehiclePass(s,checks.items));
+      const unsuccessful = missingChecks.filter(s=>latestVehicleCheck(s,checks.items)?.inspection_result==='Unsuccessful');
       setData({
         shifts,
         notesDone: shifts.length - missingNotes.length,
@@ -43,6 +44,8 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
         travelCount: travelShifts.length,
         checksDone: travelShifts.length - missingChecks.length,
         missingChecks: missingChecks.slice(0, 20),
+        missingChecksTotal: missingChecks.length,
+        unsuccessful: unsuccessful.length,
         pending: shifts.filter((s) => s.approval_status === 'Pending Approval'),
         approved: shifts.filter((s) => s.approval_status === 'Approved').length,
         rejected: shifts.filter((s) => s.approval_status === 'Rejected').length,
@@ -114,14 +117,16 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
             {/* Car safety checks */}
             <div className="rounded-xl border border-border/60 p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2"><Car className="h-4 w-4 text-warning" /><p className="text-sm font-bold">Car safety checks</p><Badge variant="secondary">{data.travelCount} shift(s) requiring a check</Badge></div>
+                <div className="flex items-center gap-2"><Car className="h-4 w-4 text-warning" /><p className="text-sm font-bold">Vehicle check review</p><Badge variant="secondary">{data.travelCount} completed shift(s) reviewed</Badge></div>
                 <div className="flex flex-wrap items-center gap-4">
-                  <Stat icon={CheckCircle2} tone="bg-safe/10 text-safe" label="completed" value={data.checksDone} />
-                  <Stat icon={AlertTriangle} tone="bg-warning/10 text-warning" label="not completed" value={data.missingChecks.length === 20 ? '20+' : data.missingChecks.length} />
+                  <Stat icon={CheckCircle2} tone="bg-safe/10 text-safe" label="verified successful check" value={data.checksDone} />
+                  <Stat icon={AlertTriangle} tone="bg-warning/10 text-warning" label="no verified pass" value={data.missingChecksTotal} />
+                <Stat icon={AlertTriangle} tone="bg-destructive/10 text-destructive" label="latest check unsuccessful" value={data.unsuccessful} />
                 </div>
               </div>
+              <p className="mb-2 text-xs text-muted-foreground">A missing check is not proof that transport occurred. Confirm service requirements and review the linked inspection evidence.</p>
               {data.missingChecks.length === 0 ? (
-                <p className="text-xs text-muted-foreground">Every loaded completed shift has a linked check. Review unsuccessful checks separately.</p>
+                <p className="text-xs text-muted-foreground">All loaded completed shifts have a verified successful linked worker inspection. This is not independent vehicle roadworthiness certification.</p>
               ) : (
                 <div className="max-h-40 space-y-1 overflow-y-auto">
                   {data.missingChecks.map((s) => (
