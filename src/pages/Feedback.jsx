@@ -228,7 +228,7 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
                 <span className="rounded-full bg-muted px-2 py-0.5">Received {i.received_date ? format(new Date(i.received_date), 'd MMM yyyy') : '-'}</span>
                 {i.viewed_date && <span className="rounded-full bg-muted px-2 py-0.5">Viewed {format(new Date(i.viewed_date), 'd MMM yyyy')}</span>}
                 {i.pending_date && <span className="rounded-full bg-muted px-2 py-0.5">Pending from {format(new Date(i.pending_date), 'd MMM yyyy')}</span>}
-                {i.finalised_date && <span className="rounded-full bg-safe/15 px-2 py-0.5 text-safe">Finalised {format(new Date(i.finalised_date), 'd MMM yyyy')}</span>}
+                {i.finalised_date && <span className="rounded-full bg-safe/15 px-2 py-0.5 text-safe">{i.status === 'Finalised' ? 'Finalised' : 'Previously finalised'} {format(new Date(i.finalised_date), 'd MMM yyyy')}</span>}
                 <span className="flex-1" />
                 <input type="file" id={`fb-file-${i.id}`} className="hidden" onChange={(e) => uploadForm(i, e.target.files?.[0])} />
                 <Button variant="outline" size="sm" disabled={!canReview || uploading === i.id} onClick={() => document.getElementById(`fb-file-${i.id}`).click()}>

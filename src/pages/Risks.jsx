@@ -16,7 +16,7 @@ import EmptyState from '@/components/EmptyState';
 import TreatmentSection from '@/components/risks/TreatmentSection';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRole } from '@/lib/useRole';
-import { ShieldAlert, Plus, Pencil, Trash2, AlertTriangle, FileWarning, Download, FileDown, Grid3X3, CheckSquare } from 'lucide-react';
+import { ShieldAlert, Plus, Pencil, AlertTriangle, FileWarning, Download, FileDown, Grid3X3, CheckSquare } from 'lucide-react';
 import { downloadRiskReport } from '@/lib/compliancePdf';
 import { downloadTake5AssessmentPdf, downloadRiskAssessmentTemplatePdf } from '@/lib/riskTemplates';
 import TemplatePicker from '@/components/TemplatePicker';
@@ -153,15 +153,6 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
       } catch { toast({ title: 'Risk saved; register synchronization not confirmed', description: 'Review the existing record; do not submit a duplicate.', variant: 'destructive' }); }
       await load();
     } catch (err) { toast({ title: 'Failed to save', description: err.message, variant: 'destructive' }); }
-  };
-
-  const remove = async (r) => {
-    if (!confirm(`Delete "${r.title}"?`)) return;
-    try {
-      await base44.entities.Risk.delete(r.id);
-      toast({ title: 'Risk deleted' });
-      load();
-    } catch (err) { toast({ title: 'Delete failed', description: err.message, variant: 'destructive' }); }
   };
 
   const changeRiskStatus = async (r, status) => {
@@ -386,7 +377,6 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
                         <td className="px-3 py-2.5 text-right">
                           <div className="flex justify-end gap-1">
                             <button onClick={() => openEdit(r)} aria-label="Edit risk" className="rounded p-1.5 hover:bg-brand/10"><Pencil className="h-4 w-4 text-foreground/50" /></button>
-                            <button onClick={() => remove(r)} aria-label="Delete risk" className="rounded p-1.5 hover:bg-danger/10"><Trash2 className="h-4 w-4 text-danger" /></button>
                           </div>
                         </td>
                       )}
@@ -503,7 +493,6 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
                       <td className="px-3 py-2.5 text-right">
                         <div className="flex justify-end gap-1">
                           <button onClick={() => openEdit(r)} aria-label="Edit risk" className="rounded p-1.5 hover:bg-brand/10"><Pencil className="h-4 w-4 text-foreground/50" /></button>
-                          <button onClick={() => remove(r)} aria-label="Delete risk" className="rounded p-1.5 hover:bg-danger/10"><Trash2 className="h-4 w-4 text-danger" /></button>
                         </div>
                       </td>
                     )}

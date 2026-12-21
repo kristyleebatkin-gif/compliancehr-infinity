@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import SectionCard from '@/components/SectionCard';
 import IncidentWorkflow from '@/components/IncidentWorkflow';
@@ -8,19 +8,17 @@ import { Field } from '@/components/Field';
 import IncidentFollowUp from '@/components/incidents/IncidentFollowUp';
 import IncidentImprovementLink from '@/components/incidents/IncidentImprovementLink';
 import IncidentPhotos from '@/components/incidents/IncidentPhotos';
-import { ArrowLeft, Pencil, Trash2, Search } from 'lucide-react';
+import { ArrowLeft, Pencil, Search } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { useRole } from '@/lib/useRole';
-import { ROLES } from '@/lib/roles';
 import RecordResponseEditor from '@/components/safety/RecordResponseEditor';
 import Universal360ProfileFramework from '@/components/enterprise/Universal360ProfileFramework';
 import StatutoryIncidentLifecycleChain from '@/components/incidents/StatutoryIncidentLifecycleChain';
 
 export default function IncidentDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { role, user } = useRole();
-  const canReview = [ROLES.ADMIN, ROLES.COMPLIANCE, ROLES.TEAM_LEADER].includes(role);
+  const { user } = useRole();
+  const canReview = user?.account_status === 'Active' && user?.access_approved === true && ['admin','Provider Administrator','Compliance Manager','Administration'].includes(user?.role);
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -33,19 +31,12 @@ export default function IncidentDetail() {
   };
   useEffect(() => { load(); }, [id]);
 
-  const handleDelete = async () => {
-    if (!confirm('Delete this incident record?')) return;
-    await base44.entities.Incident.delete(id);
-    await base44.functions.invoke('logUserAction', { action: 'Delete', entity_type: 'Incident', record_id: id, record_title: item?.title }).catch((error) => console.error(error));
-    navigate('/incidents');
-  };
-
   if (loading) return <div className="flex h-full items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-brand/20 border-t-brand" /></div>;
-  if (!item) return <EmptyState icon={Search} title="Incident not found" />;
+  if (!item) return <div><EmptyState icon={Search} title="Incident unavailable" /><button className="rounded-lg border px-3 py-2" onClick={() => { setLoading(true); load(); }}>Retry</button></div>;
 
   const sevTone = item.severity === 'Critical' || item.severity === 'High' ? 'bg-danger/10 text-danger' : item.severity === 'Medium' ? 'bg-warning/10 text-warning' : 'bg-safe/10 text-safe';
-  const initialNotificationLate = item.requires_ndis_report && item.initial_notification_due_at && !item.initial_notified_at && new Date(item.initial_notification_due_at) < new Date();
-  const followUpLate = item.five_day_follow_up_due && !item.five_day_follow_up_submitted && item.five_day_follow_up_due < new Date().toISOString().slice(0, 10);
+  const initialNotificationLate = item.requires_ndis_report && item.initial_notification_due_at && !item.initial_notified_at && new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(item.initial_notification_due_at) ? item.initial_notification_due_at : item.initial_notification_due_at + '+10:00') < new Date();
+  const followUpLate = item.five_day_follow_up_due && !item.five_day_follow_up_submitted && item.five_day_follow_up_due < new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
   return (
     <div className="safety-workspace mx-auto min-w-0 max-w-4xl space-y-4">
@@ -56,7 +47,6 @@ export default function IncidentDetail() {
         subtitle={item.incident_id ? `Incident ${item.incident_id}: full record, regulatory tracking and follow-up.` : undefined}
         action={canReview && <>
           <Link to={`/incidents/${item.id}/edit`} className="flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium hover:bg-muted"><Pencil className="h-4 w-4" /> Edit</Link>
-          <button onClick={handleDelete} className="flex items-center gap-1.5 rounded-lg border border-danger/30 px-3.5 py-2 text-sm font-medium text-danger hover:bg-danger/5"><Trash2 className="h-4 w-4" /> Delete</button>
         </>}
       />
 
@@ -82,7 +72,7 @@ export default function IncidentDetail() {
           <Field label="Participant">{item.participant_name || item.participant_id || '—'}</Field>
           <Field label="Staff Involved">{item.staff_name || item.staff_id || '—'}</Field>
           <Field label="Police Notified">{item.requires_police ? 'Yes' : 'No'}</Field>
-          <Field label="NDIS Report">{item.requires_ndis_report ? 'Yes' : 'No'}</Field>
+          <Field label="NDIS Report">{item.requires_ndis_report ? 'Yes — recorded assessment' : item.reportable_incident_type === 'Not reportable' ? 'Recorded as not reportable' : 'Not confirmed'}</Field>
         </div>
       </SectionCard>
       <SectionCard title="Photo Evidence">

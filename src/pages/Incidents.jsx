@@ -32,7 +32,6 @@ import IncidentLog from '@/components/safety/IncidentLog';
 import SafetyOperationsDashboard from '@/components/safety/SafetyOperationsDashboard';
 import IncidentAnalytics from '@/pages/IncidentAnalytics';
 import { useRole } from '@/lib/useRole';
-import { ROLES } from '@/lib/roles';
 import { isOpenIncident } from '@/lib/safetyFilters';
 
 const statusFilters = ['All', 'Open', 'Reported', 'Under Investigation', 'Action Required', 'Resolved', 'Closed'];
@@ -46,8 +45,8 @@ const blankInv = { title: '', investigation_id: '', incident_id: '', investigato
 function Incidents({ profile, profileKind, embedded = false } = {}) {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { role, can } = useRole();
-  const canReview = [ROLES.ADMIN, ROLES.COMPLIANCE, ROLES.TEAM_LEADER].includes(role);
+  const { user, can } = useRole();
+  const canReview = user?.account_status === 'Active' && user?.access_approved === true && ['admin','Provider Administrator','Compliance Manager','Administration'].includes(user?.role);
   const [items, setItems] = useState([]);
   const [investigations, setInvestigations] = useState([]);
   const [loading, setLoading] = useState(true);
