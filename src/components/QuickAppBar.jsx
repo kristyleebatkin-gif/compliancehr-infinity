@@ -160,9 +160,10 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
     <div id="main-view-navigator-remote" className="scroll-mt-48 mx-auto w-full max-w-[1440px] bg-workspace-navy px-3 pt-1.5">
       <section
         aria-label="Quick Access Bar"
-        className="preserve-island-theme executive-glass-surface overflow-hidden md:overflow-visible lg:overflow-hidden rounded-xl border border-header-foreground/20 shadow-panel"
+        className="overflow-hidden rounded-xl p-[2px] shadow-panel"
+        style={{ background: 'linear-gradient(120deg, #00C6FF 0%, #0072FF 35%, #5A00D6 70%, #FF2E9A 100%)' }}
       >
-        <div className="overflow-hidden md:overflow-visible lg:overflow-hidden rounded-[10px] p-1.5 space-y-1 md:flex md:flex-col lg:block">
+        <div className="preserve-island-theme executive-glass-surface overflow-hidden md:overflow-visible lg:overflow-hidden rounded-[10px] p-1.5 space-y-1 md:flex md:flex-col lg:block">
           {/* LINE 1: Quick Access Bar Title + AI Quick Ask & 4 Buttons Next To It + Mode Switcher */}
           <div className="flex flex-wrap items-center justify-start gap-1.5">
             <div className="hidden min-w-0 flex-wrap items-center gap-1.5 lg:flex">
@@ -183,7 +184,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
           {/* White bar surface: name, view filters, module finder and the modules listed under them */}
           <div className="min-w-0 space-y-1.5 rounded-lg border border-[#0A2B6D]/25 bg-white p-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-[#0A2B6D]/15 pb-1.5 md:hidden lg:flex lg:flex-nowrap">
-            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-[#0A2B6D] px-2.5">
+            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-white/30 px-2.5" style={{ background: 'linear-gradient(120deg, #0072FF 0%, #5A00D6 100%)' }}>
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] bg-white">
                 <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
               </span>
