@@ -25,7 +25,7 @@ export function downloadChemicalRegister(chemicals) {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(17);
-  doc.text('Chemical Register (MSDS Summary)', margin, 66);
+  doc.text('Chemical Reference Summary (not the SDS)', margin, 66);
   y = 102;
 
   const drawHeaderRow = () => {
@@ -46,6 +46,8 @@ export function downloadChemicalRegister(chemicals) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.text(`${chemicals.length} chemicals on register     Printed ${format(new Date(), 'd MMM yyyy')}`, margin, y);
+  y += 14;
+  doc.text('Abbreviated excerpts only; refer to the current manufacturer SDS for full instructions.', margin, y);
   y += 16;
   drawHeaderRow();
 
@@ -56,7 +58,7 @@ export function downloadChemicalRegister(chemicals) {
       return String(chem[key] || '-');
     });
     const wrapped = cells.map((text, ci) => doc.splitTextToSize(text, COLUMNS[ci].width - 8));
-    const rowHeight = Math.max(14, ...wrapped.map((lines) => lines.length * 10)) + 6;
+    const rowHeight = Math.max(14, ...wrapped.map((lines) => Math.min(lines.length,4) * 10)) + 6;
     if (y + rowHeight > pageHeight - 52) {
       drawDocumentFooter(doc, { title: 'Chemical Register', code: '' });
       doc.addPage();
@@ -70,7 +72,7 @@ export function downloadChemicalRegister(chemicals) {
     doc.setFontSize(8.5);
     let x = margin + 4;
     wrapped.forEach((lines, ci) => {
-      doc.text(lines.slice(0, 4), x, y + 6);
+      doc.text(lines.length>4 ? [...lines.slice(0,3),'[More in source SDS]'] : lines,x,y+6);
       x += COLUMNS[ci].width;
     });
     doc.setDrawColor(226, 232, 240);
