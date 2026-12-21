@@ -13,6 +13,13 @@ import '@/components/executive/executiveGlass.css';
 
 const APP_DESIGN_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
+const TILE_GRADIENTS = [
+  'linear-gradient(135deg, #0072FF 0%, #00C6FF 100%)',
+  'linear-gradient(135deg, #0072FF 0%, #5A00D6 100%)',
+  'linear-gradient(135deg, #5A00D6 0%, #A855F7 100%)',
+  'linear-gradient(135deg, #D9006C 0%, #FF2E9A 100%)',
+];
+
 export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shortcutsRef }) {
   const location = useLocation();
   const navigate = useNavigate();

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeIncidents from '@/components/employee/EmployeeIncidents';
 export default withEmployeeView(Incidents, EmployeeIncidents);
@@ -49,6 +49,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
   const [items, setItems] = useState([]);
   const [investigations, setInvestigations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const readVersion = useRef(0);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [invSearch, setInvSearch] = useState('');
@@ -76,7 +77,20 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
     } finally { setEscalatingId(null); }
   };
 
-  useEffect(() => { load(); }, [profile?.id, profileKind]);
+  useEffect(() => {
+    let timer;
+    const reload = () => { window.clearTimeout(timer); timer = window.setTimeout(load, 400); };
+    load();
+    const unsubscribers = [];
+    for (const dao of [base44.entities.Incident, base44.entities.Investigation]) {
+      try { unsubscribers.push(dao.subscribe(reload)); } catch { /* manual refresh remains available */ }
+    }
+    return () => {
+      ++readVersion.current;
+      window.clearTimeout(timer);
+      unsubscribers.forEach(unsubscribe => { try { if (typeof unsubscribe === 'function') unsubscribe(); } catch { /* closed */ } });
+    };
+  }, [profile?.id, profileKind, user?.id, user?.tenant_id]);
 
   useEffect(() => {
     if (window.location.hash !== '#incident-register') return;
@@ -87,6 +101,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
   // Reload through a complete, scoped query; do not append subscription payloads
   // that could mismatch the currently selected profile or business.
   const load = async () => {
+    const version = ++readVersion.current;
     setLoading(true);
     setLoadError(false);
     setItems([]); setInvestigations([]);
@@ -94,9 +109,9 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
       const query = profile ? (profileKind === 'participant' ? { participant_id: profile.id } : { staff_id: profile.id }) : {};
       const inc = await readSafetyRegister(base44.entities.Incident, query, '-date_occurred');
       const inv = profile && !inc.length ? [] : await readSafetyRegister(base44.entities.Investigation, profile ? { incident_id: { $in: inc.map(i => i.id) } } : {}, '-start_date');
-      setItems(inc); setInvestigations(inv);
-    } catch (e) { console.error(e); setLoadError(true); }
-    finally { setLoading(false); }
+      if (version === readVersion.current) { setItems(inc); setInvestigations(inv); }
+    } catch (e) { console.error(e); if (version === readVersion.current) setLoadError(true); }
+    finally { if (version === readVersion.current) setLoading(false); }
   };
   const set = (k, v) => setInvForm((f) => ({ ...f, [k]: v }));
 
@@ -252,6 +267,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
             {items.filter((i) => i.requires_ndis_report || i.severity === 'Critical' || i.severity === 'High').length} High/Reportable
           </span>
           {canReview && <span className="text-xs text-rose-900">Select an incident below to prepare follow-up.</span>}
+          <Button size="sm" variant="outline" disabled={loading} onClick={load}>Refresh register</Button>
         </div>
       </div>
 

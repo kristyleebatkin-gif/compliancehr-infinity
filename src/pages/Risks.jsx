@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeRiskReports from '@/components/employee/EmployeeRiskReports';
 export default withEmployeeView(Risks, EmployeeRiskReports);
@@ -66,10 +66,11 @@ const matrixCell = {
 
 function Risks({ profile, profileKind, embedded = false } = {}) {
   const [searchParams] = useSearchParams();
-  const { can } = useRole();
+  const { can, user } = useRole();
   const { toast } = useToast();
   const [risks, setRisks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const readVersion = useRef(0);
   const [loadError, setLoadError] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blank);
@@ -80,16 +81,31 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
   const [riskTab, setRiskTab] = useState('register');
 
   const load = async () => {
+    const version = ++readVersion.current;
     setLoading(true);
     setLoadError(false);
     setRisks([]);
     try {
       const query = profile ? profileKind === 'participant' ? { participant_id: profile.id } : { staff_profile_id: profile.id } : {};
-      setRisks(await readSafetyRegister(base44.entities.Risk, query, '-identified_date'));
-    } catch (e) { console.error(e); setLoadError(true); }
-    setLoading(false);
+      const records = await readSafetyRegister(base44.entities.Risk, query, '-identified_date');
+      if (version === readVersion.current) setRisks(records);
+    } catch (e) { console.error(e); if (version === readVersion.current) setLoadError(true); }
+    if (version === readVersion.current) setLoading(false);
   };
-  useEffect(() => { load(); }, [profile?.id, profileKind]);
+  useEffect(() => {
+    let timer;
+    const reload = () => { window.clearTimeout(timer); timer = window.setTimeout(load, 400); };
+    load();
+    const unsubscribers = [];
+    for (const dao of [base44.entities.Risk]) {
+      try { unsubscribers.push(dao.subscribe(reload)); } catch { /* manual refresh remains available */ }
+    }
+    return () => {
+      ++readVersion.current;
+      window.clearTimeout(timer);
+      unsubscribers.forEach(unsubscribe => { try { if (typeof unsubscribe === 'function') unsubscribe(); } catch { /* closed */ } });
+    };
+  }, [profile?.id, profileKind, user?.id, user?.tenant_id]);
 
   useEffect(() => {
     if (window.location.hash !== '#risk-register') return;
@@ -218,6 +234,7 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
   const btn = 'flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-[#0A2B6D] hover:bg-white/80 disabled:opacity-50';
   const actionRow = can('risks') && (
     <>
+      <button type="button" onClick={load} disabled={loading} className={btn}>Refresh register</button>
       <button onClick={openNew} className={btn}><Plus className="h-4 w-4" />Add Risk Report</button>
       <button onClick={() => openReport('hazard')} className={btn}><AlertTriangle className="h-4 w-4" />Report Hazard</button>
       <button onClick={() => openReport('nearmiss')} className={btn}><FileWarning className="h-4 w-4" />Report Near Miss</button>
