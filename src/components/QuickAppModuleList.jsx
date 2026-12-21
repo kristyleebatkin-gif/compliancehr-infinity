@@ -4,6 +4,14 @@ import { matchesModulePath } from '@/lib/navigationPreferences';
 
 const TILE_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
+const MODULE_GRADIENTS = [
+  'linear-gradient(135deg, #0A2B6D 0%, #0072FF 100%)',
+  'linear-gradient(135deg, #0072FF 0%, #00C6FF 100%)',
+  'linear-gradient(135deg, #5A00D6 0%, #A855F7 100%)',
+  'linear-gradient(135deg, #0072FF 0%, #5A00D6 100%)',
+  'linear-gradient(135deg, #D9006C 0%, #FF2E9A 100%)',
+];
+
 export default function QuickAppModuleList({ modules, pathname, tileStyle = false }) {
   return (
     <div className="min-w-0 border-t border-[#0A2B6D]/15 pt-1.5 md:order-3 lg:order-none">
@@ -20,7 +28,8 @@ export default function QuickAppModuleList({ modules, pathname, tileStyle = fals
                   to={module.path}
                   title={module.label}
                   aria-current={active ? 'page' : undefined}
-                  className={`group block w-full rounded-md border border-[#0A2B6D]/25 bg-[#0A2B6D] p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${active ? 'ring-1 ring-[#00C6FF]' : ''}`}
+                  style={{ background: MODULE_GRADIENTS[index % MODULE_GRADIENTS.length] }}
+                  className={`group block w-full rounded-md border border-white/25 p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${active ? 'ring-2 ring-white' : ''}`}
                 >
                   <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                     <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -37,8 +46,8 @@ export default function QuickAppModuleList({ modules, pathname, tileStyle = fals
               );
             }
             return (
-              <Link key={module.key} to={module.path} title={module.label} aria-current={active ? 'page' : undefined} className={`flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10.5px] font-semibold leading-[1.2] transition-colors focus-visible:ring-2 focus-visible:ring-[#0072FF] ${active ? 'border-[#00C6FF] bg-[#0A2B6D] text-white' : 'border-[#0A2B6D]/25 bg-[#0A2B6D] text-white hover:bg-[#0A2B6D]/90'}`}>
-                {Icon && <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#00C6FF]" />}
+              <Link key={module.key} to={module.path} title={module.label} aria-current={active ? 'page' : undefined} style={{ background: MODULE_GRADIENTS[index % MODULE_GRADIENTS.length] }} className={`flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10.5px] font-semibold leading-[1.2] text-white transition-all duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${active ? 'border-white ring-2 ring-white' : 'border-white/25'}`}>
+                {Icon && <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-white" />}
                 <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{module.label}</span>
               </Link>
             );

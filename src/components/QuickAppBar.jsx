@@ -197,16 +197,17 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                 { id: 'pillars5', label: '5 Pillars' },
                 { id: 'os11', label: `${PRIMARY_11_OS_NAV.length} Groups` },
                 { id: 'all', label: `All ${allAccessibleModules.length}` },
-              ].map((m) => (
+              ].map((m, modeIndex) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => switchRemoteMode(m.id)}
                   aria-pressed={remoteMode === m.id}
-                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide transition focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
+                  style={{ background: TILE_GRADIENTS[modeIndex % TILE_GRADIENTS.length] }}
+                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide text-white transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
                     remoteMode === m.id
-                      ? 'bg-gradient-to-r from-[#0072FF] to-[#5A00D6] text-white shadow-[0_2px_8px_rgba(0,114,255,0.45)]'
-                      : 'bg-[#0A2B6D] text-white hover:bg-[#0A2B6D]/90'
+                      ? 'shadow-[0_2px_8px_rgba(0,114,255,0.45)] ring-2 ring-[#0A2B6D]'
+                      : 'opacity-85'
                   }`}
                 >
                   {m.label}
@@ -216,7 +217,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
-              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-[#0A2B6D] px-5 text-[11px] font-extrabold text-white transition hover:bg-[#0A2B6D]/90 focus-visible:ring-2 focus-visible:ring-[#0072FF]"
+              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/30 px-5 text-[11px] font-extrabold text-white transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0072FF]"
+              style={{ background: 'linear-gradient(120deg, #5A00D6 0%, #FF2E9A 100%)' }}
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] bg-white">
                 <Search className="h-3 w-3 shrink-0" style={{ color: '#0072FF' }} />
@@ -234,7 +236,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             {remoteMode !== 'all' && can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
-              className="group block w-full rounded-md border border-[#0A2B6D]/25 bg-[#0A2B6D] p-[1px] text-left transition-all duration-150"
+              className="group block w-full rounded-md border border-white/25 p-[1px] text-left transition-all duration-150"
+              style={{ background: TILE_GRADIENTS[0] }}
             >
               <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                 <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -261,9 +264,10 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   onClick={() => handleSelectMajorSection(item, true)}
                   aria-pressed={isSelectedSection}
                   title={item.label}
-                  className={`group block w-full rounded-md border border-[#0A2B6D]/25 bg-[#0A2B6D] p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
-                    isSelectedSection ? 'ring-1 ring-[#00C6FF]' : ''
+                  className={`group block w-full rounded-md border border-white/25 p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${
+                    isSelectedSection ? 'ring-2 ring-white' : ''
                   }`}
+                  style={{ background: TILE_GRADIENTS[gIdx % TILE_GRADIENTS.length] }}
                 >
                   <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                     <div className="flex min-w-0 flex-1 items-center gap-1">
