@@ -19,12 +19,13 @@ import { downloadIncidentReport } from '@/lib/compliancePdf';
 import IncidentKanban from '@/components/incidents/IncidentKanban';
 import TemplatePicker from '@/components/TemplatePicker';
 import { INVESTIGATION_TEMPLATES, mergeTemplateField } from '@/lib/incidentRiskTemplates';
-import { recordSafetyEvent } from '@/lib/safetyEvent';
+import { recordSafetyEvent, prepareIncidentFollowUp } from '@/lib/safetyEvent';
 import { logCommunicationRegister } from '@/lib/commRouting';
 import { recordStatusLog, currentUserName } from '@/lib/statusLog';
 import SafetyFormsLibrary from '@/components/safety/SafetyFormsLibrary';
 import SafetyRegisterExports, { INCIDENT_CSV_COLUMNS, INVESTIGATION_CSV_COLUMNS } from '@/components/safety/SafetyRegisterExports';
 import { downloadCsv } from '@/lib/csvExport';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
 import StatusDashboard from '@/components/safety/StatusDashboard';
 import SafetyTrendsDashboard from '@/components/safety/SafetyTrendsDashboard';
 import IncidentLog from '@/components/safety/IncidentLog';
@@ -64,97 +65,20 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
   const [lastEscalatedSummary, setLastEscalatedSummary] = useState(null);
 
   const escalateIncidentClosedLoop = async (target) => {
-    if (!target) {
-      toast({ title: 'No incident available to escalate' });
-      return;
-    }
+    if (!target?.id || !canReview || escalatingId || loadError) return;
+    if (!window.confirm('Prepare linked corrective-action and improvement records for this incident? Risk assessment and regulatory deadlines must be reviewed separately.')) return;
     setEscalatingId(target.id);
-    const fiveDayDue = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
-    const fourteenDayTarget = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
-    const priority = target.severity === 'Critical' || target.severity === 'High' ? 'High' : 'Medium';
-    const riskRating = target.severity === 'Critical' ? 'Critical' : target.severity === 'High' ? 'High' : 'Medium';
+    setLastEscalatedSummary(null);
     try {
-      const userName = await currentUserName().catch(() => 'Compliance Manager');
-      await Promise.all([
-        base44.entities.QualityItem.create({
-          title: `CAPA: ${target.title || target.incident_id || 'Incident Follow-up'}`,
-          type: 'Corrective Action',
-          source_type: 'Incident',
-          source_record_id: target.id,
-          source: 'Incident',
-          priority,
-          status: 'In Progress',
-          owner: target.responsible_manager || userName || 'Compliance Manager',
-          raised_by: userName || target.reported_by || 'Compliance Manager',
-          raised_date: new Date().toISOString().slice(0, 10),
-          target_date: fourteenDayTarget,
-          description: `Closed-loop corrective action linked to Incident ${target.incident_id || target.id}: ${target.description || ''}`,
-          notes: target.immediate_actions || 'Complete root-cause investigation, verify NDIS Commission 5-day report, and update participant risk controls.',
-        }),
-        base44.entities.ImprovementAction.create({
-          title: `CAPA: ${target.title || target.incident_id || 'Incident Follow-up'}`,
-          improvement_id: `IMP-${Date.now().toString().slice(-6)}`,
-          description: target.immediate_actions || target.description || 'Corrective and preventive action escalated from incident.',
-          owner: target.responsible_manager || userName || 'Compliance Manager',
-          priority,
-          target_date: fourteenDayTarget,
-          source: 'Incident Reviews',
-          date_identified: new Date().toISOString().slice(0, 10),
-          identified_by: userName || 'System Escalation',
-          status: 'Identified',
-          linked_entity_type: 'Incident',
-          linked_entity_id: target.id,
-        }).catch(() => null),
-        base44.entities.Risk.create({
-          title: `Incident Risk: ${target.title || target.incident_id || 'Safety Hazard'}`,
-          report_type: 'Risk',
-          category: target.category === 'Medical' || target.category === 'Medication Error' ? 'Clinical' : 'Operational',
-          rating: riskRating,
-          status: 'Treating',
-          owner: target.responsible_manager || userName || 'Compliance Manager',
-          participant_name: target.participant_name || '',
-          hazards_identified: target.hazards_identified || target.description || '',
-          control_measures: target.control_measures || target.immediate_actions || '',
-          source_entity_type: 'Incident',
-          source_entity_id: target.id,
-          identified_date: new Date().toISOString().slice(0, 10),
-          review_date: fourteenDayTarget,
-        }),
-        base44.entities.Incident.update(target.id, {
-          status: target.status === 'Reported' ? 'Action Required' : target.status,
-          five_day_follow_up_due: target.five_day_follow_up_due || fiveDayDue,
-        }),
-      ]);
-      setItems((prev) =>
-        prev.map((i) =>
-          i.id === target.id
-            ? {
-                ...i,
-                status: i.status === 'Reported' ? 'Action Required' : i.status,
-                five_day_follow_up_due: i.five_day_follow_up_due || fiveDayDue,
-              }
-            : i
-        )
-      );
-      setLastEscalatedSummary({
-        id: target.id,
-        title: target.title || target.incident_id || 'Incident',
-        priority,
-        riskRating,
-        fiveDayDue,
-      });
-      toast({
-        title: 'Closed-Loop Incident Escalation Complete',
-        description: `Created linked CAPA, Quality Item & ${riskRating} Risk for "${target.title}".`,
-      });
+      const result = await prepareIncidentFollowUp(target.id);
+      setLastEscalatedSummary({ id: target.id, title: target.title, ...result });
+      toast({ title: 'Follow-up records confirmed', description: 'Review the linked actions, risk assessment and notification requirements.' });
     } catch (err) {
-      toast({ title: 'Escalation failed', description: err.message, variant: 'destructive' });
-    } finally {
-      setEscalatingId(null);
-    }
+      toast({ title: 'Follow-up not fully confirmed', description: 'Review the original registers before retrying. ' + err.message, variant: 'destructive' });
+    } finally { setEscalatingId(null); }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [profile?.id, profileKind]);
 
   useEffect(() => {
     if (window.location.hash !== '#incident-register') return;
@@ -162,46 +86,20 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
     return () => window.clearTimeout(timer);
   }, [loading]);
 
-  useEffect(() => {
-    const matchesProfile = (rec) => !profile || (profileKind === 'participant'
-      ? rec?.participant_id === profile.id || rec?.participant_name === profile.full_name
-      : rec?.staff_id === profile.id || rec?.staff_name === profile.full_name);
-
-    const unsubInc = base44.entities.Incident.subscribe((event) => {
-      if (event.type === 'create' && matchesProfile(event.data)) {
-        setItems((prev) => (prev.some((i) => i.id === event.data.id) ? prev : [event.data, ...prev]));
-      } else if (event.type === 'update' && event.data) {
-        setItems((prev) => prev.map((i) => (i.id === event.data.id ? { ...i, ...event.data } : i)));
-      } else if (event.type === 'delete') {
-        setItems((prev) => prev.filter((i) => i.id !== event.id));
-      }
-    });
-    const unsubInv = base44.entities.Investigation.subscribe((event) => {
-      if (event.type === 'create' && event.data) {
-        setInvestigations((prev) => (prev.some((i) => i.id === event.data.id) ? prev : [event.data, ...prev]));
-      } else if (event.type === 'update' && event.data) {
-        setInvestigations((prev) => prev.map((i) => (i.id === event.data.id ? { ...i, ...event.data } : i)));
-      } else if (event.type === 'delete') {
-        setInvestigations((prev) => prev.filter((i) => i.id !== event.id));
-      }
-    });
-    return () => { unsubInc(); unsubInv(); };
-  }, [profile?.id, profile?.full_name, profileKind]);
-
+  // Reload through a complete, scoped query; do not append subscription payloads
+  // that could mismatch the currently selected profile or business.
   const load = async () => {
     setLoading(true);
     setLoadError(false);
+    setItems([]); setInvestigations([]);
     try {
-      const [incPage, invPage] = await Promise.all([
-        base44.entities.Incident.filter(profile ? profileKind === 'participant' ? { $or: [{ participant_id: profile.id }, { participant_name: profile.full_name }] } : { $or: [{ staff_id: profile.id }, { staff_name: profile.full_name }] } : {}, { sort: '-date_occurred', limit: 500 }),
-        base44.entities.Investigation.filter({}, { sort: '-start_date', limit: 500 }),
-      ]);
-      setItems(incPage.items || []);
-      setInvestigations(invPage.items || []);
+      const query = profile ? (profileKind === 'participant' ? { participant_id: profile.id } : { staff_id: profile.id }) : {};
+      const inc = await readSafetyRegister(base44.entities.Incident, query, '-date_occurred');
+      const inv = await readSafetyRegister(base44.entities.Investigation, profile ? (profileKind === 'participant' ? { participant_id: profile.id } : { incident_id: { $in: inc.map(i => i.id) } }) : {}, '-start_date');
+      setItems(inc); setInvestigations(inv);
     } catch (e) { console.error(e); setLoadError(true); }
     finally { setLoading(false); }
   };
-
   const set = (k, v) => setInvForm((f) => ({ ...f, [k]: v }));
 
   const applyInvestigationTemplate = (t) => {
@@ -332,7 +230,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
           <Link to={profile ? `/incidents/new?${profileKind === 'participant' ? 'participantId' : 'staffId'}=${encodeURIComponent(profile.id)}` : '/incidents/new'}>
             <Button size="sm"><Plus className="h-4 w-4 mr-1.5" /> New Incident</Button>
           </Link>
-          {canReview && <Button size="sm" onClick={() => downloadIncidentReport(items)} disabled={loading || items.length === 0}><Download className="h-4 w-4 mr-1.5" /> Reports (PDF)</Button>}
+          {canReview && <Button size="sm" onClick={() => downloadIncidentReport(items)} disabled={loading || loadError || items.length === 0}><Download className="h-4 w-4 mr-1.5" /> Reports (PDF)</Button>}
           {!embedded && can('risks') && <Button size="sm" variant="outline" asChild><Link to="/risk-chemical-dashboard"><ShieldAlert className="h-4 w-4" />Risks &amp; Chemicals Dashboard</Link></Button>}
         </>}
       >
@@ -372,30 +270,17 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
       <div className="rounded-xl border-2 border-[#dc2626] bg-rose-50/70 p-2.5 flex flex-wrap items-center justify-between gap-2" style={{ borderTopWidth: '4px' }}>
         <div>
           <h3 className="text-xs font-black uppercase tracking-wider text-rose-900">
-            Section 11 — NDIS 24-Hour &amp; 5-Day Statutory Reportable Incident Escalation &amp; Closed-Loop CAPA
+            Incident reporting &amp; follow-up
           </h3>
           <p className="text-[10px] font-semibold text-rose-800">
-            Reportable incidents (Death, Serious Injury, Abuse/Neglect, Unlawful Contact, Sexual Misconduct, Unauthorised Restrictive Practice) require 24-hour NDIS Commission notification &amp; 5-day follow-up.
+            Notification timeframes depend on the incident type, harm and provider awareness. Review the <a className="underline" href="https://www.ndiscommission.gov.au/reportable-incidents" target="_blank" rel="noreferrer">NDIS Commission guidance</a>. Preparing follow-up does not lodge a notification.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="rounded-full bg-[#dc2626] px-2.5 py-0.5 text-[10px] font-black text-white">
             {items.filter((i) => i.requires_ndis_report || i.severity === 'Critical' || i.severity === 'High').length} High/Reportable
           </span>
-          {canReview && (
-            <Button
-              size="sm"
-              disabled={Boolean(escalatingId)}
-              className="h-auto min-h-9 max-w-full whitespace-normal border border-[#dc2626] bg-white text-xs font-black leading-snug text-rose-900 hover:bg-rose-100"
-              onClick={() => {
-                const highIncidents = items.filter((i) => (i.requires_ndis_report || i.severity === 'Critical' || i.severity === 'High') && i.status !== 'Closed');
-                const target = highIncidents[0] || items[0];
-                escalateIncidentClosedLoop(target);
-              }}
-            >
-              {escalatingId ? 'Escalating…' : '1-Click Escalate Latest High/Reportable Incident (CAPA + Risk)'}
-            </Button>
-          )}
+          {canReview && <span className="text-xs text-rose-900">Select an incident below to prepare follow-up.</span>}
         </div>
       </div>
 
@@ -406,7 +291,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
               Escalated
             </span>
             <span>
-              <strong>{lastEscalatedSummary.title}</strong> linked to CAPA ({lastEscalatedSummary.priority}), Risk Register ({lastEscalatedSummary.riskRating}), and 5-Day Follow-up ({lastEscalatedSummary.fiveDayDue}).
+              <strong>{lastEscalatedSummary.title}</strong> — corrective-action and improvement records confirmed. Risk assessment and statutory dates remain for review.
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -501,13 +386,13 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
                     {canReview && (
                       <button
                         type="button"
-                        disabled={escalatingId === inc.id}
+                        disabled={Boolean(escalatingId) || loadError || ['Resolved','Closed'].includes(inc.status)}
                         onClick={() => escalateIncidentClosedLoop(inc)}
                         className="flex items-center gap-1 rounded-md border border-[#5A00D6]/40 bg-[#F5F0FF] px-2 py-1 text-[11px] font-extrabold text-[#5A00D6] hover:bg-[#EDE9FE] disabled:opacity-50"
-                        title="1-Click Closed-Loop Escalation to CAPA, Quality & Risk Registers"
+                        title="Prepare linked follow-up records; no statutory deadline changes"
                       >
                         <ShieldAlert className="h-3 w-3 text-[#FF2E9A]" />
-                        {escalatingId === inc.id ? 'Escalating…' : '1-Click Escalate (CAPA + Risk)'}
+                        {escalatingId === inc.id ? 'Escalating…' : 'Prepare follow-up'}
                       </button>
                     )}
                     {canReview && <Link to={`/incidents/${inc.id}/edit`} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold hover:bg-muted">Edit all sections</Link>}

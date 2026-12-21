@@ -263,6 +263,10 @@
     "intake_case_id": {
       "type": "string",
       "title": "Related Intake Case"
+    },
+    "staff_profile_id": {
+      "type": "string",
+      "title": "Linked staff profile ID"
     }
   },
   "required": [

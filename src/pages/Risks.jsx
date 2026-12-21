@@ -21,7 +21,8 @@ import { downloadRiskReport } from '@/lib/compliancePdf';
 import { downloadTake5AssessmentPdf, downloadRiskAssessmentTemplatePdf } from '@/lib/riskTemplates';
 import TemplatePicker from '@/components/TemplatePicker';
 import { MITIGATION_TEMPLATES, mergeTemplateField } from '@/lib/incidentRiskTemplates';
-import { recordSafetyEvent } from '@/lib/safetyEvent';
+import { recordSafetyEvent, safetyReceiptWarning } from '@/lib/safetyEvent';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
 import AssessmentDuePanel from '@/components/risks/AssessmentDuePanel';
 import ParticipantAssessmentRecords from '@/components/participants/ParticipantAssessmentRecords';
 import CommonRiskLibrary from '@/components/risks/CommonRiskLibrary';
@@ -47,6 +48,7 @@ const blank = { title: '', report_type: 'Risk', risk_id: '', description: '', ha
 function cellRating(l, c) {
   const li = LIKELIHOODS.indexOf(l) + 1;
   const ci = CONSEQUENCES.indexOf(c) + 1;
+  if (!li || !ci) return null;
   const score = li * ci;
   if (score <= 4) return 'Low';
   if (score <= 9) return 'Medium';
@@ -80,31 +82,15 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
   const load = async () => {
     setLoading(true);
     setLoadError(false);
+    setRisks([]);
     try {
-      const query = profile ? profileKind === 'participant' ? { $or: [{ participant_id: profile.id }, { participant_name: profile.full_name }] } : { owner: profile.full_name } : {};
-      const page = await base44.entities.Risk.filter(query, { sort: '-identified_date', limit: 500 });
-      setRisks(page.items || []);
+      const query = profile ? profileKind === 'participant' ? { participant_id: profile.id } : { staff_profile_id: profile.id } : {};
+      setRisks(await readSafetyRegister(base44.entities.Risk, query, '-identified_date'));
     } catch (e) { console.error(e); setLoadError(true); }
     setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [profile?.id, profileKind]);
 
-  useEffect(() => {
-    const matchesProfile = (rec) => !profile || (profileKind === 'participant'
-      ? rec?.participant_id === profile.id || rec?.participant_name === profile.full_name
-      : rec?.owner === profile.full_name);
-
-    const unsub = base44.entities.Risk.subscribe((event) => {
-      if (event.type === 'create' && event.data && matchesProfile(event.data)) {
-        setRisks((prev) => (prev.some((r) => r.id === event.data.id) ? prev : [event.data, ...prev]));
-      } else if (event.type === 'update' && event.data) {
-        setRisks((prev) => prev.map((r) => (r.id === event.data.id ? { ...r, ...event.data } : r)));
-      } else if (event.type === 'delete') {
-        setRisks((prev) => prev.filter((r) => r.id !== event.id));
-      }
-    });
-    return unsub;
-  }, [profile?.id, profile?.full_name, profileKind]);
   useEffect(() => {
     if (window.location.hash !== '#risk-register') return;
     const timer = window.setTimeout(() => document.getElementById('risk-register')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
@@ -140,7 +126,10 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
   const save = async (e) => {
     e.preventDefault();
     if (!form.title) { toast({ title: 'Title required', variant: 'destructive' }); return; }
-    const payload = { ...form, rating: cellRating(form.likelihood, form.consequence), ...(profileKind === 'participant' ? { participant_id: profile.id, participant_name: profile.full_name } : profile ? { owner: profile.full_name } : {}) };
+    const rating = cellRating(form.likelihood, form.consequence);
+    if (!rating) { toast({ title: 'Select a valid likelihood and consequence', variant: 'destructive' }); return; }
+    const payload = { ...form, rating, ...(profileKind === 'participant' ? { participant_id: profile.id, participant_name: profile.full_name } : profile ? { owner: profile.full_name, staff_profile_id: profile.id } : {}) };
+    for (const key of ['id','created_date','updated_date','created_by_id','tenant_id']) delete payload[key];
     const previous = risks.find((risk) => risk.id === editing);
     const scheduleChanged = previous && (previous.assessment_type !== payload.assessment_type || previous.last_assessed_date !== payload.last_assessed_date);
     if (payload.assessment_type !== 'Not scheduled' && payload.last_assessed_date && (!payload.next_due_date || (scheduleChanged && payload.next_due_date === previous.next_due_date))) {
@@ -150,20 +139,19 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
       next.setMonth(next.getMonth() + (payload.assessment_type === 'Home' ? 1 : 3));
       const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
       next.setDate(Math.min(originalDay, lastDay));
-      payload.next_due_date = next.toISOString().slice(0, 10);
+      payload.next_due_date = [next.getFullYear(), String(next.getMonth()+1).padStart(2,'0'), String(next.getDate()).padStart(2,'0')].join('-');
     }
     try {
-      let rec;
-      if (editing === 'new') {
-        rec = await base44.entities.Risk.create(payload);
-        const result = await recordSafetyEvent('Risk', rec.id);
-        if (result.email_failures?.length) toast({ title: 'Record saved; some administrator emails failed', description: `${result.email_failures.length} email(s) could not be sent.`, variant: 'destructive' });
-      } else {
-        rec = await base44.entities.Risk.update(editing, payload);
-        await recordSafetyEvent('Risk', editing, { notify: false });
-      }
-      toast({ title: `${payload.report_type} saved` });
-      setEditing(null); load();
+      const creating = editing === 'new';
+      const rec = creating ? await base44.entities.Risk.create(payload) : await base44.entities.Risk.update(editing, payload);
+      if (!rec?.id) throw new Error('Primary record receipt not confirmed. Reload before retrying.');
+      setEditing(null);
+      try {
+        const result = await recordSafetyEvent('Risk', rec.id, { notify: creating });
+        if (safetyReceiptWarning(result)) toast({ title: 'Risk saved; follow-up delivery or audit receipt incomplete', variant: 'destructive' });
+        else toast({ title: payload.report_type + ' saved' });
+      } catch { toast({ title: 'Risk saved; register synchronization not confirmed', description: 'Review the existing record; do not submit a duplicate.', variant: 'destructive' }); }
+      await load();
     } catch (err) { toast({ title: 'Failed to save', description: err.message, variant: 'destructive' }); }
   };
 
@@ -188,6 +176,7 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
   };
 
   const exportHazards = () => {
+    if (loading || loadError) { toast({ title: 'Reload the complete register before exporting', variant: 'destructive' }); return; }
     const hazards = risks.filter((r) => r.report_type === 'Hazard' || r.report_type === 'Near Miss' || (!r.report_type && r.title?.startsWith('Hazard: ')));
     if (!hazards.length) { toast({ title: 'No hazards to export' }); return; }
     downloadCsv('Hazard Register.csv', HAZARD_CSV_COLUMNS, hazards);
@@ -195,6 +184,7 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
   };
 
   const exportControls = () => {
+    if (loading || loadError) { toast({ title: 'Reload the complete register before exporting', variant: 'destructive' }); return; }
     if (!risks.length) { toast({ title: 'No controls to export' }); return; }
     downloadCsv(
       'Staff Training & Compliance Controls.csv',
@@ -230,7 +220,7 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
       <button onClick={() => openReport('nearmiss')} className={btn}><FileWarning className="h-4 w-4" />Report Near Miss</button>
       <button onClick={() => downloadTake5AssessmentPdf()} className={btn}><FileDown className="h-4 w-4" />Take 5 Risk Assessment</button>
       <button onClick={() => downloadRiskAssessmentTemplatePdf()} className={btn}><FileDown className="h-4 w-4" />Risk Assessment Template</button>
-      <button onClick={() => downloadRiskReport(risks)} disabled={loading || risks.length === 0} className={btn}><Download className="h-4 w-4" />Download PDF</button>
+      <button onClick={() => downloadRiskReport(risks)} disabled={loading || loadError || risks.length === 0} className={btn}><Download className="h-4 w-4" />Download PDF</button>
     </>
   );
   const tiles = RATINGS.map((r) => (
