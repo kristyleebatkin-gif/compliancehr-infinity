@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useAuth } from '@/lib/AuthContext';
+import { brisbaneStamp } from '@/lib/attendanceIntegrity';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -53,7 +53,7 @@ const SMART_7_TEMPLATES = [
     site: 'Parramatta SIL Residence',
     service: 'NDIS Goal Milestone Review',
     goal: 'Goal 1 & Goal 2 Milestone Tracking',
-    outcome: 'Milestone Advanced (+15% Progress)',
+    outcome: 'Milestone advanced (describe evidence)',
     prefill:
       'Completed 4 of 5 weekly independent living tasks without physical assistance. Ready to increase community participation hours next week.',
   },
@@ -165,28 +165,16 @@ const SMART_6_CHECKLISTS = {
 };
 
 export default function FrontlineWorkerMobileRapidSuite() {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('finish-shift');
   const [saving, setSaving] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
-  const [offlineQueue, setOfflineQueue] = useState([]);
+  const recognitionRef = useRef(null);
   const [listening, setListening] = useState(false);
 
   // "Finish My Shift" 7-Item Smart Gate State
-  const [finishShiftChecks, setFinishShiftChecks] = useState({
-    clock_out: true,
-    shift_note: true,
-    progress_note: true,
-    goal_updates: true,
-    incidents_recorded: true,
-    risks_updated: true,
-    signatures_completed: true,
-  });
-
-  const [digitalSignature, setDigitalSignature] = useState(
-    user?.full_name || 'Jordan Lee (Support Worker)'
-  );
+  const [finishShiftChecks, setFinishShiftChecks] = useState({clock_out:false,shift_note:false,progress_note:false,goal_updates:false,incidents_recorded:false,risks_updated:false,signatures_completed:false});
+  const [digitalSignature, setDigitalSignature] = useState('');
 
   // Quick Note + Voice-to-Text + AI Assist State
   const [selectedTemplateId, setSelectedTemplateId] = useState('shift_note');
@@ -195,93 +183,31 @@ export default function FrontlineWorkerMobileRapidSuite() {
     [selectedTemplateId]
   );
 
-  const [quickNote, setQuickNote] = useState({
-    participant: SMART_7_TEMPLATES[0].participant,
-    site: SMART_7_TEMPLATES[0].site,
-    service: SMART_7_TEMPLATES[0].service,
-    goal: SMART_7_TEMPLATES[0].goal,
-    outcome: SMART_7_TEMPLATES[0].outcome,
-    raw_note: SMART_7_TEMPLATES[0].prefill,
-    ai_enhanced_note: '',
-    human_reviewed: true,
-  });
+  const blankNote = () => ({participant:'',site:'',service:'',goal:'',outcome:'',raw_note:'',ai_enhanced_note:'',human_reviewed:false});
+  const [quickNote,setQuickNote]=useState(blankNote);
 
   // Smart Checklists State (✓ Yes / ✗ No / Comments)
   const [selectedChecklistKey, setSelectedChecklistKey] = useState('vehicle');
   const [checklistAnswers, setChecklistAnswers] = useState({});
 
-  const today = new Date().toISOString().slice(0, 10);
-  const nowTime = new Date().toTimeString().slice(0, 5);
-
-  const handleSelectTemplate = (tpl) => {
+  const {date:today}=brisbaneStamp();
+  const handleSelectTemplate = tpl => {
+    if (quickNote.raw_note.trim() && !window.confirm('Change template and clear the current unsaved draft?')) return;
     setSelectedTemplateId(tpl.id);
-    setQuickNote({
-      participant: tpl.participant,
-      site: tpl.site,
-      service: tpl.service,
-      goal: tpl.goal,
-      outcome: tpl.outcome,
-      raw_note: tpl.prefill,
-      ai_enhanced_note: '',
-      human_reviewed: true,
-    });
+    setQuickNote(blankNote());
   };
-
-  // Voice-to-Text (Web Speech API with instant structured fallback)
   const handleToggleVoiceToText = () => {
-    const SpeechRec =
-      typeof window !== 'undefined' &&
-      (window.SpeechRecognition || window.webkitSpeechRecognition);
-
-    if (listening) {
-      setListening(false);
-      return;
-    }
-
-    if (SpeechRec) {
-      try {
-        const recognition = new SpeechRec();
-        recognition.lang = 'en-AU';
-        recognition.interimResults = false;
-        setListening(true);
-        recognition.onresult = (event) => {
-          const transcript = event.results?.[0]?.[0]?.transcript || '';
-          if (transcript) {
-            setQuickNote((prev) => ({
-              ...prev,
-              raw_note: `${prev.raw_note ? prev.raw_note + ' ' : ''}${transcript}`,
-            }));
-          }
-          setListening(false);
-        };
-        recognition.onerror = () => {
-          setListening(false);
-        };
-        recognition.onend = () => {
-          setListening(false);
-        };
-        recognition.start();
-        toast({
-          title: 'Voice-to-Text Active (Speak Now)',
-          description: 'Converting speech directly into your structured frontline record.',
-        });
-        return;
-      } catch (_e) {
-        // Fallback below
-      }
-    }
-
-    // Structured Instant Voice Dictation Simulation when browser mic isn't available
-    const dictated =
-      'Dictated via Mobile Voice-to-Text: Participant engaged positively in all scheduled support activities, medication administered on time with zero adverse reactions, and home safety verified prior to shift handover.';
-    setQuickNote((prev) => ({
-      ...prev,
-      raw_note: `${prev.raw_note ? prev.raw_note + ' ' : ''}${dictated}`,
-    }));
-    toast({
-      title: 'Voice-to-Text Captured & Structured',
-      description: 'Speech converted into structured Shift & Progress Note fields.',
-    });
+    if (listening) { recognitionRef.current?.stop(); return; }
+    const SpeechRec=window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return toast({title:'Speech recognition unavailable',description:'Type your observations instead.',variant:'destructive'});
+    if (!window.confirm('Browser speech recognition may send audio to its recognition service. Do not dictate confidential participant information. Continue?')) return;
+    try {
+      const rec=new SpeechRec();recognitionRef.current=rec;rec.lang='en-AU';rec.interimResults=false;
+      rec.onresult=event=>{const transcript=event.results?.[0]?.[0]?.transcript;if(transcript) setQuickNote(prev=>({...prev,raw_note:[prev.raw_note,transcript].filter(Boolean).join(' '),ai_enhanced_note:'',human_reviewed:false}));};
+      rec.onend=()=>{setListening(false);recognitionRef.current=null;};
+      rec.onerror=()=>{setListening(false);recognitionRef.current=null;toast({title:'Dictation unavailable',description:'No simulated text was added.',variant:'destructive'});};
+      rec.start();setListening(true);
+    } catch {setListening(false);toast({title:'Unable to start dictation',variant:'destructive'});}
   };
 
   // Draft helpers do not certify service delivery or imply an approved record.
@@ -290,7 +216,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
     setQuickNote(prev => ({...prev, ai_enhanced_note: ['Draft notes — verify before submission', prev.raw_note].join('\n'), human_reviewed:false}));
     toast({title:'Draft prepared',description:'Review your original observations. No new clinical claims have been added.'});
   };
-  const handleSaveQuickNote = () => toast({title:'Draft has not been submitted',description:'Use the participant-linked shift note in Communications or Rostering to submit a verified service record. Copy your draft first.'});
+  const handleSaveQuickNote = async () => {const body = quickNote.ai_enhanced_note || quickNote.raw_note;if(!body.trim()) return toast({title:'Enter your draft first',variant:'destructive'});try{await navigator.clipboard.writeText(body);toast({title:'Draft copied — not submitted',description:'Paste into the participant-linked note in Communications or Rostering.'});}catch{toast({title:'Copy unavailable',description:'Select and copy your typed draft manually.',variant:'destructive'});}};
   const handleSyncOfflineQueue = () => {
     setOfflineMode(false);
     toast({title:'Offline draft mode closed',description:'No verified offline sync is configured here. Use the actual record workflow when connected.'});
@@ -357,7 +283,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               <span>Frontline Worker, Mobile-First &amp; Rapid Completion Standard</span>
             </div>
             <h2 className="mt-1 font-editorial text-lg sm:text-xl font-extrabold text-white">
-              Frontline Rapid Workspace — &ldquo;Finish My Shift&rdquo; Smart Gate, Voice-to-Text, 1-Click Completion &amp; Offline Sync
+              Frontline Rapid Workspace — &ldquo;Finish My Shift&rdquo; Smart Gate, Draft notes, self-review &amp; checklists
             </h2>
             <p className="text-xs font-medium text-white/95">
               Built for Support Workers, Team Leaders, Nurses &amp; Coordinators: My Day Dashboard, Single-Screen Shift Workspace, Voice-to-Text, AI-Assisted Notes, ✓ Yes / ✗ No Smart Checklists &amp; Offline Mode.
@@ -375,7 +301,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               {offlineMode ? (
                 <>
                   <WifiOff className="mr-1.5 h-3.5 w-3.5 text-[#FF6EDB]" />
-                  Offline Mode ({offlineQueue.length} Queued) — Tap to Sync
+                  Draft mode — no offline sync
                 </>
               ) : (
                 <>
@@ -404,7 +330,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
       <div className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/60 p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
-            1-Click Rapid Completion Bar (Minimal Clicks · Auto-Populated Context)
+            Workflow shortcuts (open source registers)
           </span>
           <Badge className="bg-[#0A2B6D] text-white text-[10px]">
             Mobile &amp; Tablet Optimised
@@ -436,7 +362,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
       {/* 5 Frontline Workspace Tabs */}
       <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2">
         {[
-          { id: 'finish-shift', label: '1. "Finish My Shift" 7-Gate Verification' },
+          { id: 'finish-shift', label: 'Shift self-review' },
           { id: 'my-day', label: '2. My Day Dashboard (8 One-Click Tiles)' },
           { id: 'shift-workspace', label: '3. All-in-One Shift Workspace (Participant · Meds · Risks · Plan)' },
           { id: 'quick-note', label: '4. Quick Note, Voice-to-Text, 7 Templates & AI Assist' },
@@ -464,10 +390,10 @@ export default function FrontlineWorkerMobileRapidSuite() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-extrabold uppercase tracking-wider text-[#0072FF]">
-                  &ldquo;Finish My Shift&rdquo; Automated 7-Point Verification Gate
+                  &ldquo;Finish My Shift&rdquo; 7-item self-review
                 </div>
                 <p className="text-[11px] font-semibold text-[#0A2B6D]">
-                  Untick any item below to test how pressing &ldquo;Finish My Shift&rdquo; automatically detects the missing requirement and takes the worker straight to it.
+                  Tick an item only after completing it in its source register. These ticks are not verified evidence.
                 </p>
               </div>
               <Badge
@@ -478,7 +404,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                 }
               >
                 {missingFinishItems.length === 0
-                  ? 'All 7 Shift Requirements Complete'
+                  ? 'All 7 items self-checked'
                   : `${missingFinishItems.length} Item(s) Missing — Guided Redirect Ready`}
               </Badge>
             </div>
@@ -547,148 +473,15 @@ export default function FrontlineWorkerMobileRapidSuite() {
         </div>
       )}
 
-      {/* TAB 2: MY DAY DASHBOARD (8 PERSONALISED TILES WITH 1-CLICK ACCESS) */}
-      {activeTab === 'my-day' && (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              title: "1. Today's Shifts",
-              stat: '2 Rostered Shifts',
-              detail: '08:00–16:00 Lachlan Cooper · 16:30–20:00 Evening Support',
-              action: 'Confirm Attendance',
-              onClick: () => handleOneClickAction('Confirm Today Shift Attendance', 'clock_out'),
-            },
-            {
-              title: '2. Current Shift',
-              stat: 'In Progress (Parramatta SIL)',
-              detail: 'Participant: Lachlan Cooper · Active since 08:00',
-              action: 'Open Shift Workspace',
-              onClick: () => setActiveTab('shift-workspace'),
-            },
-            {
-              title: '3. Upcoming Shift',
-              stat: 'Tomorrow 07:30–15:30',
-              detail: 'Chatswood Aged Care Hub — Personal Care & Mobility',
-              action: 'Acknowledge Roster',
-              onClick: () => handleOneClickAction('Acknowledge Upcoming Shift'),
-            },
-            {
-              title: '4. Outstanding Notes',
-              stat: '0 Overdue · 1 Due at Clock-Out',
-              detail: 'Shift Note & Progress Note pre-populated and ready',
-              action: 'Quick Note Entry',
-              onClick: () => setActiveTab('quick-note'),
-            },
-            {
-              title: '5. Reviews Due',
-              stat: '1 Participant 3-Monthly Review',
-              detail: 'Lachlan Cooper Goal & Risk Review due in 7 days',
-              action: 'Complete Review Now',
-              onClick: () => handleOneClickAction('Complete Participant Goal & Risk Review', 'risks_updated'),
-            },
-            {
-              title: '6. Expiring Certifications',
-              stat: 'CPR Refresher (28 Days)',
-              detail: 'NDIS Worker Screening & First Aid verified current',
-              action: 'Upload / Renew Evidence',
-              onClick: () => handleOneClickAction('Verify Certification Renewal Evidence'),
-            },
-            {
-              title: '7. Compliance Actions',
-              stat: 'Daily Vehicle & Medication Check',
-              detail: 'Required prior to community transport departure',
-              action: 'Open Smart Checklist',
-              onClick: () => setActiveTab('smart-checklists'),
-            },
-            {
-              title: '8. Tasks Due',
-              stat: 'Sign Off Shift Handover & Policy',
-              detail: 'Updated Infection Control & Medication Policy v2.4',
-              action: '1-Click Acknowledge',
-              onClick: () => handleOneClickAction('Acknowledge Policy & Handover Task', 'signatures_completed'),
-            },
-          ].map((tile) => (
-            <div
-              key={tile.title}
-              className="flex flex-col justify-between rounded-xl border-2 border-[#0A2B6D] bg-white p-3 shadow-2xs"
-            >
-              <div>
-                <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
-                  {tile.title}
-                </div>
-                <div className="mt-0.5 text-sm font-black text-[#0A2B6D]">{tile.stat}</div>
-                <p className="mt-1 text-[11px] text-muted-foreground">{tile.detail}</p>
-              </div>
-              <Button
-                size="sm"
-                onClick={tile.onClick}
-                className="mt-2.5 w-full bg-[#0A2B6D] text-white text-[11px] font-extrabold"
-              >
-                {tile.action}
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* TAB 3: ALL-IN-ONE SHIFT WORKSPACE (8 PANELS IN ONE LOCATION — ZERO MODULE HOPPING) */}
-      {activeTab === 'shift-workspace' && (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              title: '1. Participant Summary',
-              badge: 'NDIS-43109821',
-              body: 'Lachlan Cooper · DOB 14/05/1996 · Likes quiet morning routine, swimming & cooking. Communicates verbally and uses visual schedule.',
-            },
-            {
-              title: '2. Active Goals',
-              badge: '2 Active Goals',
-              body: 'Goal 1: Independent morning routine & shopping (75%). Goal 2: Meal preparation & budgeting with minimal prompts (60%).',
-            },
-            {
-              title: '3. Risks & Controls',
-              badge: 'Low-Medium Risk',
-              body: 'Sensory overload in loud crowds → Control: Offer noise-cancelling headphones & quiet break space. Community road safety → Escort at crossings.',
-            },
-            {
-              title: '4. Critical Alerts',
-              badge: 'Allergy & Sensory',
-              body: 'Penicillin allergy. Prefers 10-minute notice before transitioning between home and community transport.',
-            },
-            {
-              title: '5. Medication Information',
-              badge: 'SAM & MAR Verified',
-              body: '08:00 Regular Webster-pak supervised. PRN Lorazepam 1mg protocol requires Team Leader approval + 30-min post-observation.',
-            },
-            {
-              title: '6. Emergency Information (PEEP)',
-              badge: 'Assembly Point A',
-              body: 'Emergency Contact: Margaret Cooper (Mother / Nominee) 0412 555 890. Ambulatory evacuation with verbal reassurance.',
-            },
-            {
-              title: '7. Support Plan Essentials',
-              badge: 'High-Intensity Daily Life',
-              body: 'Active support (do WITH, not FOR). Encourage choice in meals, clothing, and community outing destination.',
-            },
-            {
-              title: '8. Required Shift Tasks',
-              badge: '4 Shift Tasks',
-              body: '✓ Morning MAR check · ✓ Community shopping · ✓ Vehicle pre-trip check · ✓ Complete Shift & Progress Note before Clock-Out.',
-            },
-          ].map((card) => (
-            <div
-              key={card.title}
-              className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3 space-y-1.5"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-[#0A2B6D]">{card.title}</span>
-                <Badge className="bg-[#5A00D6] text-white text-[9.5px]">{card.badge}</Badge>
-              </div>
-              <p className="text-[11px] font-medium text-[#0A2B6D]">{card.body}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      {activeTab === 'my-day' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[
+        ['Today’s roster','/rostering','Open allocated shifts and actual timesheets'],
+        ['Outstanding notes','/communications','Review and submit participant-linked notes'],
+        ['Participant review','/our-participants','Access authorised participant records'],
+        ['Safety checks','/emergency-response','Review current safety check records'],
+        ['Incidents','/incidents','Record and review incidents'],
+        ['Risk management','/risks','Review applicable risks and controls'],
+      ].map(([title,path,detail])=><a key={path} href={path} className="rounded-xl border bg-card p-4 hover:bg-muted"><h3 className="font-semibold">{title}</h3><p className="mt-1 text-sm text-muted-foreground">{detail}</p></a>)}</div>}
+      {activeTab === 'shift-workspace' && <div className="rounded-xl border bg-card p-4 space-y-2"><h3 className="font-semibold">Open the actual participant and current shift</h3><p className="text-sm text-muted-foreground">Participant identity, goals, medication instructions, allergies, emergency plans and risk controls must be read from the authorised current record. No demonstration clinical details are displayed.</p><div className="flex flex-wrap gap-4"><a className="underline text-primary" href="/our-participants">Participant profiles</a><a className="underline text-primary" href="/rostering">Rostered shifts</a></div></div>}
 
       {/* TAB 4: QUICK NOTE ENTRY, VOICE-TO-TEXT, 7 SMART TEMPLATES & AI-ASSISTED DOCUMENTATION */}
       {activeTab === 'quick-note' && (
@@ -715,7 +508,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">
-                  Auto-Populated Participant / Asset
+                  Participant or asset reference (draft)
                 </Label>
                 <Input
                   value={quickNote.participant}
@@ -748,8 +541,8 @@ export default function FrontlineWorkerMobileRapidSuite() {
                   <option value="Progressing Towards NDIS Plan Goal">
                     Progressing Towards NDIS Plan Goal
                   </option>
-                  <option value="Milestone Advanced (+15% Progress)">
-                    Milestone Advanced (+15% Progress)
+                  <option value="Milestone advanced (describe evidence)">
+                    Milestone advanced (describe evidence)
                   </option>
                   <option value="Controls Effective — Low Residual Risk">
                     Controls Effective — Low Residual Risk
@@ -840,9 +633,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               className="w-full bg-[#0A2B6D] text-white font-extrabold"
             >
               <Send className="mr-1.5 h-4 w-4 text-[#00C6FF]" />
-              {offlineMode
-                ? `Save ${currentTemplate.type} to Offline Queue`
-                : `Save ${currentTemplate.type} & Auto-Link to Profile, Goals & Document Vault`}
+              Copy draft for submission
             </Button>
           </div>
         </div>
@@ -856,7 +647,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setSelectedChecklistKey(key)}
+                onClick={() => {if (Object.keys(checklistAnswers).length && !window.confirm('Switch checklist and clear unsaved answers?')) return;setSelectedChecklistKey(key);setChecklistAnswers({});}}
                 className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                   selectedChecklistKey === key
                     ? 'bg-[#0A2B6D] text-white'
@@ -873,6 +664,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               {SMART_6_CHECKLISTS[selectedChecklistKey].title} — Rapid ✓ Yes / ✗ No / Comments
             </div>
 
+            <div className="grid gap-2 sm:grid-cols-2"><div><Label>Actual site *</Label><Input value={quickNote.site} onChange={e=>setQuickNote({...quickNote,site:e.target.value})}/></div><div><Label>Typed acknowledgement *</Label><Input value={digitalSignature} onChange={e=>setDigitalSignature(e.target.value)}/></div></div>
             {SMART_6_CHECKLISTS[selectedChecklistKey].items.map((itemText, idx) => {
               const ans = checklistAnswers[idx] || { status: '', comment: '' };
               return (
@@ -929,7 +721,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               className="w-full bg-[#0A2B6D] text-white font-extrabold"
             >
               <ClipboardCheck className="mr-1.5 h-4 w-4 text-[#00C6FF]" />
-              Complete {SMART_6_CHECKLISTS[selectedChecklistKey].title} in 1 Click
+              Save {SMART_6_CHECKLISTS[selectedChecklistKey].title} for review
             </Button>
           </div>
         </div>

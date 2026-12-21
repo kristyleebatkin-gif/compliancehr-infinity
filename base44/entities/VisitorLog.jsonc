@@ -287,6 +287,16 @@
               "user_condition": {
                 "role": "Participant"
               }
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "Employee"
+              }
             }
           ]
         },
@@ -363,6 +373,23 @@
                   "created_by_id": "{{user.id}}"
                 }
               ]
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
+              }
+            },
+            {
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Employee"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
             }
           ]
         },
@@ -421,6 +448,23 @@
                 {
                   "user_condition": {
                     "role": "Volunteer"
+                  }
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
+            },
+            {
+              "user_condition": {
+                "role": "Compliance Administrator"
+              }
+            },
+            {
+              "$and": [
+                {
+                  "user_condition": {
+                    "role": "Employee"
                   }
                 },
                 {

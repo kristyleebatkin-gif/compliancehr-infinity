@@ -73,7 +73,7 @@ export default function WorkforcePresenceSafetyCentre() {
   const [eventId, setEventId] = useState('');
   const [eventSite, setEventSite] = useState('');
   const [exportTarget, setExportTarget] = useState('');
-  const canReview = ['admin', 'Provider Administrator', 'Compliance Manager', 'Administration'].includes(user?.role);
+  const canReview = ['admin', 'Provider Administrator', 'Compliance Manager', 'Compliance Administrator', 'Administration'].includes(user?.role);
 
   const blankForm = () => ({
     visitor_name: '',
@@ -144,13 +144,13 @@ export default function WorkforcePresenceSafetyCentre() {
   const rollCall = rollCallSummary(rollCallRows, eventId);
   const occupancyStats = useMemo(() => {
     const employees = currentlyOnSite.filter((e) =>
-      ['Employee', 'Manager', 'Executive'].includes(e.attendance_type || 'Employee')
+      ['Employee', 'Manager', 'Executive'].includes(e.attendance_type)
     ).length;
     const contractors = currentlyOnSite.filter((e) =>
       ['Contractor', 'Service Provider', 'Consultant'].includes(e.attendance_type)
     ).length;
     const visitors = currentlyOnSite.filter((e) =>
-      ['Visitor', 'Auditor'].includes(e.attendance_type || 'Not recorded')
+      ['Visitor', 'Auditor'].includes(e.attendance_type)
     ).length;
     const volunteers = currentlyOnSite.filter((e) => e.attendance_type === 'Volunteer').length;
     const firstAid = currentlyOnSite.filter((e) => e.first_aid_officer).length;
@@ -423,8 +423,8 @@ export default function WorkforcePresenceSafetyCentre() {
           { label: 'Contractor records', value: occupancyStats.contractors, sub: 'Trades & Providers', tone: '#5A00D6' },
           { label: 'Visitors & Auditors', value: occupancyStats.visitors, sub: 'Recorded category', tone: '#A100FF' },
           { label: 'Volunteer records', value: occupancyStats.volunteers, sub: 'Unclosed records', tone: '#0072FF' },
-          { label: 'First Aid Officers', value: occupancyStats.firstAid, sub: 'Recorded designation', tone: '#0A2B6D' },
-          { label: 'Fire Wardens', value: occupancyStats.fireWardens, sub: 'Recorded designation', tone: '#FF2E9A' },
+          { label: 'First aid designations', value: occupancyStats.firstAid, sub: 'Recorded designation', tone: '#0A2B6D' },
+          { label: 'Fire warden designations', value: occupancyStats.fireWardens, sub: 'Recorded designation', tone: '#FF2E9A' },
           { label: 'Manager records', value: occupancyStats.managers, sub: `${occupancyStats.afterHoursCount} After-Hours`, tone: '#5A00D6' },
         ].map((kpi) => (
           <div
@@ -445,12 +445,12 @@ export default function WorkforcePresenceSafetyCentre() {
       {/* 6 Centre Navigation Tabs */}
       <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2">
         {[
-          { id: 'live-occupancy', label: '1. Fast Sign-In / Kiosk / QR & Live Occupancy' },
-          { id: 'employee-contractor', label: '2. Employee Attendance & Contractor Management' },
-          { id: 'visitor-ack', label: '3. Visitor Register & 5 Mandatory Acknowledgements' },
-          { id: 'emergency-roll-call', label: '4. Live Emergency Roll Call & Evacuations' },
-          { id: 'activity-telemetry', label: '5. User Activity Tracking (Login / Uploads / Reviews)' },
-          { id: 'reports-exports', label: '6. 8 Attendance Reports & 4-Format / 4-Scope Exports' },
+          { id: 'live-occupancy', label: 'Attendance' },
+          { id: 'employee-contractor', label: 'Employees & contractors' },
+          { id: 'visitor-ack', label: 'Visitor acknowledgements' },
+          { id: 'emergency-roll-call', label: 'Emergency roll call' },
+          { id: 'activity-telemetry', label: 'Recent activity' },
+          { id: 'reports-exports', label: 'Reports & exports' },
         ].map((t) => (
           <button
             key={t.id}
@@ -811,7 +811,7 @@ export default function WorkforcePresenceSafetyCentre() {
             </p>
             <div className="space-y-1.5 max-h-60 overflow-y-auto">
               {entries
-                .filter((e) => ['Employee', 'Manager', 'Executive', 'Volunteer'].includes(e.attendance_type || 'Employee'))
+                .filter((e) => ['Employee', 'Manager', 'Executive', 'Volunteer'].includes(e.attendance_type))
                 .slice(0, 12)
                 .map((e) => (
                   <div

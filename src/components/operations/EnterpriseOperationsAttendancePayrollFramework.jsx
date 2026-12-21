@@ -63,7 +63,6 @@ const SECURITY_7_ROLES = [
 ];
 
 export default function EnterpriseOperationsAttendancePayrollFramework() {
-  
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('executive-hub');
   const [saving, setSaving] = useState(false);
@@ -81,35 +80,35 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
 
   // Shift Integrity, SCHADS & Service Delivery State
   const [shiftForm, setShiftForm] = useState({
-    employee_name: 'Jordan Lee (Senior Support Worker)',
-    participant_name: 'Lachlan Cooper (NDIS-43109821)',
-    site: 'Parramatta SIL Residence',
+    employee_name: '',
+    participant_name: '',
+    site: '',
     planned_start: '08:00',
     planned_finish: '16:00',
     actual_start: '08:00',
     actual_finish: '17:00',
     schads_category: 'ordinary',
-    selected_allowances: ['first_aid', 'vehicle', 'laundry'],
-    variance_reason: 'Participant medical appointment ran overtime by 60 minutes',
-    variance_notes: 'Confirmed with Support Coordinator; transport & medication supervision provided.',
-    manager_approved_by: 'Sarah Jenkins (Operations Manager)',
-    doc_shift_note: true,
-    doc_progress_note: true,
-    doc_service_record: true,
-    doc_goal_update: true,
-    doc_risk_update: true,
-    doc_incident_checked: true,
+    selected_allowances: [],
+    variance_reason: '',
+    variance_notes: '',
+    manager_approved_by: '',
+    doc_shift_note: false,
+    doc_progress_note: false,
+    doc_service_record: false,
+    doc_goal_update: false,
+    doc_risk_update: false,
+    doc_incident_checked: false,
   });
 
   // 4 Specialist Compliance Registers State (Medication, Vehicle, 6-Monthly Fire/Emergency, 6-Monthly Infection/Waste)
   const [specialistForm, setSpecialistForm] = useState({
     domain: 'Medication Competency & Refresher',
-    subject_name: 'Jordan Lee — S8 & PRN Medication Administration Competency',
+    subject_name: '',
     check_frequency: '6-Monthly Review',
-    result: 'Compliant & Verified',
-    findings: '100% competency demonstrated across SAM assessment, PRN charting, storage & two-worker check.',
-    recommendations: 'Schedule next 6-monthly refresher reminder at 30/14/7/3/1 days prior to expiry.',
-    corrective_actions: 'None required — filed to Employee Profile, Skills Centre, Vault & Company Safe.',
+    result: '',
+    findings: '',
+    recommendations: '',
+    corrective_actions: '',
   });
 
   const [selectedPack, setSelectedPack] = useState(EXPORT_7_PACKS[5]);
@@ -117,13 +116,13 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
 
   const loadTelemetry = useCallback(async () => {
     const [shifts, shiftNotes, vehicles, drills, safetyChecks, tasks, consents] = await Promise.all([
-      base44.entities.Shift.count({}).catch(() => 0),
-      base44.entities.ShiftNote.count({}).catch(() => 0),
-      base44.entities.VehicleSafetyCheck.count({}).catch(() => 0),
-      base44.entities.EmergencyDrill.count({}).catch(() => 0),
-      base44.entities.SafetyCheck.count({}).catch(() => 0),
-      base44.entities.TodoTask.count({}).catch(() => 0),
-      base44.entities.EmployeeConsent.count({}).catch(() => 0),
+      base44.entities.Shift.count({}).catch(() => 'Unavailable'),
+      base44.entities.ShiftNote.count({}).catch(() => 'Unavailable'),
+      base44.entities.VehicleSafetyCheck.count({}).catch(() => 'Unavailable'),
+      base44.entities.EmergencyDrill.count({}).catch(() => 'Unavailable'),
+      base44.entities.SafetyCheck.count({}).catch(() => 'Unavailable'),
+      base44.entities.TodoTask.count({}).catch(() => 'Unavailable'),
+      base44.entities.EmployeeConsent.count({}).catch(() => 'Unavailable'),
     ]);
     setTelemetry({ shifts, shiftNotes, vehicles, drills, safetyChecks, tasks, consents });
   }, []);
@@ -211,7 +210,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
       },
       {
         pillar: 'Service Delivery & Mandatory Shift Docs',
-        metric: '6 Mandatory Shift Outputs Verified',
+        metric: '6 proposed documentation checks',
         status: 'Planning checklist only — not verified',
         rule: 'Shift Note + Progress Note + Service + Goal + Risk + Incident Check',
         storage: 'Participant Profile · NDIS Billing · Document Vault · Company Safe',
@@ -254,7 +253,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
         { key: 'metric', label: 'Live Operational Coverage' },
         { key: 'status', label: 'Compliance Status' },
         { key: 'rule', label: 'Governance & Escalation Rule' },
-        { key: 'storage', label: '7-Destination Auto-Storage Path' },
+        { key: 'storage', label: 'Intended storage destinations' },
       ],
       rows,
       `${selectedPack} — Enterprise Operations, Attendance, Safety, Payroll & Compliance`
@@ -305,7 +304,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               Enterprise Operations, Attendance, Safety, Payroll, Service Delivery &amp; Compliance Framework
             </h2>
             <p className="text-xs font-medium text-white/95">
-              Every workforce activity, visitor record, rostered shift, SCHADS calculation, progress note, medication competency, vehicle check, fire drill &amp; infection control review is entered once and automatically routed across Profiles, Modules, Compliance, Document Vault &amp; Company Safe.
+              Planning overview only. Use the source registers to submit workforce, safety, service, payroll and evidence records.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -316,7 +315,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-slate-100"
             >
               <Bell className="mr-1.5 h-3.5 w-3.5 text-[#FF2E9A]" />
-              <span style={{ color: '#0A2B6D' }}>Run 24h/48h/72h/5d/7d Escalation &amp; 30-to-1d Reminder Sweep</span>
+              <span style={{ color: '#0A2B6D' }}>Refresh register counts</span>
             </Button>
             <Button
               size="sm"
@@ -377,7 +376,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
 
           <div className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/50 p-3">
             <div className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
-              Zero-Duplicate Universal Record Routing Architecture (Entered Once → Updates 9 Destinations Automatically)
+              Proposed record routing (not a confirmed integration)
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-9">
               {[
@@ -530,7 +529,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
             {/* Right: SCHADS Award Engine (10 Categories) + 9 Allowances */}
             <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3.5 space-y-3">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#5A00D6]">
-                SCHADS Award Engine (10 Pay Categories) &amp; 9 Allowance Calculator
+                Illustrative shift cost calculator — not payroll
               </div>
 
               <div>

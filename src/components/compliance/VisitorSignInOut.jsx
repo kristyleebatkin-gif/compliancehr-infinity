@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
+import { brisbaneStamp, attendanceElapsed, unclosedAttendance } from '@/lib/attendanceIntegrity';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,31 +12,30 @@ import { useToast } from '@/components/ui/use-toast';
 import { downloadCsv } from '@/lib/csvExport';
 import { downloadBlankFormPdf } from '@/lib/formsLibraryPdf';
 import { format } from 'date-fns';
-import { Plus, LogOut, Download, Pencil, Trash2, Loader2, UserCheck } from 'lucide-react';
+import { Plus, LogOut, Download, Loader2, UserCheck } from 'lucide-react';
 import { useRole } from '@/lib/useRole';
 import { ROLES } from '@/lib/roles';
 
-const BLANK = { visitor_name: '', organisation: '', host: '', purpose: '', date: '', time_in: '', time_out: '' };
+const BLANK = { visitor_name: '', site: '', organisation: '', host: '', purpose: '', date: '', time_in: '', time_out: '' };
 
-const nowTime = () => format(new Date(), 'HH:mm');
+const nowTime = () => brisbaneStamp().time;
 
 export default function VisitorSignInOut() {
   const { toast } = useToast();
   const { role } = useRole();
   const canEdit = [ROLES.ADMIN, ROLES.COMPLIANCE, ROLES.TEAM_LEADER, ROLES.SUPPORT, ROLES.VOLUNTEER].includes(role);
-  const canDelete = [ROLES.ADMIN, ROLES.COMPLIANCE, ROLES.TEAM_LEADER].includes(role);
+  const [loadError, setLoadError] = useState(false);
   const [visitors, setVisitors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(BLANK);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const page = await base44.entities.VisitorLog.filter({}, { sort: '-created_date', limit: 200 });
-      setVisitors(page.items);
+      setVisitors(await readSafetyRegister(base44.entities.VisitorLog, {attendance_type:'Visitor'}, '-date')); setLoadError(false);
+    } catch { setVisitors([]); setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -46,61 +47,38 @@ export default function VisitorSignInOut() {
     return unsubscribe;
   }, [load]);
 
-  const today = format(new Date(), 'yyyy-MM-dd');
-  const onSite = visitors.filter((v) => v.date === today && !v.time_out);
+  const today = brisbaneStamp().date;
+  const onSite = visitors.filter((v) => unclosedAttendance(v));
 
   const openNew = () => {
-    setEditing(null);
     setForm({ ...BLANK, date: today, time_in: nowTime() });
     setOpen(true);
   };
 
-  const openEdit = (visitor) => {
-    setEditing(visitor);
-    setForm({
-      visitor_name: visitor.visitor_name || '',
-      organisation: visitor.organisation || '',
-      host: visitor.host || '',
-      purpose: visitor.purpose || '',
-      date: visitor.date || today,
-      time_in: visitor.time_in || '',
-      time_out: visitor.time_out || '',
-    });
-    setOpen(true);
-  };
-
   const save = async () => {
-    if (!form.visitor_name.trim() || !form.date) {
-      toast({ title: 'Visitor name and date are required', variant: 'destructive' });
-      return;
-    }
+    if (!canEdit || saving || !form.visitor_name.trim() || !form.site.trim() || !form.date || form.date > brisbaneStamp().date || attendanceElapsed({date:form.date,time_in:form.time_in},form.date,form.time_out || form.time_in) === undefined) return toast({title:'Enter name, actual site, date and valid arrival/departure times',variant:'destructive'});
     setSaving(true);
     try {
-      if (editing) await base44.entities.VisitorLog.update(editing.id, form);
-      else await base44.entities.VisitorLog.create(form);
-      setOpen(false);
-      await load();
-      toast({ title: editing ? 'Visitor updated' : 'Visitor signed in' });
-    } finally {
-      setSaving(false);
-    }
+      const record = await base44.entities.VisitorLog.create({...form, attendance_type:'Visitor', sign_in_method:'Web Desk', ack_privacy:false, ack_confidentiality:false, ack_whs:false, ack_emergency:false, ack_conditions:false, id_verified:false, emergency_accountability_status:form.time_out ? 'Signed Out' : 'Present', ...(form.time_out ? {signed_out_date:form.date} : {})});
+      if (!record?.id) throw new Error('No record receipt');
+      setOpen(false); toast({title:'Visitor attendance recorded',description:'Acknowledgements are not verified in this manual log.'}); await load();
+    } catch { toast({title:'Visit save not confirmed',description:'Refresh before retrying.',variant:'destructive'}); } finally {setSaving(false);}
   };
-
-  const signOut = async (visitor) => {
-    await base44.entities.VisitorLog.update(visitor.id, { time_out: nowTime() });
-    await load();
-    toast({ title: `${visitor.visitor_name} signed out` });
+  const signOut = async visitor => {
+    if (!canEdit || saving || loadError || !unclosedAttendance(visitor)) return;
+    const stamp=brisbaneStamp();
+    const hours=attendanceElapsed(visitor,stamp.date,stamp.time);
+    if(hours===undefined) return toast({title:'Review older or invalid arrival before recording departure',variant:'destructive'});
+    setSaving(true);
+    try {
+      const record=await base44.entities.VisitorLog.update(visitor.id,{time_out:stamp.time,signed_out_date:stamp.date,total_hours:hours,emergency_accountability_status:'Signed Out'});
+      if(record?.id!==visitor.id) throw new Error('No receipt');
+      toast({title:'Departure recorded'}); await load();
+    } catch {toast({title:'Departure not confirmed',variant:'destructive'});} finally {setSaving(false);}
   };
-
-  const remove = async (visitor) => {
-    if (!confirm('Remove this visitor record?')) return;
-    await base44.entities.VisitorLog.delete(visitor.id);
-    await load();
-  };
-
   const exportCsv = () => {
     downloadCsv('visitor-sign-in-out.csv', [
-      { key: 'visitor_name', label: 'Visitor Name' }, { key: 'organisation', label: 'Organisation' },
+      { key: 'visitor_name', label: 'Visitor Name' }, { key: 'site', label: 'Site' }, { key: 'organisation', label: 'Organisation' },
       { key: 'host', label: 'Host' }, { key: 'purpose', label: 'Purpose' }, { key: 'date', label: 'Date' },
       { key: 'time_in', label: 'Time In' }, { key: 'time_out', label: 'Time Out' }, { key: 'notes', label: 'Notes' },
     ], visitors);
@@ -122,19 +100,19 @@ export default function VisitorSignInOut() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Badge className="bg-safe/10 text-safe">{onSite.length} on site now</Badge>
-          <span className="text-sm text-muted-foreground">Live tracker updates as visitors sign in and out.</span>
+          <Badge className="bg-safe/10 text-safe">{loading || loadError ? '—' : onSite.length} unclosed visitor records</Badge>
+          <span className="text-sm text-muted-foreground">Accessible records only; unclosed records do not confirm physical presence.</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={downloadSheet}><Download className="h-3.5 w-3.5" /> Blank sheet</Button>
-          <Button variant="outline" size="sm" onClick={exportCsv}><Download className="h-3.5 w-3.5" /> Export CSV</Button>
-          <Button size="sm" onClick={openNew}><Plus className="h-3.5 w-3.5" /> Sign in visitor</Button>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={loading || loadError}><Download className="h-3.5 w-3.5" /> Export CSV</Button>
+          <Button size="sm" onClick={openNew} disabled={!canEdit || loading || loadError}><Plus className="h-3.5 w-3.5" /> Sign in visitor</Button>
         </div>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          {loading ? (
+          {loadError ? <div role="alert">Visitor register unavailable. <Button size="sm" variant="outline" onClick={load}>Retry</Button></div> : loading ? (
             <div className="flex justify-center py-10"><div className="h-7 w-7 animate-spin rounded-full border-4 border-border border-t-primary" /></div>
           ) : visitors.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">No visitors recorded yet. Add one to start the live sheet.</p>
@@ -150,7 +128,7 @@ export default function VisitorSignInOut() {
                 </thead>
                 <tbody>
                   {visitors.map((visitor) => {
-                    const isOnSite = visitor.date === today && !visitor.time_out;
+                    const isOnSite = unclosedAttendance(visitor);
                     return (
                       <tr key={visitor.id} className="border-b last:border-0">
                         <td className="py-2 pr-3 font-medium">
@@ -164,14 +142,12 @@ export default function VisitorSignInOut() {
                         <td className="py-2 pr-3 text-muted-foreground">{visitor.purpose || '-'}</td>
                         <td className="py-2 pr-3 text-muted-foreground">{visitor.date ? format(new Date(`${visitor.date}T00:00:00`), 'd MMM yyyy') : '-'}</td>
                         <td className="py-2 pr-3 text-muted-foreground">{visitor.time_in || '-'}</td>
-                        <td className="py-2 pr-3 text-muted-foreground">{visitor.time_out || (isOnSite ? <Badge className="bg-safe/10 text-safe">On site</Badge> : '-')}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">{visitor.time_out || (isOnSite ? <Badge className="bg-safe/10 text-safe">No departure recorded</Badge> : '-')}</td>
                         <td className="py-2">
                           <div className="flex gap-1">
                             {isOnSite && canEdit && (
                               <Button variant="outline" size="sm" onClick={() => signOut(visitor)}><LogOut className="h-3.5 w-3.5" /> Sign out</Button>
                             )}
-                            {canEdit && <Button aria-label="Edit visitor record" variant="ghost" size="sm" onClick={() => openEdit(visitor)}><Pencil className="h-3.5 w-3.5" /></Button>}
-                            {canDelete && <Button aria-label="Delete visitor record" variant="ghost" size="sm" className="text-destructive" onClick={() => remove(visitor)}><Trash2 className="h-3.5 w-3.5" /></Button>}
                           </div>
                         </td>
                       </tr>
@@ -186,9 +162,10 @@ export default function VisitorSignInOut() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>{editing ? 'Edit visitor' : 'Sign in visitor'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Record visitor</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <div className="grid gap-1.5"><Label>Visitor name *</Label><Input value={form.visitor_name} onChange={(e) => setForm({ ...form, visitor_name: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Actual site *</Label><Input value={form.site} onChange={e=>setForm({...form,site:e.target.value})} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Organisation</Label><Input value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label>Host / visiting</Label><Input value={form.host} onChange={(e) => setForm({ ...form, host: e.target.value })} /></div>
