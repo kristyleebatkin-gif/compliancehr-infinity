@@ -5,11 +5,12 @@ import { matchesModulePath } from '@/lib/navigationPreferences';
 const TILE_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
 const MODULE_GRADIENTS = [
-  'linear-gradient(135deg, #0A2B6D 0%, #0072FF 100%)',
   'linear-gradient(135deg, #0072FF 0%, #00C6FF 100%)',
-  'linear-gradient(135deg, #5A00D6 0%, #A855F7 100%)',
+  'linear-gradient(135deg, #0A2B6D 0%, #0072FF 100%)',
+  'linear-gradient(135deg, #A855F7 0%, #5A00D6 100%)',
   'linear-gradient(135deg, #0072FF 0%, #5A00D6 100%)',
-  'linear-gradient(135deg, #D9006C 0%, #FF2E9A 100%)',
+  'linear-gradient(135deg, #FF2E9A 0%, #D9006C 100%)',
+  'linear-gradient(135deg, #00C6FF 0%, #5A00D6 100%)',
 ];
 
 export default function QuickAppModuleList({ modules, pathname, tileStyle = false }) {
@@ -29,7 +30,7 @@ export default function QuickAppModuleList({ modules, pathname, tileStyle = fals
                   title={module.label}
                   aria-current={active ? 'page' : undefined}
                   style={{ background: MODULE_GRADIENTS[index % MODULE_GRADIENTS.length] }}
-                  className={`group block w-full rounded-md border border-white/25 p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${active ? 'ring-2 ring-white' : ''}`}
+                  className={`group block w-full rounded-lg border-2 border-white/60 p-[1px] text-left shadow-[0_2px_6px_rgba(6,26,68,0.3)] transition-all duration-150 hover:border-white focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${active ? 'border-white ring-2 ring-white' : ''}`}
                 >
                   <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
                     <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -46,7 +47,7 @@ export default function QuickAppModuleList({ modules, pathname, tileStyle = fals
               );
             }
             return (
-              <Link key={module.key} to={module.path} title={module.label} aria-current={active ? 'page' : undefined} style={{ background: MODULE_GRADIENTS[index % MODULE_GRADIENTS.length] }} className={`flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10.5px] font-semibold leading-[1.2] text-white transition-all duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${active ? 'border-white ring-2 ring-white' : 'border-white/25'}`}>
+              <Link key={module.key} to={module.path} title={module.label} aria-current={active ? 'page' : undefined} style={{ background: MODULE_GRADIENTS[index % MODULE_GRADIENTS.length] }} className={`flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg border-2 px-2 py-1.5 text-[10.5px] font-semibold leading-[1.2] text-white shadow-[0_2px_6px_rgba(6,26,68,0.3)] transition-all duration-150 hover:border-white hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${active ? 'border-white ring-2 ring-white' : 'border-white/60'}`}>
                 {Icon && <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-white" />}
                 <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{module.label}</span>
               </Link>

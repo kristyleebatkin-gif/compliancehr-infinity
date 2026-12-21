@@ -14,10 +14,11 @@ import '@/components/executive/executiveGlass.css';
 const APP_DESIGN_COLOURS = ['#0072FF', '#A855F7', '#FF2E9A'];
 
 const TILE_GRADIENTS = [
-  'linear-gradient(135deg, #0072FF 0%, #00C6FF 100%)',
+  'linear-gradient(135deg, #00C6FF 0%, #0072FF 100%)',
   'linear-gradient(135deg, #0072FF 0%, #5A00D6 100%)',
-  'linear-gradient(135deg, #5A00D6 0%, #A855F7 100%)',
-  'linear-gradient(135deg, #D9006C 0%, #FF2E9A 100%)',
+  'linear-gradient(135deg, #A855F7 0%, #5A00D6 100%)',
+  'linear-gradient(135deg, #FF2E9A 0%, #D9006C 100%)',
+  'linear-gradient(135deg, #00C6FF 0%, #5A00D6 100%)',
 ];
 
 export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shortcutsRef }) {
@@ -184,7 +185,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
           {/* White bar surface: name, view filters, module finder and the modules listed under them */}
           <div className="min-w-0 space-y-1.5 rounded-lg border border-[#0A2B6D]/25 bg-white p-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-[#0A2B6D]/15 pb-1.5 md:hidden lg:flex lg:flex-nowrap">
-            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-white/30 px-2.5" style={{ background: 'linear-gradient(120deg, #0072FF 0%, #5A00D6 100%)' }}>
+            <span className="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1.5 rounded-full border-2 border-white/70 px-2.5 shadow-[0_2px_8px_rgba(6,26,68,0.35)]" style={{ background: 'linear-gradient(120deg, #0072FF 0%, #5A00D6 100%)' }}>
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] bg-white">
                 <Zap className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
               </span>
@@ -204,9 +205,9 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   onClick={() => switchRemoteMode(m.id)}
                   aria-pressed={remoteMode === m.id}
                   style={{ background: TILE_GRADIENTS[modeIndex % TILE_GRADIENTS.length] }}
-                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full px-2.5 text-[10px] font-extrabold tracking-wide text-white transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
+                  className={`min-h-7 flex-1 whitespace-nowrap rounded-full border-2 border-white/60 px-2.5 text-[10px] font-extrabold tracking-wide text-white shadow-[0_2px_6px_rgba(6,26,68,0.28)] transition hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#0072FF] ${
                     remoteMode === m.id
-                      ? 'shadow-[0_2px_8px_rgba(0,114,255,0.45)] ring-2 ring-[#0A2B6D]'
+                      ? 'border-white shadow-[0_2px_8px_rgba(0,114,255,0.55)] ring-2 ring-[#0A2B6D]'
                       : 'opacity-85'
                   }`}
                 >
@@ -217,7 +218,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('chr-open-module-directory'))}
-              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/30 px-5 text-[11px] font-extrabold text-white transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0072FF]"
+              className="inline-flex min-h-8 min-w-[13rem] shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-white/70 px-5 text-[11px] font-extrabold text-white shadow-[0_2px_8px_rgba(6,26,68,0.35)] transition hover:border-white hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#0072FF]"
               style={{ background: 'linear-gradient(120deg, #5A00D6 0%, #FF2E9A 100%)' }}
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] bg-white">
@@ -236,7 +237,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
             {remoteMode !== 'all' && can('assistant') && !sourceSections.some((section) => section.id === 'ai-core') && <Link
               to="/assistant"
               title="AI Core Hub"
-              className="group block w-full rounded-md border border-white/25 p-[1px] text-left transition-all duration-150"
+              className="group block w-full rounded-lg border-2 border-white/70 p-[1px] text-left shadow-[0_2px_8px_rgba(6,26,68,0.35)] transition-all duration-150 hover:border-white"
               style={{ background: TILE_GRADIENTS[0] }}
             >
               <div className="flex min-h-11 items-center justify-between gap-2 rounded-[5px] bg-transparent px-2 py-1.5">
@@ -264,7 +265,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, shor
                   onClick={() => handleSelectMajorSection(item, true)}
                   aria-pressed={isSelectedSection}
                   title={item.label}
-                  className={`group block w-full rounded-md border border-white/25 p-[1px] text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${
+                  className={`group block w-full rounded-lg border-2 border-white/70 p-[1px] text-left shadow-[0_2px_8px_rgba(6,26,68,0.35)] transition-all duration-150 hover:border-white focus-visible:ring-2 focus-visible:ring-[#00C6FF] ${
                     isSelectedSection ? 'ring-2 ring-white' : ''
                   }`}
                   style={{ background: TILE_GRADIENTS[gIdx % TILE_GRADIENTS.length] }}
