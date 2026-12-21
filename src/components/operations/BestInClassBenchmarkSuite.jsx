@@ -5,7 +5,8 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { downloadCsv } from '@/lib/csvExport';
+import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
+import exportProdaClaims from '@/lib/prodaClaimExport';
 import { useToast } from '@/components/ui/use-toast';
 
 const HEADER_GRADIENT =
@@ -169,108 +170,24 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
     }
   };
 
-  // Export PRODA / PACE Bulk Claim CSV & Xero/MYOB Accounting CSV
+  // Internal review only: never invent identifiers, dates, tax codes or authorisation.
   const handleExportProdaBatch = async () => {
-    const shiftsPage = await base44.entities.Shift.filter({}, { limit: 100 }).catch(() => ({ items: [] }));
-    const rows = (shiftsPage.items || []).map((s, idx) => ({
-      RegistrationNumber: '4050002026',
-      NDISNumber: s.participant_ndis_number || `4300${String(10000 + idx)}`,
-      SupportsDeliveredFrom: s.date || new Date().toISOString().slice(0, 10),
-      SupportsDeliveredTo: s.date || new Date().toISOString().slice(0, 10),
-      SupportNumber: '01_011_0107_1_1',
-      ClaimReference: `CHR-PRODA-${idx + 1}`,
-      Quantity: '6.00',
-      Hours: '6:00',
-      UnitPrice: String(ndisBillRate),
-      GSTCode: 'P2',
-      AuthorisedBy: 'Kristy Lee Whelan',
-      ParticipantApproved: 'Y',
-    }));
-    if (rows.length === 0) {
-      rows.push({
-        RegistrationNumber: '4050002026',
-        NDISNumber: '430019283',
-        SupportsDeliveredFrom: new Date().toISOString().slice(0, 10),
-        SupportsDeliveredTo: new Date().toISOString().slice(0, 10),
-        SupportNumber: '01_011_0107_1_1',
-        ClaimReference: 'CHR-PRODA-001',
-        Quantity: '6.00',
-        Hours: '6:00',
-        UnitPrice: String(ndisBillRate),
-        GSTCode: 'P2',
-        AuthorisedBy: 'Kristy Lee Whelan',
-        ParticipantApproved: 'Y',
-      });
-    }
-    downloadCsv(
-      'ndis-proda-pace-bulk-payment-claim.csv',
-      [
-        { key: 'RegistrationNumber', label: 'RegistrationNumber' },
-        { key: 'NDISNumber', label: 'NDISNumber' },
-        { key: 'SupportsDeliveredFrom', label: 'SupportsDeliveredFrom' },
-        { key: 'SupportsDeliveredTo', label: 'SupportsDeliveredTo' },
-        { key: 'SupportNumber', label: 'SupportNumber' },
-        { key: 'ClaimReference', label: 'ClaimReference' },
-        { key: 'Quantity', label: 'Quantity' },
-        { key: 'Hours', label: 'Hours' },
-        { key: 'UnitPrice', label: 'UnitPrice' },
-        { key: 'GSTCode', label: 'GSTCode' },
-        { key: 'AuthorisedBy', label: 'AuthorisedBy' },
-        { key: 'ParticipantApproved', label: 'ParticipantApproved' },
-      ],
-      rows
-    );
-    toast({
-      title: 'PRODA / PACE Bulk Claim CSV Exported',
-      description: 'Ready for direct upload to the NDIS myplace Provider Portal.',
-    });
+    try {
+      const count = await exportProdaClaims(base44.entities.Invoice);
+      toast({ title: count ? 'Invoice line review exported' : 'No issued invoice lines to review', description: 'Not a claim-upload file. Verify actual delivery and authorised claim requirements.' });
+    } catch (error) { toast({ title: 'Review export failed', description: error.message, variant: 'destructive' }); }
   };
-
   const handleExportAccountingJournal = async () => {
-    const invPage = await base44.entities.Invoice.filter({}, { limit: 100 }).catch(() => ({ items: [] }));
-    const rows = (invPage.items || []).map((inv, idx) => ({
-      ContactName: inv.participant_name || 'NDIS Plan Manager',
-      InvoiceNumber: inv.invoice_number || `INV-2026-${100 + idx}`,
-      InvoiceDate: inv.issue_date || new Date().toISOString().slice(0, 10),
-      DueDate: inv.due_date || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
-      Description: `NDIS Support Delivery — ${inv.participant_name || 'Participant'}`,
-      Quantity: 1,
-      UnitAmount: inv.total_amount || totalNdisClaim.toFixed(2),
-      AccountCode: '200-NDIS-REVENUE',
-      TaxType: 'GST Free Income',
-    }));
-    if (rows.length === 0) {
-      rows.push({
-        ContactName: 'NDIS Plan Manager',
-        InvoiceNumber: 'INV-2026-101',
-        InvoiceDate: new Date().toISOString().slice(0, 10),
-        DueDate: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
-        Description: 'NDIS Core Daily Personal Activities Support',
-        Quantity: 1,
-        UnitAmount: totalNdisClaim.toFixed(2),
-        AccountCode: '200-NDIS-REVENUE',
-        TaxType: 'GST Free Income',
-      });
-    }
-    downloadCsv(
-      'xero-myob-accounting-sync.csv',
-      [
-        { key: 'ContactName', label: '*ContactName' },
-        { key: 'InvoiceNumber', label: '*InvoiceNumber' },
-        { key: 'InvoiceDate', label: '*InvoiceDate' },
-        { key: 'DueDate', label: '*DueDate' },
-        { key: 'Description', label: '*Description' },
-        { key: 'Quantity', label: '*Quantity' },
-        { key: 'UnitAmount', label: '*UnitAmount' },
-        { key: 'AccountCode', label: '*AccountCode' },
-        { key: 'TaxType', label: '*TaxType' },
-      ],
-      rows
-    );
-    toast({
-      title: 'Xero / MYOB Accounting Journal Exported',
-      description: 'Formatted with GST-Free NDIS Revenue account codes and 14-day payment terms.',
-    });
+    try {
+      const records = await fetchAllRecords(base44.entities.Invoice, { status: { $in: ['Sent', 'Paid', 'Overdue'] } }, '-issue_date');
+      if (!records.length) { toast({ title: 'No issued invoices to review' }); return; }
+      downloadCsv('Accounting-Review-NOT-FOR-IMPORT.csv', [
+        { key: 'client_name', label: 'Billing contact' }, { key: 'invoice_number', label: 'Invoice number' },
+        { key: 'issue_date', label: 'Issue date' }, { key: 'due_date', label: 'Due date' },
+        { key: 'amount', label: 'Recorded amount' }, { key: 'status', label: 'Recorded status' },
+      ], records);
+      toast({ title: 'Accounting review exported', description: 'Internal review only. No tax treatment, account code or journal posting has been inferred.' });
+    } catch (error) { toast({ title: 'Review export failed', description: error.message, variant: 'destructive' }); }
   };
 
   // Offline-First Field Capture Queue handlers
@@ -395,7 +312,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               <Sparkles className="h-3 w-3 text-purple-700" /> 2026 BEST-IN-CLASS BENCHMARK &amp; INTEGRATION SUITE
             </span>
             <h2 className="mt-0.5 text-sm sm:text-base font-black text-white">
-              Closed-Loop CAPA · PRODA/Xero Claiming · SCHADS Labour Forecaster · Offline Field Capture · Custom AI Skill Builder
+              Closed-Loop CAPA · Finance review exports · SCHADS Labour Forecaster · Offline Field Capture · Custom AI Skill Builder
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -413,14 +330,14 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               onClick={handleExportProdaBatch}
               className="h-7 bg-emerald-500 px-2.5 text-[8.5px] font-black text-white hover:bg-emerald-600"
             >
-              <FileSpreadsheet className="mr-1 h-3 w-3" /> PRODA / PACE Claim CSV
+              <FileSpreadsheet className="mr-1 h-3 w-3" /> Invoice line review CSV
             </Button>
             <Button
               size="sm"
               onClick={handleExportAccountingJournal}
               className="h-7 bg-white px-2.5 text-[8.5px] font-black text-purple-950 hover:bg-purple-50"
             >
-              <Download className="mr-1 h-3 w-3 text-purple-700" /> Xero / MYOB Journal CSV
+              <Download className="mr-1 h-3 w-3 text-purple-700" /> Accounting review CSV
             </Button>
           </div>
         </div>

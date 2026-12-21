@@ -6,7 +6,7 @@ import {
   assessDocumentRelease,
   assessIncidentFollowUp,
   assessRosterEligibility,
-  buildBillingLines,
+  
   partitionBillable,
   nextVersionLabel,
 } from '../../shared/connectedJourneys.ts';
@@ -283,54 +283,8 @@ async function billShifts(base44: any, user: any, body: any) {
     return json({ ok: false, error: 'No selected shift is ready to bill.', ...partition }, 400);
   }
 
-  const billable = rows.filter((row) => partition.billable.includes(row.shift_id));
-  const toBill = shifts.filter((s: any) => partition.billable.includes(text(s.id)));
-  const lines = buildBillingLines(toBill);
-  const total = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
-  const participants = [...new Set(toBill.map((s: any) => text(s.participant_name)).filter(Boolean))];
-  const now = new Date();
-  const stamp = `${now.toISOString().slice(0, 10).replace(/-/g, '')}-${String(now.getTime()).slice(-6)}`;
+  return json({ ok: false, error: 'Automatic shift billing is paused until participant ID, actual service quantity, agreed rates and billing identity are verified. Prepare an evidence-linked draft in the Invoicing Centre. No shifts or invoices were changed.', ...partition }, 409);
 
-  const invoice = await base44.entities.Invoice.create({
-    invoice_number: `SB-${stamp}`,
-    participant_name: participants.length === 1 ? participants[0] : '',
-    participant_id: text(toBill[0]?.participant_id),
-    client_name: participants.length === 1 ? participants[0] : `${participants.length} participants`,
-    line_items: JSON.stringify(lines),
-    subtotal: total,
-    amount: total,
-    issue_date: day(now),
-    due_date: day(new Date(now.getTime() + 14 * 86400000)),
-    status: 'Draft',
-    payment_terms: '14 days',
-    description: `Draft invoice raised from ${lines.length} completed, approved and notated service shift(s).`,
-    notes: `Prepared by ${text(user.full_name) || text(user.email)}. Every line keeps its originating shift id.`,
-  });
-
-  const billed: string[] = [];
-  const failed: { shift_id: string; reason: string }[] = [];
-  for (const shift of toBill) {
-    try {
-      await base44.entities.Shift.update(text(shift.id), { invoiced: true, invoice_id: text(invoice.id) });
-      billed.push(text(shift.id));
-    } catch (error) {
-      failed.push({ shift_id: text(shift.id), reason: (error as Error).message });
-    }
-  }
-
-  return json({
-    ok: true,
-    invoice_id: text(invoice.id),
-    invoice_number: text(invoice.invoice_number),
-    amount: total,
-    billed,
-    failed,
-    skipped: partition.skipped,
-    not_found: partition.notFound,
-    service_ids_retained: lines.map((line) => line.shift_id),
-    billable_count: billable.length,
-    message: `Draft invoice ${text(invoice.invoice_number)} created for ${billed.length} shift(s).`,
-  });
 }
 
 async function createCorrectiveAction(base44: any, user: any, body: any) {

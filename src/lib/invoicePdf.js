@@ -58,7 +58,8 @@ export function buildInvoicePdf(invoice, business = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(24);
   doc.setTextColor(255, 255, 255);
-  doc.text('INVOICE', pageW - margin, 44, { align: 'right' });
+  doc.text(invoice.status === 'Draft' || !invoice.status ? 'DRAFT' : 'INVOICE', pageW - margin, 44, { align: 'right' });
+  if (invoice.status === 'Draft' || !invoice.status) { doc.setFontSize(9); doc.text('NOT FOR PAYMENT', pageW - margin, 57, { align: 'right' }); }
 
   let y = 160;
 

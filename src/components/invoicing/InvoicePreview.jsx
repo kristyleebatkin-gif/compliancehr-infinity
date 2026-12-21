@@ -32,8 +32,8 @@ export default function InvoicePreview({ invoice, business = {} }) {
           <div className="text-[11px] text-slate-300">{[business.contact_person && `Contact: ${business.contact_person}`, business.contact_person_phone && `Contact phone: ${business.contact_person_phone}`].filter(Boolean).join('  |  ')}</div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-2xl font-bold tracking-wide">INVOICE</div>
-          <div className="text-xs text-slate-300">{invoice.status || 'Draft'}</div>
+          <div className="text-2xl font-bold tracking-wide">{!invoice.status || invoice.status === "Draft" ? "DRAFT" : "INVOICE"}</div>
+          <div className="text-xs text-slate-300">{!invoice.status || invoice.status === "Draft" ? "Not for payment" : invoice.status}</div>
         </div>
       </div>
 
