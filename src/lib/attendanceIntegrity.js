@@ -32,3 +32,24 @@ export function validateAttendanceSignIn(form) {
   if (!['ack_privacy','ack_confidentiality','ack_whs','ack_emergency','ack_conditions'].every(key => form[key] === true)) return 'All five acknowledgements must be explicitly confirmed.';
   return '';
 }
+export function selectRollCallRecords(rows, site, initialIds = []) {
+  if (!site) return [];
+  const retained = new Set(initialIds);
+  return rows.filter(row => retained.has(row.id) || (unclosedAttendance(row) && (row.site === site || !row.site)));
+}
+export function assessmentRating(likelihood, consequence) {
+  const l = ['Rare','Unlikely','Possible','Likely','Almost Certain'].indexOf(likelihood) + 1;
+  const c = ['Insignificant','Minor','Moderate','Major','Severe'].indexOf(consequence) + 1;
+  if (!l || !c) return '';
+  const score=l*c;
+  return score <= 4 ? 'Low' : score <= 9 ? 'Medium' : score <= 15 ? 'High' : 'Critical';
+}
+export function validateTakeFive(form) {
+  if (!form.task?.trim() || !form.worker_name?.trim() || !form.location?.trim() || !form.assessment_date || form.assessment_date > brisbaneStamp().date) return 'Enter task, worker, location and actual assessment date.';
+  if (form.status === 'Draft') return form.safe_to_proceed ? 'Draft assessments cannot authorise proceeding.' : '';
+  if (!['Completed','Escalated'].includes(form.status) || !assessmentRating(form.likelihood,form.consequence) || !form.hazards_identified?.trim() || !form.potential_harm?.trim() || !form.control_measures?.trim() || !['Low','Medium','High','Critical'].includes(form.residual_risk)) return 'Complete hazards, potential harm, likelihood, consequence, controls and residual risk.';
+  if (['High','Critical'].includes(form.residual_risk) && (form.status !== 'Escalated' || form.safe_to_proceed)) return 'High or critical residual risk must be escalated, without permission to proceed.';
+  if (form.status === 'Escalated' && form.safe_to_proceed) return 'Escalated assessments cannot authorise proceeding.';
+  if (form.status === 'Completed' && !form.safe_to_proceed) return 'If it is not safe to proceed, escalate for review.';
+  return '';
+}

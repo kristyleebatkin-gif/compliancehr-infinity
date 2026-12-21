@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
 import { readSafetyRegister } from '@/lib/safetyRegisterRead';
-import { brisbaneStamp, unclosedAttendance, currentRollCallStatus, rollCallSummary, attendanceElapsed, validateAttendanceSignIn } from '@/lib/attendanceIntegrity';
+import { brisbaneStamp, unclosedAttendance, currentRollCallStatus, rollCallSummary, attendanceElapsed, validateAttendanceSignIn, selectRollCallRecords } from '@/lib/attendanceIntegrity';
 import { exportUniversalData } from '@/lib/universalStorageAndExportEngine';
 import {
   Siren,
@@ -71,6 +71,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
   const { date: today } = brisbaneStamp();
   const [eventId, setEventId] = useState('');
+  const [eventAttendanceIds, setEventAttendanceIds] = useState([]);
   const [eventSite, setEventSite] = useState('');
   const [exportTarget, setExportTarget] = useState('');
   const canReview = ['admin', 'Provider Administrator', 'Compliance Manager', 'Compliance Administrator', 'Administration'].includes(user?.role);
@@ -140,7 +141,7 @@ export default function WorkforcePresenceSafetyCentre() {
   );
 
   const sites = [...new Set(entries.map(e => e.site).filter(Boolean))].sort();
-  const rollCallRows = currentlyOnSite.filter(e => eventSite && (e.site === eventSite || !e.site));
+  const rollCallRows = selectRollCallRecords(entries, eventId ? eventSite : '', eventAttendanceIds);
   const rollCall = rollCallSummary(rollCallRows, eventId);
   const occupancyStats = useMemo(() => {
     const employees = currentlyOnSite.filter((e) =>
@@ -265,7 +266,8 @@ export default function WorkforcePresenceSafetyCentre() {
     setSaving(true);
     try {
       const fresh = await readSafetyRegister(base44.entities.VisitorLog);
-      const rows = fresh.filter(e => unclosedAttendance(e) && (e.site === eventSite || !e.site));
+      const rows = selectRollCallRecords(fresh, eventSite, [...eventAttendanceIds, ...rollCallRows.map(e=>e.id)]);
+      if (eventAttendanceIds.some(id=>!rows.some(e=>e.id===id))) throw new Error('An initial attendance record is no longer accessible. Reconcile before saving.');
       const counts = rollCallSummary(rows, eventId);
       const stamp = brisbaneStamp();
       const receipt = await base44.entities.EmergencyDrill.create({
@@ -277,7 +279,7 @@ export default function WorkforcePresenceSafetyCentre() {
       });
       if (!receipt?.id) throw new Error('No snapshot receipt');
       toast({title: 'Roll-call snapshot saved', description: 'Review the Emergency Drill register. No clearance or approved document was issued.'});
-      setEventId(''); setEventSite('');
+      setEventId(''); setEventSite(''); setEventAttendanceIds([]);
       await loadData();
     } catch { fail('Snapshot save could not be confirmed. Check the drill register before retrying.'); }
     finally { setSaving(false); }
@@ -918,7 +920,7 @@ export default function WorkforcePresenceSafetyCentre() {
                 ))}
               </select>
               <Input aria-label="Roll-call site" placeholder="Actual site" value={eventSite} disabled={Boolean(eventId)} onChange={e=>setEventSite(e.target.value)} />
-              <Button size="sm" variant="outline" disabled={!canReview || !eventSite.trim() || Boolean(eventId) || loading || Boolean(loadErrors.attendance)} onClick={()=>{setEventSite(eventSite.trim());setEventId(crypto.randomUUID());}}>Start new roll call</Button>
+              <Button size="sm" variant="outline" disabled={!canReview || !eventSite.trim() || Boolean(eventId) || loading || Boolean(loadErrors.attendance)} onClick={()=>{setEventSite(eventSite.trim());setEventAttendanceIds(selectRollCallRecords(entries,eventSite.trim()).map(e=>e.id));setEventId(crypto.randomUUID());}}>Start new roll call</Button>
               <Button
                 size="sm"
                 onClick={handleArchiveEmergencyRollCall}
@@ -931,7 +933,7 @@ export default function WorkforcePresenceSafetyCentre() {
             </div>
           </div>
 
-          <p className="text-sm" role="status">{eventId ? `${rollCall.total} unclosed records · ${rollCall.accounted} accounted for · ${rollCall.missing} not accounted for · ${rollCall.unconfirmed} unconfirmed` : "Start a new roll call to assess attendance."} Unknown-site records are included for review.</p>
+          <p className="text-sm" role="status">{eventId ? `${rollCall.total} unclosed records · ${rollCall.accounted} accounted for · ${rollCall.missing} not accounted for · ${rollCall.unconfirmed} unconfirmed` : "Start a new roll call to assess attendance."} Unknown-site records are included for review. The current session is local to this screen until saved; keep your independent emergency procedure in use.</p>
           <div className="max-h-72 overflow-y-auto rounded-xl border-2 border-[#0A2B6D]">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#0A2B6D] text-white">
