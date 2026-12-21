@@ -10,7 +10,7 @@ import { format, addDays, startOfWeek, endOfWeek } from 'date-fns';
 import { shiftHours } from '@/lib/rostering';
 
 // Runtime fields never copied into a pattern.
-const PATTERN_FIELDS = ['employee_name', 'participant_name', 'start_time', 'end_time', 'service_type', 'funding_source', 'location', 'notes', 'break_minutes', 'travel_km', 'billable_rate'];
+const PATTERN_FIELDS = ['employee_name', 'participant_name', 'staff_profile_id', 'participant_id', 'start_time', 'end_time', 'service_type', 'funding_source', 'location', 'notes', 'break_minutes', 'travel_km', 'billable_rate'];
 
 export default function ShiftPatterns() {
   const [weekStart, setWeekStart] = useState(startOfWeek(new Date(), { weekStartsOn: 1 }));

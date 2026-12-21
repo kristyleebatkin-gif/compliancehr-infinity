@@ -42,7 +42,6 @@ export default function AppLayout() {
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('ch-theme') === 'dark');
   const [workspaceView, setWorkspaceView] = useState(() => localStorage.getItem('chr-workspace-view-mode') || 'both');
   const [compactHeader, setCompactHeader] = useState(false);
-  const [manualCompactOverride, setManualCompactOverride] = useState(null);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
 
   useEffect(() => {
@@ -61,7 +60,6 @@ export default function AppLayout() {
   const toggleCompactHeader = () => {
     setCompactHeader((prev) => {
       const next = !prev;
-      setManualCompactOverride(next);
       return next;
     });
   };

@@ -1,4 +1,5 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+import { readWorkflowRecords } from '../../shared/workflowSafety.ts';
 import { hasApprovedAccess } from '../../shared/roleMatrix.ts';
 import { activeServiceLinks, assessServiceEvidence } from '../../shared/serviceEvidence.ts';
 import { auDate, hours, localTime, shiftEnd, shiftNoteStage, uniqueProfile, shiftBelongsTo, taskDueStatus, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN } from '../../shared/personalReminders.ts';
@@ -9,19 +10,11 @@ const EMPLOYEE_ROLES = ['Employee','Support Worker','Team Leader','Management','
 const ownTenant = (r:any) => r?.tenant_id || r?.data?.tenant_id;
 const approved = (u:any) => u?.account_status==='Active' && u.access_approved===true && hasApprovedAccess(u);
 const isMember = (m:any,id:string,tenant:string,today:string) => m.user_id===id && m.tenant_id===tenant && m.status==='Active' && (!m.starts_on || m.starts_on<=today) && (!m.ends_on || m.ends_on>=today);
-async function scan(dao:any,tenant:string,query:any={},fields?:string[]) {
-  const items:any[]=[]; const seen=new Set<string>(); let cursor:string|undefined;
-  for(let i=0;i<30;i++){
-    const result=await dao.filter(query,{limit:200,sort:'id',...(cursor?{cursor}:{}),...(fields?{fields:[...new Set(['id','tenant_id',...fields])]}:{})});
-    const page=Array.isArray(result)?result:result?.items;
-    if(!Array.isArray(page)) throw new Error('Invalid reminder source page.');
-    for(const row of page){if(!row?.id || seen.has(row.id) || ownTenant(row)!==tenant) throw new Error('Reminder source identity or pagination was not confirmed.'); seen.add(row.id); items.push(row);}
-    if(Array.isArray(result)){if(page.length>=200) throw new Error('Reminder source pagination unavailable.');return items;}
-    if(!result.has_more) return items;
-    if(!result.next_cursor || result.next_cursor===cursor) throw new Error('Incomplete reminder source.');
-    cursor=result.next_cursor;
-  }
-  throw new Error('Reminder source exceeded review limit.');
+async function scan(dao:any,tenant:string,query:any={},_fields?:string[]) {
+  // The server uses the pinned legacy SDK; its complete reads use positional page/offset.
+  const items=await readWorkflowRecords(dao,{...query,tenant_id:tenant},{sort:'id'});
+  if(items.some(row=>ownTenant(row)!==tenant)) throw new Error('Reminder source business scope not confirmed.');
+  return items;
 }
 
 export default perBusiness(async function(req) {
@@ -81,7 +74,7 @@ export default perBusiness(async function(req) {
         if(!EMPLOYEE_ROLES.includes(me.role)) return;
         const staff=await scan(service.StaffProfile,tenant,{},['email','full_name','status']);
         const profile=uniqueProfile(staff,email);
-        if(!profile || profile.status==='Inactive') return;
+        if(!profile || !['Active','On Leave'].includes(profile.status)) return;
         const [docs,certs]=await Promise.all([
           scan(service.EmployeeDocument,tenant,{employee_id:profile.id,expiry_date:{$lte:soon}},['title','document_type','expiry_date','status','employee_id']),
           scan(service.Certificate,tenant,{staff_id:profile.id,expiry_date:{$lte:soon}},['module_title','expiry_date','status','staff_id'])
@@ -98,7 +91,7 @@ export default perBusiness(async function(req) {
         ]);
         const worker=EMPLOYEE_ROLES.includes(me.role)?uniqueProfile(staff,email):null;
         const person=me.role==='Participant'?uniqueProfile(people,email):null;
-        const workerProfile=worker&&worker.status!=='Inactive'?worker:null;
+        const workerProfile=worker&&['Active','On Leave'].includes(worker.status)?worker:null;
         const participantProfile=person?.admin_approved===true&&person.status==='Active'?person:null;
         const ownShifts=shifts.filter(s=>shiftBelongsTo(s,workerProfile,'worker'));
         const participantShifts=shifts.filter(s=>shiftBelongsTo(s,participantProfile,'participant'));

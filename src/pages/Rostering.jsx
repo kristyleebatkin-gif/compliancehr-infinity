@@ -7,7 +7,8 @@ function ScopedRostering(props) {
   const { user } = useRole();
   return <Rostering key={JSON.stringify([user?.id, user?.tenant_id || user?.data?.tenant_id, user?.role, props.profile?.id, props.profileKind])} {...props} />;
 }
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { confirmedRosterRecipients } from '@/lib/rosterRecipientIdentity';
 import { useQuery } from '@tanstack/react-query';
 import { useRole } from '@/lib/useRole';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
@@ -195,6 +196,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     setSaving(true);
     try {
       const scopedData = { ...data, ...scope };
+      Object.assign(scopedData, await confirmedRosterRecipients(base44,scopedData,getClientTenantContext().tenantId));
       if (scopedData.employee_name && scopedData.status !== 'Cancelled') {
         const dates = editingShift ? [scopedData.date] : expandRecurrence(scopedData, scopedData.repeat_rule, scopedData.repeat_until);
         const context = await readAssignmentContext(dates[0], dates[dates.length - 1]);

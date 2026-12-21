@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { resolveRosterRecipient } from '@/lib/rosterRecipientIdentity';
 import { useToast } from '@/components/ui/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,10 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
     setSaving(true);
     try {
       const changes = {};
-      if (employee !== UNCHANGED) changes.employee_name = employee === CLEAR ? '' : employee;
+      if (employee !== UNCHANGED) {
+        changes.employee_name = employee === CLEAR ? '' : employee;
+        changes.staff_profile_id=await resolveRosterRecipient(base44.entities.StaffProfile,changes.employee_name,getClientTenantContext().tenantId);
+      }
       if (status !== UNCHANGED) changes.status = status;
       const updates = Array.from(selected).map((id) => ({ id, ...changes }));
       await base44.entities.Shift.bulkUpdate(updates);

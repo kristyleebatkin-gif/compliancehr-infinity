@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { resolveRosterRecipient } from '@/lib/rosterRecipientIdentity';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,8 +32,9 @@ export default function FillShiftDialog({ open, onOpenChange, shift, shifts, sta
       if (status.unavailable || status.clashing || status.leave) throw new Error('Assignment now conflicts with availability, approved leave or another shift.');
       const existing = current.shifts.find(s => s.id === shift.id);
       if (!existing || existing.employee_name || existing.status === 'Cancelled' || existing.start_time !== shift.start_time || existing.end_time !== shift.end_time) throw new Error('Shift has changed. Close and reopen to review.');
-      const receipt = await base44.entities.Shift.update(shift.id, { employee_name: name, staff_confirmation: 'Pending Confirmation' });
-      if (receipt?.id !== shift.id || receipt.employee_name !== name) throw new Error('Assignment not confirmed; refresh the roster.');
+      const staff_profile_id=await resolveRosterRecipient(base44.entities.StaffProfile,name,getClientTenantContext().tenantId);
+      const receipt = await base44.entities.Shift.update(shift.id, { employee_name: name, staff_profile_id, staff_confirmation: 'Pending Confirmation' });
+      if (receipt?.id !== shift.id || receipt.employee_name !== name || receipt.staff_profile_id !== staff_profile_id) throw new Error('Assignment not confirmed; refresh the roster.');
       await onFilled(); onOpenChange(false);
     } catch (e) { setError(e.message || 'Unable to confirm assignment.'); }
     finally { setSaving(null); }
