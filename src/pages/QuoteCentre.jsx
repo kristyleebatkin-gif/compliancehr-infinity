@@ -220,10 +220,7 @@ export default function QuoteCentre() {
       ) : (
         <div className="space-y-3">
           {visibleQuotes.map((q) => {
-            const fresh = await base44.entities.Quote.get(q.id);
-      if (fresh.status !== "Draft" || fresh.send_attempt_at || fresh.updated_date !== q.updated_date) throw new Error("Quote changed or already attempted. Reload and review.");
-      const lines = parseLineItems(fresh.line_items);
-      if (!lines.length || !isCalendarDate(fresh.expiry_date) || fresh.expiry_date < todayStr || sumLineCents(lines) !== cents(fresh.total) || lines.some(l => !l.evidence_reference || !l.code || !l.description || !(Number(l.qty) > 0) || !(cents(l.unit_price) > 0))) throw new Error("Quote needs reviewed rates, complete lines and valid dates.");
+            const lines = parseLineItems(q.line_items);
             const total = lines.length ? lines.reduce((sum, l) => sum + lineAmount(l), 0) : (Number(q.total) || 0);
             return (
               <Card key={q.id} className={`quote-record ${q.status === 'Accepted' ? 'finance-tone-safe' : q.status === 'Sent' ? 'finance-tone-evidence' : q.status === 'Declined' || q.status === 'Expired' ? 'finance-tone-danger' : 'finance-tone-primary'}`}>

@@ -19,6 +19,7 @@ export default function StaffPayrollTab() {
   const [staff, setStaff] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [importing, setImporting] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -26,7 +27,8 @@ export default function StaffPayrollTab() {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setLoadError(false);
+    try {
     const [d, s, l] = await Promise.all([
       base44.entities.StaffPayrollDetail.filter({}, { sort: 'employee_name', limit: 300 }),
       base44.entities.StaffProfile.filter({}, { sort: 'full_name', limit: 300, fields: ['full_name', 'email', 'employee_number', 'hourly_rate', 'position'] }),
@@ -34,8 +36,9 @@ export default function StaffPayrollTab() {
     ]);
     setDetails(d.items || []);
     setStaff(s.items || []);
-    setLogs(l.data?.items || []);
-    setLoading(false);
+    if (l.data?.ok !== true) throw new Error("Private audit log unavailable.");
+    setLogs(l.data.items || []);
+    } catch { setLoadError(true); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -134,7 +137,7 @@ export default function StaffPayrollTab() {
 
       {loading ? (
         <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Loading payroll details...</CardContent></Card>
-      ) : details.length === 0 ? (
+      ) : loadError ? <Card><CardContent className="p-6 text-sm">Payroll register unavailable. <Button variant="outline" onClick={load}>Retry</Button></CardContent></Card> : details.length === 0 ? (
         <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">No payroll details yet. Create a linked payroll record and confirm details from authorised documents.</CardContent></Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">

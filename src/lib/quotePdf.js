@@ -127,7 +127,7 @@ export function buildQuotePdf(quote, business = {}) {
   doc.setFontSize(8.5);
   doc.setTextColor(71, 85, 105);
   doc.text('GST', pageW - margin - 100, y);
-  doc.text('Included (NDIS supports are GST-free)', pageW - margin, y, { align: 'right' });
+  doc.text('Not independently verified', pageW - margin, y, { align: 'right' });
   y += 16;
   doc.setDrawColor(124, 58, 237);
   doc.line(pageW - margin - 110, y, pageW - margin, y);

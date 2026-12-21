@@ -21,20 +21,24 @@ export default function MyPayroll() {
   const [data, setData] = useState(null);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const load = async () => {
+    setLoadError(false);
     let res;
     try {
       res = await base44.functions.invoke('myPayrollOverview', { tenant_id: getClientTenantContext().tenantId });
     } catch (err) {
       const message = err?.response?.data?.error || err?.message || 'Please try again.';
       toast({ title: 'Could not load payroll', description: message, variant: 'destructive' });
+      setLoadError(true);
       setData({ profile: null, payroll_detail: null, payslips: [], timesheets: [], change_log: [] });
       setForm(Object.fromEntries(EMPLOYEE_FIELDS.map((f) => [f, ''])));
       return;
     }
     if (res?.data?.ok !== true) {
       toast({ title: 'Could not load payroll', description: res?.data?.error || "Payroll load could not be confirmed.", variant: 'destructive' });
+      setLoadError(true);
       setData({ profile: null, payroll_detail: null, payslips: [], timesheets: [], change_log: [] });
       setForm(Object.fromEntries(EMPLOYEE_FIELDS.map((f) => [f, ''])));
       return;
@@ -75,6 +79,7 @@ export default function MyPayroll() {
     }
   };
 
+  if (loadError) return <Card><CardContent className="p-6 text-sm">Your payroll details could not be loaded. <Button variant="outline" onClick={load}>Retry</Button></CardContent></Card>;
   if (!data) {
     return <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Loading your payroll...</CardContent></Card>;
   }
