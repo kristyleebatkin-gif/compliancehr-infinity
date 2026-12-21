@@ -122,7 +122,7 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
       }
       const now = new Date().toISOString();
       const stamp = STATUS_DATE[status];
-      const patch = { status, ...(status === 'Finalised' ? { outcome: outcome.trim() } : {}), ...(stamp ? { [stamp]: now } : {}), ...(status !== 'Finalised' ? { finalised_date: null } : {}),
+      const patch = { status, ...(status === 'Finalised' ? { outcome: outcome.trim() } : {}), ...(stamp ? { [stamp]: now } : {}),
         status_log: [current.status_log, now + ' — ' + current.status + ' to ' + status + ' by ' + (user.full_name || user.email || user.id)].filter(Boolean).join('\n') };
       const saved = await base44.entities.Feedback.update(item.id, patch);
       if (!saved?.id || saved.status !== status) throw new Error('Status receipt not confirmed.');

@@ -152,7 +152,8 @@ export default async function(req) {
       );
     }
 
-    const date = now.toISOString().slice(0, 10);
+    const dateParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+    const date = ['year','month','day'].map(k => dateParts.find(p => p.type === k)?.value).join('-');
     const time = now.toLocaleTimeString('en-AU', { timeZone: 'Australia/Brisbane', hour12: false }).slice(0, 5);
 
     if (body.kind === 'complaint') {
@@ -179,6 +180,7 @@ export default async function(req) {
         source_entity_type: 'Public Form',
         source_form_title: 'Public Complaint Form',
       });
+      if (!rec?.id || !rec.complaint_id) return Response.json({ error: 'Complaint receipt not confirmed. Contact the provider before resubmitting.' }, { status: 503 });
       return Response.json({ ok: true, reference: rec.complaint_id });
     }
 

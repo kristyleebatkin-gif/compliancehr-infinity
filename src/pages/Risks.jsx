@@ -111,7 +111,19 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
     toast({ title: `Loaded "${t.name}" template` });
   };
 
-  const openNew = () => { setEditing('new'); setForm({ ...blank, report_type: 'Risk' }); };
+  const openNew = () => { setEditing('new'); setForm({ ...blank, report_type: 'Risk', likelihood: '', consequence: '' }); };
+  const incidentId = searchParams.get('incidentId');
+  useEffect(() => {
+    if (!incidentId || profile) return;
+    let cancelled = false;
+    base44.entities.Incident.get(incidentId).then(incident => {
+      if (!incident?.id) throw new Error('Incident unavailable.');
+      if (cancelled) return;
+      setForm({ ...blank, title: 'Risk assessment: ' + (incident.incident_id || incident.id), likelihood: '', consequence: '', source_entity_type: 'Incident', source_entity_id: incident.id, participant_id: incident.participant_id || '', participant_name: incident.participant_name || '' });
+      setEditing('new');
+    }).catch(() => { if (!cancelled) toast({ title: 'Linked incident unavailable', variant: 'destructive' }); });
+    return () => { cancelled = true; };
+  }, [incidentId, profile?.id]);
   const openEdit = (r) => { setEditing(r.id); setForm({ ...blank, ...r, report_type: r.report_type || (r.title?.startsWith('Hazard: ') ? 'Hazard' : r.title?.startsWith('Near Miss: ') ? 'Near Miss' : 'Risk') }); };
   const openReport = (type) => {
     const today = new Date().toISOString().slice(0, 10);
@@ -611,10 +623,10 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
                 <Field label="Owner"><TextInput value={form.owner || ''} onChange={(e) => set('owner', e.target.value)} /></Field>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Likelihood"><Select value={form.likelihood} onChange={(e) => set('likelihood', e.target.value)}>{LIKELIHOODS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
-                <Field label="Consequence"><Select value={form.consequence} onChange={(e) => set('consequence', e.target.value)}>{CONSEQUENCES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
+                <Field label="Likelihood"><Select required value={form.likelihood} onChange={(e) => set('likelihood', e.target.value)}><option value="">Select likelihood</option>{LIKELIHOODS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+                <Field label="Consequence"><Select required value={form.consequence} onChange={(e) => set('consequence', e.target.value)}><option value="">Select consequence</option>{CONSEQUENCES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
               </div>
-              <div className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-foreground/60">Auto-calculated rating: <span className="font-semibold">{cellRating(form.likelihood, form.consequence)}</span></div>
+              <div className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-foreground/60">Auto-calculated rating: <span className="font-semibold">{cellRating(form.likelihood, form.consequence) || 'Not assessed'}</span></div>
               <Field label="Status"><Select value={form.status} onChange={(e) => set('status', e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</Select></Field>
               <Field label="Mitigation Plan"><TextArea value={form.mitigation_plan || ''} onChange={(e) => set('mitigation_plan', e.target.value)} /></Field>
               <Field label="Control Measure Category"><Select value={form.control_measure_category || 'Preventative'} onChange={(e) => set('control_measure_category', e.target.value)}>{CONTROL_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</Select></Field>

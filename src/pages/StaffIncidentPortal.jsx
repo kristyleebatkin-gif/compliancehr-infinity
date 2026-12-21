@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 import { Field, TextInput, Select, TextArea, DateInput } from '@/components/Field';
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
+import { recordSafetyEvent, safetyReceiptWarning } from '@/lib/safetyEvent';
 
 const CATEGORIES = ['Medical', 'Behavioural', 'Safety', 'Medication Error', 'Abuse/Neglect', 'Other'];
 const SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
@@ -28,6 +29,7 @@ export default function StaffIncidentPortal() {
   const [submitted, setSubmitted] = useState(null);
   const [me, setMe] = useState(null);
   const [error, setError] = useState('');
+  const [followUpWarning, setFollowUpWarning] = useState(false);
 
   useEffect(() => {
     base44.auth.me().then(setMe).catch(() => {});
@@ -37,7 +39,8 @@ export default function StaffIncidentPortal() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.title || !form.date_occurred) return;
+    if (!form.title.trim() || !form.date_occurred) return;
+    if (!me?.id || me.account_status !== 'Active' || me.access_approved !== true) { setError('Approved sign-in required.'); return; }
     setSubmitting(true);
     setError('');
     try {
@@ -45,12 +48,15 @@ export default function StaffIncidentPortal() {
         ...form,
         incident_id: 'INC-' + format(new Date(), 'yyyyMMdd') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
         date_reported: format(new Date(), 'yyyy-MM-dd'),
-        reported_by: me?.full_name || 'Staff',
+        reported_by: me.full_name || me.email || me.id,
         status: 'Reported',
         source_entity_type: 'Staff Portal',
       };
       const created = await base44.entities.Incident.create(record);
+      if (!created?.id) throw new Error('Incident receipt not confirmed. Check your register before resubmitting.');
       setSubmitted(created);
+      setFollowUpWarning(false);
+      try { const result = await recordSafetyEvent('Incident', created.id); setFollowUpWarning(safetyReceiptWarning(result)); } catch { setFollowUpWarning(true); }
       setForm(blank);
     } catch (failure) {
       setError(failure.message);
@@ -66,8 +72,9 @@ export default function StaffIncidentPortal() {
           <CheckCircle2 className="mx-auto h-12 w-12 text-safe" />
           <h2 className="mt-4 text-xl font-semibold">Incident reported</h2>
           <p className="mt-2 text-sm text-foreground/60">
-            Your report <span className="font-semibold">{submitted.incident_id}</span> has been sent to the Incident register for review. Your supervisor or the compliance team will follow up if more detail is needed.
+            Your report <span className="font-semibold">{submitted.incident_id}</span> has been stored in the Incident register. Contact the responsible supervisor for urgent follow-up; saving does not confirm notification delivery.
           </p>
+          {followUpWarning && <p role="alert" className="mt-3 text-sm text-warning">Follow-up synchronization or notification could not be confirmed. Do not submit the same report again.</p>}
           <div className="mt-6 flex justify-center gap-2">
             <button onClick={() => setSubmitted(null)} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand/90">Report another incident</button>
             <Link to="/incidents" className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted">{me?.role === 'Employee' ? 'View my incidents' : 'View incident register'}</Link>

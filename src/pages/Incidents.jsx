@@ -13,14 +13,13 @@ import EmptyState from '@/components/EmptyState';
 import { Field, TextInput, TextArea, Select, DateInput } from '@/components/Field';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Search, AlertTriangle, FileSearch, UserPlus, X, Download, LayoutGrid, KanbanSquare, BarChart3, ShieldAlert } from 'lucide-react';
+import { Plus, Search, AlertTriangle, FileSearch, X, Download, LayoutGrid, KanbanSquare, BarChart3, ShieldAlert } from 'lucide-react';
 import HealthMedicationResponse from '@/components/incidents/HealthMedicationResponse';
 import { downloadIncidentReport } from '@/lib/compliancePdf';
 import IncidentKanban from '@/components/incidents/IncidentKanban';
 import TemplatePicker from '@/components/TemplatePicker';
 import { INVESTIGATION_TEMPLATES, mergeTemplateField } from '@/lib/incidentRiskTemplates';
 import { recordSafetyEvent, prepareIncidentFollowUp } from '@/lib/safetyEvent';
-import { logCommunicationRegister } from '@/lib/commRouting';
 import { recordStatusLog, currentUserName } from '@/lib/statusLog';
 import SafetyFormsLibrary from '@/components/safety/SafetyFormsLibrary';
 import SafetyRegisterExports, { INCIDENT_CSV_COLUMNS, INVESTIGATION_CSV_COLUMNS } from '@/components/safety/SafetyRegisterExports';
@@ -94,7 +93,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
     try {
       const query = profile ? (profileKind === 'participant' ? { participant_id: profile.id } : { staff_id: profile.id }) : {};
       const inc = await readSafetyRegister(base44.entities.Incident, query, '-date_occurred');
-      const inv = await readSafetyRegister(base44.entities.Investigation, profile ? (profileKind === 'participant' ? { participant_id: profile.id } : { incident_id: { $in: inc.map(i => i.id) } }) : {}, '-start_date');
+      const inv = profile && !inc.length ? [] : await readSafetyRegister(base44.entities.Investigation, profile ? { incident_id: { $in: inc.map(i => i.id) } } : {}, '-start_date');
       setItems(inc); setInvestigations(inv);
     } catch (e) { console.error(e); setLoadError(true); }
     finally { setLoading(false); }
@@ -180,35 +179,8 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
     return inc ? inc.title : '—';
   };
 
-  const copyToProfile = async (inc) => {
-    try {
-      const user = await base44.auth.me();
-      const isParticipant = Boolean(inc.participant_name);
-      const record = await base44.entities.CommunicationEntry.create({
-        entry_kind: 'Shift Note',
-        person_type: isParticipant ? 'Participant' : 'Employee',
-        person_name: inc.participant_name || inc.staff_name || '',
-        note_type: 'Incident',
-        subject: `Incident report copy: ${inc.title || inc.incident_id || inc.id}`,
-        body: [
-          inc.incident_id && `Incident ID: ${inc.incident_id}`,
-          inc.severity && `Severity: ${inc.severity}`,
-          inc.date_occurred && `Date: ${inc.date_occurred}${inc.time_occurred ? ` ${inc.time_occurred}` : ''}`,
-          inc.description && `What happened: ${inc.description}`,
-          inc.immediate_actions && `Follow-up: ${inc.immediate_actions}`,
-        ].filter(Boolean).join('\n\n'),
-        incident_report: inc.incident_id || inc.id,
-        entry_date: new Date().toISOString().slice(0, 10),
-        sender_name: user?.full_name || '',
-        sender_email: user?.email || '',
-        module: 'Incident Clinic',
-      });
-      await logCommunicationRegister(record);
-      toast({ title: 'Incident copied to the person\'s profile', description: 'It now appears in their communication diary.' });
-    } catch (e) { toast({ title: 'Copy failed', description: e.message, variant: 'destructive' }); }
-  };
-
   const exportRegister = (filename, columns, rows, label) => {
+    if (loading || loadError) { toast({ title: 'Reload the complete register before exporting', variant: 'destructive' }); return; }
     if (!rows.length) { toast({ title: `No ${label} to export` }); return; }
     downloadCsv(filename, columns, rows);
     toast({ title: `${label} register exported` });
@@ -304,14 +276,15 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
         </div>
       )}
 
-      <HealthMedicationResponse />
+      {!profile && <HealthMedicationResponse />}
 
-      <SafetyOperationsDashboard />
+      {!profile && <SafetyOperationsDashboard />}
 
-      <SafetyTrendsDashboard />
+      {!profile && <SafetyTrendsDashboard />}
 
-      <IncidentLog />
+      {!profile && <IncidentLog />}
 
+      {profile && <p className="text-sm text-muted-foreground">Showing ID-linked incidents and investigations. Legacy name-only records require reconciliation in the main register.</p>}
       {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Incident and investigation data could not be confirmed; displayed totals may be incomplete.<Button size="sm" variant="outline" onClick={load}>Retry</Button></div>}
       <StatusDashboard
         title="Incident Status Dashboard"
@@ -396,9 +369,6 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
                     )}
                     {canReview && <Link to={`/incidents/${inc.id}/edit`} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold hover:bg-muted">Edit all sections</Link>}
                     <button onClick={() => downloadIncidentReport([inc])} className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-foreground/70 hover:bg-muted"><Download className="h-3 w-3" />PDF</button>
-                    {(inc.participant_name || inc.staff_name) && (
-                      <button onClick={() => copyToProfile(inc)} className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-brand hover:bg-brand/5"><UserPlus className="h-3 w-3" />Copy to profile</button>
-                    )}
                     <select disabled={!canReview} value={inc.severity || ''} onChange={(e) => commitInc(inc, 'severity', e.target.value)} className={`${fieldBase} w-auto disabled:opacity-70`}>
                       {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>

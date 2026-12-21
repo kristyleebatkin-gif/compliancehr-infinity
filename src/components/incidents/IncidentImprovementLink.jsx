@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
+import { prepareIncidentFollowUp } from '@/lib/safetyEvent';
+import { readSafetyRegister } from '@/lib/safetyRegisterRead';
 import { useToast } from '@/components/ui/use-toast';
 import SectionCard from '@/components/SectionCard';
 import EmptyState from '@/components/EmptyState';
@@ -15,6 +18,7 @@ export default function IncidentImprovementLink({ incident, canEdit }) {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [escalating, setEscalating] = useState(false);
@@ -26,74 +30,27 @@ export default function IncidentImprovementLink({ incident, canEdit }) {
   }, []);
 
   const load = async () => {
-    setLoading(true);
+    setLoading(true); setLoadError(false); setItems([]); setLinkedRisks([]);
     try {
-      const [page, riskPage] = await Promise.all([
-        base44.entities.ImprovementAction.filter({ linked_entity_type: 'Incident', linked_entity_id: incident.id }, { sort: '-created_date', limit: 50 }),
-        base44.entities.Risk.filter({ source_entity_type: 'Incident', source_entity_id: incident.id }, { sort: '-created_date', limit: 20 }).catch(() => ({ items: [] })),
+      const [actions, risks] = await Promise.all([
+        readSafetyRegister(base44.entities.ImprovementAction, { linked_entity_type: 'Incident', linked_entity_id: incident.id }),
+        readSafetyRegister(base44.entities.Risk, { source_entity_type: 'Incident', source_entity_id: incident.id }),
       ]);
-      setItems(page.items || []);
-      setLinkedRisks(riskPage.items || []);
-    } catch (e) { console.error(e); }
+      setItems(actions);
+      setLinkedRisks(risks);
+    } catch (e) { setLoadError(true); }
     finally { setLoading(false); }
   };
 
   const handleOneClickEscalate = async () => {
+    if (!canEdit || loadError || escalating || !confirm('Prepare linked corrective-action and improvement records? Complete a separate risk assessment.')) return;
     setEscalating(true);
-    const targetDate = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
-    const priority = incident.severity === 'Critical' || incident.severity === 'High' ? 'High' : 'Medium';
-    const riskRating = incident.severity === 'Critical' ? 'Critical' : incident.severity === 'High' ? 'High' : 'Medium';
     try {
-      await Promise.all([
-        base44.entities.ImprovementAction.create({
-          title: `CAPA: ${incident.title}`,
-          improvement_id: `IMP-${Date.now().toString().slice(-6)}`,
-          description: incident.immediate_actions || incident.description || 'Corrective and preventive action escalated from incident.',
-          owner: incident.responsible_manager || myName || 'Compliance Manager',
-          priority,
-          target_date: targetDate,
-          source: 'Incident Reviews',
-          date_identified: new Date().toISOString().slice(0, 10),
-          identified_by: myName || 'System Escalation',
-          status: 'Identified',
-          linked_entity_type: 'Incident',
-          linked_entity_id: incident.id,
-        }),
-        base44.entities.QualityItem.create({
-          title: `CAPA: ${incident.title}`,
-          type: 'Corrective Action',
-          source_type: 'Incident',
-          source_record_id: incident.id,
-          description: incident.description || '',
-          raised_by: myName || incident.reported_by || 'Compliance Manager',
-          raised_date: new Date().toISOString().slice(0, 10),
-          owner: incident.responsible_manager || myName || 'Compliance Manager',
-          priority,
-          status: 'In Progress',
-          target_date: targetDate,
-        }).catch(() => null),
-        base44.entities.Risk.create({
-          title: `Incident Risk: ${incident.title}`,
-          report_type: 'Risk',
-          category: incident.category === 'Medical' || incident.category === 'Medication Error' ? 'Clinical' : 'Operational',
-          rating: riskRating,
-          status: 'Treating',
-          owner: incident.responsible_manager || myName || 'Compliance Manager',
-          participant_name: incident.participant_name || '',
-          hazards_identified: incident.hazards_identified || incident.description || '',
-          control_measures: incident.control_measures || incident.immediate_actions || '',
-          source_entity_type: 'Incident',
-          source_entity_id: incident.id,
-          identified_date: new Date().toISOString().slice(0, 10),
-        }),
-      ]);
-      toast({ title: '1-Click CAPA & Risk Escalation Complete', description: 'Linked Improvement Action, Quality Item, and Risk Register entry created.' });
-      load();
-    } catch (err) {
-      toast({ title: 'Escalation failed', description: err.message, variant: 'destructive' });
-    } finally {
-      setEscalating(false);
-    }
+      await prepareIncidentFollowUp(incident.id);
+      toast({ title: 'Linked follow-up records confirmed' });
+      await load();
+    } catch (err) { toast({ title: 'Follow-up incomplete', description: 'Review the original registers before retrying. ' + err.message, variant: 'destructive' }); }
+    finally { setEscalating(false); }
   };
 
   useEffect(() => { load(); }, [incident.id]);
@@ -133,23 +90,24 @@ export default function IncidentImprovementLink({ incident, canEdit }) {
           <Button
             size="sm"
             variant="secondary"
-            disabled={escalating}
+            disabled={escalating || loadError || ['Resolved','Closed'].includes(incident.status)}
             className="h-8 text-xs font-extrabold"
             onClick={handleOneClickEscalate}
           >
             <Lightbulb className="mr-1.5 h-3.5 w-3.5 text-[#5A00D6]" />
-            {escalating ? 'Escalating…' : '1-Click CAPA & Risk Escalation'}
+            {escalating ? 'Escalating…' : 'Prepare follow-up'}
           </Button>
+          <Button asChild variant="outline" size="sm"><Link to={`/risks?incidentId=${encodeURIComponent(incident.id)}`}>Assess linked risk</Link></Button>
           <Button size="sm" className="h-8 text-xs" onClick={() => setForm({ title: '', owner: '', priority: 'Medium', target_date: '', description: '' })}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />Raise action
           </Button>
         </div>
       )}
     >
-      {loading ? (
+      {loadError ? <div role="alert" className="text-sm">Linked records unavailable. <Button variant="outline" size="sm" onClick={load}>Retry</Button></div> : loading ? (
         <div className="flex justify-center py-6"><div className="h-6 w-6 animate-spin rounded-full border-4 border-brand/20 border-t-brand" /></div>
       ) : items.length === 0 && linkedRisks.length === 0 && !form ? (
-        <EmptyState icon={Lightbulb} title="No linked CAPA or risk entries yet" subtitle="Use 1-Click CAPA & Risk Escalation to automatically create linked Quality Improvement and Risk Register records." />
+        <EmptyState icon={Lightbulb} title="No linked CAPA or risk entries yet" subtitle="Prepare corrective actions or assess the linked risk separately." />
       ) : (
         <div className="space-y-2">
           {items.map((it) => (
