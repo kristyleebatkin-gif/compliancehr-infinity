@@ -3,6 +3,7 @@ import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { readServiceEvidence } from '@/lib/serviceEvidenceClient';
 import ServiceEvidenceLinker from '@/components/rostering/ServiceEvidenceLinker';
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRole } from '@/lib/useRole';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,8 @@ import { format, addDays } from 'date-fns';
 // Operations overview for rostering: shift notes done/not done, car safety
 // checks done/not done, and clock-in/out approvals — with bulk approval.
 export default function RosterOpsOverview({ onOpenApprovals }) {
+  const {user}=useRole();
+  const canReviewVehicleChecks=['admin','Provider Administrator','Compliance Manager','Administration'].includes(user?.role);
   const [range, setRange] = useState({ from: format(addDays(new Date(), -30), 'yyyy-MM-dd'), to: format(new Date(), 'yyyy-MM-dd') });
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,7 +28,7 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
       setError('');
       const [shiftPage, checks] = await Promise.all([
         readDashboardCollection(options => base44.entities.Shift.filter({ status: 'Completed', date: { $gte: range.from, $lte: range.to } }, { ...options, sort: 'id' })),
-        readDashboardCollection(options => base44.entities.VehicleSafetyCheck.filter({ check_date: { $gte: format(addDays(new Date(range.from+'T00:00:00'),-1),'yyyy-MM-dd'), $lte: format(addDays(new Date(range.to+'T00:00:00'),1),'yyyy-MM-dd') } }, { ...options, sort: 'id' })),
+        canReviewVehicleChecks ? readDashboardCollection(options => base44.entities.VehicleSafetyCheck.filter({ check_date: { $gte: format(addDays(new Date(range.from+'T00:00:00'),-1),'yyyy-MM-dd'), $lte: format(addDays(new Date(range.to+'T00:00:00'),1),'yyyy-MM-dd') } }, { ...options, sort: 'id' })) : Promise.resolve({items:[], error:null}),
       ]);
       if (shiftPage.error || checks.error) throw new Error(shiftPage.error || checks.error);
       const shifts = shiftPage.items;
@@ -56,7 +59,7 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
     } finally {
       setLoading(false);
     }
-  }, [range]);
+  }, [range,canReviewVehicleChecks]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -100,7 +103,7 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
               {data.missingNotes.length === 0 ? (
                 <p className="text-xs text-muted-foreground">Every loaded completed shift has an unchanged, explicitly associated service note. This does not authorise billing.</p>
               ) : (
-                <div className="max-h-40 space-y-1 overflow-y-auto">
+                <div className="space-y-1">
                   {data.missingNotes.map((s) => (
                     <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-warning/5 px-2.5 py-1.5 text-xs">
                       <span className="font-semibold tabular-nums">{format(new Date(s.date), 'd MMM yyyy')}</span>
@@ -115,7 +118,7 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
             <ServiceEvidenceLinker shifts={data.shifts} onChanged={load} />
 
             {/* Car safety checks */}
-            <div className="rounded-xl border border-border/60 p-4">
+            {canReviewVehicleChecks ? <div className="rounded-xl border border-border/60 p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2"><Car className="h-4 w-4 text-warning" /><p className="text-sm font-bold">Vehicle check review</p><Badge variant="secondary">{data.travelCount} completed shift(s) reviewed</Badge></div>
                 <div className="flex flex-wrap items-center gap-4">
@@ -128,7 +131,7 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
               {data.missingChecks.length === 0 ? (
                 <p className="text-xs text-muted-foreground">All loaded completed shifts have a verified successful linked worker inspection. This is not independent vehicle roadworthiness certification.</p>
               ) : (
-                <div className="max-h-40 space-y-1 overflow-y-auto">
+                <div className="space-y-1">
                   {data.missingChecks.map((s) => (
                     <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-warning/5 px-2.5 py-1.5 text-xs">
                       <span className="font-semibold tabular-nums">{format(new Date(s.date), 'd MMM yyyy')}</span>
@@ -138,7 +141,7 @@ export default function RosterOpsOverview({ onOpenApprovals }) {
                   ))}
                 </div>
               )}
-            </div>
+            </div> : <p className="rounded-lg border p-3 text-sm text-muted-foreground">Company-wide vehicle check totals require an authorised vehicle-check reviewer. Your own inspections remain available in the worker check form.</p>}
 
             {/* Clock in/out approvals */}
             <div className="rounded-xl border border-border/60 p-4">
