@@ -4,6 +4,7 @@ import { useRole } from '@/lib/useRole';
 import {
   Bot, ClipboardCheck, Activity, ShieldCheck, ArrowUp,
 } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import InlineAiQuickAskPopup from '@/components/assistant/InlineAiQuickAskPopup';
 
 export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
@@ -15,6 +16,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
     if (mainEl) {
       mainEl.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    document.querySelectorAll('.tl-scroll').forEach(el=>el.scrollTo({top:0,behavior:'smooth'}));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -25,15 +27,15 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
   return (
     <div
       aria-label="Workspace AI Quick-Action Bar"
-      className="relative flex min-w-0 max-w-full flex-col items-start justify-center"
+      className="flex min-w-0 max-w-full flex-wrap items-center"
     >
       <div
-        className="max-w-full rounded-2xl p-[1.5px] shadow-[0_0_12px_rgba(0,198,255,0.45)]"
+        className="max-w-full rounded-xl p-px"
         style={{
           background: 'linear-gradient(120deg, #00C6FF 0%, #0072FF 32%, #5A00D6 68%, #FF2E9A 100%)',
         }}
       >
-        <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-workspace-navy px-1.5 py-1 text-white">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#EDF5FF] px-1 py-1 text-white">
           {can('assistant') && <button
             type="button"
             onClick={() => setAiPopupOpen((v) => !v)}
@@ -83,11 +85,9 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
         </div>
       </div>
 
-      {can('assistant') && aiPopupOpen && (
-        <div className="absolute left-0 top-full z-50 mt-1.5 max-w-[90vw]">
-          <InlineAiQuickAskPopup onClose={() => setAiPopupOpen(false)} />
-        </div>
-      )}
+      {can('assistant') && <Dialog open={aiPopupOpen} onOpenChange={setAiPopupOpen}>
+        <DialogContent className="sm:max-w-xl"><DialogTitle>AI Quick Ask</DialogTitle><DialogDescription>Ask a permitted workspace assistant.</DialogDescription><InlineAiQuickAskPopup onClose={()=>setAiPopupOpen(false)} /></DialogContent>
+      </Dialog>}
     </div>
   );
 }

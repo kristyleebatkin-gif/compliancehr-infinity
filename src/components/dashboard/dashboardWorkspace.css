@@ -35,7 +35,8 @@
 .goals-workspace .goal-card { box-shadow: none; }
 @media (min-width: 768px) { .app-dashboard-canvas { padding: 0.75rem; } }
 @media (min-width: 1280px) { .app-dashboard-canvas { padding: 0.75rem; } }
-/* Workspace sections scroll with the page; navigation stays available. */
+/* Workspace viewing surfaces scroll naturally at every viewport width. */
+.app-unpinned-workspace .sticky, .app-unpinned-workspace .permission-matrix thead { position: static !important; }
 @media (min-width: 768px) {
   .app-dashboard-canvas :is(section, div, form, aside, header, nav).sticky { position: static; }
   .app-readable .workspace-copilot-button { position: static; }

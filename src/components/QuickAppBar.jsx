@@ -6,6 +6,7 @@ import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { PRIMARY_11_OS_NAV, FOCUSED_5_PILLAR_NAV } from '@/components/ObsidianSidebarRemote';
 import { useRole } from '@/lib/useRole';
 import { useAuth } from '@/lib/AuthContext';
+import { isQuickAppModule } from '@/lib/workspaceNavigation';
 import QuickAppModuleList from '@/components/QuickAppModuleList';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import '@/components/executive/executiveGlass.css';
@@ -16,7 +17,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
   const { isAuthenticated } = useAuth();
   const { can, role, user } = useRole();
   const [remoteMode, setRemoteMode] = useState(
-    () => localStorage.getItem('chr-active-remote-mode') || 'os11'
+    () => { try { const mode=localStorage.getItem('chr-active-remote-mode'); return ['all','os11','pillars5'].includes(mode)?mode:'os11'; } catch { return 'os11'; } }
   );
   const [selectedPillarId, setSelectedPillarId] = useState(
     () => localStorage.getItem('chr-active-remote-pillar') || 'my-workspace'
@@ -28,7 +29,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
       MODULE_DIRECTORY.filter(
         (m) =>
           can(m.key) && !(m.key === 'staff-progress' && MODULE_DIRECTORY.some((e) => e.key === 'staff')) &&
-          !['company-safe', 'universal-storage', 'registers', 'record-intelligence', 'our-participants', 'help', 'my-profile', 'notifications'].includes(m.key)
+          isQuickAppModule(m.key)
       ),
     [role, user]
   );
@@ -55,7 +56,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     }
 
     const baseList = remoteMode === 'pillars5' ? FOCUSED_5_PILLAR_NAV : PRIMARY_11_OS_NAV;
-    return baseList.map((pillar, colourIndex) => {
+    const groups = baseList.map((pillar, colourIndex) => {
       const enrichedChildren = pillar.children.filter((child) => allAccessibleModules.some((module) => module.path === child.path)).map((ch) => {
         const dirMatch = MODULE_DIRECTORY.find((m) => m.path === ch.path);
         return {
@@ -74,6 +75,9 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
         modules: enrichedChildren,
       };
     }).filter((group) => group.modules.length);
+    const shown = new Set(groups.flatMap(g=>g.modules.map(m=>m.path)));
+    const remaining = allAccessibleModules.filter(m=>!shown.has(m.path));
+    return remaining.length?[...groups,{id:'other-modules',label:'Other modules',icon:LayoutGrid,modules:remaining}]:groups;
   }, [remoteMode, allAccessibleModules]);
 
   useEffect(() => {
@@ -173,14 +177,14 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
             </select>
           </label>}
         </div>, controlsTarget)}
-      <div id="main-view-navigator-remote" className="scroll-mt-48 mx-auto w-full max-w-[1440px] bg-workspace-navy px-3 py-2">
-        <section aria-label="Quick App Bar" className="rounded-xl border border-header-foreground/20 bg-card p-2 shadow-panel">
+      <div id="main-view-navigator-remote" className="mx-auto w-full max-w-[1440px] min-w-0 px-2 sm:px-3">
+        <section aria-label="Quick App Bar" className="rounded-2xl border-2 border-[#6561C9] bg-[#112C60] p-3 shadow-md">
           <div className="flex items-center gap-2 pb-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand"><Zap className="h-4 w-4" /></span>
-            <h2 className="text-sm font-bold text-foreground">Quick App Bar</h2>
-            {expandedGroup && <span className="ml-auto text-xs text-muted-foreground">{expandedGroup.modules.length} modules · {expandedGroup.label}</span>}
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#6846C6] text-white"><Zap className="h-4 w-4" /></span>
+            <h2 className="text-sm font-extrabold text-white">Quick App Bar · Modules</h2>
+            {expandedGroup && <span className="ml-auto text-xs font-semibold text-[#C8DEFF]">{expandedGroup.modules.length} of {allAccessibleModules.length} · {expandedGroup.label}</span>}
           </div>
-          {expandedGroup?.modules?.length > 0 ? <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} tileStyle={remoteMode === 'all'} /> : <p className="p-2 text-sm text-muted-foreground">No modules available for your role.</p>}
+          {expandedGroup?.modules?.length > 0 ? <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} tileStyle={remoteMode === 'all'} /> : <p className="p-2 text-sm text-[#DCEAFF]">No modules available for your role.</p>}
         </section>
       </div>
     </>

@@ -10,8 +10,7 @@ import { moduleKeyColour } from '@/components/dashboard/dashboardModuleColours';
 import { Menu, ChevronDown, MoreHorizontal, ShieldQuestion,
   LayoutDashboard, Users, Heart, GraduationCap, ShieldCheck,
 } from 'lucide-react';
-import QuickAppBar from '@/components/QuickAppBar';
-import WorkspaceNavigationTools from '@/components/WorkspaceNavigationTools';
+import WorkspaceNavigationBars from '@/components/WorkspaceNavigationBars';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import ObsidianSidebarRemote from '@/components/ObsidianSidebarRemote';
@@ -21,8 +20,6 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import PendingApprovalNotice from '@/components/users/PendingApprovalNotice';
 import ModuleDocsFooter from '@/components/ModuleDocsFooter';
 import UniversalDocumentViewerModal from '@/components/documents/UniversalDocumentViewerModal';
-import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
-import CopilotDock from '@/components/v8000/CopilotDock';
 import ProviderOnboardingDrawer from '@/components/enterprise/ProviderOnboardingDrawer';
 
 const BOTTOM_NAV = [
@@ -47,7 +44,6 @@ export default function AppLayout() {
   const [compactHeader, setCompactHeader] = useState(false);
   const [manualCompactOverride, setManualCompactOverride] = useState(null);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [controlsTarget, setControlsTarget] = useState(null);
 
   useEffect(() => {
     const onModeChange = (e) => {
@@ -61,26 +57,6 @@ export default function AppLayout() {
       window.removeEventListener('chr-open-onboarding-checklist', onOpenOnboarding);
     };
   }, []);
-
-  useEffect(() => {
-    const mainEl = document.getElementById('main-workspace-content');
-    const handleScroll = () => {
-      if (window.matchMedia('(min-width: 768px)').matches) {
-        setCompactHeader(false);
-        return;
-      }
-      if (manualCompactOverride !== null) return;
-      const y = (mainEl ? mainEl.scrollTop : 0) || window.scrollY || 0;
-      if (y > 60) setCompactHeader(true);
-      else if (y < 20) setCompactHeader(false);
-    };
-    if (mainEl) mainEl.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      if (mainEl) mainEl.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [manualCompactOverride]);
 
   const toggleCompactHeader = () => {
     setCompactHeader((prev) => {
@@ -238,7 +214,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="app-readable flex min-h-dvh bg-background text-foreground">
+    <div className="app-readable app-unpinned-workspace flex min-h-dvh bg-background text-foreground">
       <a
         href="#main-workspace-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#0A2B6D] focus:px-4 focus:py-2 focus:text-xs focus:font-extrabold focus:text-white focus:shadow-lg"
@@ -267,7 +243,7 @@ export default function AppLayout() {
       </Dialog>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="preserve-island-theme sticky top-0 z-40 shrink-0 shadow-md md:contents">
+        <header className="preserve-island-theme relative z-10 shrink-0 shadow-md md:contents">
           {/* Top App-Design Gradient Strip — matches remote top strip */}
           <div
             className="h-1.5 w-full"
@@ -320,10 +296,7 @@ export default function AppLayout() {
             </div>
           )}
 
-          <WorkspaceNavigationTools primary controlsRef={setControlsTarget} unread={unread} />
-          <div className="max-h-[35vh] overflow-y-auto md:max-h-none md:overflow-visible">
-            <QuickAppBar workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} controlsTarget={controlsTarget} />
-          </div>
+          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} />
         </header>
 
 
@@ -348,13 +321,11 @@ export default function AppLayout() {
           </div>
           {location.pathname !== '/our-employees' && location.pathname !== '/dashboard' && <ModuleDocsFooter />}
           <UniversalDocumentViewerModal />
-          <EnterpriseFloatingWorkspaceDock />
-          <CopilotDock />
           <ProviderOnboardingDrawer open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
         </main>
 
         {/* Bottom nav (mobile) */}
-        <nav aria-label="Mobile workspace navigation" className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-border/60 bg-background px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden">
+        <nav aria-label="Mobile workspace navigation" className="relative flex items-center justify-around border-t border-border/60 bg-background px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden">
           {visibleBottom.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);

@@ -1,5 +1,5 @@
 import { dashboardIdentityKey } from '@/lib/dashboardReliability';
-import WorkspaceNavigationTools from '@/components/WorkspaceNavigationTools';
+import WorkspaceNavigationBars from '@/components/WorkspaceNavigationBars';
 import React, { useEffect, useState } from 'react';
 import '@/components/teamleader/teamLeader.css';
 import { useRole } from '@/lib/useRole';
@@ -54,10 +54,10 @@ function TeamLeaderWorkspace({ onSecurityPin, draftScope }) {
     : '';
 
   return (
-    <div className="tl-shell">
+    <div className="tl-shell app-unpinned-workspace">
       <div className="tl-phone" data-theme={theme}>
         <div className="tl-scroll flex-1 overflow-y-auto pb-2">
-          <WorkspaceNavigationTools compact />
+          <WorkspaceNavigationBars />
           {data && <div className="tl-muted flex items-center justify-between gap-2 px-3.5 py-2 text-xs" role="status">
             <span>Loaded {new Date(data.loadedAt).toLocaleTimeString('en-AU', { timeZone: 'Australia/Brisbane' })} AEST · refreshes every minute</span>
             <button type="button" onClick={reload} className="tl-btn tl-ghost">Refresh</button>
