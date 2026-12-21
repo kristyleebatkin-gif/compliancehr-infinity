@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import WorkspaceShortcuts from '@/components/WorkspaceShortcuts';
-import { LayoutGrid, Star, Bell, CircleHelp } from 'lucide-react';
+import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
+import { LayoutGrid, Star, Bell, CircleHelp, LayoutDashboard, UserRound } from 'lucide-react';
 import { MODULE_DIRECTORY, NAV_GROUPS } from '@/lib/moduleDirectory';
 import { useRole } from '@/lib/useRole';
 import { navigationScope, readNavigation, cleanModuleKeys, matchesModulePath } from '@/lib/navigationPreferences';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-const buttonClass = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#0072FF]/30 px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-[#0072FF]';
+const buttonClass = "inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand";
 
-export default function WorkspaceNavigationTools({ compact = false, moveShortcuts = false, shortcutsTarget = null }) {
+export default function WorkspaceNavigationTools({ compact = false, primary = false, controlsRef, unread = 0 }) {
   const location = useLocation();
   const { user, can, navRole } = useRole();
   const allowed = MODULE_DIRECTORY.filter((item) => can(item.key));
@@ -65,10 +65,10 @@ export default function WorkspaceNavigationTools({ compact = false, moveShortcut
     });
   };
 
-  return <><section aria-label="Workspace shortcuts" className="app-workspace-shortcuts border-b border-[#0072FF]/20 bg-white px-3 py-3 text-[#0A2B6D] sm:px-6">
+  return <section aria-label="Workspace tools and shortcuts" className="app-workspace-shortcuts border-b border-border bg-card px-3 py-2 text-foreground sm:px-4">
     <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
       <nav aria-label="Breadcrumb" className={compact ? 'sr-only' : 'min-w-0 break-words text-base'}><Link to="/dashboard" className="text-lg font-bold text-[#0072FF]">Workspace</Link>{active && <> / <span>{active.group.replace(/^\d+\.\s*/, '')}</span> / <span aria-current="page" className="font-bold">{active.label}</span></>}</nav>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><button type="button" className={buttonClass}><LayoutGrid size={18} />Find a module <span>({allowed.length})</span></button></DialogTrigger>
           <DialogContent className="sm:max-w-3xl">
@@ -87,15 +87,16 @@ export default function WorkspaceNavigationTools({ compact = false, moveShortcut
             {(!scope || storageUnavailable) && <p role="status" className="text-sm">Personal shortcuts cannot be saved on this device right now.</p>}
           </DialogContent>
         </Dialog>
-        <Link to="/notifications" aria-label="Notifications" className={buttonClass}><Bell size={18} /></Link>
-        {can('help') && <Link to="/help" aria-label="Help" className={buttonClass}><CircleHelp size={18} /></Link>}
-        <Link to="/my-profile" className={buttonClass}>My account</Link>
+        <Link to="/notifications" className={buttonClass}><Bell size={16} /> Notifications {unread > 0 && <span className="rounded-full bg-brand/10 px-1.5 text-xs font-bold text-brand">{unread}</span>}</Link>
+        {can('help') && <Link to="/help" aria-label="Help" className={buttonClass}><CircleHelp size={16} /> Help Centre</Link>}
+        {can("my-profile") && <Link to="/my-profile" className={buttonClass}><UserRound size={16} /> My profile / account</Link>}
+        {primary && <Link to="/dashboard" className={buttonClass}><LayoutDashboard size={16} /> Dashboard</Link>}
       </div>
     </div>
-    {!compact && !moveShortcuts && <WorkspaceShortcuts allowed={allowed} favourites={favourites} recent={recent} className="mx-auto mt-2 max-w-[1440px]" />}
-  </section>
-  {!compact && moveShortcuts && shortcutsTarget && createPortal(
-    <WorkspaceShortcuts allowed={allowed.filter(item => item.key !== "our-participants")} favourites={favourites.filter(key => key !== "our-participants")} recent={recent.filter(key => key !== "our-participants")} className="mt-2 rounded-md border border-header-foreground/20 bg-workspace-navy px-3 py-2 text-header-foreground" />,
-    shortcutsTarget
-  )}</>;
+    {primary && <div className="mx-auto mt-2 flex max-w-[1440px] min-w-0 flex-wrap items-center gap-2 border-t border-border pt-2">
+      <EnterpriseFloatingWorkspaceDock inline />
+      <div ref={controlsRef} className="min-w-0" />
+    </div>}
+    {!compact && <WorkspaceShortcuts allowed={allowed} favourites={favourites} recent={recent} className="mx-auto mt-2 max-w-[1440px] border-t border-border pt-2" />}
+  </section>;
 }

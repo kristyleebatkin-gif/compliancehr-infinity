@@ -47,7 +47,7 @@ export default function AppLayout() {
   const [compactHeader, setCompactHeader] = useState(false);
   const [manualCompactOverride, setManualCompactOverride] = useState(null);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [shortcutsTarget, setShortcutsTarget] = useState(null);
+  const [controlsTarget, setControlsTarget] = useState(null);
 
   useEffect(() => {
     const onModeChange = (e) => {
@@ -320,15 +320,13 @@ export default function AppLayout() {
             </div>
           )}
 
-          <div>
-            <div className="max-h-[35vh] overflow-y-auto md:max-h-none md:overflow-visible">
-              <QuickAppBar workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} shortcutsRef={setShortcutsTarget} />
-            </div>
+          <WorkspaceNavigationTools primary controlsRef={setControlsTarget} unread={unread} />
+          <div className="max-h-[35vh] overflow-y-auto md:max-h-none md:overflow-visible">
+            <QuickAppBar workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} controlsTarget={controlsTarget} />
           </div>
-          <WorkspaceNavigationTools moveShortcuts shortcutsTarget={shortcutsTarget} />
         </header>
 
-        <div aria-hidden="true" className="h-[2cm] w-full shrink-0 bg-white" />
+
 
         <main
           id="main-workspace-content"

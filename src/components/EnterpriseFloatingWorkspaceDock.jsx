@@ -25,7 +25,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
   return (
     <div
       aria-label="Workspace AI Quick-Action Bar"
-      className="relative flex min-w-0 max-w-full flex-col items-center justify-center"
+      className="relative flex min-w-0 max-w-full flex-col items-start justify-center"
     >
       <div
         className="max-w-full rounded-2xl p-[1.5px] shadow-[0_0_12px_rgba(0,198,255,0.45)]"
@@ -49,7 +49,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
 
           {can('frontline-hub') && <Link
             to="/frontline-hub"
-            className="inline-flex md:hidden lg:inline-flex min-h-9 items-center gap-1 rounded-full border border-[#A855F7] bg-[#5A00D6] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#A855F7] bg-[#5A00D6] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <Activity className="h-3.5 w-3.5 text-[#00C6FF] shrink-0" />
             <span>60s Field Bar</span>
@@ -57,7 +57,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
 
           {can('auditor-portal') && <Link
             to="/auditor-portal"
-            className="inline-flex md:hidden lg:inline-flex min-h-9 items-center gap-1 rounded-full border border-[#00C6FF] bg-[#0072FF] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#00C6FF] bg-[#0072FF] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <ClipboardCheck className="h-3.5 w-3.5 text-white shrink-0" />
             <span>Auditor View</span>
@@ -65,7 +65,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
 
           {can('compliance') && <Link
             to="/compliance"
-            className="inline-flex md:hidden lg:inline-flex min-h-9 items-center gap-1 rounded-full border border-white/30 bg-[#FF2E9A] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-white/30 bg-[#FF2E9A] px-3 text-xs font-extrabold text-white transition hover:opacity-90 whitespace-nowrap"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-white shrink-0" />
             <span>Audit Ready</span>
@@ -76,7 +76,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
             onClick={scrollToTop}
             aria-label="Scroll to top"
             title="Scroll to top"
-            className="inline-flex md:hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-[#00C6FF] text-workspace-navy transition hover:opacity-90"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-[#00C6FF] text-workspace-navy transition hover:opacity-90"
           >
             <ArrowUp className="h-3.5 w-3.5 text-workspace-navy" />
           </button>
@@ -84,7 +84,7 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
       </div>
 
       {can('assistant') && aiPopupOpen && (
-        <div className="absolute top-full z-50 mt-1.5">
+        <div className="absolute left-0 top-full z-50 mt-1.5 max-w-[90vw]">
           <InlineAiQuickAskPopup onClose={() => setAiPopupOpen(false)} />
         </div>
       )}
