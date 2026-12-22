@@ -171,8 +171,8 @@ export default function RemoteAccessVpnHub() {
     const nextStatus = item.status === 'Revoked' ? 'Active' : 'Revoked';
     await base44.entities.RemoteAccessSession.update(item.id, { status: nextStatus });
     toast({
-      title: nextStatus === 'Revoked' ? 'Access Revoked Instantly' : 'Remote Access Restored',
-      description: `${item.title} is now marked ${nextStatus}.`,
+      title: nextStatus === 'Revoked' ? 'Policy marked revoked' : 'Policy marked active',
+      description: `${item.title} is now recorded as ${nextStatus}. No live gateway session was changed.`,
     });
     loadData();
   };
@@ -180,7 +180,7 @@ export default function RemoteAccessVpnHub() {
   const handleDelete = async (item) => {
     await base44.entities.RemoteAccessSession.delete(item.id);
     toast({
-      title: 'Endpoint Removed',
+      title: 'Policy record removed',
       description: `${item.title} was removed from the register.`,
     });
     loadData();
@@ -249,7 +249,7 @@ export default function RemoteAccessVpnHub() {
             <div className="rounded-xl border border-[#00C6FF]/50 bg-workspace-navy p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase text-[#00C6FF]">
-                  Active Endpoints &amp; Policies
+                  Recorded active policies
                 </span>
                 <ShieldCheck className="h-4 w-4 text-[#00C6FF]" />
               </div>
@@ -262,13 +262,13 @@ export default function RemoteAccessVpnHub() {
             <div className="rounded-xl border border-[#A855F7]/50 bg-workspace-navy p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase text-[#A855F7]">
-                  VPN-Free Zero-Trust
+                  Recorded zero-trust policies
                 </span>
                 <Zap className="h-4 w-4 text-[#00C6FF]" />
               </div>
               <div className="mt-1 text-2xl font-black text-white">{counts.zeroTrust}</div>
               <div className="mt-0.5 text-[11px] font-semibold text-slate-300">
-                Direct browser sessions (no VPN client needed)
+                Policies marked as VPN-free; connection not verified
               </div>
             </div>
 
@@ -288,13 +288,13 @@ export default function RemoteAccessVpnHub() {
             <div className="rounded-xl border border-[#FF2E9A]/60 bg-workspace-navy p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase text-[#FF2E9A]">
-                  Revoked / Blocked Sessions
+                  Policies marked revoked
                 </span>
                 <Lock className="h-4 w-4 text-[#00C6FF]" />
               </div>
               <div className="mt-1 text-2xl font-black text-white">{counts.revoked}</div>
               <div className="mt-0.5 text-[11px] font-semibold text-slate-300">
-                1-click instant session kill-switch
+                Recorded status only; actual access must be managed separately
               </div>
             </div>
           </div>
@@ -442,11 +442,11 @@ export default function RemoteAccessVpnHub() {
                         </span>
                         <span>
                           <strong className="text-[#00C6FF]">Gateway Rule:</strong>{' '}
-                          {item.ip_allowlist_rule || 'Dynamic Identity-Verified'}
+                          {item.ip_allowlist_rule || 'Not recorded'}
                         </span>
                         <span>
                           <strong className="text-[#00C6FF]">MFA:</strong>{' '}
-                          {item.mfa_verified !== false ? 'Required by policy' : 'Optional'}
+                          {item.mfa_verified === true ? 'Required by policy' : item.mfa_verified === false ? 'Optional by policy' : 'Not recorded'}
                         </span>
                       </div>
 
@@ -465,7 +465,7 @@ export default function RemoteAccessVpnHub() {
                       className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#00C6FF] bg-workspace-navy px-3 text-[11px] font-extrabold text-[#00C6FF] transition hover:bg-workspace-navy"
                     >
                       <Wifi className="h-3.5 w-3.5 text-[#00C6FF]" />
-                      <span>Connection test</span>
+                      <span>Connection test availability</span>
                     </button>
 
                     <button
@@ -487,15 +487,15 @@ export default function RemoteAccessVpnHub() {
                         color: isRevoked ? '#0A2B6D' : '#FFFFFF',
                       }}
                     >
-                      {isRevoked ? (
+                      {item.status === 'Revoked' ? (
                         <>
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Restore</span>
+                          <span>Mark active</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="h-3.5 w-3.5" />
-                          <span>Revoke</span>
+                          <span>Mark revoked</span>
                         </>
                       )}
                     </button>
