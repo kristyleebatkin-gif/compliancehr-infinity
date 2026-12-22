@@ -3,18 +3,17 @@ import { verifiedVehiclePass,latestVehicleCheck } from '../../shared/vehicleSafe
 import { readWorkflowRecords } from '../../shared/workflowSafety.ts';
 import { hasApprovedAccess } from '../../shared/roleMatrix.ts';
 import { activeServiceLinks, assessServiceEvidence } from '../../shared/serviceEvidence.ts';
-import { auDate, hours, localTime, shiftEnd, shiftNoteStage, uniqueProfile, shiftBelongsTo, taskDueStatus, dateValid, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN } from '../../shared/personalReminders.ts';
+import { approvedRecipients } from '../../shared/inAppReminderSweep.ts';
+import { auDate, hours, localTime, shiftEnd, shiftNoteTiming, uniqueProfile, shiftBelongsTo, taskDueStatus, dateValid, expiryDue, normalizeEmail, exactEmail, EMAIL_PATTERN, exactTenantIdentity, verifiedReminderMembership, reminderOrganisation } from '../../shared/personalReminders.ts';
 
 const MANAGERS = ['admin','Provider Administrator','Management','Team Leader','Compliance Manager','Compliance Administrator'];
 const CONFIG_ROLES = ['admin','Provider Administrator'];
 const EMPLOYEE_ROLES = ['Employee','Support Worker','Team Leader','Management','Rostering Coordinator','Administration','Compliance Manager','Compliance Administrator','Human Resources Manager','Finance & Accounts Officer','Provider Administrator','admin'];
-const ownTenant = (r:any) => r?.tenant_id || r?.data?.tenant_id;
 const approved = (u:any) => u?.account_status==='Active' && u.access_approved===true && hasApprovedAccess(u);
-const isMember = (m:any,id:string,tenant:string,today:string) => m.user_id===id && m.tenant_id===tenant && m.status==='Active' && (!m.starts_on || m.starts_on<=today) && (!m.ends_on || m.ends_on>=today);
 async function scan(dao:any,tenant:string,query:any={},_fields?:string[]) {
   // The server uses the pinned legacy SDK; its complete reads use positional page/offset.
   const items=await readWorkflowRecords(dao,{...query,tenant_id:tenant},{sort:'id'});
-  if(items.some(row=>ownTenant(row)!==tenant)) throw new Error('Reminder source business scope not confirmed.');
+  if(items.some(row=>!exactTenantIdentity(row,tenant))) throw new Error('Reminder source business scope not confirmed.');
   return items;
 }
 
@@ -24,24 +23,29 @@ export default perBusiness(async function(req) {
     const me=await base44.auth.me().catch(()=>null);
     const body=await req.json().catch(()=>({}));
     const tenant=base44.businessId;
-    if(!me?.id || !approved(me) || !tenant || body.tenant_id!==tenant || ownTenant(me)!==tenant) return Response.json({error:'Approved account and explicit business required.'},{status:403});
+    if(!me?.id || !approved(me) || !tenant || body.tenant_id!==tenant || !exactTenantIdentity(me,tenant)) return Response.json({error:'Approved account and explicit business required.'},{status:403});
     const service=base44.asServiceRole.entities;
     const now=Date.now(), today=auDate(now), soon=auDate(now+7*24*hours), from=auDate(now-30*24*hours), next=auDate(now+2*24*hours);
     const members=await scan(service.TenantMembership,tenant,{status:'Active'},['user_id','status','starts_on','ends_on']);
-    if(!members.some(m=>isMember(m,me.id,tenant,today))) return Response.json({error:'Active business membership required.'},{status:403});
+    if(!verifiedReminderMembership(members,me.id,tenant,today)) return Response.json({error:'Active business membership required.'},{status:403});
     const accounts=await scan(service.User,tenant,{},['email','full_name','role','account_status','access_approved','data']);
     const email=normalizeEmail(me.email);
-    if(!EMAIL_PATTERN.test(email) || accounts.filter(a=>normalizeEmail(a.email)===email).length!==1) return Response.json({error:'Unique registered account required. Ask an administrator to review duplicate accounts.'},{status:409});
-    const managers=accounts.filter(a=>approved(a)&&MANAGERS.includes(a.role)&&members.some(m=>isMember(m,a.id,tenant,today)));
+    const accountsVerified=approvedRecipients(accounts,members,tenant,today);
+    if(!EMAIL_PATTERN.test(email) || !accountsVerified.some(a=>a.id===me.id&&normalizeEmail(a.email)===email&&a.role===me.role)) return Response.json({error:'Unique registered account required. Ask an administrator to review duplicate accounts.'},{status:409});
+    const managers=accountsVerified.filter(a=>MANAGERS.includes(a.role)&&typeof reminderOrganisation(a)==='string');
     const business=await scan(service.BusinessDetails,tenant,{},['shift_note_reminder_manager_ids']).catch(()=>[]);
     const config=business.length===1?business[0]:null;
-    const configured=(Array.isArray(config?.shift_note_reminder_manager_ids)?config.shift_note_reminder_manager_ids:[]).filter(id=>managers.some(a=>a.id===id));
+    const rawConfig=Array.isArray(config?.shift_note_reminder_manager_ids)?config.shift_note_reminder_manager_ids:[];
+    const configured=[...new Set(rawConfig.filter(id=>managers.some(a=>a.id===id)))];
+    const configurationUnavailable=!config||!Array.isArray(config.shift_note_reminder_manager_ids)||configured.length!==rawConfig.length;
     if(body.action==='save_settings'){
       if(!CONFIG_ROLES.includes(me.role) || !config) return Response.json({error:'A provider administrator and one unambiguous business record are required.'},{status:403});
       const ids=body.manager_ids;
       if(!Array.isArray(ids)||ids.length>30||ids.some(id=>typeof id!=='string'||!managers.some(a=>a.id===id))) return Response.json({error:'Select approved management accounts within this business.'},{status:400});
-      const saved=await service.BusinessDetails.update(config.id,{shift_note_reminder_manager_ids:[...new Set(ids)]});
-      if(saved?.id!==config.id) return Response.json({error:'Settings update not confirmed.'},{status:502});
+      const expected=[...new Set(ids)].sort();
+      const saved=await service.BusinessDetails.update(config.id,{shift_note_reminder_manager_ids:expected});
+      const matches=(record:any)=>record?.id===config.id&&exactTenantIdentity(record,tenant)&&Array.isArray(record.shift_note_reminder_manager_ids)&&JSON.stringify([...record.shift_note_reminder_manager_ids].sort())===JSON.stringify(expected);
+      if(!matches(saved)||!matches(await service.BusinessDetails.get(config.id).catch(()=>null))) return Response.json({error:'Settings update not confirmed. Reload before retrying.'},{status:502});
       return Response.json({ok:true});
     }
     if(body.action && body.action!=='list') return Response.json({error:'Unsupported reminder action.'},{status:400});
@@ -49,6 +53,7 @@ export default perBusiness(async function(req) {
     const add=(id:string,title:string,message:string,href:string,priority='Info')=>reminders.push({id,title,message,href,priority});
     const run=async(name:string,fn:()=>Promise<void>)=>{try{await fn()}catch{errors.push(name)}};
     const canManage=MANAGERS.includes(me.role);
+    if(canManage&&configurationUnavailable)errors.push('Shift-note escalation configuration unavailable or ambiguous');
     // Explicit assignments/invites only; no display-name routing or inferred recipients.
     await Promise.all([
       run('Tasks',async()=>{
@@ -107,7 +112,7 @@ export default perBusiness(async function(req) {
         const [staff,people,shifts]=await Promise.all([
           scan(service.StaffProfile,tenant,{},['email','full_name','status']),
           scan(service.ParticipantProfile,tenant,{},['email','full_name','status','admin_approved']),
-          scan(service.Shift,tenant,{date:{$gte:from,$lte:next}},['staff_profile_id','participant_id','employee_name','participant_name','date','start_time','end_time','clock_out','status','staff_confirmation','service_type'])
+          scan(service.Shift,tenant,{date:{$gte:from,$lte:next}},['staff_profile_id','participant_id','employee_name','participant_name','date','start_time','end_time','clock_in','clock_out','status','staff_confirmation','service_type'])
         ]);
         const worker=EMPLOYEE_ROLES.includes(me.role)?uniqueProfile(staff,email):null;
         const person=me.role==='Participant'?uniqueProfile(people,email):null;
@@ -118,8 +123,8 @@ export default perBusiness(async function(req) {
         const managed=configured.includes(me.id);
         if(canManage){
           const ambiguous=shifts.filter(s=>['Scheduled','In Progress','Completed'].includes(s.status)&&(
-            (s.employee_name && !staff.some(p=>shiftBelongsTo(s,p,'worker')))||
-            (s.participant_name && !people.some(p=>shiftBelongsTo(s,p,'participant'))))).length;
+            (!staff.some(p=>shiftBelongsTo(s,p,'worker')))||
+            (!people.some(p=>shiftBelongsTo(s,p,'participant'))))).length;
           if(ambiguous) add('routing-review','Roster recipient review required',ambiguous+' roster records in the 30-day lookback / 2-day lookahead lack a verified profile link. Reopen the relevant shift and confirm both people before notifying.','/rostering','Warning');
           if(!configured.length) add('shift-manager-config','Shift note escalation recipients needed','Choose approved management accounts in Notification Centre. No manager escalation is inferred.','/notifications','Warning');
         }
@@ -135,7 +140,10 @@ export default perBusiness(async function(req) {
             add('vehicle:'+s.id,failed?'Unsafe vehicle inspection — review required':'Vehicle safety check',failed?'Do not use the vehicle. Follow isolation and supervisor reporting procedures.':'If transport is required, complete the linked vehicle check before driving. No verified successful check is confirmed for '+s.date+' '+s.start_time+'.','/frontline-hub?vehicle-check=1',failed?'Critical':'Warning');
           }
         }
-        const due=(managed?shifts:ownShifts).filter(s=>shiftNoteStage(s,now)!==null&&staff.some(p=>shiftBelongsTo(s,p,'worker'))&&people.some(p=>shiftBelongsTo(s,p,'participant')));
+        const assessedShifts=managed?shifts:ownShifts;
+        const timing=new Map(assessedShifts.map(s=>[s.id,shiftNoteTiming(s,now)]));
+        if(assessedShifts.some(s=>timing.get(s.id)?.state==='unavailable'))errors.push('Some completed shifts have unverified end times; review roster timestamps');
+        const due=assessedShifts.filter(s=>timing.get(s.id)?.state==='due'&&staff.some(p=>shiftBelongsTo(s,p,'worker'))&&people.some(p=>shiftBelongsTo(s,p,'participant')));
         if(due.length){
           const allEvents=await scan(service.ServiceEvidenceLink,tenant,{});
           const active=activeServiceLinks(allEvents);
@@ -148,11 +156,14 @@ export default perBusiness(async function(req) {
           const scopedNotes=notes.flat();
           const result=await assessServiceEvidence(due,scopedNotes,allEvents,tenant);
           for(const s of due){
-            const stage=shiftNoteStage(s,now);
+            const status=timing.get(s.id);
+            if(status?.state!=='due')continue;
+            const stage=status.stage;
+            const timingLabel=status.basis==='clock-out'?'actual clock-out':'scheduled end estimate (no clock-out)';
             const exact=active.find(l=>l.shift_id===s.id&&l.worker_id===s.staff_profile_id&&l.participant_id===s.participant_id);
             if(exact&&result.some(r=>r.shift_id===s.id&&r.state==='linked')) continue;
-            if(shiftBelongsTo(s,workerProfile,'worker')) add('note:'+s.id,'Shift note '+(stage===15?'due after 15 minutes':stage+' hours overdue'),'No verified service-note association for '+s.date+' '+s.start_time+'. Complete or link the correct note; do not duplicate an existing note.','/communications',stage===48?'Critical':'Warning');
-            if(managed&&stage!==15) add('note-manager:'+s.id,'Manager shift-note review: '+stage+' hours','Review outstanding note association for shift '+s.id+'. Confirm the actual worker, participant and existing note.','/rostering',stage===48?'Critical':'Warning');
+            if(shiftBelongsTo(s,workerProfile,'worker')) add('note:'+s.id,'Shift note '+(stage===15?'due after 15 minutes':stage+' hours overdue'),'No verified service-note association for '+s.date+' '+s.start_time+' · '+timingLabel+'. Complete or link the correct note; do not duplicate an existing note.','/communications',stage===48?'Critical':'Warning');
+            if(managed&&stage!==15) add('note-manager:'+s.id,'Manager shift-note review: '+stage+' hours','Review outstanding note association for shift '+s.id+' · '+timingLabel+'. Confirm the actual worker, participant and existing note.','/rostering',stage===48?'Critical':'Warning');
           }
         }
       })
