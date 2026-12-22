@@ -212,7 +212,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="app-readable app-unpinned-workspace flex min-h-dvh bg-background text-foreground">
+    <div className="app-readable app-unpinned-workspace flex min-h-dvh w-full min-w-0 max-w-full bg-background text-foreground">
       <a
         href="#main-workspace-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#0A2B6D] focus:px-4 focus:py-2 focus:text-xs focus:font-extrabold focus:text-white focus:shadow-lg"
@@ -220,7 +220,7 @@ export default function AppLayout() {
         Skip to main content
       </a>
       <aside
-        className="hidden w-80 shrink-0 flex-col bg-workspace-navy md:flex md:self-start"
+        className="hidden w-80 shrink-0 flex-col bg-workspace-navy lg:flex lg:self-start"
         style={{
           borderRight: '3px solid transparent',
           backgroundImage:
@@ -240,8 +240,8 @@ export default function AppLayout() {
         </DialogContent>
       </Dialog>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="preserve-island-theme relative z-10 shrink-0 shadow-md md:contents">
+      <div className="flex min-w-0 max-w-full flex-1 flex-col">
+        <header className="preserve-island-theme relative z-10 min-w-0 max-w-full shrink-0 shadow-md lg:contents">
           {/* Top App-Design Gradient Strip — matches remote top strip */}
           <div
             className="workspace-header-width h-1.5"
@@ -253,7 +253,7 @@ export default function AppLayout() {
           {/* Top section above the dashboard */}
           {compactHeader ? (
             <div className="workspace-header-width bg-workspace-navy px-3 py-1 sm:px-6 lg:px-8">
-              <div className="flex w-full items-center justify-between gap-2">
+              <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
                 <Link to="/dashboard" className="flex items-center gap-1.5 text-xs font-extrabold">
                   <span style={{ color: '#00C6FF' }}>Compliance</span>
                   <span style={{ color: '#FF2E9A' }}>HR Infinity</span>
@@ -272,10 +272,10 @@ export default function AppLayout() {
           ) : (
             <div className="workspace-header-width bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
               <div className="flex w-full min-w-0 flex-col items-center justify-end gap-0">
-                <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
-                  <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
+                <Link to="/dashboard" className="inline-flex min-w-0 max-w-full flex-col items-center text-center transition">
+                  <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 max-w-full sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
                 </Link>
-                <BrandSlogan size="md" lightBackground className="mt-0 mb-3 text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
+                <BrandSlogan size="md" lightBackground className="mt-0 mb-3 flex-wrap whitespace-normal text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
               </div>
             </div>
           )}
@@ -287,7 +287,7 @@ export default function AppLayout() {
 
         <main
           id="main-workspace-content"
-          className="relative z-0 flex-1 overflow-x-hidden pb-20 md:pb-6"
+          className="relative z-0 flex-1 overflow-x-hidden pb-20 lg:pb-6"
           style={{
             background: 'linear-gradient(165deg, #0A2B6D 0%, #0A2B6D 55%, #5A00D6 100%)',
           }}
@@ -309,7 +309,7 @@ export default function AppLayout() {
         </main>
 
         {/* Bottom nav (mobile) */}
-        <nav aria-label="Mobile workspace navigation" className="relative flex items-center justify-around border-t border-border/60 bg-background px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden">
+        <nav aria-label="Mobile workspace navigation" className="relative flex items-center justify-around border-t border-border/60 bg-background px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 lg:hidden">
           {visibleBottom.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);

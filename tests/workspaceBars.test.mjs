@@ -97,3 +97,16 @@ test('unified remote shares the branded header width and separates three section
  const sectionStyle=css.match(/\.workspace-remote\s*\{([^}]*)\}/)[1];
  assert.doesNotMatch(sectionStyle,/border-radius|background:|box-shadow/);
 });
+
+test('embedded and tablet workspaces keep the full navigation width and use compact menu access',()=>{
+ const layout=read('src/components/AppLayout.jsx');
+ const css=read('src/components/workspaceRemote.css');
+ assert.match(layout,/hidden w-80 shrink-0 flex-col bg-workspace-navy lg:flex lg:self-start/);
+ assert.match(layout,/aria-label="Mobile workspace navigation"[^>]*lg:hidden/);
+ assert.match(layout,/inline-flex min-w-0 max-w-full flex-col items-center text-center/);
+ assert.match(layout,/logoClassName="w-64 max-w-full/);
+ assert.match(layout,/BrandSlogan[^\n]*flex-wrap whitespace-normal/);
+ assert.match(css,/\.workspace-unpinned-navigation\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/\.workspace-remote-grid > \*\s*\{min-width:0;max-width:100%/);
+ assert.match(css,/\.workspace-remote-filters\s*\{[^}]*min-width:0;max-width:min\(100%,54rem\)/);
+});

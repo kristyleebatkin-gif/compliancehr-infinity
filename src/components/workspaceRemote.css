@@ -6,7 +6,7 @@
 }
 /* One unpinned blue housing. Internal sections retain their names and controls. */
 .workspace-unpinned-navigation {
-  display:grid; gap:0; margin-block:.45rem .85rem;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-block:.45rem .85rem;
   padding:.2rem .85rem;
   border:1.5px solid #67baff; border-radius:1.15rem;
   background:linear-gradient(145deg,#12396f 0%,#102c60 58%,#193b7a 100%);
@@ -15,7 +15,7 @@
 }
 .workspace-remote {
   --remote-accent:#77c9ff; --remote-accent-bg:#1656a4;
-  min-width:0; padding:.8rem .15rem;
+  min-width:0; max-width:100%; padding:.8rem .15rem;
   color:#fff;
 }
 .workspace-unpinned-navigation > .workspace-remote + .workspace-remote {
@@ -24,16 +24,17 @@
 .workspace-remote--controls {--remote-accent:#4ed8f8;--remote-accent-bg:#126a9a;}
 .workspace-remote--shortcuts {--remote-accent:#ba92fa;--remote-accent-bg:#6337b5;}
 .workspace-remote--apps {--remote-accent:#64a7fc;--remote-accent-bg:#1c61ba;}
-.workspace-remote-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem;margin:0 0 .65rem;}
-.workspace-remote-heading h2 {display:flex;align-items:center;gap:.55rem;margin:0;color:#fff!important;font-size:1rem!important;line-height:1.25;font-weight:800;min-width:0;}
+.workspace-remote-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0;max-width:100%;gap:.4rem .8rem;margin:0 0 .65rem;}
+.workspace-remote-heading h2 {display:flex;align-items:center;gap:.55rem;margin:0;color:#fff!important;font-size:1rem!important;line-height:1.25;font-weight:800;min-width:0;max-width:100%;overflow-wrap:anywhere;}
 .workspace-remote-emblem {display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:.65rem;background:var(--remote-accent-bg);border:1px solid var(--remote-accent);color:#fff;}
 .workspace-remote-emblem svg {width:1.12rem;height:1.12rem;}
-.workspace-remote-details {color:#d9eaff!important;font-size:.75rem;font-weight:650;overflow-wrap:anywhere;}
-.workspace-remote-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.43rem;min-width:0;}
+.workspace-remote-details {color:#d9eaff!important;font-size:.75rem;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.workspace-remote-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.43rem;min-width:0;max-width:100%;}
+.workspace-remote-grid > * {min-width:0;max-width:100%;}
 .workspace-remote .workspace-remote-tile {
   --tile-start:#1266c5;--tile-end:#17468e;--tile-icon:#1552a4;
   display:flex;align-items:center;justify-content:flex-start;gap:.5rem;
-  min-width:0;min-height:2.8rem;height:auto;width:100%;box-sizing:border-box;
+  min-width:0;min-height:2.8rem;height:auto;width:100%;max-width:100%;box-sizing:border-box;
   padding:.38rem .53rem;border:1px solid #ffffff66;border-radius:.7rem;
   background:linear-gradient(120deg,var(--tile-start),var(--tile-end))!important;
   color:#fff!important; text-decoration:none!important;text-align:left;
@@ -68,9 +69,9 @@
   .workspace-remote .workspace-remote-tile {font-size:.75rem!important;padding:.37rem .43rem;gap:.38rem;}
 }
 @media (prefers-reduced-motion:reduce) {.workspace-remote .workspace-remote-tile {transition:none;}}
-.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.45rem;margin-bottom:.7rem;max-width:54rem;}
+.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.45rem;margin-bottom:.7rem;min-width:0;max-width:min(100%,54rem);}
 .workspace-remote .workspace-remote-select :is(select,input) {min-height:2.75rem;}
-.workspace-remote-title {display:flex;align-items:center;gap:.55rem;min-width:0;}
+.workspace-remote-title {display:flex;align-items:center;gap:.55rem;min-width:0;max-width:100%;}
 .workspace-remote-menu {display:grid;place-items:center;width:2.75rem;height:2.75rem;flex:none;border-radius:.7rem;background:linear-gradient(120deg,#156abe,#184595);color:#fff;border:1px solid #6ee1ff;box-shadow:0 2px 5px #061b3c55}
 .workspace-remote-menu svg {width:1.25rem;height:1.25rem}
 .workspace-remote-menu:focus-visible {outline:3px solid #ffdc77;outline-offset:2px}
