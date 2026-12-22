@@ -16,25 +16,68 @@ export function localTime(date: unknown, time: unknown): number | null {
   const n = Date.parse(date+'T'+time+':00+10:00');
   return Number.isFinite(n) ? n : null;
 }
-export function shiftEnd(s: any): number | null {
-  const start=localTime(s.date,s.start_time), end=localTime(s.date,s.end_time);
-  if(start===null || end===null || start===end) return null;
-  if(s.clock_out && /^\d{4}-\d{2}-\d{2}T/.test(s.clock_out) && /(?:Z|[+-]\d{2}:\d{2})$/.test(s.clock_out)) {
-    const actual=Date.parse(s.clock_out);
-    if(Number.isFinite(actual) && actual>=start-hours*12 && actual<=start+hours*48) return actual;
-    return null;
-  }
-  return end<start?end+24*hours:end;
+const absent = (value: unknown) => value === undefined || value === null || value === '';
+// Accept an explicit timezone and a real calendar date/time, never Date.parse's
+// normalization of impossible dates or a supplied but unrecognized clock value.
+export function strictClockInstant(value: unknown): number | null {
+  if(typeof value!=='string')return null;
+  const match=/^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d{1,3})?(Z|([+-])(\d{2}):([0-5]\d))$/.exec(value);
+  if(!match||!dateValid(match[1]))return null;
+  if(match[5]!=='Z'&&(Number(match[7])>14||(Number(match[7])===14&&match[8]!=='00')))return null;
+  const parsed=Date.parse(value);
+  return Number.isFinite(parsed)?parsed:null;
 }
-export function shiftNoteStage(s: any, now: number): number | null {
-  if(s.status !== 'Completed') return null;
-  const end=shiftEnd(s);
-  if(end===null || now-end<15*60000) return null;
-  if(now-end>=48*hours) return 48;
-  if(now-end>=24*hours) return 24;
-  return 15;
+export function shiftEndEvidence(s: any): {end:number,basis:'clock-out'|'scheduled'} | null {
+  const start=localTime(s?.date,s?.start_time), end=localTime(s?.date,s?.end_time);
+  if(start===null||end===null||start===end)return null;
+  if(!absent(s.clock_out)){
+    const actual=strictClockInstant(s.clock_out);
+    const clockIn=absent(s.clock_in)?start:strictClockInstant(s.clock_in);
+    if(actual===null||clockIn===null||clockIn<start-hours*12||clockIn>start+hours*48||actual<=clockIn||actual>start+hours*48)return null;
+    return {end:actual,basis:'clock-out'};
+  }
+  // A completed legacy shift can use the scheduled end only when no actual
+  // clock-out was supplied. This is an estimate, not attendance evidence.
+  return {end:end<start?end+24*hours:end,basis:'scheduled'};
+}
+export function shiftEnd(s:any):number|null {
+  return shiftEndEvidence(s)?.end??null;
+}
+export type ShiftNoteTiming =
+  | {state:'not-applicable'|'unavailable',stage:null}
+  | {state:'pending',stage:null,basis:'clock-out'|'scheduled',end:number}
+  | {state:'due',stage:15|24|48,basis:'clock-out'|'scheduled',end:number};
+export function shiftNoteTiming(s:any,now:number):ShiftNoteTiming {
+  if(s?.status!=='Completed')return {state:'not-applicable',stage:null};
+  const evidence=shiftEndEvidence(s);
+  if(!Number.isFinite(now)||!evidence||(evidence.basis==='clock-out'&&evidence.end>now))return {state:'unavailable',stage:null};
+  const elapsed=now-evidence.end;
+  if(elapsed<15*60000)return {state:'pending',stage:null,...evidence};
+  return {state:'due',stage:elapsed>=48*hours?48:elapsed>=24*hours?24:15,...evidence};
+}
+export function shiftNoteStage(s:any,now:number):number|null {
+  return shiftNoteTiming(s,now).stage;
+}
+export function exactTenantIdentity(record:any,tenant:string):boolean {
+  const top=record?.tenant_id,nested=record?.data?.tenant_id;
+  return Boolean(tenant&&(top||nested)===tenant&&(!top||!nested||top===nested));
+}
+export function verifiedReminderMembership(members:any[],id:string,tenant:string,today:string):boolean {
+  if(!id||!dateValid(today))return false;
+  const matching=members.filter(m=>m?.user_id===id&&m?.tenant_id===tenant&&m.status==='Active');
+  if(matching.length!==1)return false;
+  const m=matching[0];
+  return (absent(m.starts_on)||(dateValid(m.starts_on)&&m.starts_on<=today))&&
+    (absent(m.ends_on)||(dateValid(m.ends_on)&&m.ends_on>=today));
+}
+export function reminderOrganisation(account:any):string|null|undefined {
+  const top=account?.organisation_id,nested=account?.data?.organisation_id;
+  if(top&&nested&&top!==nested)return undefined;
+  const id=top||nested;
+  return absent(id)?null:typeof id==='string'&&id.trim()===id&&id.length>0?id:undefined;
 }
 export function uniqueProfile(profiles: any[], email: string) {
+  if(!EMAIL_PATTERN.test(email))return null;
   const matches=profiles.filter(p=>normalizeEmail(p.email)===email);
   return matches.length===1?matches[0]:null;
 }
