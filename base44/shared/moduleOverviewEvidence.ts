@@ -2,10 +2,10 @@
 export const validModuleCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 
-type Bucket = { total: number | null; breakdown: { label: string; count: number }[]; counts: Record<string, number>; failed: boolean; grouped: boolean };
+type Bucket = { total: number | null; breakdown: { label: string; count: number }[]; counts: Record<string, number>; failed: boolean; grouped: boolean; hasAggregate: boolean };
 type Job = { index: number; kind: string; field?: string; entity?: string };
 export function newModuleBucket(grouped: boolean): Bucket {
-  return { total: null, breakdown: [], counts: {}, failed: false, grouped };
+  return { total: null, breakdown: [], counts: {}, failed: false, grouped, hasAggregate: false };
 }
 
 export function recordModuleRead(bucket: Bucket, job: Job, result: PromiseSettledResult<unknown>) {
@@ -26,6 +26,7 @@ export function recordModuleRead(bucket: Bucket, job: Job, result: PromiseSettle
       rows.push({ label, count: row.count });
     }
     bucket.breakdown = rows;
+    bucket.hasAggregate = true;
   } else if (!validModuleCount(value)) {
     bucket.failed = true;
   } else if (job.kind === 'count') {
@@ -43,7 +44,7 @@ export function recordModuleRead(bucket: Bucket, job: Job, result: PromiseSettle
 export function completeModuleRead(bucket: Bucket, additional: string[] = []) {
   const groupedTotal = bucket.breakdown.reduce((sum, item) => sum + item.count, 0);
   const verified = !bucket.failed && validModuleCount(bucket.total)
-    && (!bucket.grouped || (validModuleCount(groupedTotal) && groupedTotal === bucket.total))
+    && (!bucket.grouped || (bucket.hasAggregate && validModuleCount(groupedTotal) && groupedTotal === bucket.total))
     && additional.every(entity => validModuleCount(bucket.counts[entity]));
   return verified
     ? { scan_state: 'verified', total: bucket.total, breakdown: bucket.breakdown, counts: bucket.counts }
