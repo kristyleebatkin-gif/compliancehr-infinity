@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {isQuickAppModule,WORKSPACE_ACTION_KEYS} from '../src/lib/workspaceNavigation.js';
+import {isQuickAppModule,WORKSPACE_ACTION_KEYS,WORKSPACE_CONTROL_KEYS,WORKSPACE_SHORTCUT_KEYS} from '../src/lib/workspaceNavigation.js';
 import {resolveRosterRecipient} from '../src/lib/rosterRecipientIdentity.js';
 import {workflowHealthSnapshot} from '../src/lib/workflowHealthSnapshot.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -12,7 +12,7 @@ test('workspace actions never appear in Quick App module list',()=>{
  assert.match(read('src/components/QuickAppBar.jsx'),/isQuickAppModule\(m.key\)/);
  assert.match(read('src/components/QuickAppBar.jsx'),/createPortal/);
 });
-test('same two shared bars in the main and standalone workspaces; no pinned header',()=>{
+test('same three shared bars in the main and standalone workspaces; no pinned header',()=>{
  for(const p of ['src/components/AppLayout.jsx','src/pages/TeamLeaderDashboard.jsx','src/pages/TodayDashboard.jsx','src/pages/SecondScreen.jsx'])assert.match(read(p),/<WorkspaceNavigationBars/);
  const bars=read('src/components/WorkspaceNavigationBars.jsx');
  assert.ok(bars.indexOf('<WorkspaceNavigationTools')<bars.indexOf('<QuickAppBar'));
@@ -31,4 +31,32 @@ test('explicit roster recipient must be unique, active and in the same tenant',a
  assert.equal(await resolveRosterRecipient({filter:async()=>({items:[profile]})},'Alex Worker','tenant1'),'staff1');
  for(const records of [[profile,{...profile,id:'staff2'}],[{...profile,tenant_id:'tenant2'}],[{...profile,status:'Inactive'}],[]])await assert.rejects(()=>resolveRosterRecipient({filter:async()=>({items:records})},'Alex Worker','tenant1'));
  assert.equal(await resolveRosterRecipient({},'','tenant1'),'');
+});
+
+test('three remote categories, module filters, and real view placement stay distinct',()=>{
+ const nav=read('src/components/WorkspaceNavigationTools.jsx');
+ const launcher=read('src/components/QuickAppBar.jsx');
+ const css=read('src/components/workspaceRemote.css');
+ const controls=nav.split('kind="controls"')[1].split('kind="shortcuts"')[0];
+ const actions=nav.split('kind="shortcuts"')[1];
+ assert.ok(WORKSPACE_CONTROL_KEYS.every(key=>!WORKSPACE_SHORTCUT_KEYS.includes(key)));
+ assert.ok(WORKSPACE_SHORTCUT_KEYS.includes('our-participants'));
+ assert.match(controls,/Open my workspace/);
+ assert.match(controls,/Help Centre/);
+ assert.match(controls,/Users & Permissions/);
+ assert.doesNotMatch(controls,/controlsRef|EnterpriseFloatingWorkspaceDock|Favourites/);
+ assert.match(actions,/controlsRef/);
+ assert.match(actions,/Notifications &amp; Alerts/);
+ assert.match(actions,/EnterpriseFloatingWorkspaceDock inline/);
+ assert.match(actions,/CopilotDock/);
+ const view=launcher.split('kind="apps"')[0];
+ const apps=launcher.split('kind="apps"')[1];
+ assert.match(view,/aria-label="Workspace view"/);
+ assert.match(apps,/aria-label="Module view"/);
+ assert.match(apps,/aria-label="Module group"/);
+ assert.match(apps,/Search all permitted modules/);
+ assert.doesNotMatch(apps,/aria-label="Workspace view"/);
+ assert.match(css,/min-height:2.8rem/);
+ assert.match(css,/repeat\(auto-fit,minmax/);
+ assert.doesNotMatch(css,/position:\s*(sticky|fixed)/);
 });

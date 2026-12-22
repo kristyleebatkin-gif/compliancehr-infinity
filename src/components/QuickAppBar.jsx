@@ -14,6 +14,7 @@ import '@/components/executive/executiveGlass.css';
 
 export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, controlsTarget }) {
   const location = useLocation();
+  const [moduleQuery,setModuleQuery]=useState('');
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { can, role, user } = useRole();
@@ -151,6 +152,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     );
   };
 
+  const query=moduleQuery.trim().toLowerCase();
+  const displayedModules=query?allAccessibleModules.filter(m=>[m.label,m.group,m.blurb].filter(Boolean).join(' ').toLowerCase().includes(query)):expandedGroup?.modules||[];
   const filterClass = remoteTile('cyan')+' workspace-remote-select';
   return <>
     {controlsTarget && onSwitchWorkspaceView && createPortal(
@@ -161,11 +164,15 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
         </select>
       </label>, controlsTarget)}
     <WorkspaceRemote id="main-view-navigator-remote" kind="apps" title="Quick App Bar · Modules" icon={LayoutGrid}
-      details={expandedGroup ? expandedGroup.modules.length+' of '+allAccessibleModules.length+' · '+expandedGroup.label : undefined}>
+      details={query ? displayedModules.length+' matching modules' : expandedGroup ? expandedGroup.modules.length+' of '+allAccessibleModules.length+' · '+expandedGroup.label : undefined}>
       <div className="workspace-remote-filters" aria-label="Quick App module filters">
         <label className={filterClass}>
+          <span>Search all modules</span>
+          <input type="search" aria-label="Search all permitted modules" value={moduleQuery} onChange={event=>setModuleQuery(event.target.value)} placeholder="Find a module" />
+        </label>
+        <label className={filterClass}>
           <span>Module view</span>
-          <select aria-label="Module view" value={remoteMode} onChange={event => switchRemoteMode(event.target.value)}>
+          <select aria-label="Module view" value={remoteMode} onChange={event => {setModuleQuery('');switchRemoteMode(event.target.value);}}>
             <option value="pillars5">5 Pillars</option>
             <option value="os11">{PRIMARY_11_OS_NAV.length} Groups</option>
             <option value="all">All {allAccessibleModules.length} modules</option>
@@ -173,13 +180,13 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
         </label>
         {remoteMode !== 'all' && <label className={filterClass}>
           <span>Module group</span>
-          <select aria-label="Module group" value={expandedGroup?.id || ''} onChange={event => { const group = sourceSections.find(item => item.id === event.target.value); if (group) handleSelectMajorSection(group, false); }} disabled={!sourceSections.length}>
+          <select aria-label="Module group" value={expandedGroup?.id || ''} onChange={event => { const group = sourceSections.find(item => item.id === event.target.value); if (group) {setModuleQuery('');handleSelectMajorSection(group, false);} }} disabled={!sourceSections.length}>
             {!sourceSections.length && <option value="">No groups</option>}
             {sourceSections.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
           </select>
         </label>}
       </div>
-      {expandedGroup?.modules?.length > 0 ? <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} /> : <p className="workspace-remote-empty">No modules available for your role.</p>}
+      {displayedModules.length ? <QuickAppModuleList modules={displayedModules} pathname={location.pathname} /> : <p className="workspace-remote-empty" role="status">{query?'No matching modules. Try another search.':'No modules available for your role.'}</p>}
     </WorkspaceRemote>
   </>;
 }

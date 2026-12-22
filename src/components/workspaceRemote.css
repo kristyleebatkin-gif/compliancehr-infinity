@@ -43,11 +43,11 @@
 .workspace-remote .workspace-remote-tile > span:not(.workspace-remote-count) {min-width:0;overflow-wrap:anywhere;}
 .workspace-remote .workspace-remote-count {flex:none;color:#12366f;background:#f0f6ff;border-radius:.4rem;padding:.12rem .3rem;font-size:.65rem;font-weight:800;}
 .workspace-remote .workspace-remote-tile:hover {border-color:#fff;box-shadow:0 0 0 1px #ffffff75,0 4px 9px #08204d66;}
-.workspace-remote .workspace-remote-tile:focus-visible,.workspace-remote select:focus-visible {outline:3px solid #ffdc77;outline-offset:2px;}
+.workspace-remote .workspace-remote-tile:focus-visible,.workspace-remote :is(select,input):focus-visible {outline:3px solid #ffdc77;outline-offset:2px;}
 .workspace-remote .workspace-remote-tile[aria-current="page"],.workspace-remote .workspace-remote-tile[aria-pressed="true"] {border-color:#fff;box-shadow:inset 0 0 0 1px #fff,0 0 0 2px var(--remote-accent);}
 .workspace-remote .workspace-remote-select {display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:.25rem;cursor:default;padding:.4rem .55rem;}
 .workspace-remote-select > span {color:#e6f3ff!important;font-size:.68rem;font-weight:700;}
-.workspace-remote .workspace-remote-select select {width:100%;min-width:0;min-height:2rem;border:1px solid #c4dcfb;border-radius:.38rem;background:#f5faff;color:#10366e;font:inherit;padding:.15rem .25rem;}
+.workspace-remote .workspace-remote-select :is(select,input) {width:100%;min-width:0;min-height:2rem;border:1px solid #c4dcfb;border-radius:.38rem;background:#f5faff;color:#10366e;font:inherit;padding:.15rem .25rem;}
 .workspace-remote .workspace-remote-select select option {color:#10366e;background:#fff;}
 .workspace-remote .workspace-remote-grid .workspace-remote-notification-label {display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .3rem;}
 .workspace-remote .workspace-remote-empty {color:#dbeaff!important;font-size:.82rem;padding:.3rem;}
@@ -58,7 +58,7 @@
   .workspace-remote .workspace-remote-tile {font-size:.75rem!important;padding:.37rem .43rem;gap:.38rem;}
 }
 @media (prefers-reduced-motion:reduce) {.workspace-remote .workspace-remote-tile {transition:none;}}
-.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.45rem;margin-bottom:.7rem;max-width:36rem;}
-.workspace-remote .workspace-remote-select select {min-height:2.75rem;}
+.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.45rem;margin-bottom:.7rem;max-width:54rem;}
+.workspace-remote .workspace-remote-select :is(select,input) {min-height:2.75rem;}
 /* Retain the quick-action gradient look with consistent remote tile edges. */
 .workspace-remote--shortcuts .workspace-remote-tile:not(.workspace-remote-select) {border-radius:1rem;}
