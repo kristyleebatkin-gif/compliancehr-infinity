@@ -19,6 +19,9 @@ import IssueCategoryChart from '@/components/compliance/IssueCategoryChart';
 import IssueReportDialog from '@/components/compliance/IssueReportDialog';
 import { Plus, Download, ClipboardCheck, History, Trash2, ListChecks, FileSpreadsheet, FileText } from 'lucide-react';
 import { format } from 'date-fns';
+import {useRole} from '@/lib/useRole';
+import {useToast} from '@/components/ui/use-toast';
+import {readSafetyRegister} from '@/lib/safetyRegisterRead';
 
 const CSV_COLUMNS = [
   { key: 'issue_id', label: 'Issue ID' },
@@ -38,6 +41,14 @@ const CSV_COLUMNS = [
 ];
 
 export default function ComplianceIssuesTab() {
+  const {user}=useRole();
+  const {toast}=useToast();
+  const [assignment,setAssignment]=useState(null);
+  const [ownerId,setOwnerId]=useState('');
+  const [owners,setOwners]=useState([]);
+  const [ownerLoading,setOwnerLoading]=useState(false);
+  const [ownerError,setOwnerError]=useState('');
+  const [loadError,setLoadError]=useState(false);
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -52,14 +63,37 @@ export default function ComplianceIssuesTab() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const page = await base44.entities.ComplianceIssue.filter({}, { sort: '-created_date', limit: 200 });
-      setIssues(page.items);
-    } finally {
+      setIssues(await readSafetyRegister(base44.entities.ComplianceIssue,{},'-created_date'));
+      setLoadError(false);
+    } catch {setIssues([]);setLoadError(true);} finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const openAssignment=async issue=>{
+    setAssignment(issue);setOwnerLoading(true);setOwners([]);setOwnerId('');setOwnerError('');
+    try{
+      const {data}=await base44.functions.invoke('complianceIssueReminders',{action:'list_owners'});
+      if(!data?.ok||!Array.isArray(data.owners))throw new Error('Responsible accounts unavailable.');
+      setOwners(data.owners);
+      const existing=data.owners.find(a=>a.email===issue.assigned_to);
+      setOwnerId(existing?.id||'');
+    }catch(error){setOwnerError(error.response?.data?.error||error.message);}
+    finally{setOwnerLoading(false);}
+  };
+  const saveAssignment=async()=>{
+    if(!assignment)return;
+    setOwnerLoading(true);setOwnerError('');
+    try{
+      const {data}=await base44.functions.invoke('complianceIssueReminders',{action:'assign_issue',issue_id:assignment.id,owner_id:ownerId,expected_owner:String(assignment.assigned_to||'')});
+      if(!data?.ok)throw new Error(data?.error||'Assignment not confirmed');
+      toast({title:'Issue assignment updated',description:'Overdue reminders use the confirmed account.'});
+      setAssignment(null);await load();
+    }catch(error){setOwnerError(error.response?.data?.error||error.message);}
+    finally{setOwnerLoading(false);}
+  };
 
   const counts = {
     total: issues.length,
@@ -109,6 +143,7 @@ export default function ComplianceIssuesTab() {
     return <div className="flex justify-center py-16"><div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" /></div>;
   }
 
+  if(loadError)return <Card><CardContent className="space-y-3 p-5" role="alert"><p>Compliance issue records unavailable. Counts and reports cannot be confirmed.</p><Button variant="outline" onClick={load}>Retry</Button></CardContent></Card>;
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -183,10 +218,11 @@ export default function ComplianceIssuesTab() {
                       <td className="px-4 py-3 text-muted-foreground">{issue.resolved_by || '—'}</td>
                       <td className="px-4 py-3 text-muted-foreground">{issue.resolved_date ? format(new Date(issue.resolved_date), 'd MMM yyyy') : '—'}</td>
                       <td className="px-4 py-3">
-                        <div className="flex justify-end gap-1">
+                        <div className="flex flex-wrap justify-end gap-1">
                           {issue.status === 'Open' && <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => markInProgress(issue)}>Start</Button>}
                           {!['Resolved', 'Closed'].includes(issue.status) && (
                             <>
+                              {['admin','Provider Administrator'].includes(user?.role)&&<Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={()=>openAssignment(issue)}>Assign owner</Button>}
                               <Button size="sm" className="h-7 px-2 text-xs" onClick={() => { setQuickResolve(true); setResolveIssue(issue); }}>Quick resolve</Button>
                               <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => { setQuickResolve(false); setResolveIssue(issue); }}>Record action</Button>
                             </>
@@ -204,6 +240,15 @@ export default function ComplianceIssuesTab() {
         </Card>
       )}
 
+      <Dialog open={!!assignment} onOpenChange={open=>{if(!open&&!ownerLoading)setAssignment(null);}}>
+        <DialogContent><DialogHeader><DialogTitle>Assign issue owner</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{assignment?.title}</p>
+          <p className="text-xs">Current recorded assignment: {assignment?.assigned_to||'Unassigned'}</p>
+          <label className="grid gap-2 text-sm font-semibold">Approved responsible account<select value={ownerId} disabled={ownerLoading||!!ownerError} onChange={e=>setOwnerId(e.target.value)} className="min-h-10 rounded-md border border-input bg-background px-3"><option value="">Unassigned — management review</option>{owners.map(a=><option key={a.id} value={a.id}>{a.name} ({a.email})</option>)}</select></label>
+          {ownerError&&<p role="alert" className="text-sm text-destructive">{ownerError}</p>}
+          <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={ownerLoading} onClick={()=>setAssignment(null)}>Cancel</Button>{ownerError?<Button disabled={ownerLoading} onClick={()=>openAssignment(assignment)}>Reload accounts</Button>:<Button disabled={ownerLoading} onClick={saveAssignment}>{ownerLoading?'Checking…':'Save assignment'}</Button>}</div>
+        </DialogContent>
+      </Dialog>
       <IssueLogDialog open={logOpen} onOpenChange={setLogOpen} nextId={nextIssueId(issues)} onSaved={load} />
       <IssueResolveDialog issue={resolveIssue} open={!!resolveIssue} quick={quickResolve} onOpenChange={(o) => { if (!o) setResolveIssue(null); }} onSaved={load} />
       <IssueReportDialog open={reportOpen} onOpenChange={setReportOpen} issues={issues} />

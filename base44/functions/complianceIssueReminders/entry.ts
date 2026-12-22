@@ -12,6 +12,27 @@ export default perBusiness(async function(req){
     if(!c)return Response.json({error:'Approved business administrator required.'},{status:403});
     const body=await req.json().catch(()=>({}));
     if(body.tenant_id&&body.tenant_id!==c.tenant)return Response.json({error:'Business mismatch.'},{status:403});
+    const owners=c.approved.filter(a=>ISSUE_READ_ROLES.includes(a.role));
+    if(body.action==='list_owners')return Response.json({ok:true,owners:owners.map(a=>({id:a.id,email:a.email,name:a.full_name||a.email}))});
+    if(body.action==='assign_issue'){
+      if(typeof body.issue_id!=='string'||typeof body.owner_id!=='string')return Response.json({error:'Select an issue and responsible account.'},{status:400});
+      const issue=await base.entities.ComplianceIssue.get(body.issue_id);
+      if(!issue||issue.tenant_id!==c.tenant||!['Open','In Progress'].includes(issue.status))return Response.json({error:'Open issue unavailable.'},{status:404});
+      if(body.expected_owner!==String(issue.assigned_to||''))return Response.json({error:'Assignment has changed. Refresh before saving.'},{status:409});
+      const owner=owners.find(a=>a.id===body.owner_id);
+      if(body.owner_id&&!owner)return Response.json({error:'Selected account is not approved or cannot read compliance issues.'},{status:403});
+      const linked=await c.scan('TodoTask',{linked_entity_type:'ComplianceIssue',linked_entity_id:issue.id,module:'Compliance Issues'});
+      const open=linked.filter(t=>!t.archived&&!['Completed','Finalised','Cancelled'].includes(t.status));
+      if(open.length>1)return Response.json({error:'Multiple open escalation tasks require management reconciliation.'},{status:409});
+      if(open.length){
+        const task=await c.entities.TodoTask.update(open[0].id,{assigned_to:owner?.full_name||owner?.email||'',assigned_email:owner?.email||'',responsible:owner?[owner.full_name||owner.email]:[],responsible_emails:owner?[owner.email]:[]});
+        if(task?.id!==open[0].id||String(task.assigned_email||'')!==String(owner?.email||''))return Response.json({error:'Linked task update not confirmed. Review both records.'},{status:503});
+      }
+      const saved=await base.entities.ComplianceIssue.update(issue.id,{assigned_to:owner?.email||'',actions_log:[issue.actions_log,c.today+' | '+c.me.email+' | Assigned account changed to '+(owner?.email||'unassigned')].filter(Boolean).join('\n')});
+      if(saved?.id!==issue.id||String(saved.assigned_to||'')!==String(owner?.email||''))return Response.json({error:'Issue update not confirmed. Review the issue and any linked task.'},{status:503});
+      return Response.json({ok:true,linked_tasks_updated:open.length});
+    }
+    if(body.action&&body.action!=='sweep')return Response.json({error:'Unsupported issue operation.'},{status:400});
     const issues=(await c.scan('ComplianceIssue',{status:{$in:['Open','In Progress']},target_date:{$lt:c.today}})).filter(i=>dateValid(i.target_date)&&i.target_date<c.today);
     const managers=c.approved.filter(a=>REVIEW_ROLES.includes(a.role));
     const tasks=await c.scan('TodoTask',{module:'Compliance Issues'});
