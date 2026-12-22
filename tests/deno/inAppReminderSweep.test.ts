@@ -1,7 +1,7 @@
 import {assertEquals} from 'jsr:@std/assert';
 import {approvedRecipients,profileRecipient,reminderSweep} from '../../base44/shared/inAppReminderSweep.ts';
 const tenant='test-business';
-const user={id:'worker1',tenant_id:tenant,email:'worker@example.test',role:'Employee',account_status:'Active',access_approved:true};
+const user={id:'worker1',tenant_id:tenant,organisation_id:'test-org',email:'worker@example.test',role:'Employee',account_status:'Active',access_approved:true};
 const member={id:'member1',tenant_id:tenant,user_id:user.id,status:'Active'};
 Deno.test('scheduled recipients require approved accounts, unique email and active membership',()=>{
  const valid=approvedRecipients([user],[member],tenant,'2026-12-21');

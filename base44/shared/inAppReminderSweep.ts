@@ -4,43 +4,50 @@ import { verifiedVehiclePass,latestVehicleCheck } from './vehicleSafety.ts';
 import { hasApprovedAccess } from './roleMatrix.ts';
 import { readWorkflowRecords } from './workflowSafety.ts';
 import { activeServiceLinks, assessServiceEvidence } from './serviceEvidence.ts';
-import { auDate, hours, localTime, shiftEnd, shiftNoteStage, shiftBelongsTo, normalizeEmail, emailList, exactEmail, EMAIL_PATTERN, expiryDue, dateValid } from './personalReminders.ts';
+import { auDate, hours, localTime, shiftEnd, shiftNoteTiming, shiftBelongsTo, normalizeEmail, emailList, exactEmail, EMAIL_PATTERN, expiryDue, dateValid, exactTenantIdentity, verifiedReminderMembership, reminderOrganisation } from './personalReminders.ts';
 
 const managerRoles=['admin','Provider Administrator','Management','Team Leader','Compliance Manager','Compliance Administrator'];
 const employeeRoles=['admin','Provider Administrator','Management','Team Leader','Compliance Manager','Compliance Administrator','Employee','Support Worker','Administration','Rostering Coordinator','Human Resources Manager','Finance & Accounts Officer'];
 export type ReminderMode='meeting'|'vehicle'|'shift'|'compliance'|'overdue-task'|'shift-note'|'appraisal'|'audit'|'task-expiry';
 export function approvedRecipients(accounts:any[],members:any[],tenant:string,today:string){
-  const counts=new Map<string,number>();
-  for(const a of accounts){const email=normalizeEmail(a.email);counts.set(email,(counts.get(email)||0)+1);}
-  return accounts.filter(a=>(a.tenant_id||a.data?.tenant_id)===tenant&&a.account_status==='Active'&&a.access_approved===true&&hasApprovedAccess(a)&&EMAIL_PATTERN.test(normalizeEmail(a.email))&&counts.get(normalizeEmail(a.email))===1&&members.some(m=>m.tenant_id===tenant&&m.user_id===a.id&&m.status==='Active'&&(!m.starts_on||m.starts_on<=today)&&(!m.ends_on||m.ends_on>=today)));
+  const counts=new Map<string,number>(),ids=new Map<string,number>();
+  for(const a of accounts){
+    const email=normalizeEmail(a?.email);counts.set(email,(counts.get(email)||0)+1);
+    if(a?.id)ids.set(a.id,(ids.get(a.id)||0)+1);
+  }
+  return accounts.filter(a=>exactTenantIdentity(a,tenant)&&typeof a.id==='string'&&ids.get(a.id)===1&&a.account_status==='Active'&&a.access_approved===true&&hasApprovedAccess(a)&&EMAIL_PATTERN.test(normalizeEmail(a.email))&&counts.get(normalizeEmail(a.email))===1&&reminderOrganisation(a)!==undefined&&verifiedReminderMembership(members,a.id,tenant,today));
 }
 export function profileRecipient(profile:any,profiles:any[],accounts:any[],kind:'employee'|'participant'){
   if(!profile?.id||!profile.full_name||!(kind==='participant'?profile.status==='Active'&&profile.admin_approved===true:['Active','On Leave'].includes(profile.status)))return null;
   const email=normalizeEmail(profile.email);
-  if(!EMAIL_PATTERN.test(email)||profiles.filter(p=>normalizeEmail(p.email)===email).length!==1)return null;
+  if(!EMAIL_PATTERN.test(email)||profiles.filter(p=>normalizeEmail(p.email)===email).length!==1||profiles.filter(p=>p.id===profile.id).length!==1)return null;
   const matches=accounts.filter(a=>normalizeEmail(a.email)===email&&(kind==='participant'?a.role==='Participant':employeeRoles.includes(a.role)));
   return matches.length===1?matches[0]:null;
 }
 export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,now=Date.now()){
   const tenant=base.businessId;
-  if(!tenant)throw new Error('Business scope missing.');
+  if(typeof tenant!=='string'||!tenant||!Number.isFinite(now))throw new Error('Business scope or time missing.');
   const e=base.asServiceRole.entities;
   const today=auDate(now),soon=auDate(now+7*24*hours),next=auDate(now+2*24*hours),from=auDate(now-30*24*hours);
   const scan=async(name:string,query:any={})=>{
     const rows=await readWorkflowRecords(e[name],{...query,tenant_id:tenant},{sort:'id'});
-    if(rows.some(r=>(r.tenant_id||r.data?.tenant_id)!==tenant))throw new Error('Evidence was not within the selected business.');
+    if(rows.some(r=>!exactTenantIdentity(r,tenant)))throw new Error('Evidence was not within the selected business.');
     return rows;
   };
   const [users,members]=await Promise.all([scan('User'),scan('TenantMembership',{status:'Active'})]);
   const approved=approvedRecipients(users,members,tenant,today);
   const accountFor=(email:string)=>approved.find(a=>normalizeEmail(a.email)===email);
-  const candidates:any[]=[];const keys=new Set<string>();let unmatched=0;
+  const candidates:any[]=[];const keys=new Set<string>();let unmatched=0,timingUnavailable=0,configurationIssues=0;
   const add=(account:any,entity:string,id:string,phase:string,message:string,route:string,severity='Warning')=>{
-    if(!account){unmatched++;return;}
-    const title='['+(['overdue-task','task-expiry','compliance'].includes(mode)&&entity==='TodoTask'?'task':mode)+' · '+phase+'] '+message;
-    const key=account.id+'|'+entity+'|'+id+'|'+title;
+    // Organisation and tenant are distinct. Do not invent an organisation from the tenant.
+    const organisation=reminderOrganisation(account);
+    if(!account||typeof id!=='string'||!id||typeof organisation!=='string'){unmatched++;return;}
+    const prefix='['+(['overdue-task','task-expiry','compliance'].includes(mode)&&entity==='TodoTask'?'task':mode)+' · '+phase+'] ';
+    const title=prefix+message;
+    const stagePrefix=mode==='shift-note'?prefix:null;
+    const key=account.id+'|'+entity+'|'+id+'|'+(stagePrefix||title);
     if(keys.has(key))return;keys.add(key);
-    candidates.push({recipient_id:account.id,recipient:account.email,linked_entity_type:entity,linked_entity_id:id,message:title,type:'General',severity,action_url:route,read:false});
+    candidates.push({stagePrefix,record:{tenant_id:tenant,organisation_id:organisation,recipient_id:account.id,recipient:account.email,linked_entity_type:entity,linked_entity_id:id,message:title,type:'General',severity,action_url:route,read:false}});
   };
   if(['overdue-task','compliance','task-expiry'].includes(mode)){
     const tasks=await scan('TodoTask',{due_date:{$lte:mode==='overdue-task'?today:soon}});
@@ -93,10 +100,13 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
           }
         }
       }else if(mode==='shift-note'){
-        const due=shifts.filter(s=>shiftNoteStage(s,now)!==null);
+        const timing=new Map(shifts.map(s=>[s.id,shiftNoteTiming(s,now)]));
+        timingUnavailable=shifts.filter(s=>timing.get(s.id)?.state==='unavailable').length;
+        const due=shifts.filter(s=>timing.get(s.id)?.state==='due');
         const business=await scan('BusinessDetails');
         const configured=business.length===1&&Array.isArray(business[0].shift_note_reminder_manager_ids)?business[0].shift_note_reminder_manager_ids:[];
-        const managers=approved.filter(a=>configured.includes(a.id)&&managerRoles.includes(a.role));
+        const managers=approved.filter(a=>configured.includes(a.id)&&managerRoles.includes(a.role)&&typeof reminderOrganisation(a)==='string');
+        if(business.length!==1||!Array.isArray(business[0]?.shift_note_reminder_manager_ids)||configured.some(id=>typeof id!=='string'||!managers.some(a=>a.id===id))||new Set(configured).size!==configured.length)configurationIssues++;
         if(due.length){
           const events=await scan('ServiceEvidenceLink');
           const active=activeServiceLinks(events);
@@ -108,11 +118,14 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
           const assessed=await assessServiceEvidence(due,notes,events,tenant);
           for(const s of due){
             if(!worker(s)||!participant(s)){unmatched++;continue;}
-            const stage=shiftNoteStage(s,now);
+            const status=timing.get(s.id);
+            if(status?.state!=='due')continue;
+            const stage=status.stage;
             if(active.some(l=>l.shift_id===s.id&&l.worker_id===s.staff_profile_id&&l.participant_id===s.participant_id)&&assessed.some(r=>r.shift_id===s.id&&r.state==='linked'))continue;
             const phase=stage===15?'15 minutes':stage+' hours';
-            add(workerAccount(s),'Shift',s.id,phase,'No verified shift note link · '+s.date+' '+s.start_time+'. Complete or reconcile the note in Communication.','/communications',stage===48?'Critical':'Warning');
-            if(stage!==15){if(!managers.length)unmatched++;for(const manager of managers)add(manager,'Shift',s.id,'manager '+phase,'Review unconfirmed shift-note association · '+s.date+' '+s.start_time,'/rostering',stage===48?'Critical':'Warning');}
+            const basis=status.basis==='clock-out'?'actual clock-out':'scheduled end estimate (no clock-out)';
+            add(workerAccount(s),'Shift',s.id,phase,'No verified shift note link · '+s.date+' '+s.start_time+' · '+basis+'. Complete or reconcile the note in Communication.','/communications',stage===48?'Critical':'Warning');
+            if(stage!==15){if(!managers.length)unmatched++;for(const manager of managers)add(manager,'Shift',s.id,'manager '+phase,'Review unconfirmed shift-note association · '+s.date+' '+s.start_time+' · '+basis,'/rostering',stage===48?'Critical':'Warning');}
           }
         }
       }
@@ -121,17 +134,34 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
   if(mode==='audit'){
     for(const a of await scan('AuditAction',{status:{$in:['Open','In Progress']},due_date:{$lte:soon}}))if(dateValid(a.due_date))add(accountFor(normalizeEmail(a.allocated_email)),'AuditAction',a.id,a.due_date<today?'overdue':'due','Assigned audit action · '+a.due_date,'/compliance');
   }
-  let created=0,existing=0,failed=0;
+  let created=0,existing=0,failed=0,unconfirmed=0,duplicates=0;
+  // Sequential retry protection only: a read/create/read is not an atomic unique key.
+  // A failed create response can mean the write committed, so report uncertainty.
   if(!dryRun){
-    for(const c of candidates){
+    for(const candidate of candidates){
+      const c=candidate.record,stagePrefix=candidate.stagePrefix;
+      const query={recipient_id:c.recipient_id,linked_entity_type:c.linked_entity_type,linked_entity_id:c.linked_entity_id,...(!stagePrefix?{message:c.message}:{})};
+      const sameStage=(row:any)=>stagePrefix?typeof row.message==='string'&&row.message.startsWith(stagePrefix):row.message===c.message;
+      const sameIdentity=(row:any)=>row.tenant_id===tenant&&row.recipient_id===c.recipient_id&&row.linked_entity_type===c.linked_entity_type&&row.linked_entity_id===c.linked_entity_id;
+      const verified=(row:any)=>typeof row?.id==='string'&&!!row.id&&sameIdentity(row)&&row.organisation_id===c.organisation_id&&row.type===c.type&&row.severity===c.severity&&row.action_url===c.action_url&&typeof row.read==='boolean'&&sameStage(row);
+      const find=async()=>{
+        const rows=await scan('Notification',query);
+        if(rows.some(row=>!sameIdentity(row)||(!stagePrefix&&!sameStage(row))))throw new Error('Notification query scope not confirmed.');
+        return rows.filter(sameStage);
+      };
+      let found;
+      try{found=await find();}catch{failed++;continue;}
+      if(found.length>1){duplicates++;continue;}
+      if(found.length===1){if(verified(found[0]))existing++;else unconfirmed++;continue;}
       try{
-        const found=await scan('Notification',{recipient_id:c.recipient_id,linked_entity_type:c.linked_entity_type,linked_entity_id:c.linked_entity_id,message:c.message});
-        if(found.length){existing++;continue;}
         const saved=await e.Notification.create(c);
-        if(!saved?.id||saved.recipient_id!==c.recipient_id)throw new Error('Notification receipt unconfirmed.');
+        if(!verified(saved)||saved.message!==c.message||saved.read!==false)throw new Error('Notification receipt unconfirmed.');
+        const after=await find();
+        if(after.length>1){duplicates++;continue;}
+        if(after.length!==1||after[0].id!==saved.id||!verified(after[0]))throw new Error('Notification persistence unconfirmed.');
         created++;
-      }catch{failed++;}
+      }catch{unconfirmed++;}
     }
   }
-  return {ok:failed===0&&unmatched===0,dry_run:dryRun,mode,eligible:candidates.length,created,existing,failed,unmatched,delivery:'in-app notification only; no outbound email or scheduling entitlement implied'};
+  return {ok:failed===0&&unconfirmed===0&&duplicates===0&&unmatched===0&&timingUnavailable===0&&configurationIssues===0,dry_run:dryRun,mode,eligible:candidates.length,created,existing,failed,unconfirmed,duplicates,unmatched,timing_unavailable:timingUnavailable,configuration_issues:configurationIssues,scan_window:mode==='shift-note'?{from,to:next,description:'30-day scheduled-date lookback; older shifts not assessed'}:null,delivery:'in-app notification record only; no user receipt, outbound email, scheduling entitlement or atomic exactly-once delivery implied'};
 }
