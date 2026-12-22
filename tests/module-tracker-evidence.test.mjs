@@ -7,7 +7,7 @@ const scope=trackerActor(actor);
 const notification=(id,values={})=>({id,tenant_id:scope.tenant,recipient_id:scope.userId,read:false,action_url:'/tasks',...values});
 
 test('only active approved unambiguous business identities produce tracker scope',()=>{
-  assert.deepEqual(scope,{tenant:'business-a',userId:'worker-a',role:'Employee'});
+  assert.deepEqual(scope,{tenant:'business-a',userId:'worker-a',role:'Employee',organisation:null});
   for(const u of [null,{...actor,account_status:'Suspended'},{...actor,access_approved:false},{...actor,tenant_id:null},{...actor,id:''},{...actor,data:{tenant_id:'foreign'}}])assert.equal(trackerActor(u),null);
 });
 test('Brisbane day boundary and date windows are independent of host UTC date',()=>{
@@ -31,6 +31,9 @@ test('notification route uses exact local first segment and supported aliases',(
 test('notification read model refuses cross-tenant, cross-person, duplicate or malformed records',()=>{
   for(const rows of [[notification('x',{tenant_id:'foreign'})],[notification('x',{recipient_id:'foreign'})],[notification('x',{organisation_id:'foreign'})],[notification('x',{read:true})],[notification('x'),notification('x')],[{}]])assert.throws(()=>scopedNotificationPage({items:rows},scope,'/tasks'));
   assert.throws(()=>scopedNotificationPage({},scope,'/tasks'));
+  const orgScope=trackerActor({...actor,organisation_id:'org-a'});
+  assert.equal(scopedNotificationPage({items:[notification('n',{organisation_id:'org-a'})]},orgScope,'/tasks').items.length,1);
+  assert.throws(()=>scopedNotificationPage({items:[notification('n',{organisation_id:'business-a'})]},orgScope,'/tasks'));
 });
 test('notification sample filters exact routes and preserves incompleteness even without cursor',()=>{
   const rows=[notification('x'),notification('y',{action_url:'/tasks-extra'}),notification('z',{action_url:'/hr?link=/tasks'})];
@@ -46,6 +49,10 @@ test('shared tracker and bell use verified scoped query keys, no unscoped reads 
   const strip=await read('src/components/ModuleComplianceStrip.jsx');
   assert.match(hook,/scope\?\.tenant,scope\?\.userId,scope\?\.role,path,day/);
   assert.match(hook,/isAuthenticated \? trackerActor/);
+  assert.match(hook,/MODULE_DIRECTORY\.some/);
+  assert.match(hook,/loadTrackerCounts\(path,\{scope,now\}\)/);
+  assert.match(hook,/refetchOnWindowFocus:true/);
+  assert.match(bell,/const incomplete=unavailable\|\|partial\|\|pending\|\|stale/);
   assert.match(tracker,/tenant_id: scope\.tenant/);
   assert.doesNotMatch(tracker,/countsCache|MODULE_TRACKERS\['\/rostering'\] = MODULE_TRACKERS\['\/roster'\]/);
   assert.match(bell,/tenant_id:scope\.tenant,recipient_id:scope\.userId,read:false/);

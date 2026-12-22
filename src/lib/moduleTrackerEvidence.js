@@ -3,7 +3,9 @@ export function trackerActor(user) {
   const tenant = user?.tenant_id || user?.data?.tenant_id;
   if (!user?.id || typeof tenant !== 'string' || !tenant.trim() || !user.role || user.account_status !== 'Active' || user.access_approved !== true) return null;
   if (user.tenant_id && user.data?.tenant_id && user.tenant_id !== user.data.tenant_id) return null;
-  return { tenant, userId: user.id, role: user.role };
+  const organisation = user?.organisation_id || user?.data?.organisation_id || null;
+  if (user.organisation_id && user.data?.organisation_id && user.organisation_id !== user.data.organisation_id) return null;
+  return { tenant, userId: user.id, role: user.role, organisation };
 }
 export function trackerDate(now = Date.now(), days = 0) {
   if (!Number.isFinite(now) || !Number.isInteger(days)) throw new Error('Invalid tracker date');
@@ -32,7 +34,7 @@ export function scopedNotificationPage(page, scope, path, limit = 50) {
   if (!scope || !Array.isArray(rows)) throw new Error('Notification source unavailable');
   const ids = new Set();
   for (const row of rows) {
-    if (!row || typeof row.id !== 'string' || !row.id || ids.has(row.id) || row.tenant_id !== scope.tenant || (row.organisation_id && row.organisation_id !== scope.tenant) || row.recipient_id !== scope.userId || row.read !== false) throw new Error('Notification scope unavailable');
+    if (!row || typeof row.id !== 'string' || !row.id || ids.has(row.id) || row.tenant_id !== scope.tenant || (row.organisation_id && row.organisation_id !== scope.organisation) || row.recipient_id !== scope.userId || row.read !== false) throw new Error('Notification scope unavailable');
     ids.add(row.id);
   }
   const route = moduleRoute(path);

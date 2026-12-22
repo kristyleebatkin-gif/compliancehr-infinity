@@ -21,8 +21,8 @@ export default function ModuleComplianceStrip({ path: requested }) {
   const {isAuthenticated} = useAuth();
   const query = useModuleTrackerCounts(path,user);
   const items = MODULE_TRACKERS[path];
-  const counts = isAuthenticated && trackerActor(user) ? query.data : null;
-  const loadError = !isAuthenticated || !trackerActor(user) || query.isError;
+  const counts = isAuthenticated && trackerActor(user) && query.allowed ? query.data : null;
+  const loadError = !isAuthenticated || !trackerActor(user) || !query.allowed || query.isError;
   if (!items) return <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0A2B6D]" role="status"><AlertTriangle className="h-3.5 w-3.5"/>Module tracker not configured</span>;
   if (loadError) {
     return (
@@ -50,6 +50,7 @@ export default function ModuleComplianceStrip({ path: requested }) {
   const alerts = counts.filter((c) => c.value > 0);
   const totalOpen = alerts.reduce((sum, a) => sum + a.value, 0);
   const incomplete = counts.some(c => c.value === null);
+  const refreshing = query.isFetching || query.isStale || query.fetchStatus === 'paused';
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -59,7 +60,7 @@ export default function ModuleComplianceStrip({ path: requested }) {
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
         <span style={{ color: '#0A2B6D' }}>
-          {counts.every(c => c.value === null) ? 'Tracker counts unavailable' : `${incomplete ? 'At least ' : ''}${totalOpen} tracked attention finding${totalOpen === 1 ? '' : 's'}`}
+          {counts.every(c => c.value === null) ? 'Tracker counts unavailable' : `${refreshing ? 'Previous check: ' : ''}${incomplete ? 'At least ' : ''}${totalOpen} tracked attention finding${totalOpen === 1 ? '' : 's'}`}
         </span>
       </span>
 
@@ -73,6 +74,7 @@ export default function ModuleComplianceStrip({ path: requested }) {
         </span>
       </span>
 
+      {refreshing && <span role="status" className="text-[11px] font-semibold text-[#0A2B6D]">{query.fetchStatus === 'paused' ? 'Source check paused' : query.isFetching ? 'Rechecking sources…' : 'Source check may be stale'}{query.dataUpdatedAt ? ' · Last checked ' + new Date(query.dataUpdatedAt).toLocaleString('en-AU',{timeZone:'Australia/Brisbane'}) : ''}</span>}
       {incomplete && <span role="status" className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 px-3 py-0.5 text-[11px] font-bold text-[#0A2B6D]"><AlertTriangle className="h-3.5 w-3.5"/>Some source counts unavailable</span>}
       {alerts.map((a, idx) => {
         const symCol = APP_COLOURS[(idx + 2) % APP_COLOURS.length];

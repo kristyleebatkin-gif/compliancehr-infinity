@@ -35,7 +35,7 @@ export default function ModuleAlertsButton() {
   const {user,can} = useRole();
   const {isAuthenticated} = useAuth();
   const scope = isAuthenticated ? trackerActor(user) : null;
-  const key = JSON.stringify([scope?.tenant,scope?.userId,scope?.role,seg]);
+  const key = JSON.stringify([scope?.tenant,scope?.userId,scope?.role,scope?.organisation,seg]);
   return <ScopedModuleAlerts key={key} seg={seg} user={user} scope={scope} canNotify={Boolean(scope&&can('notifications'))}/>;
 }
 
@@ -43,23 +43,23 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
   const items = MODULE_TRACKERS[seg];
   const [open, setOpen] = useState(false);
   const tracker = useModuleTrackerCounts(seg,user);
-  const counts = scope && !tracker.isError ? tracker.data : null;
+  const counts = scope && tracker.allowed && !tracker.isError ? tracker.data : null;
   const activeCounts = (counts || []).filter(c => c.value > 0);
   const day = trackerDate();
   const notifications = useQuery({
-    queryKey:['module-alert-notifications',scope?.tenant,scope?.userId,scope?.role,seg],
+    queryKey:['module-alert-notifications',scope?.tenant,scope?.userId,scope?.role,scope?.organisation,seg],
     enabled:canNotify,
     queryFn:async()=>{
       const page=await base44.entities.Notification.filter({tenant_id:scope.tenant,recipient_id:scope.userId,read:false},{limit:50,sort:'-created_date'});
       return scopedNotificationPage(page,scope,seg);
     },
-    staleTime:30000,gcTime:60000,refetchInterval:45000,refetchIntervalInBackground:false,retry:false,
+    staleTime:30000,gcTime:60000,refetchInterval:45000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,refetchOnReconnect:true,retry:false,
   });
   const unread = canNotify && !notifications.isError ? notifications.data?.items || [] : [];
   const activeLabels = activeCounts.map(c => c.label);
   const details = useQuery({
-    queryKey:['module-alert-details',scope?.tenant,scope?.userId,scope?.role,seg,day,JSON.stringify(activeLabels)],
-    enabled:Boolean(scope && open && items && activeLabels.length),
+    queryKey:['module-alert-details',scope?.tenant,scope?.userId,scope?.role,scope?.organisation,seg,day,JSON.stringify(activeLabels)],
+    enabled:Boolean(scope && tracker.allowed && open && items && activeLabels.length),
     queryFn:async()=>{
       const now=Date.now();
       const active=items.filter(item=>activeLabels.includes(item.label));
@@ -68,7 +68,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
         const result=results[index];
         const page=result.status==='fulfilled'?result.value:null;
         const rows=Array.isArray(page)?page:page?.items;
-        const valid=Array.isArray(rows)&&rows.every(record=>record?.id&&record.tenant_id===scope.tenant);
+        const valid=Array.isArray(rows)&&rows.every(record=>typeof record?.id==='string'&&record.id&&record.tenant_id===scope.tenant)&&new Set(rows.map(row=>row.id)).size===rows.length;
         return {label:item.label,mode:item.dynamic,records:valid?rows.map(recordTitle):[],unavailable:!valid};
       });
     },
@@ -76,10 +76,11 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
   });
   const groups=scope && !details.isError ? details.data : null;
   const partial=Boolean(canNotify && !notifications.isError && notifications.data?.partial);
-  const unavailable=!scope || Boolean(items&&(tracker.isError||counts?.some(c=>c.value===null))) || Boolean(canNotify&&notifications.isError);
-  const pending=Boolean(scope&&((items&&tracker.isPending)||(canNotify&&notifications.isPending)||(open&&activeLabels.length&&details.isPending)));
+  const unavailable=!scope || Boolean(items&&(!tracker.allowed||tracker.isError||counts?.some(c=>c.value===null))) || Boolean(canNotify&&notifications.isError);
+  const pending=Boolean(scope&&((items&&tracker.allowed&&(tracker.isPending||tracker.isFetching))||(canNotify&&(notifications.isPending||notifications.isFetching))||(open&&tracker.allowed&&activeLabels.length&&details.isPending)));
+  const stale=Boolean((items&&tracker.allowed&&(tracker.isStale||tracker.fetchStatus==='paused'))||(canNotify&&(notifications.isStale||notifications.fetchStatus==='paused')));
   const total=activeCounts.reduce((sum,c)=>sum+c.value,0)+unread.length;
-  const incomplete=unavailable||partial||pending||!items||!canNotify;
+  const incomplete=unavailable||partial||pending||stale||!items||!canNotify;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -101,6 +102,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
         </div>
 
         <div className="max-h-80 overflow-y-auto px-4 py-3">
+          {stale && <p role="status" className="mb-2 text-xs">Source checks are not current. Previous results, if shown, are not a current all-clear.</p>}
           {pending && <p role="status" className="flex items-center gap-2 py-2 text-sm"><Loader2 className="h-4 w-4 animate-spin"/>Checking sources…</p>}
           {unavailable && <p role="alert" className="mb-2 rounded-lg border border-amber-400 p-2 text-xs font-semibold">Some alert sources are unavailable; absence of an alert is not an all-clear.</p>}
           {!items && <p className="mb-2 text-xs">No module-specific tracker configured.</p>}
@@ -117,7 +119,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
                     {g.mode === 'soon' ? <Clock3 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
                     {g.label}
                   </div>
-                  {g.unavailable ? <p role="alert" className="text-xs">Record details unavailable.</p> : <p className="text-xs text-muted-foreground">Up to 5 recent matches. Counts may change between checks.</p>}
+                  {g.unavailable ? <p role="alert" className="text-xs">Record details unavailable.</p> : <p className="text-xs text-muted-foreground">{g.records.length ? 'Up to 5 recent matches. Counts may change between checks.' : 'No matching details returned at this check; counts may have changed.'}</p>}
                   <ul className="space-y-1">
                     {g.records.map((name, i) => (
                       <li key={i} className="rounded-lg border border-border/50 bg-muted/40 px-2.5 py-1.5 text-xs text-foreground/80">
