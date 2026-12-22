@@ -14,7 +14,7 @@ test('workspace actions never appear in Quick App module list',()=>{
  assert.match(read('src/components/QuickAppBar.jsx'),/isQuickAppModule\(m.key\)/);
  assert.match(read('src/components/QuickAppBar.jsx'),/createPortal/);
 });
-test('same three shared bars in the main and standalone workspaces; no pinned header',()=>{
+test('same unified remote and three sections in the main and standalone workspaces; no pinned header',()=>{
  for(const p of ['src/components/AppLayout.jsx','src/pages/TeamLeaderDashboard.jsx','src/pages/TodayDashboard.jsx','src/pages/SecondScreen.jsx'])assert.match(read(p),/<WorkspaceNavigationBars/);
  const bars=read('src/components/WorkspaceNavigationBars.jsx');
  assert.ok(bars.indexOf('<WorkspaceNavigationTools')<bars.indexOf('<QuickAppBar'));
@@ -81,4 +81,19 @@ test('remote extras map to real registered routes and maintain the same role bou
  assert.match(nav,/onOpenMenu=\{event=>/);
  assert.doesNotMatch(nav,/aria-label="Open menu"/);
  assert.match(read('src/components/WorkspaceNavigationTools.jsx'),/aria-label="Open workspace menu"/);
+});
+
+test('unified remote shares the branded header width and separates three sections inside one housing',()=>{
+ const bars=read('src/components/WorkspaceNavigationBars.jsx');
+ const css=read('src/components/workspaceRemote.css');
+ const header=read('src/components/AppLayout.jsx');
+ assert.match(bars,/className="workspace-unpinned-navigation workspace-header-width"/);
+ assert.match(bars,/aria-label="Workspace navigation remote"/);
+ assert.match(header,/className="workspace-header-width bg-white/);
+ assert.match(header,/className="workspace-header-width bg-workspace-navy/);
+ assert.match(css,/\.workspace-header-width\s*\{[^}]*max-width:1440px/);
+ assert.match(css,/\.workspace-unpinned-navigation\s*\{[^}]*border-radius:1.15rem;[^}]*background:linear-gradient/);
+ assert.match(css,/\.workspace-unpinned-navigation > \.workspace-remote \+ \.workspace-remote\s*\{[^}]*border-top:/);
+ const sectionStyle=css.match(/\.workspace-remote\s*\{([^}]*)\}/)[1];
+ assert.doesNotMatch(sectionStyle,/border-radius|background:|box-shadow/);
 });

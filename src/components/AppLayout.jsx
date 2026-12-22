@@ -244,7 +244,7 @@ export default function AppLayout() {
         <header className="preserve-island-theme relative z-10 shrink-0 shadow-md md:contents">
           {/* Top App-Design Gradient Strip — matches remote top strip */}
           <div
-            className="h-1.5 w-full"
+            className="workspace-header-width h-1.5"
             style={{
               background:
                 'linear-gradient(120deg, #00C6FF 0%, #0072FF 25%, #5A00D6 55%, #FF2E9A 100%)',
@@ -252,8 +252,8 @@ export default function AppLayout() {
           />
           {/* Top section above the dashboard */}
           {compactHeader ? (
-            <div className="bg-workspace-navy px-3 py-1 sm:px-6 lg:px-8">
-              <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2">
+            <div className="workspace-header-width bg-workspace-navy px-3 py-1 sm:px-6 lg:px-8">
+              <div className="flex w-full items-center justify-between gap-2">
                 <Link to="/dashboard" className="flex items-center gap-1.5 text-xs font-extrabold">
                   <span style={{ color: '#00C6FF' }}>Compliance</span>
                   <span style={{ color: '#FF2E9A' }}>HR Infinity</span>
@@ -270,8 +270,8 @@ export default function AppLayout() {
               </div>
             </div>
           ) : (
-            <div className="bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
-              <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-end gap-0">
+            <div className="workspace-header-width bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
+              <div className="flex w-full min-w-0 flex-col items-center justify-end gap-0">
                 <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
                   <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
                 </Link>
