@@ -10,6 +10,7 @@ import { ArrowLeft, Save, AlertTriangle } from 'lucide-react';
 import { recordSafetyEvent, safetyReceiptWarning } from '@/lib/safetyEvent';
 import { readSafetyRegister } from '@/lib/safetyRegisterRead';
 import { useRole } from '@/lib/useRole';
+import { brisbaneNotificationInput, incidentNotificationEvidence } from '@/lib/incidentNotificationEvidence';
 
 const categories = ['Medical', 'Behavioural', 'Safety', 'Medication Error', 'Abuse/Neglect', 'Other'];
 const severities = ['Low', 'Medium', 'High', 'Critical'];
@@ -38,7 +39,7 @@ export default function IncidentForm() {
     five_day_follow_up_due: '', five_day_follow_up_submitted: '', final_report_due: '', final_report_submitted: '',
     late_notification_reason: '', participant_or_nominee_notified_at: '', whs_notification_required: false,
     whs_notified_at: '', whs_reference: '', requires_police: false,
-    sirs_reportable: false, sirs_priority: 'Not Applicable',
+    sirs_reportable: false, sirs_priority: 'Not Applicable', sirs_notified_at: '',
   });
   const [participants, setParticipants] = useState([]);
   const [staff, setStaff] = useState([]);
@@ -82,7 +83,7 @@ export default function IncidentForm() {
       if (!user?.id || user.account_status !== 'Active' || user.access_approved !== true || loadError) throw new Error('Approved access and a complete record load are required.');
       // Allow only controls actually present on this form. Never pass metadata,
       // audit consent, document links or unknown fields from a loaded record.
-      const fields = ['title','incident_id','date_occurred','time_occurred','date_reported','reported_by','received_by','participant_id','participant_name','staff_id','staff_name','location','category','severity','status','description','immediate_actions','hazards_identified','risk_assessment','control_measures','requires_ndis_report','reportable_incident_type','reportability_decision_reasons','provider_awareness_at','initial_notification_due_at','initial_notified_at','ndis_commission_reference','five_day_follow_up_due','five_day_follow_up_submitted','final_report_due','final_report_submitted','late_notification_reason','participant_or_nominee_notified_at','whs_notification_required','whs_notified_at','whs_reference','requires_police','sirs_reportable','sirs_priority'];
+      const fields = ['title','incident_id','date_occurred','time_occurred','date_reported','reported_by','received_by','participant_id','participant_name','staff_id','staff_name','location','category','severity','status','description','immediate_actions','hazards_identified','risk_assessment','control_measures','requires_ndis_report','reportable_incident_type','reportability_decision_reasons','provider_awareness_at','initial_notification_due_at','initial_notified_at','ndis_commission_reference','five_day_follow_up_due','five_day_follow_up_submitted','final_report_due','final_report_submitted','late_notification_reason','participant_or_nominee_notified_at','whs_notification_required','whs_notified_at','whs_reference','requires_police','sirs_reportable','sirs_priority','sirs_notified_at'];
       const payload = Object.fromEntries(fields.filter(key => form[key] !== undefined).map(key => [key, form[key]]));
       if (!payload.title?.trim() || !payload.description?.trim()) throw new Error('Enter a title and description.');
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -120,6 +121,8 @@ export default function IncidentForm() {
       toast({ title: 'Failed to save', description: err.message, variant: 'destructive' });
     } finally { setSaving(false); }
   };
+
+  const notificationEvidence = incidentNotificationEvidence(form);
 
   if (loading) {
     return <div className="flex h-full items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-brand/20 border-t-brand" /></div>;
@@ -174,14 +177,20 @@ export default function IncidentForm() {
           <Checkbox label="WHS Regulator Notification Required" checked={form.whs_notification_required} onChange={(e) => set('whs_notification_required', e.target.checked)} />
         </div>}
         {canReview && <div className="space-y-2 rounded-lg border border-warning/30 bg-warning/5 p-2.5">
-          <div><h3 className="text-sm font-semibold">Regulatory Notification Assessment</h3><p className="text-xs text-foreground/55">Record reviewed deadlines in Brisbane time and actual submission references. Check current regulator guidance; saving is not a regulator lodgement.</p></div>
+          <div><h3 className="text-sm font-semibold">Regulatory Notification Assessment</h3><p className="text-xs text-foreground/55">Record reviewed deadlines in Brisbane time and actual submission references. Check each regulator separately; saving is not a regulator lodgement.</p></div>
+          <div role="status" className="grid gap-1 text-xs text-foreground/70 sm:grid-cols-2">
+            <p><span className="font-semibold">NDIS:</span> {notificationEvidence.ndis.label}</p>
+            <p><span className="font-semibold">Aged Care SIRS:</span> {notificationEvidence.sirs.label}</p>
+          </div>
+          <p className="text-xs text-foreground/60">SIRS defaults to Not Applicable in older records; this alone is not evidence of a completed assessment. Record the actual SIRS decision and reasons below.</p>
           <IncidentTriagePanel form={form} incidentId={isEdit ? id : ''} onApply={(updates) => setForm((current) => ({ ...current, ...updates }))} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Aged Care SIRS Priority"><Select value={form.sirs_priority || 'Not Applicable'} onChange={(e) => setForm((current) => ({ ...current, sirs_priority: e.target.value, sirs_reportable: e.target.value !== 'Not Applicable' }))}>{sirsPriorities.map((value) => <option key={value}>{value}</option>)}</Select></Field>
             <Field label="Reportable Incident Type"><Select value={form.reportable_incident_type || 'Not assessed'} onChange={(e) => set('reportable_incident_type', e.target.value)}>{reportableTypes.map((value) => <option key={value}>{value}</option>)}</Select></Field>
             <Field label="Provider Awareness Date and Time"><TextInput type="datetime-local" value={form.provider_awareness_at || ''} onChange={(e) => set('provider_awareness_at', e.target.value)} /></Field>
-            <Field label="Initial Notification Due"><TextInput type="datetime-local" value={form.initial_notification_due_at || ''} onChange={(e) => set('initial_notification_due_at', e.target.value)} /></Field>
-            <Field label="Initial Notification Submitted"><TextInput type="datetime-local" value={form.initial_notified_at || ''} onChange={(e) => set('initial_notified_at', e.target.value)} /></Field>
+            <Field label="Initial Notification Due (shared field)"><TextInput type="datetime-local" value={form.initial_notification_due_at || ''} onChange={(e) => set('initial_notification_due_at', e.target.value)} /></Field>
+            <Field label="NDIS Initial Notification Time Recorded"><TextInput type="datetime-local" value={brisbaneNotificationInput(form.initial_notified_at)} onChange={(e) => set('initial_notified_at', e.target.value)} /></Field>
+            <Field label="Aged Care SIRS Notification Time Recorded"><TextInput type="datetime-local" value={brisbaneNotificationInput(form.sirs_notified_at)} onChange={(e) => set('sirs_notified_at', e.target.value)} /></Field>
             <Field label="NDIS Commission Reference"><TextInput value={form.ndis_commission_reference || ''} onChange={(e) => set('ndis_commission_reference', e.target.value)} /></Field>
             <Field label="Participant or Nominee Notified"><TextInput type="datetime-local" value={form.participant_or_nominee_notified_at || ''} onChange={(e) => set('participant_or_nominee_notified_at', e.target.value)} /></Field>
             <Field label="Five-Day Follow-up Due"><DateInput value={form.five_day_follow_up_due || ''} onChange={(e) => set('five_day_follow_up_due', e.target.value)} /></Field>
