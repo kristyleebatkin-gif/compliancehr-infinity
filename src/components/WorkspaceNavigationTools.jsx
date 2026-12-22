@@ -84,12 +84,12 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   };
 
   const actionLinks = [
-    {key:'approvals', label:'Approval Inbox',path:'/approvals',Icon:Inbox},
-    {key:'approval-engine',label:'Approval Chains',path:'/approval-engine',Icon:GitBranch},
-    {key:'communications',label:'Communication',path:'/communications',Icon:Megaphone},
-    {key:'feedback',label:'Feedback & Surveys',path:'/feedback',Icon:MessageSquare},
-    {key:'community-council',label:'Community Council Hub',path:'/community-council',Icon:MapPin},
-    {key:'our-participants',label:'Participant Profiles',path:'/our-participants',Icon:Heart},
+    {key:'approvals', label:'Approval Inbox',path:'/approvals',Icon:Inbox,tone:'blue'},
+    {key:'approval-engine',label:'Approval Chains',path:'/approval-engine',Icon:GitBranch,tone:'royal'},
+    {key:'communications',label:'Communication',path:'/communications',Icon:Megaphone,tone:'coral'},
+    {key:'feedback',label:'Feedback & Surveys',path:'/feedback',Icon:MessageSquare,tone:'magenta'},
+    {key:'community-council',label:'Community Council Hub',path:'/community-council',Icon:MapPin,tone:'copper'},
+    {key:'our-participants',label:'Participant Profiles',path:'/our-participants',Icon:Heart,tone:'pink'},
   ].filter(item=>can(item.key));
   const link = (key, path, label, Icon, tone='blue') => can(key) ? <Link key={key+path} to={path} className={remoteTile(tone)} aria-current={location.pathname+location.search===path || (!location.search&&location.pathname===path)?'page':undefined}><Icon size={15} aria-hidden="true" /><span>{label}</span></Link> : null;
   return <>
@@ -151,7 +151,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         {link('tasks','/tasks','Tasks',ClipboardList,'emerald')}
         {can('notifications') && <Link to="/notifications" aria-current={location.pathname==='/notifications'?'page':undefined} className={remoteTile('rose')}><Bell size={16} aria-hidden="true"/><span className="workspace-remote-notification-label">Notifications &amp; Alerts {unreadQuery.data>0 && <span title="Unread stored notifications" className="workspace-remote-count">{unreadQuery.data}</span>}{reminderQuery.data?.reminders?.length>0 && <span className="workspace-remote-count">{reminderQuery.data.reminders.length} due</span>}</span></Link>}
         {link('frontline-hub','/frontline-hub','Frontline Rapid Hub',Zap,'violet')}
-        {actionLinks.map(({key,path,label,Icon},i)=>link(key,path,label,Icon,['blue','royal','violet','magenta','copper','pink'][i]))}
+        {actionLinks.map(({key,path,label,Icon,tone})=>link(key,path,label,Icon,tone))}
         {extra('shortcuts').filter(item=>item.key!=='notifications').map(item=><Link key={item.key} to={item.path} className={remoteTile(customTones[item.key]||'indigo')}><item.icon aria-hidden="true"/><span>{item.label}</span></Link>)}
         {extra('document').length>0 && <Dialog open={documentOpen} onOpenChange={setDocumentOpen}>
           <DialogTrigger asChild><button type="button" className={remoteTile('teal')}><FolderOpen aria-hidden="true"/><span>Document tools</span></button></DialogTrigger>

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {isQuickAppModule,WORKSPACE_ACTION_KEYS,WORKSPACE_CONTROL_KEYS,WORKSPACE_SHORTCUT_KEYS} from '../src/lib/workspaceNavigation.js';
 import {REMOTE_ENTRIES,permittedRemoteEntries} from '../src/lib/remoteNavigationDirectory.js';
+import {MODULE_DIRECTORY} from '../src/lib/moduleDirectory.js';
+import {REMOTE_TILE_TONES,moduleTileTone} from '../src/lib/remoteTilePalette.js';
 import {canAccessNav} from '../src/lib/roleMatrix.js';
 import {resolveRosterRecipient} from '../src/lib/rosterRecipientIdentity.js';
 import {workflowHealthSnapshot} from '../src/lib/workflowHealthSnapshot.js';
@@ -122,4 +124,47 @@ test('compact remote stays header-aligned with smaller readable tiles, flexible 
  assert.match(css,/@media \(max-width:639px\), \(pointer:coarse\)/);
  assert.match(css,/min-height:2\.75rem;font-size:\.75rem!important/);
  assert.doesNotMatch(css,/max-height:|text-overflow:|line-clamp:|overflow:\s*hidden/);
+});
+
+
+test('administration, team leader, daily briefing and tasks are role-gated workspace shortcuts only',()=>{
+ const code=read('src/components/WorkspaceNavigationTools.jsx');
+ const shortcuts=code.split('kind="shortcuts"')[1];
+ const controls=code.split('kind="controls"')[1].split('kind="shortcuts"')[0];
+ const routes=read('src/App.jsx');
+ for(const [key,path] of [['today','/today'],['team-leader','/team-leader'],['daily-briefing','/briefing'],['tasks','/tasks']]){
+   assert.ok(WORKSPACE_SHORTCUT_KEYS.includes(key));
+   assert.equal(isQuickAppModule(key),false);
+   assert.ok(shortcuts.includes("link('"+key+"','"+path+"'"));
+   assert.ok(!controls.includes("link('"+key+"'"));
+   assert.ok(routes.includes('path="'+path+'" element={<RoleGate navKey="'+key+'"'));
+ }
+ assert.match(code,/const link = .* => can\(key\) \?/);
+ assert.equal(canAccessNav('Employee','today'),false);
+ assert.equal(canAccessNav('Employee','team-leader'),false);
+ assert.equal(canAccessNav('admin','today'),true);
+});
+
+test('16 vibrant gradients keep white tile text and dark icon marks above 4.5:1 contrast',()=>{
+ const css=read('src/components/workspaceRemote.css');
+ function contrast(hex){
+   const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+   return 1.05/(.2126*r+.7152*g+.0722*b+.05);
+ }
+ assert.equal(new Set(REMOTE_TILE_TONES).size,16);
+ const gradients=new Set();
+ for(const tone of REMOTE_TILE_TONES){
+   const suffix=tone==='blue'?'':'--'+tone;
+   const rule=css.split('.workspace-remote .workspace-remote-tile'+suffix+' {')[1].split('}')[0];
+   const values=Object.fromEntries([...rule.matchAll(/--tile-(start|end|edge|icon):(#(?:[0-9a-fA-F]{6}))/g)].map(m=>[m[1],m[2]]));
+   for(const key of ['start','end','icon'])assert.ok(contrast(values[key])>=4.5,tone+' '+key);
+   assert.ok(values.edge);
+   gradients.add(values.start+' '+values.end);
+ }
+ assert.equal(gradients.size,REMOTE_TILE_TONES.length);
+ for(const module of MODULE_DIRECTORY){
+   assert.ok(REMOTE_TILE_TONES.includes(moduleTileTone(module)));
+   assert.equal(moduleTileTone(module),moduleTileTone({path:module.path,label:'Renamed'}));
+ }
+ assert.match(read('src/components/QuickAppModuleList.jsx'),/remoteTile\(moduleTileTone\(module\)\)/);
 });
