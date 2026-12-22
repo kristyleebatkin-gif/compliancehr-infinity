@@ -1,27 +1,45 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 
 import { jsPDF } from 'npm:jspdf@4.2.1';
-import { scopedAlertContext } from '../../shared/scopedAlertContext.ts';
-import { selectActionReportBatch,safeReportCell } from '../../shared/actionReportBatch.ts';
 import { BUSINESS_TIME_ZONE } from '../../shared/businessTime.ts';
 
 export default perBusiness(async function(req) {
   try {
     const base44 = createScopedClientFromRequest(req);
-    const ctx=await scopedAlertContext(base44,['admin','Provider Administrator']);
-    if(!ctx)return Response.json({error:'Approved business administrator required.'},{status:403});
-    const body=await req.json().catch(()=>({}));
-    if(body.tenant_id&&body.tenant_id!==ctx.tenant)return Response.json({error:'Business mismatch.'},{status:403});
-    if(body.latest!==true&&(typeof body.action_id!=='string'||!body.action_id))return Response.json({error:'Action identifier required.'},{status:400});
-    const records=await ctx.scan('AuditLog');
-    const batch=selectActionReportBatch(records,body.action_id,body.latest===true);
-    if(batch.missing)return Response.json({error:'Action not found in the approved business audit register.'},{status:404});
-    if(!batch.anchor)return Response.json({skipped:true,action_count:batch.count,until_next_report:30-(batch.count%30)});
-    const count=batch.count,actions=batch.actions,batchKey='actions-through-'+batch.anchor.id;
-    const existing=await ctx.scan('ActionReport',{batch_key:batchKey});
-    if(existing.length)return Response.json({existing:true,report_id:existing[0].id});
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // Shared by the workflow and the management-only Generate latest report control.
+    // These are the AuditLog management roles; all entity reads remain caller-scoped.
+    if (!['admin', 'Provider Administrator', 'Compliance Manager', 'Administration'].includes(user.role)) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    const body = await req.json();
+    let actionId = body.action_id;
+    if (body.latest === true) {
+      const total = await base44.entities.AuditLog.count({});
+      if (total < 30) return Response.json({ skipped: true, until_next_report: 30 - total });
+      const latest = await base44.entities.AuditLog.list({ sort: '-id', limit: 30 });
+      actionId = latest.items[total % 30]?.id;
+    }
+    if (typeof actionId !== 'string' || !/^[a-f0-9]{24}$/i.test(actionId)) return Response.json({ error: 'A valid action_id is required' }, { status: 400 });
+    const anchor = await base44.entities.AuditLog.get(actionId);
+    if (!anchor) return Response.json({ error: 'Action not found' }, { status: 404 });
+    // AuditLog is append-only. Its ordered record IDs define non-overlapping batches,
+    // even when several workflows run while newer actions are arriving.
+    const query = { id: { $lte: anchor.id } };
+    const count = await base44.entities.AuditLog.count(query);
+    if (!count || count % 30 !== 0) return Response.json({ skipped: true, action_count: count, until_next_report: 30 - (count % 30) });
+    const batchKey = `actions-through-${anchor.id}`;
+    const existing = await base44.entities.ActionReport.filter({ batch_key: batchKey }, { limit: 1 });
+    if (existing.items.length) return Response.json({ existing: true, report_id: existing.items[0].id });
+    const page = await base44.entities.AuditLog.filter(query, { sort: '-id', limit: 30 });
+    if (page.items.length !== 30) throw new Error('The report requires exactly 30 actions');
+    const actions = [...page.items].reverse();
     const fields = ['timestamp', 'action', 'entity_type', 'record_title', 'performed_by', 'performed_by_role', 'route', 'details'];
-    const csv='\uFEFF'+[fields.map(safeReportCell).join(','),...actions.map(action=>fields.map(field=>safeReportCell(action[field])).join(','))].join('\r\n');
+    const cell = (value) => {
+      let text = String(value ?? '').slice(0, 1200);
+      if (/^[=+@\-\t\r]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+    const csv = '\uFEFF' + [fields.map(cell).join(','), ...actions.map((action) => fields.map((field) => cell(action[field])).join(','))].join('\r\n');
     const title = `Action report ${Math.floor(count / 30)} (${count - 29}-${count})`;
     const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
     let y = 44;
@@ -48,13 +66,11 @@ export default perBusiness(async function(req) {
       base44.asServiceRole.integrations.Core.UploadPrivateFile({ file: new File([pdf.output('arraybuffer')], `${filename}.pdf`, { type: 'application/pdf' }) }),
     ]);
     // A retried workflow reuses the saved report rather than exporting it again.
-    if(!csvFile?.file_uri||!pdfFile?.file_uri)throw new Error('Private report upload not confirmed.');
-    const duplicate=await ctx.scan('ActionReport',{batch_key:batchKey});
-    if(duplicate.length)return Response.json({existing:true,report_id:duplicate[0].id});
-    const report = await ctx.entities.ActionReport.create({ title, batch_key: batchKey, action_count: 30, first_action_at: actions[0].timestamp || actions[0].created_date, last_action_at: actions[29].timestamp || actions[29].created_date, csv_file_uri: csvFile.file_uri, pdf_file_uri: pdfFile.file_uri });
-    if(!report?.id||report.batch_key!==batchKey)throw new Error('Report record not confirmed.');
+    const duplicate = await base44.entities.ActionReport.filter({ batch_key: batchKey }, { limit: 1 });
+    if (duplicate.items.length) return Response.json({ existing: true, report_id: duplicate.items[0].id });
+    const report = await base44.entities.ActionReport.create({ title, batch_key: batchKey, action_count: 30, first_action_at: actions[0].timestamp || actions[0].created_date, last_action_at: actions[29].timestamp || actions[29].created_date, csv_file_uri: csvFile.file_uri, pdf_file_uri: pdfFile.file_uri });
     return Response.json({ success: true, report_id: report.id, action_count: 30 });
   } catch (error) {
-    return Response.json({ error: 'Unable to confirm private action report generation. Review the audit register before retrying.' }, { status: 500 });
+    return Response.json({ error: error.message || 'Unable to generate action report' }, { status: 500 });
   }
 });

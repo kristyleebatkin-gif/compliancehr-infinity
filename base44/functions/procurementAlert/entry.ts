@@ -1,20 +1,44 @@
-import {perBusiness,createScopedClientFromRequest} from '../../shared/tenantScope.ts';
-import {scopedAlertContext} from '../../shared/scopedAlertContext.ts';
-import {canAccessNav} from '../../shared/roleMatrix.ts';
-export default perBusiness(async function(req){
-  try{
-    const base=createScopedClientFromRequest(req),c=await scopedAlertContext(base,['admin','Provider Administrator']);
-    if(!c)return Response.json({error:'Approved business administrator required.'},{status:403});
-    const body=await req.json();
-    if(!body.po_id||!['create','update'].includes(body.event)||body.tenant_id&&body.tenant_id!==c.tenant)return Response.json({error:'Invalid purchase order event.'},{status:400});
-    const [po]=await c.scan('PurchaseOrder',{id:body.po_id});
-    if(!po)return Response.json({error:'Purchase order not found.'},{status:404});
-    const recipients=c.approved.filter(a=>['admin','Provider Administrator','Finance & Accounts Officer','Administration'].includes(a.role)&&canAccessNav(a.role,'procurement'));
-    if(body.dry_run===true)return Response.json({ok:true,dry_run:true,eligible:recipients.length});
-    let notified=0,existing=0,failed=0;
-    for(const a of recipients)try{
-      if(await c.notify({type:'General',severity:'Info',recipient:a.email,recipient_id:a.id,linked_entity_type:'PurchaseOrder',linked_entity_id:po.id,action_url:'/procurement?review='+encodeURIComponent(po.id)+'&notice='+encodeURIComponent(po.updated_date||po.created_date||po.status),message:'Purchase order '+String(po.po_number||'record')+' · recorded status '+String(po.status||'Unknown')+'. Review the register if action is needed.'}))notified++;else existing++;
-    }catch{failed++;}
-    return Response.json({ok:failed===0,notified,existing,failed,delivery:'In-app only'},{status:failed?503:200});
-  }catch{return Response.json({error:'Purchase order alert could not be verified.'},{status:503});}
+import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+
+import { notifyProcurementRoles, poVariables } from '../../shared/procurementNotify.ts';
+
+// Notifies management and finance staff whenever a purchase order is created
+// or its status changes, and logs the entry to the audit trail. Called by the
+// Procurement Order Alerts workflow (entity trigger on PurchaseOrder).
+const EVENT_LABEL = { create: 'created', update: 'updated' };
+
+export default perBusiness(async function(req) {
+  try {
+    const base44 = createScopedClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+    const { po_id, event } = await req.json();
+    if (!po_id) return Response.json({ error: 'po_id is required' }, { status: 400 });
+
+    const po = await base44.asServiceRole.entities.PurchaseOrder.get(po_id);
+    if (!po) return Response.json({ error: 'Purchase order not found' }, { status: 404 });
+
+    const eventLabel = EVENT_LABEL[event] || 'updated';
+    const variables = poVariables(po, eventLabel);
+
+    await base44.asServiceRole.entities.AuditLog.create({
+      action: `Purchase order ${eventLabel}`,
+      entity_type: 'PurchaseOrder',
+      record_id: String(po.id),
+      record_title: `${variables.po_number} - ${variables.supplier_name}`,
+      performed_by: user.full_name || user.email || 'System',
+      performed_by_user_id: user.id,
+      performed_by_email: user.email || '',
+      performed_by_role: user.role || '',
+      details: `Purchase order ${variables.po_number} for ${variables.supplier_name} (${variables.total}, status ${variables.status}) was ${eventLabel}.`,
+      timestamp: new Date().toISOString(),
+    });
+
+    const { notified, recipients } = await notifyProcurementRoles(base44, variables);
+    return Response.json({ ok: true, notified, recipients, event: eventLabel });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
 });
