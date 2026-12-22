@@ -151,7 +151,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
 
   const query=moduleQuery.trim().toLowerCase();
   const displayedModules=query?allAccessibleModules.filter(m=>[m.label,m.group,m.blurb].filter(Boolean).join(' ').toLowerCase().includes(query)):expandedGroup?.modules||[];
-  const filterClass = remoteTile('cyan')+' workspace-remote-select';
+  const filterClass = tone => remoteTile(tone)+' workspace-remote-select';
   return <>
     {controlsTarget && onSwitchWorkspaceView && createPortal(
       <label className={remoteTile('indigo')+' workspace-remote-select'}>
@@ -163,11 +163,11 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     <WorkspaceRemote id="main-view-navigator-remote" kind="apps" title="Quick App Bar · Modules" icon={LayoutGrid}
       details={query ? displayedModules.length+' matching modules' : expandedGroup ? expandedGroup.modules.length+' of '+allAccessibleModules.length+' · '+expandedGroup.label : undefined}>
       <div className="workspace-remote-filters" aria-label="Quick App module filters">
-        <label className={filterClass}>
+        <label className={filterClass('cyan')}>
           <span>Search all modules</span>
           <input type="search" aria-label="Search all permitted modules" value={moduleQuery} onChange={event=>setModuleQuery(event.target.value)} placeholder="Find a module" />
         </label>
-        <label className={filterClass}>
+        <label className={filterClass('royal')}>
           <span>Module view</span>
           <select aria-label="Module view" value={remoteMode} onChange={event => {setModuleQuery('');switchRemoteMode(event.target.value);}}>
             <option value="pillars5">5 Pillars</option>
@@ -175,7 +175,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
             <option value="all">All {allAccessibleModules.length} modules</option>
           </select>
         </label>
-        {remoteMode !== 'all' && <label className={filterClass}>
+        {remoteMode !== 'all' && <label className={filterClass('violet')}>
           <span>Module group</span>
           <select aria-label="Module group" value={expandedGroup?.id || ''} onChange={event => { const group = sourceSections.find(item => item.id === event.target.value); if (group) {setModuleQuery('');handleSelectMajorSection(group, false);} }} disabled={!sourceSections.length}>
             {!sourceSections.length && <option value="">No groups</option>}

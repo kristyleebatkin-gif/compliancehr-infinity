@@ -52,7 +52,7 @@ export default function CopilotDock() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-label="Open Infinity Copilot"
-        className={remoteTile('violet')}
+        className={remoteTile('plum')}
       >
         <Sparkles className="h-4 w-4" aria-hidden="true" />
         <span>Ask Copilot</span>

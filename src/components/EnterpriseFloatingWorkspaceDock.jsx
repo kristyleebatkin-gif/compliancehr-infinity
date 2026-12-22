@@ -26,11 +26,11 @@ export default function EnterpriseFloatingWorkspaceDock({ inline = false }) {
   }
 
   return <>
-    {can('assistant') && <button type="button" onClick={()=>setAiPopupOpen(v=>!v)} aria-expanded={aiPopupOpen} className={remoteTile('indigo')}><Bot aria-hidden="true"/><span>AI Quick Ask</span></button>}
-    {can('frontline-hub') && <Link to="/frontline-hub" className={remoteTile('violet')}><Activity aria-hidden="true"/><span>60s Field Bar</span></Link>}
-    {can('auditor-portal') && <Link to="/auditor-portal" className={remoteTile('blue')}><ClipboardCheck aria-hidden="true"/><span>Auditor View</span></Link>}
-    {can('compliance') && <Link to="/compliance" className={remoteTile('pink')}><ShieldCheck aria-hidden="true"/><span>Audit Ready</span></Link>}
-    <button type="button" onClick={scrollToTop} className={remoteTile('cyan')}><ArrowUp aria-hidden="true"/><span>Scroll to top</span></button>
+    {can('assistant') && <button type="button" onClick={()=>setAiPopupOpen(v=>!v)} aria-expanded={aiPopupOpen} className={remoteTile('magenta')}><Bot aria-hidden="true"/><span>AI Quick Ask</span></button>}
+    {can('frontline-hub') && <Link to="/frontline-hub" className={remoteTile('aqua')}><Activity aria-hidden="true"/><span>60s Field Bar</span></Link>}
+    {can('auditor-portal') && <Link to="/auditor-portal" className={remoteTile('royal')}><ClipboardCheck aria-hidden="true"/><span>Auditor View</span></Link>}
+    {can('compliance') && <Link to="/compliance" className={remoteTile('emerald')}><ShieldCheck aria-hidden="true"/><span>Audit Ready</span></Link>}
+    <button type="button" onClick={scrollToTop} className={remoteTile('sapphire')}><ArrowUp aria-hidden="true"/><span>Scroll to top</span></button>
       {can('assistant') && <Dialog open={aiPopupOpen} onOpenChange={setAiPopupOpen}>
         <DialogContent className="sm:max-w-xl"><DialogTitle>AI Quick Ask</DialogTitle><DialogDescription>Ask a permitted workspace assistant.</DialogDescription><InlineAiQuickAskPopup onClose={()=>setAiPopupOpen(false)} /></DialogContent>
       </Dialog>}
