@@ -1,8 +1,6 @@
 // Live compliance trackers: which records in each module are overdue or due soon.
 // Each entry: { label, entity, field, base (static filter), soon (days) }
-const D = (d) => d.toISOString().slice(0, 10);
-const today = () => D(new Date());
-const plus = (days) => D(new Date(Date.now() + days * 86400000));
+import { trackerDate, countEvidence } from './moduleTrackerEvidence.js';
 
 const expiryPair = (entity, label, soonDays = 30) => ([
   { label: `${label} expired`, entity, field: 'expiry_date', base: { expiry_date: { $lt: '' } }, dynamic: 'overdue' },
@@ -133,39 +131,30 @@ export const MODULE_TRACKERS = {
 };
 
 // Build concrete Mongo filters with real dates for one entry.
-export function trackerQuery(item, mode) {
-  const t = today();
+export function trackerQuery(item, mode, now = Date.now()) {
+  const t = trackerDate(now);
   if (mode === 'overdue') return { ...item.base, ...Object.fromEntries(Object.entries(item.base).map(([k, v]) => [k, typeof v === 'object' && v !== null && '$lt' in v ? { ...v, $lt: t } : v])) };
-  const soon = plus(item.soon || 30);
+  const soon = trackerDate(now, item.soon || 30);
   return { ...item.base, ...Object.fromEntries(Object.entries(item.base).map(([k, v]) => [k, typeof v === 'object' && v !== null && ('$lt' in v || '$lte' in v) ? { $gte: t, $lte: soon } : v])) };
 }
 
 import { base44 } from '@/api/base44Client';
 
-// Cached live counts per module path (shared by the header strip and alerts bell).
-const countsCache = new Map();
-const COUNTS_TTL = 5 * 60 * 1000;
-
-export async function loadTrackerCounts(path, { force = false } = {}) {
+// User- and business-scoped reads. The shared React Query hook owns deduplication;
+ // no old route-only cache can survive a tenant or user change.
+export async function loadTrackerCounts(path, { scope, entities = base44.entities, now = Date.now() } = {}) {
   const items = MODULE_TRACKERS[path];
   if (!items) return null;
-  const cached = countsCache.get(path);
-  if (!force && cached && Date.now() - cached.at < COUNTS_TTL) return cached.counts;
+  if (!scope?.tenant || !scope?.userId) throw new Error('Approved business access required');
   const results = await Promise.allSettled(
-    items.map((item) => base44.entities[item.entity].count(trackerQuery(item, item.dynamic))),
+    items.map(item => Promise.resolve().then(() => entities[item.entity].count({ ...trackerQuery(item, item.dynamic, now), tenant_id: scope.tenant }))),
   );
-  const counts = items.map((item, i) => ({
-    label: item.label,
-    value: results[i].status === 'fulfilled' ? results[i].value : 0,
-    mode: item.dynamic,
-  }));
-  countsCache.set(path, { at: Date.now(), counts });
-  return counts;
+  return items.map((item, index) => ({ label:item.label, value:countEvidence(results[index]), mode:item.dynamic }));
 }
 
 // Route aliases so every URL of a module shares one live tracker.
 MODULE_TRACKERS['/volunteering-placements'] = MODULE_TRACKERS['/volunteers'];
 MODULE_TRACKERS['/key-contacts'] = MODULE_TRACKERS['/contacts'];
 MODULE_TRACKERS['/community-referral'] = MODULE_TRACKERS['/referrals'];
-MODULE_TRACKERS['/rostering'] = MODULE_TRACKERS['/roster'];
+// Rostering has no configured tracker definition yet; do not add an undefined alias.
 MODULE_TRACKERS['/msds'] = MODULE_TRACKERS['/equipment-manuals'];
