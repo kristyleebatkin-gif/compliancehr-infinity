@@ -31,7 +31,9 @@ export default perBusiness(async function(req) {
     const accounts=await scan(service.User,tenant,{},['email','full_name','role','account_status','access_approved','data']);
     const email=normalizeEmail(me.email);
     const accountsVerified=approvedRecipients(accounts,members,tenant,today);
-    if(!EMAIL_PATTERN.test(email) || !accountsVerified.some(a=>a.id===me.id&&normalizeEmail(a.email)===email&&a.role===me.role)) return Response.json({error:'Unique registered account required. Ask an administrator to review duplicate accounts.'},{status:409});
+    const canonical=accountsVerified.find(a=>a.id===me.id&&normalizeEmail(a.email)===email&&a.role===me.role);
+    const authOrg=reminderOrganisation(me);
+    if(!EMAIL_PATTERN.test(email) || !canonical||authOrg===undefined||(authOrg!==null&&authOrg!==reminderOrganisation(canonical))) return Response.json({error:'Unique registered account required. Ask an administrator to review duplicate accounts.'},{status:409});
     const managers=accountsVerified.filter(a=>MANAGERS.includes(a.role)&&typeof reminderOrganisation(a)==='string');
     const business=await scan(service.BusinessDetails,tenant,{},['shift_note_reminder_manager_ids']).catch(()=>[]);
     const config=business.length===1?business[0]:null;
@@ -120,13 +122,13 @@ export default perBusiness(async function(req) {
         const participantProfile=person?.admin_approved===true&&person.status==='Active'?person:null;
         const ownShifts=shifts.filter(s=>shiftBelongsTo(s,workerProfile,'worker'));
         const participantShifts=shifts.filter(s=>shiftBelongsTo(s,participantProfile,'participant'));
-        const managed=configured.includes(me.id);
+        const managed=!configurationUnavailable&&configured.includes(me.id);
         if(canManage){
           const ambiguous=shifts.filter(s=>['Scheduled','In Progress','Completed'].includes(s.status)&&(
             (!staff.some(p=>shiftBelongsTo(s,p,'worker')))||
             (!people.some(p=>shiftBelongsTo(s,p,'participant'))))).length;
           if(ambiguous) add('routing-review','Roster recipient review required',ambiguous+' roster records in the 30-day lookback / 2-day lookahead lack a verified profile link. Reopen the relevant shift and confirm both people before notifying.','/rostering','Warning');
-          if(!configured.length) add('shift-manager-config','Shift note escalation recipients needed','Choose approved management accounts in Notification Centre. No manager escalation is inferred.','/notifications','Warning');
+          if(configurationUnavailable||!configured.length) add('shift-manager-config','Shift note escalation recipients needed','Choose approved management accounts in Notification Centre. No manager escalation is inferred.','/notifications','Warning');
         }
         for(const s of [...ownShifts,...participantShifts]){
           const start=localTime(s.date,s.start_time);

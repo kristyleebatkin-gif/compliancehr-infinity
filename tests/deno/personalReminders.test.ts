@@ -63,3 +63,11 @@ Deno.test('reminder identities refuse conflicting scope and ambiguous or invalid
   assertEquals(reminderOrganisation({tenant_id:'biz',organisation_id:'org',data:{organisation_id:'other'}}),undefined);
   assertEquals(reminderOrganisation({tenant_id:'biz',data:{organisation_id:'org'}}),'org');
 });
+Deno.test('contradictory completed future shift and invalid supplied identity fields require review',()=>{
+ const s={date:'2026-12-20',start_time:'22:00',end_time:'06:00',status:'Completed'};
+ assertEquals(shiftNoteTiming(s,Date.parse('2026-12-20T17:00:00Z')).state,'unavailable');
+ for(const value of [false,0,' ',{}]){
+  assertEquals(exactTenantIdentity({tenant_id:value,data:{tenant_id:'biz'}},'biz'),false);
+  assertEquals(reminderOrganisation({organisation_id:value,data:{organisation_id:'org'}}),undefined);
+ }
+});

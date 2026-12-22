@@ -3,7 +3,11 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const normalizeEmail = (v: unknown) => typeof v === 'string' ? v.trim().toLowerCase() : '';
 export const emailList = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[,;\n]/) : []).map(normalizeEmail).filter(v => EMAIL_PATTERN.test(v));
 export const exactEmail = (v: unknown, email: string) => EMAIL_PATTERN.test(email) && emailList(v).includes(email);
-export const auDate = (n: number) => new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Brisbane',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(n));
+export const auDate = (n: number) => {
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Brisbane',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(n));
+  const part=(type:string)=>parts.find(p=>p.type===type)?.value;
+  return part('year')+'-'+part('month')+'-'+part('day');
+};
 export const hours = 3600000;
 export function dateValid(v: unknown): v is string {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
@@ -50,7 +54,7 @@ export type ShiftNoteTiming =
 export function shiftNoteTiming(s:any,now:number):ShiftNoteTiming {
   if(s?.status!=='Completed')return {state:'not-applicable',stage:null};
   const evidence=shiftEndEvidence(s);
-  if(!Number.isFinite(now)||!evidence||(evidence.basis==='clock-out'&&evidence.end>now))return {state:'unavailable',stage:null};
+  if(!Number.isFinite(now)||!evidence||evidence.end>now)return {state:'unavailable',stage:null};
   const elapsed=now-evidence.end;
   if(elapsed<15*60000)return {state:'pending',stage:null,...evidence};
   return {state:'due',stage:elapsed>=48*hours?48:elapsed>=24*hours?24:15,...evidence};
@@ -60,11 +64,11 @@ export function shiftNoteStage(s:any,now:number):number|null {
 }
 export function exactTenantIdentity(record:any,tenant:string):boolean {
   const top=record?.tenant_id,nested=record?.data?.tenant_id;
-  return Boolean(tenant&&(top||nested)===tenant&&(!top||!nested||top===nested));
+  return Boolean(tenant&&(!absent(top)||!absent(nested))&&(absent(top)||top===tenant)&&(absent(nested)||nested===tenant));
 }
 export function verifiedReminderMembership(members:any[],id:string,tenant:string,today:string):boolean {
   if(!id||!dateValid(today))return false;
-  const matching=members.filter(m=>m?.user_id===id&&m?.tenant_id===tenant&&m.status==='Active');
+  const matching=members.filter(m=>m?.user_id===id&&m?.tenant_id===tenant&&exactTenantIdentity(m,tenant)&&m.status==='Active');
   if(matching.length!==1)return false;
   const m=matching[0];
   return (absent(m.starts_on)||(dateValid(m.starts_on)&&m.starts_on<=today))&&
@@ -72,8 +76,8 @@ export function verifiedReminderMembership(members:any[],id:string,tenant:string
 }
 export function reminderOrganisation(account:any):string|null|undefined {
   const top=account?.organisation_id,nested=account?.data?.organisation_id;
-  if(top&&nested&&top!==nested)return undefined;
-  const id=top||nested;
+  if(!absent(top)&&!absent(nested)&&top!==nested)return undefined;
+  const id=absent(top)?nested:top;
   return absent(id)?null:typeof id==='string'&&id.trim()===id&&id.length>0?id:undefined;
 }
 export function uniqueProfile(profiles: any[], email: string) {

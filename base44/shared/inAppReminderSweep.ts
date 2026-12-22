@@ -105,8 +105,10 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
         const due=shifts.filter(s=>timing.get(s.id)?.state==='due');
         const business=await scan('BusinessDetails');
         const configured=business.length===1&&Array.isArray(business[0].shift_note_reminder_manager_ids)?business[0].shift_note_reminder_manager_ids:[];
-        const managers=approved.filter(a=>configured.includes(a.id)&&managerRoles.includes(a.role)&&typeof reminderOrganisation(a)==='string');
-        if(business.length!==1||!Array.isArray(business[0]?.shift_note_reminder_manager_ids)||configured.some(id=>typeof id!=='string'||!managers.some(a=>a.id===id))||new Set(configured).size!==configured.length)configurationIssues++;
+        const eligibleManagers=approved.filter(a=>configured.includes(a.id)&&managerRoles.includes(a.role)&&typeof reminderOrganisation(a)==='string');
+        const invalidConfig=business.length!==1||!Array.isArray(business[0]?.shift_note_reminder_manager_ids)||configured.some(id=>typeof id!=='string'||!eligibleManagers.some(a=>a.id===id))||new Set(configured).size!==configured.length;
+        if(invalidConfig)configurationIssues++;
+        const managers=invalidConfig?[]:eligibleManagers;
         if(due.length){
           const events=await scan('ServiceEvidenceLink');
           const active=activeServiceLinks(events);
@@ -155,10 +157,10 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
       if(found.length===1){if(verified(found[0]))existing++;else unconfirmed++;continue;}
       try{
         const saved=await e.Notification.create(c);
-        if(!verified(saved)||saved.message!==c.message||saved.read!==false)throw new Error('Notification receipt unconfirmed.');
+        if(!verified(saved)||saved.message!==c.message||saved.recipient!==c.recipient||saved.read!==false)throw new Error('Notification receipt unconfirmed.');
         const after=await find();
         if(after.length>1){duplicates++;continue;}
-        if(after.length!==1||after[0].id!==saved.id||!verified(after[0]))throw new Error('Notification persistence unconfirmed.');
+        if(after.length!==1||after[0].id!==saved.id||!verified(after[0])||after[0].message!==c.message||after[0].recipient!==c.recipient)throw new Error('Notification persistence unconfirmed.');
         created++;
       }catch{unconfirmed++;}
     }
