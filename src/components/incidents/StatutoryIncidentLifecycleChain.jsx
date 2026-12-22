@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { incidentNotificationEvidence } from '@/lib/incidentNotificationEvidence';
 import {
   ShieldAlert, Clock, CheckCircle2, PlusCircle, ArrowRight, FileWarning, Sparkles,
 } from 'lucide-react';
@@ -112,9 +113,8 @@ export default function StatutoryIncidentLifecycleChain({ incident, canEdit, onU
   };
 
   const step1Done = Boolean(incident?.immediate_actions || incident?.description);
-  const step2Done =
-    (!incident?.requires_ndis_report && !incident?.sirs_reportable) ||
-    Boolean(incident?.initial_notified_at || incident?.sirs_notified_at);
+  const notification = incidentNotificationEvidence(incident);
+  const step2Done = notification.complete;
   const step3Done = Boolean(incident?.participant_or_nominee_notified_at);
   const step4Done = linkedRisks.length > 0 || Boolean(incident?.risk_assessment);
   const step5Done = linkedCapas.length > 0 || incident?.status === 'Resolved' || incident?.status === 'Closed';
@@ -128,16 +128,8 @@ export default function StatutoryIncidentLifecycleChain({ incident, canEdit, onU
     },
     {
       num: 2,
-      title: 'Statutory 24h / 5d Notification',
-      detail: incident?.requires_ndis_report
-        ? incident?.initial_notified_at
-          ? `NDIS Notified (${incident.ndis_commission_reference || 'Submitted'})`
-          : 'NDIS 24h / 5-Day Report Pending'
-        : incident?.sirs_reportable
-        ? incident?.sirs_notified_at
-          ? `SIRS Notified (${incident.sirs_priority})`
-          : `Aged Care SIRS (${incident.sirs_priority || 'Priority 1'}) Pending`
-        : 'Assessed — Non-Reportable Internally Managed',
+      title: 'Statutory Notification Evidence',
+      detail: `NDIS: ${notification.ndis.label}. Aged Care SIRS: ${notification.sirs.label}.`,
       done: step2Done,
     },
     {
