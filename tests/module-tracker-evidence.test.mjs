@@ -56,6 +56,8 @@ test('shared tracker and bell use verified scoped query keys, no unscoped reads 
   assert.match(tracker,/tenant_id: scope\.tenant/);
   assert.doesNotMatch(tracker,/countsCache|MODULE_TRACKERS\['\/rostering'\] = MODULE_TRACKERS\['\/roster'\]/);
   assert.match(bell,/tenant_id:scope\.tenant,recipient_id:scope\.userId,read:false/);
+  assert.match(bell,/const day = trackerDate\(now\)/);
+  assert.equal((bell.match(/Date\.now\(\)/g)||[]).length,1);
   assert.match(bell,/scopedNotificationPage\(page,scope,seg\)/);
   assert.doesNotMatch(bell,/everything is in date|\.includes\(seg\)/);
   assert.match(strip,/Module tracker not configured/);

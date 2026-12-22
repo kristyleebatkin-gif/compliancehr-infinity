@@ -45,7 +45,8 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
   const tracker = useModuleTrackerCounts(seg,user);
   const counts = scope && tracker.allowed && !tracker.isError ? tracker.data : null;
   const activeCounts = (counts || []).filter(c => c.value > 0);
-  const day = trackerDate();
+  const now = Date.now();
+  const day = trackerDate(now);
   const notifications = useQuery({
     queryKey:['module-alert-notifications',scope?.tenant,scope?.userId,scope?.role,scope?.organisation,seg],
     enabled:canNotify,
@@ -61,7 +62,6 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
     queryKey:['module-alert-details',scope?.tenant,scope?.userId,scope?.role,scope?.organisation,seg,day,JSON.stringify(activeLabels)],
     enabled:Boolean(scope && tracker.allowed && open && items && activeLabels.length),
     queryFn:async()=>{
-      const now=Date.now();
       const active=items.filter(item=>activeLabels.includes(item.label));
       const results=await Promise.allSettled(active.map(item=>Promise.resolve().then(()=>base44.entities[item.entity].filter({...trackerQuery(item,item.dynamic,now),tenant_id:scope.tenant},{limit:5,sort:'-created_date'}))));
       return active.map((item,index)=>{
