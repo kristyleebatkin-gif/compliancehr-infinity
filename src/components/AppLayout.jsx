@@ -35,6 +35,8 @@ export default function AppLayout() {
   const { role, navRole, user } = useRole();
   const { toast } = useToast();
   const menuTriggerRef = useRef(null);
+  const [brandHeaderElement,setBrandHeaderElement]=useState(null);
+  const [brandHeaderHeight,setBrandHeaderHeight]=useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -56,6 +58,17 @@ export default function AppLayout() {
       window.removeEventListener('chr-open-onboarding-checklist', onOpenOnboarding);
     };
   }, []);
+
+
+  useEffect(()=>{
+    if(!brandHeaderElement)return;
+    const update=()=>setBrandHeaderHeight(Math.ceil(brandHeaderElement.getBoundingClientRect().height));
+    update();
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
+    observer?.observe(brandHeaderElement);
+    window.addEventListener('resize',update);
+    return ()=>{observer?.disconnect();window.removeEventListener('resize',update);};
+  },[brandHeaderElement]);
 
   const toggleCompactHeader = () => {
     setCompactHeader((prev) => {
@@ -270,7 +283,7 @@ export default function AppLayout() {
               </div>
             </div>
           ) : (
-            <div className="workspace-header-width bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
+            <div ref={setBrandHeaderElement} className="workspace-header-width bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
               <div className="flex w-full min-w-0 flex-col items-center justify-end gap-0">
                 <Link to="/dashboard" className="inline-flex min-w-0 max-w-full flex-col items-center text-center transition">
                   <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 max-w-full sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
@@ -280,7 +293,7 @@ export default function AppLayout() {
             </div>
           )}
 
-          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
+          <WorkspaceNavigationBars headerHeight={compactHeader?0:brandHeaderHeight} workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
         </header>
 
 

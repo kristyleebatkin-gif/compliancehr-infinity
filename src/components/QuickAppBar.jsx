@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { permittedRemoteEntries } from '@/lib/remoteNavigationDirectory';
 import { PRIMARY_11_OS_NAV, FOCUSED_5_PILLAR_NAV } from '@/components/ObsidianSidebarRemote';
 import { useRole } from '@/lib/useRole';
 import { useAuth } from '@/lib/AuthContext';
 import { isQuickAppModule } from '@/lib/workspaceNavigation';
+import { modulePage } from '@/lib/remoteModulePaging';
 import WorkspaceRemote, {remoteTile} from '@/components/WorkspaceRemote';
 import QuickAppModuleList from '@/components/QuickAppModuleList';
 import { matchesModulePath } from '@/lib/navigationPreferences';
@@ -15,6 +16,8 @@ import '@/components/executive/executiveGlass.css';
 export default function QuickAppBar() {
   const location = useLocation();
   const [moduleQuery,setModuleQuery]=useState('');
+  const [columns,setColumns]=useState(6);
+  const [page,setPage]=useState(0);
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { can, role, user, navRole } = useRole();
@@ -150,9 +153,16 @@ export default function QuickAppBar() {
 
   const query=moduleQuery.trim().toLowerCase();
   const displayedModules=query?allAccessibleModules.filter(m=>[m.label,m.group,m.blurb].filter(Boolean).join(' ').toLowerCase().includes(query)):expandedGroup?.modules||[];
+  const pageData=modulePage(displayedModules, columns, page, remoteMode==='all');
+  useEffect(()=>{setPage(0);},[remoteMode,expandedGroup?.id,query,navRole,columns]);
+  const pager=pageData.pageCount>1?<div className="workspace-remote-pager" aria-label="Module pages">
+    <button type="button" aria-label="Previous modules" disabled={pageData.page===0} onClick={()=>setPage(pageData.page-1)}><ChevronLeft aria-hidden="true"/></button>
+    <span role="status">{pageData.first}–{pageData.last} of {pageData.total}</span>
+    <button type="button" aria-label="Next modules" disabled={pageData.page+1===pageData.pageCount} onClick={()=>setPage(pageData.page+1)}><ChevronRight aria-hidden="true"/></button>
+  </div>:null;
   const filterClass = tone => remoteTile(tone)+' workspace-remote-select';
   return (
-    <WorkspaceRemote id="main-view-navigator-remote" kind="apps" title="Quick App Bar · Modules" icon={LayoutGrid}
+    <WorkspaceRemote id="main-view-navigator-remote" kind="apps" title="Quick App Bar · Modules" icon={LayoutGrid} trailing={pager}
       details={query ? displayedModules.length+' matching modules' : expandedGroup ? expandedGroup.modules.length+' of '+allAccessibleModules.length+' · '+expandedGroup.label : undefined}>
       <div className="workspace-remote-filters" aria-label="Quick App module filters">
         <label className={filterClass('cyan')}>
@@ -175,7 +185,7 @@ export default function QuickAppBar() {
           </select>
         </label>}
       </div>
-      {displayedModules.length ? <QuickAppModuleList modules={displayedModules} pathname={location.pathname} /> : <p className="workspace-remote-empty" role="status">{query?'No matching modules. Try another search.':'No modules available for your role.'}</p>}
+      {displayedModules.length ? <QuickAppModuleList modules={pageData.items} pathname={location.pathname} onColumnsChange={setColumns} /> : <p className="workspace-remote-empty" role="status">{query?'No matching modules. Try another search.':'No modules available for your role.'}</p>}
     </WorkspaceRemote>
   );
 }

@@ -6,8 +6,8 @@
 }
 /* One unpinned blue housing. Internal sections retain their names and controls. */
 .workspace-unpinned-navigation {
-  display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-block:.25rem .5rem;
-  padding:.1rem .5rem;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-height:var(--workspace-header-height,0px); align-content:start; margin-block:.2rem .4rem;
+  padding:.08rem .4rem;
   border:1.5px solid transparent; border-radius:1.15rem;
   background:linear-gradient(145deg,#1b4788 0%,#0d2757 54%,#241c62 100%) padding-box,linear-gradient(115deg,#51e6ff 0%,#5197ff 38%,#a77bff 72%,#ff79ce 100%) border-box;
   box-shadow:0 5px 18px #125cbe30,0 1px 8px #7a3cd72b,inset 0 1px 0 #ffffff35;
@@ -15,7 +15,7 @@
 }
 .workspace-remote {
   --remote-accent:#77c9ff; --remote-accent-bg:#1656a4;
-  min-width:0; max-width:100%; padding:.38rem .1rem;
+  min-width:0; max-width:100%; padding:.24rem .08rem;
   color:#fff;
 }
 .workspace-unpinned-navigation > .workspace-remote + .workspace-remote {
@@ -24,21 +24,21 @@
 .workspace-remote--controls {--remote-accent:#66e5ff;--remote-accent-bg:#126a9a;}
 .workspace-remote--shortcuts {--remote-accent:#d8a9ff;--remote-accent-bg:#6a2bc5;}
 .workspace-remote--apps {--remote-accent:#ff9ed7;--remote-accent-bg:#aa2272;}
-.workspace-remote-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0;max-width:100%;gap:.2rem .5rem;margin:0 0 .3rem;}
-.workspace-remote-heading h2 {display:flex;align-items:center;gap:.35rem;margin:0;color:#fff!important;font-size:.875rem!important;line-height:1.2;font-weight:800;min-width:0;max-width:100%;overflow-wrap:anywhere;}
-.workspace-remote-emblem {display:grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:.45rem;background:var(--remote-accent-bg);border:1px solid var(--remote-accent);color:#fff;box-shadow:inset 0 1px 0 #ffffff38,0 1px 5px #071d464d;}
-.workspace-remote-emblem svg {width:.9rem;height:.9rem;}
-.workspace-remote-details {color:#d9eaff!important;font-size:.6875rem;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere;}
-.workspace-remote-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.4rem),1fr));grid-auto-rows:1fr;align-items:stretch;gap:.25rem;min-width:0;max-width:100%;}
+.workspace-remote-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0;max-width:100%;gap:.12rem .35rem;margin:0 0 .2rem;}
+.workspace-remote-heading h2 {display:flex;align-items:center;gap:.26rem;margin:0;color:#fff!important;font-size:.8rem!important;line-height:1.2;font-weight:800;min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.workspace-remote-emblem {display:grid;place-items:center;flex:none;width:1.3rem;height:1.3rem;border-radius:.4rem;background:var(--remote-accent-bg);border:1px solid var(--remote-accent);color:#fff;box-shadow:inset 0 1px 0 #ffffff38,0 1px 5px #071d464d;}
+.workspace-remote-emblem svg {width:.8rem;height:.8rem;}
+.workspace-remote-details {color:#d9eaff!important;font-size:.65rem;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.workspace-remote-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,6.6rem),1fr));grid-auto-rows:1fr;align-items:stretch;gap:.18rem;min-width:0;max-width:100%;}
 .workspace-remote-grid > * {min-width:0;max-width:100%;align-self:stretch;}
 .workspace-remote .workspace-remote-tile {
   --tile-start:#0759C7;--tile-end:#123D94;--tile-edge:#80C6FF;--tile-icon:#1253AA;
-  display:flex;align-items:center;justify-content:flex-start;gap:.32rem;
-  min-width:0;min-height:2rem;height:auto;width:100%;max-width:100%;box-sizing:border-box;
-  padding:.23rem .32rem;border:1px solid var(--tile-edge);border-radius:.5rem;
+  display:flex;align-items:center;justify-content:flex-start;gap:.23rem;
+  min-width:0;min-height:1.625rem;height:auto;width:100%;max-width:100%;box-sizing:border-box;
+  padding:.14rem .24rem;border:1px solid var(--tile-edge);border-radius:.5rem;
   background:linear-gradient(120deg,var(--tile-start),var(--tile-end))!important;
   color:#fff!important; text-decoration:none!important;text-align:left;
-  font-size:.72rem!important;line-height:1.16!important;font-weight:700;
+  font-size:.68rem!important;line-height:1.14!important;font-weight:700;
   white-space:normal;overflow-wrap:anywhere;
   box-shadow:0 2px 4px #03133365,inset 0 1px 0 #ffffff26;
   transition:border-color .15s,box-shadow .15s;cursor:pointer;
@@ -59,28 +59,28 @@
 .workspace-remote .workspace-remote-tile--rose {--tile-start:#B82D52;--tile-end:#8B1947;--tile-edge:#FFABBE;--tile-icon:#A8244D;}
 .workspace-remote .workspace-remote-tile--copper {--tile-start:#A45727;--tile-end:#743218;--tile-edge:#FFC49B;--tile-icon:#995025;}
 .workspace-remote .workspace-remote-tile > svg:first-child,
-.workspace-remote .workspace-remote-icon {box-sizing:border-box;flex:none;width:1.22rem;height:1.22rem;padding:.19rem;background:#fff;color:var(--tile-icon);border-radius:.3rem;box-shadow:0 1px 2px #071d4640;}
+.workspace-remote .workspace-remote-icon {box-sizing:border-box;flex:none;width:1.02rem;height:1.02rem;padding:.14rem;background:#fff;color:var(--tile-icon);border-radius:.3rem;box-shadow:0 1px 2px #071d4640;}
 .workspace-remote .workspace-remote-tile > span:not(.workspace-remote-count) {min-width:0;overflow-wrap:anywhere;text-wrap:pretty;}
 .workspace-remote .workspace-remote-count {flex:none;color:#12366f;background:#f0f6ff;border-radius:.3rem;padding:.05rem .2rem;font-size:.625rem;font-weight:800;}
 .workspace-remote .workspace-remote-tile:hover {border-color:#fff;box-shadow:0 0 0 1px var(--tile-edge),0 3px 8px #08204d85;}
 .workspace-remote .workspace-remote-tile:focus-visible,.workspace-remote :is(select,input):focus-visible {outline:3px solid #ffdc77;outline-offset:2px;}
 .workspace-remote .workspace-remote-tile[aria-current="page"],.workspace-remote .workspace-remote-tile[aria-pressed="true"] {border-color:#fff;box-shadow:inset 0 0 0 1px #fff,0 0 0 2px var(--tile-edge);}
-.workspace-remote .workspace-remote-select {display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:.15rem;cursor:default;padding:.2rem .32rem;}
+.workspace-remote .workspace-remote-select {display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:.14rem;cursor:default;padding:.12rem .24rem;}
 .workspace-remote-select > span {color:#e6f3ff!important;font-size:.65rem;font-weight:700;}
-.workspace-remote .workspace-remote-select :is(select,input) {width:100%;min-width:0;min-height:1.75rem;border:1px solid #c4dcfb;border-radius:.38rem;background:#f5faff;color:#10366e;font:inherit;padding:.1rem .2rem;}
+.workspace-remote .workspace-remote-select :is(select,input) {width:100%;min-width:0;min-height:1.5rem;border:1px solid #c4dcfb;border-radius:.38rem;background:#f5faff;color:#10366e;font:inherit;padding:.1rem .2rem;}
 .workspace-remote .workspace-remote-select select option {color:#10366e;background:#fff;}
 .workspace-remote .workspace-remote-grid .workspace-remote-notification-label {display:flex;flex-wrap:wrap;align-items:baseline;gap:.12rem .2rem;}
 .workspace-remote .workspace-remote-empty {color:#dbeaff!important;font-size:.82rem;padding:.3rem;}
 @media (prefers-reduced-motion:reduce) {.workspace-remote .workspace-remote-tile {transition:none;}}
-.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));grid-auto-rows:1fr;align-items:stretch;gap:.25rem;margin-bottom:.35rem;min-width:0;max-width:min(100%,54rem);}
+.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));grid-auto-rows:1fr;align-items:stretch;gap:.18rem;margin-bottom:.23rem;min-width:0;max-width:min(100%,54rem);}
 .workspace-remote-title {display:flex;align-items:center;gap:.35rem;min-width:0;max-width:100%;}
-.workspace-remote-menu {display:grid;place-items:center;width:2rem;height:2rem;flex:none;border-radius:.5rem;background:linear-gradient(120deg,#0759c7,#51219e);color:#fff;border:1px solid #6ee1ff;box-shadow:0 2px 5px #061b3c55}
-.workspace-remote-menu svg {width:1rem;height:1rem}
+.workspace-remote-menu {display:grid;place-items:center;width:1.625rem;height:1.625rem;flex:none;border-radius:.5rem;background:linear-gradient(120deg,#0759c7,#51219e);color:#fff;border:1px solid #6ee1ff;box-shadow:0 2px 5px #061b3c55}
+.workspace-remote-menu svg {width:.9rem;height:.9rem}
 .workspace-remote-menu:focus-visible {outline:3px solid #ffdc77;outline-offset:2px}
 
 /* Keep touch targets generous and labels readable, even in a narrow embedded view. */
 @media (max-width:639px), (pointer:coarse) {
-  .workspace-unpinned-navigation {padding:.1rem .4rem;}
+  .workspace-unpinned-navigation {min-height:0;padding:.1rem .4rem;}
   .workspace-remote-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,7.8rem),1fr));gap:.3rem;}
   .workspace-remote .workspace-remote-tile {min-height:2.75rem;font-size:.75rem!important;padding:.27rem .36rem;}
   .workspace-remote .workspace-remote-select :is(select,input) {min-height:2.75rem;}
@@ -92,3 +92,19 @@
 .workspace-remote-heading-actions {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.25rem;margin-inline-start:auto;min-width:0;max-width:100%;}
 .workspace-remote-heading-actions .workspace-remote-select {width:auto;max-width:100%;flex-direction:row;align-items:center;flex-wrap:wrap;gap:.35rem;}
 .workspace-remote-heading-actions .workspace-remote-select :is(select,input) {width:auto;max-width:100%;min-width:0;}
+
+/* The grouped launcher fits one measured tile row. All Modules is intentionally free to grow. */
+.workspace-remote-pager {display:flex;align-items:center;gap:.25rem;color:#fff;font-size:.68rem;font-weight:700;white-space:nowrap;}
+.workspace-remote-pager button {display:grid;place-items:center;min-width:1.625rem;min-height:1.625rem;color:#fff;background:#154c9b;border:1px solid #86c5ff;border-radius:.35rem;}
+.workspace-remote-pager button svg {width:.9rem;height:.9rem;}
+.workspace-remote-pager button:disabled {opacity:.5;cursor:default;}
+.workspace-remote-pager button:focus-visible {outline:3px solid #ffdc77;outline-offset:2px;}
+@media (min-width:640px) and (pointer:fine) {
+  .workspace-remote-filters .workspace-remote-select {flex-direction:row;align-items:center;gap:.25rem;}
+  .workspace-remote-filters .workspace-remote-select > span {flex:0 1 auto;}
+  .workspace-remote-filters .workspace-remote-select :is(select,input) {width:auto;flex:1;min-width:0;}
+}
+@media (max-width:639px), (pointer:coarse) {
+  .workspace-remote-pager button {min-width:2.75rem;min-height:2.75rem;}
+  .workspace-remote-pager {font-size:.75rem;}
+}
