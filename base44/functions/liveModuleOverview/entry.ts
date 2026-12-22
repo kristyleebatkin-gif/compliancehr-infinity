@@ -100,9 +100,14 @@ export default async function reqHandler(req: Request) {
       captured_at: capturedAt,
     }, tenantId));
     let snapshotError = null;
+    let snapshotWriteState = 'not_attempted';
     try {
-      if (snapshotRows.length) await base44.asServiceRole.entities.ModuleDailyStatus.upsert(snapshotRows, { key: ['tenant_id', 'module', 'snapshot_date'] });
+      if (snapshotRows.length) {
+        snapshotWriteState = 'attempted_unverified';
+        await base44.asServiceRole.entities.ModuleDailyStatus.upsert(snapshotRows, { key: ['tenant_id', 'module', 'snapshot_date'] });
+      }
     } catch (error) {
+      snapshotWriteState = 'failed';
       snapshotError = 'Daily status snapshot write could not be confirmed.';
     }
 
@@ -111,6 +116,7 @@ export default async function reqHandler(req: Request) {
       tenant_id: tenantId,
       business_scoped: TENANT_ENFORCEMENT_ON,
       snapshot_error: snapshotError,
+      snapshot_write_state: snapshotWriteState,
       incomplete_modules: modules.filter(module => module.scan_state !== 'verified').length,
       modules,
     });

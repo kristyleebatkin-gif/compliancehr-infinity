@@ -5,7 +5,8 @@ const read = file => readFile(new URL('../'+file, import.meta.url), 'utf8');
 test('module overview persists only complete verified snapshots; partial or failed sources stay unknown', async () => {
   const backend = await read('base44/functions/liveModuleOverview/entry.ts');
   assert.match(backend,/modules\.filter\(module => module\.scan_state === 'verified'\)/);
-  assert.match(backend,/if \(snapshotRows\.length\) await/);
+  assert.match(backend,/if \(snapshotRows\.length\) \{/);
+  assert.match(backend,/snapshot_write_state: snapshotWriteState/);
   assert.match(backend,/incomplete_modules:/);
   assert.doesNotMatch(backend,/total: 0, breakdown/);
 });
@@ -17,6 +18,8 @@ test('dashboard visibly distinguishes source and snapshot failure, scopes curren
   assert.match(ui,/ModuleDailyStatus\.filter\(\{ tenant_id: tenant \}/);
   assert.match(ui,/row\.tenant_id !== tenant/);
   assert.match(ui,/Historical Verification/);
+  assert.match(ui,/isAuthenticated \? trackerActor/);
+  assert.match(ui,/persistence has not been independently verified/);
   assert.match(ui,/page\.has_more === true && !cursor/);
   assert.doesNotMatch(ui,/ModuleDailyStatus\.list/);
 });

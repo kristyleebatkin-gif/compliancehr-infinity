@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useRole } from '@/lib/useRole';
+import { useAuth } from '@/lib/AuthContext';
+import { trackerActor } from '@/lib/moduleTrackerEvidence';
 import {
   RefreshCw, Download, LayoutDashboard, ExternalLink,
   ClipboardList, CalendarDays, Target, Sparkles, AlertTriangle,
@@ -91,14 +93,16 @@ function ModuleCard({ mod }) {
 
 export default function LiveDashboards({ embedded = false } = {}) {
   const { can, user } = useRole();
-  const tenant = user?.tenant_id || user?.data?.tenant_id;
-  const identity = user?.id && tenant && user?.account_status === 'Active' && user?.access_approved === true
-    ? JSON.stringify([tenant, user.id, user.role]) : '';
+  const {isAuthenticated} = useAuth();
+  const scope = isAuthenticated ? trackerActor(user) : null;
+  const tenant = scope?.tenant;
+  const identity = scope ? JSON.stringify([tenant, scope.userId, scope.role, scope.organisation]) : '';
   const [snapshot, setSnapshot] = useState(null);
   const activeSnapshot = identity && snapshot?.identity === identity ? snapshot : null;
   const modules = activeSnapshot?.modules ?? null;
   const generatedAt = activeSnapshot?.generatedAt ?? null;
   const snapshotError = activeSnapshot?.snapshotError ?? null;
+  const snapshotWriteState = activeSnapshot?.snapshotWriteState ?? null;
   const incomplete = modules?.filter(mod => mod.scan_state !== 'verified' || !Number.isSafeInteger(mod.total) || mod.total < 0).length ?? 0;
   const requestNumber = useRef(0);
   const [loading, setLoading] = useState(true);
@@ -121,7 +125,7 @@ export default function LiveDashboards({ embedded = false } = {}) {
       if (!Array.isArray(payload?.modules) || payload.tenant_id !== tenant || payload.business_scoped !== true) throw new Error('Unexpected module overview response.');
       if (request === requestNumber.current) setSnapshot({
         identity, modules: payload.modules, generatedAt: payload.generated_at || null,
-        snapshotError: Boolean(payload.snapshot_error),
+        snapshotError: Boolean(payload.snapshot_error), snapshotWriteState: payload.snapshot_write_state ?? 'unknown',
       });
     } catch {
       if (request === requestNumber.current) setError('Live module information could not be loaded. Refresh to retry.');
@@ -202,6 +206,7 @@ export default function LiveDashboards({ embedded = false } = {}) {
       </div>
       {error && <p role="alert" className="rounded-xl border border-[#FF2E9A]/50 bg-white/90 px-3 py-2 text-xs font-semibold text-[#0A2B6D]">{error}{modules ? ' Showing the previous check, not current data.' : ''}</p>}
       {incomplete > 0 && <p role="alert" className="rounded-xl border border-amber-500/60 bg-card px-3 py-2 text-xs font-semibold text-foreground">{incomplete} module {incomplete === 1 ? 'count is' : 'counts are'} unavailable and will not be saved as new verified counts. Refresh or review the source.</p>}
+      {snapshotWriteState === 'attempted_unverified' && !snapshotError && <p role="status" className="text-xs text-muted-foreground">Historical snapshot write attempted; persistence has not been independently verified.</p>}
       {snapshotError && <p role="alert" className="rounded-xl border border-amber-500/60 bg-card px-3 py-2 text-xs font-semibold text-foreground">Daily status history could not be confirmed saved. Displayed counts and historical records may differ.</p>}
       {exportError && <p role="alert" className="rounded-xl border border-[#FF2E9A]/50 bg-white/90 px-3 py-2 text-xs font-semibold text-[#0A2B6D]">{exportError}</p>}
       {loading && !modules ? (
