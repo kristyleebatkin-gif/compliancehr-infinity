@@ -17,7 +17,7 @@ const primaryClass = buttonClass + " !border-[#185BB5] !bg-[#1754A6] !text-white
 
 
 
-export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode, onToggleTheme, onOpenMenu, menuOpen, onSecurityPin, onScreensaver, viewOptions }) {
+export default function WorkspaceNavigationTools({ unread, darkMode, onToggleTheme, onOpenMenu, menuOpen, onSecurityPin, onScreensaver, viewControls, viewActions }) {
   const location = useLocation();
   const { user, can, navRole } = useRole();
   const allowed = permittedRemoteEntries(can,navRole);
@@ -130,7 +130,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         <button type="button" className={remoteTile('coral')} onClick={()=>base44.auth.logout()}><LogOut size={15} aria-hidden="true"/><span>Sign out</span></button>
       </div>
     </WorkspaceRemote>
-    <WorkspaceRemote kind="shortcuts" title="Shortcuts, Quick Actions &amp; Views" icon={Zap}>
+    <WorkspaceRemote kind="shortcuts" title="Shortcuts, Quick Actions &amp; Views" icon={Zap} trailing={viewControls}>
       <div className="workspace-remote-grid">
         <Dialog open={favouritesOpen} onOpenChange={setFavouritesOpen}>
           <DialogTrigger asChild><button type="button" className={remoteTile('gold')}><Star size={16} aria-hidden="true" /><span>Favourites {favourites.length>0 && '('+favourites.length+')'}</span></button></DialogTrigger>
@@ -163,8 +163,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         </Dialog>}
         <EnterpriseFloatingWorkspaceDock inline />
         <CopilotDock />
-        {viewOptions}
-        <div ref={controlsRef} className="contents" />
+        {viewActions}
       </div>
     </WorkspaceRemote>
   </>;

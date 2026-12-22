@@ -29,9 +29,8 @@ export default function SecondScreen() {
 
   return (
     <div className="app-unpinned-workspace min-h-screen bg-background pb-8">
-      <WorkspaceNavigationBars darkMode={darkMode} onToggleTheme={()=>setDarkMode(v=>!v)} viewOptions={<>
-        {!!allowedViews.length && <label className={remoteTile('indigo')+' workspace-remote-select'}><span>Second-screen view</span><select aria-label="Second-screen view" value={allowedViews.some(v=>v.key===current)?current:''} onChange={e=>setParams({module:e.target.value},{replace:true})}>
-        {!allowedViews.some(v=>v.key===current)&&<option value="" disabled>Select a permitted view</option>}{allowedViews.map(v=><option key={v.key} value={v.key}>{v.label}</option>)}</select></label>}
+      <WorkspaceNavigationBars darkMode={darkMode} onToggleTheme={()=>setDarkMode(v=>!v)} viewOptions={!!allowedViews.length && <label className={remoteTile('indigo')+' workspace-remote-select'}><span>Second-screen view</span><select aria-label="Second-screen view" value={allowedViews.some(v=>v.key===current)?current:''} onChange={e=>setParams({module:e.target.value},{replace:true})}>
+        {!allowedViews.some(v=>v.key===current)&&<option value="" disabled>Select a permitted view</option>}{allowedViews.map(v=><option key={v.key} value={v.key}>{v.label}</option>)}</select></label>} viewActions={<>
         {can('dashboard')&&<Link to="/dashboard" className={remoteTile('cyan')}><LayoutDashboard aria-hidden="true"/><span>Main app</span></Link>}
         {window.opener && <button type="button" className={remoteTile('blue')} onClick={()=>window.close()}><X aria-hidden="true"/><span>Close second screen</span></button>}
       </>} />

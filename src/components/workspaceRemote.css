@@ -29,8 +29,8 @@
 .workspace-remote-emblem {display:grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:.45rem;background:var(--remote-accent-bg);border:1px solid var(--remote-accent);color:#fff;box-shadow:inset 0 1px 0 #ffffff38,0 1px 5px #071d464d;}
 .workspace-remote-emblem svg {width:.9rem;height:.9rem;}
 .workspace-remote-details {color:#d9eaff!important;font-size:.6875rem;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere;}
-.workspace-remote-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.4rem),1fr));gap:.25rem;min-width:0;max-width:100%;}
-.workspace-remote-grid > * {min-width:0;max-width:100%;}
+.workspace-remote-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.4rem),1fr));grid-auto-rows:1fr;align-items:stretch;gap:.25rem;min-width:0;max-width:100%;}
+.workspace-remote-grid > * {min-width:0;max-width:100%;align-self:stretch;}
 .workspace-remote .workspace-remote-tile {
   --tile-start:#0759C7;--tile-end:#123D94;--tile-edge:#80C6FF;--tile-icon:#1253AA;
   display:flex;align-items:center;justify-content:flex-start;gap:.32rem;
@@ -72,7 +72,7 @@
 .workspace-remote .workspace-remote-grid .workspace-remote-notification-label {display:flex;flex-wrap:wrap;align-items:baseline;gap:.12rem .2rem;}
 .workspace-remote .workspace-remote-empty {color:#dbeaff!important;font-size:.82rem;padding:.3rem;}
 @media (prefers-reduced-motion:reduce) {.workspace-remote .workspace-remote-tile {transition:none;}}
-.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.25rem;margin-bottom:.35rem;min-width:0;max-width:min(100%,54rem);}
+.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));grid-auto-rows:1fr;align-items:stretch;gap:.25rem;margin-bottom:.35rem;min-width:0;max-width:min(100%,54rem);}
 .workspace-remote-title {display:flex;align-items:center;gap:.35rem;min-width:0;max-width:100%;}
 .workspace-remote-menu {display:grid;place-items:center;width:2rem;height:2rem;flex:none;border-radius:.5rem;background:linear-gradient(120deg,#0759c7,#51219e);color:#fff;border:1px solid #6ee1ff;box-shadow:0 2px 5px #061b3c55}
 .workspace-remote-menu svg {width:1rem;height:1rem}
@@ -81,9 +81,14 @@
 /* Keep touch targets generous and labels readable, even in a narrow embedded view. */
 @media (max-width:639px), (pointer:coarse) {
   .workspace-unpinned-navigation {padding:.1rem .4rem;}
-  .workspace-remote-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,7.8rem),1fr));gap:.3rem;}
+  .workspace-remote-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,7.8rem),1fr));gap:.3rem;}
   .workspace-remote .workspace-remote-tile {min-height:2.75rem;font-size:.75rem!important;padding:.27rem .36rem;}
   .workspace-remote .workspace-remote-select :is(select,input) {min-height:2.75rem;}
   .workspace-remote .workspace-remote-select > span {font-size:.75rem;}
   .workspace-remote-menu {width:2.75rem;height:2.75rem;}
 }
+
+/* Workspace-view selectors sit in the shortcuts heading, not among its tiles. */
+.workspace-remote-heading-actions {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.25rem;margin-inline-start:auto;min-width:0;max-width:100%;}
+.workspace-remote-heading-actions .workspace-remote-select {width:auto;max-width:100%;flex-direction:row;align-items:center;flex-wrap:wrap;gap:.35rem;}
+.workspace-remote-heading-actions .workspace-remote-select :is(select,input) {width:auto;max-width:100%;min-width:0;}

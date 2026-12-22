@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { createPortal } from 'react-dom';
 import { LayoutGrid } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { permittedRemoteEntries } from '@/lib/remoteNavigationDirectory';
@@ -13,7 +12,7 @@ import QuickAppModuleList from '@/components/QuickAppModuleList';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import '@/components/executive/executiveGlass.css';
 
-export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, controlsTarget }) {
+export default function QuickAppBar() {
   const location = useLocation();
   const [moduleQuery,setModuleQuery]=useState('');
   const navigate = useNavigate();
@@ -152,14 +151,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
   const query=moduleQuery.trim().toLowerCase();
   const displayedModules=query?allAccessibleModules.filter(m=>[m.label,m.group,m.blurb].filter(Boolean).join(' ').toLowerCase().includes(query)):expandedGroup?.modules||[];
   const filterClass = tone => remoteTile(tone)+' workspace-remote-select';
-  return <>
-    {controlsTarget && onSwitchWorkspaceView && createPortal(
-      <label className={remoteTile('indigo')+' workspace-remote-select'}>
-        <span>Workspace view</span>
-        <select aria-label="Workspace view" value={workspaceView} onChange={event => onSwitchWorkspaceView(event.target.value)}>
-          <option value="both">Dual view</option><option value="office">Office view</option><option value="profiles">Roster and messages</option>
-        </select>
-      </label>, controlsTarget)}
+  return (
     <WorkspaceRemote id="main-view-navigator-remote" kind="apps" title="Quick App Bar · Modules" icon={LayoutGrid}
       details={query ? displayedModules.length+' matching modules' : expandedGroup ? expandedGroup.modules.length+' of '+allAccessibleModules.length+' · '+expandedGroup.label : undefined}>
       <div className="workspace-remote-filters" aria-label="Quick App module filters">
@@ -185,5 +177,5 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
       </div>
       {displayedModules.length ? <QuickAppModuleList modules={displayedModules} pathname={location.pathname} /> : <p className="workspace-remote-empty" role="status">{query?'No matching modules. Try another search.':'No modules available for your role.'}</p>}
     </WorkspaceRemote>
-  </>;
+  );
 }

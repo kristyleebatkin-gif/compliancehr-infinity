@@ -14,7 +14,7 @@ test('workspace actions never appear in Quick App module list',()=>{
  assert.equal(isQuickAppModule('rostering'),true);
  assert.equal(isQuickAppModule('training'),true);
  assert.match(read('src/components/QuickAppBar.jsx'),/isQuickAppModule\(m.key\)/);
- assert.match(read('src/components/QuickAppBar.jsx'),/createPortal/);
+ assert.doesNotMatch(read('src/components/QuickAppBar.jsx'),/createPortal|Workspace view/);
 });
 test('same unified remote and three sections in the main and standalone workspaces; no pinned header',()=>{
  for(const p of ['src/components/AppLayout.jsx','src/pages/TeamLeaderDashboard.jsx','src/pages/TodayDashboard.jsx','src/pages/SecondScreen.jsx'])assert.match(read(p),/<WorkspaceNavigationBars/);
@@ -49,11 +49,11 @@ test('three remote categories, module filters, and real view placement stay dist
  assert.match(controls,/Help Centre/);
  assert.match(controls,/Users & Permissions/);
  assert.doesNotMatch(controls,/controlsRef|EnterpriseFloatingWorkspaceDock|Favourites/);
- assert.match(actions,/controlsRef/);
+ assert.match(actions,/trailing=\{viewControls\}/);
  assert.match(actions,/Notifications &amp; Alerts/);
  assert.match(actions,/EnterpriseFloatingWorkspaceDock inline/);
  assert.match(actions,/CopilotDock/);
- const view=launcher.split('kind="apps"')[0];
+ const view=read('src/components/WorkspaceNavigationBars.jsx');
  const apps=launcher.split('kind="apps"')[1];
  assert.match(view,/aria-label="Workspace view"/);
  assert.match(apps,/aria-label="Module view"/);
@@ -167,4 +167,22 @@ test('16 vibrant gradients keep white tile text and dark icon marks above 4.5:1 
    assert.equal(moduleTileTone(module),moduleTileTone({path:module.path,label:'Renamed'}));
  }
  assert.match(read('src/components/QuickAppModuleList.jsx'),/remoteTile\(moduleTileTone\(module\)\)/);
+});
+
+
+test('workspace view selectors occupy the trailing shortcut heading; equal tile tracks never clip labels',()=>{
+ const section=read('src/components/WorkspaceRemote.jsx');
+ const nav=read('src/components/WorkspaceNavigationTools.jsx');
+ const bars=read('src/components/WorkspaceNavigationBars.jsx');
+ const css=read('src/components/workspaceRemote.css');
+ assert.match(section,/workspace-remote-heading-actions[^>]*>\{trailing\}/);
+ assert.ok(section.indexOf('workspace-remote-heading-actions')<section.indexOf('{children}'));
+ assert.match(nav,/kind="shortcuts"[^>]*trailing=\{viewControls\}/);
+ assert.match(bars,/value=\{workspaceView\} onChange=\{event=>onSwitchWorkspaceView\(event.target.value\)\}/);
+ assert.match(read('src/pages/SecondScreen.jsx'),/viewOptions=\{!!allowedViews.length && <label/);
+ assert.match(read('src/pages/SecondScreen.jsx'),/viewActions=\{<>/);
+ assert.match(css,/\.workspace-remote-heading-actions\s*\{[^}]*justify-content:flex-end;[^}]*flex-wrap:wrap;[^}]*margin-inline-start:auto/);
+ assert.match(css,/\.workspace-remote-grid\s*\{[^}]*repeat\(auto-fill,minmax[^}]*grid-auto-rows:1fr;align-items:stretch/);
+ assert.match(css,/\.workspace-remote-filters\s*\{[^}]*grid-auto-rows:1fr;align-items:stretch/);
+ assert.doesNotMatch(css,/max-height:|line-clamp:|overflow:\s*hidden/);
 });
