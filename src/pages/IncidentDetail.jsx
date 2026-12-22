@@ -14,6 +14,7 @@ import { useRole } from '@/lib/useRole';
 import RecordResponseEditor from '@/components/safety/RecordResponseEditor';
 import Universal360ProfileFramework from '@/components/enterprise/Universal360ProfileFramework';
 import StatutoryIncidentLifecycleChain from '@/components/incidents/StatutoryIncidentLifecycleChain';
+import { incidentNotificationEvidence } from '@/lib/incidentNotificationEvidence';
 
 export default function IncidentDetail() {
   const { id } = useParams();
@@ -35,7 +36,8 @@ export default function IncidentDetail() {
   if (!item) return <div><EmptyState icon={Search} title="Incident unavailable" /><button className="rounded-lg border px-3 py-2" onClick={() => { setLoading(true); load(); }}>Retry</button></div>;
 
   const sevTone = item.severity === 'Critical' || item.severity === 'High' ? 'bg-danger/10 text-danger' : item.severity === 'Medium' ? 'bg-warning/10 text-warning' : 'bg-safe/10 text-safe';
-  const initialNotificationLate = item.requires_ndis_report && item.initial_notification_due_at && !item.initial_notified_at && new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(item.initial_notification_due_at) ? item.initial_notification_due_at : item.initial_notification_due_at + '+10:00') < new Date();
+  const notificationEvidence = incidentNotificationEvidence(item);
+  const initialNotificationLate = item.requires_ndis_report && item.initial_notification_due_at && !notificationEvidence.ndis.noticeRecorded && new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(item.initial_notification_due_at) ? item.initial_notification_due_at : item.initial_notification_due_at + '+10:00') < new Date();
   const followUpLate = item.five_day_follow_up_due && !item.five_day_follow_up_submitted && item.five_day_follow_up_due < new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
   return (
@@ -53,9 +55,10 @@ export default function IncidentDetail() {
       <div className="flex flex-wrap gap-2">
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${sevTone}`}>Severity: {item.severity}</span>
         <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">Status: {item.status}</span>
-        {item.requires_ndis_report && <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">NDIS Report Required</span>}
+        {item.requires_ndis_report && <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">NDIS Report Flagged</span>}
+        {item.sirs_reportable && <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">Aged Care SIRS Report Flagged</span>}
         {item.requires_police && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">Police Notified</span>}
-        {(initialNotificationLate || followUpLate) && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">Regulatory Deadline Overdue</span>}
+        {(initialNotificationLate || followUpLate) && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">Recorded Deadline Needs Review</span>}
       </div>
 
       <StatutoryIncidentLifecycleChain incident={item} canEdit={canReview} onUpdated={load} />
@@ -72,19 +75,25 @@ export default function IncidentDetail() {
           <Field label="Participant">{item.participant_name || item.participant_id || '—'}</Field>
           <Field label="Staff Involved">{item.staff_name || item.staff_id || '—'}</Field>
           <Field label="Police Notified">{item.requires_police ? 'Yes' : 'No'}</Field>
-          <Field label="NDIS Report">{item.requires_ndis_report ? 'Yes — recorded assessment' : item.reportable_incident_type === 'Not reportable' ? 'Recorded as not reportable' : 'Not confirmed'}</Field>
+          <Field label="NDIS Report">{notificationEvidence.ndis.label}</Field>
+          <Field label="Aged Care SIRS Report">{notificationEvidence.sirs.label}</Field>
         </div>
       </SectionCard>
       <SectionCard title="Photo Evidence">
         <IncidentPhotos incident={item} editable={canReview} onChanged={load} />
       </SectionCard>
-      {canReview && item.requires_ndis_report && <SectionCard title="Regulatory Notification Tracking">
+      {canReview && <SectionCard title="Regulatory Notification Tracking">
+        <p className="mb-3 text-xs text-muted-foreground">Recorded assessments and notice times are not regulator delivery confirmations. The existing initial deadline is a shared field; review each applicable regulator's deadline separately.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Reportable Type">{item.reportable_incident_type || 'Not assessed'}</Field>
-          <Field label="Provider Awareness">{item.provider_awareness_at || '—'}</Field>
-          <Field label="Initial Due">{item.initial_notification_due_at || '—'}</Field>
-          <Field label="Initial Submitted">{item.initial_notified_at || '—'}</Field>
-          <Field label="Commission Reference">{item.ndis_commission_reference || '—'}</Field>
+          <Field label="NDIS Assessment">{notificationEvidence.ndis.label}</Field>
+          <Field label="Aged Care SIRS Assessment">{notificationEvidence.sirs.label}</Field>
+          <Field label="SIRS Priority (recorded)">{item.sirs_priority || 'Not assessed'}</Field>
+          <Field label="NDIS Reportable Type">{item.reportable_incident_type || 'Not assessed'}</Field>
+          <Field label="Provider Awareness">{item.provider_awareness_at || 'Not recorded'}</Field>
+          <Field label="Initial Due (shared field)">{item.initial_notification_due_at || 'Not recorded'}</Field>
+          <Field label="NDIS Notice Time (recorded)">{item.initial_notified_at || 'Not recorded'}</Field>
+          <Field label="SIRS Notice Time (recorded)">{item.sirs_notified_at || 'Not recorded'}</Field>
+          <Field label="NDIS Commission Reference">{item.ndis_commission_reference || 'Not recorded'}</Field>
           <Field label="Five-Day Follow-up Due">{item.five_day_follow_up_due || '—'}</Field>
           <Field label="Five-Day Follow-up Submitted">{item.five_day_follow_up_submitted || '—'}</Field>
           <Field label="Final Report Due">{item.final_report_due || '—'}</Field>
