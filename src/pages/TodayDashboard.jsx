@@ -121,7 +121,7 @@ function TodayWorkspace({ onSecurityPin }) {
 
   return (
     <div className="today-shell app-unpinned-workspace" data-theme={theme}>
-      <WorkspaceNavigationBars />
+      <WorkspaceNavigationBars darkMode={theme==='dark'} onToggleTheme={()=>setTheme(value=>value==='dark'?'light':'dark')} />
       <div className="mx-auto flex w-full max-w-[1480px] items-start gap-4 px-3 pb-24 pt-4 sm:px-5 min-[1640px]:max-w-[1680px]">
         <TodaySidebar
           plan={plan}

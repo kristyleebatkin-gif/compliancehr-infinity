@@ -113,10 +113,9 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         {link('help','/help','Help Centre',CircleHelp,'violet')}
         {onToggleTheme && <button type="button" className={remoteTile('indigo')} onClick={onToggleTheme}>{darkMode?<Sun size={15} aria-hidden="true"/>:<Moon size={15} aria-hidden="true"/>}<span>{darkMode?'Light mode':'Dark mode'}</span></button>}
         <button type="button" className={remoteTile('blue')} onClick={()=>base44.auth.logout()}><LogOut size={15} aria-hidden="true"/><span>Sign out</span></button>
-        <div ref={controlsRef} className="contents" />
       </div>
     </WorkspaceRemote>
-    <WorkspaceRemote kind="shortcuts" title="Shortcuts &amp; Quick Actions" icon={Zap}>
+    <WorkspaceRemote kind="shortcuts" title="Shortcuts, Quick Actions &amp; Views" icon={Zap}>
       <div className="workspace-remote-grid">
         <Dialog open={favouritesOpen} onOpenChange={setFavouritesOpen}>
           <DialogTrigger asChild><button type="button" className={remoteTile('gold')}><Star size={16} aria-hidden="true" /><span>Favourites {favourites.length>0 && '('+favourites.length+')'}</span></button></DialogTrigger>
@@ -136,6 +135,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         {actionLinks.map(({key,path,label,Icon},i)=>link(key,path,label,Icon,['blue','indigo','violet','pink','teal','blue'][i]))}
         <EnterpriseFloatingWorkspaceDock inline />
         <CopilotDock />
+        <div ref={controlsRef} className="contents" />
       </div>
     </WorkspaceRemote>
   </>;

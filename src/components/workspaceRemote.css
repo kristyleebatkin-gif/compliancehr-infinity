@@ -58,3 +58,7 @@
   .workspace-remote .workspace-remote-tile {font-size:.75rem!important;padding:.37rem .43rem;gap:.38rem;}
 }
 @media (prefers-reduced-motion:reduce) {.workspace-remote .workspace-remote-tile {transition:none;}}
+.workspace-remote-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.45rem;margin-bottom:.7rem;max-width:36rem;}
+.workspace-remote .workspace-remote-select select {min-height:2.75rem;}
+/* Retain the quick-action gradient look with consistent remote tile edges. */
+.workspace-remote--shortcuts .workspace-remote-tile:not(.workspace-remote-select) {border-radius:1rem;}

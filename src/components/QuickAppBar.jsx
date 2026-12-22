@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { Zap, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { PRIMARY_11_OS_NAV, FOCUSED_5_PILLAR_NAV } from '@/components/ObsidianSidebarRemote';
 import { useRole } from '@/lib/useRole';
 import { useAuth } from '@/lib/AuthContext';
 import { isQuickAppModule } from '@/lib/workspaceNavigation';
+import WorkspaceRemote, {remoteTile} from '@/components/WorkspaceRemote';
 import QuickAppModuleList from '@/components/QuickAppModuleList';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import '@/components/executive/executiveGlass.css';
@@ -20,7 +21,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     () => { try { const mode=localStorage.getItem('chr-active-remote-mode'); return ['all','os11','pillars5'].includes(mode)?mode:'os11'; } catch { return 'os11'; } }
   );
   const [selectedPillarId, setSelectedPillarId] = useState(
-    () => localStorage.getItem('chr-active-remote-pillar') || 'my-workspace'
+    () => {try{return localStorage.getItem('chr-active-remote-pillar') || 'my-workspace';}catch{return 'my-workspace';}}
   );
   const prevPathnameRef = useRef(location.pathname);
 
@@ -98,7 +99,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     );
     if (match) {
       setSelectedPillarId(match.id);
-      localStorage.setItem('chr-active-remote-pillar', match.id);
+      try{localStorage.setItem('chr-active-remote-pillar', match.id);}catch{}
     }
   }, [location.pathname, sourceSections, remoteMode, selectedPillarId]);
 
@@ -118,7 +119,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
 
   const handleSelectMajorSection = (pillar, shouldNavigate = false) => {
     setSelectedPillarId(pillar.id);
-    localStorage.setItem('chr-active-remote-pillar', pillar.id);
+    try{localStorage.setItem('chr-active-remote-pillar', pillar.id);}catch{}
     window.dispatchEvent(
       new CustomEvent('chr-remote-pillar-select', {
         detail: { pillarId: pillar.id, navMode: remoteMode, pillar },
@@ -132,7 +133,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
 
   const switchRemoteMode = (nextMode) => {
     setRemoteMode(nextMode);
-    localStorage.setItem('chr-active-remote-mode', nextMode);
+    try{localStorage.setItem('chr-active-remote-mode', nextMode);}catch{}
     const list = nextMode === 'pillars5' ? FOCUSED_5_PILLAR_NAV : PRIMARY_11_OS_NAV;
     const match =
       list.find(
@@ -142,7 +143,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
       ) || list[0];
     const nextPillarId = nextMode === 'all' ? 'all-46-modules' : match.id;
     setSelectedPillarId(nextPillarId);
-    localStorage.setItem('chr-active-remote-pillar', nextPillarId);
+    try{localStorage.setItem('chr-active-remote-pillar', nextPillarId);}catch{}
     window.dispatchEvent(
       new CustomEvent('chr-remote-pillar-select', {
         detail: { pillarId: nextPillarId, navMode: nextMode },
@@ -150,43 +151,35 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
     );
   };
 
-  const controlClass = 'min-h-10 min-w-0 max-w-[min(100%,18rem)] rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-foreground';
-  return (
-    <>
-      {controlsTarget && createPortal(
-        <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label="Module and workspace display options">
-          <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            Modules
-            <select aria-label="Module view" value={remoteMode} onChange={event => switchRemoteMode(event.target.value)} className={controlClass}>
-              <option value="pillars5">5 Pillars</option>
-              <option value="os11">{PRIMARY_11_OS_NAV.length} Groups</option>
-              <option value="all">All {allAccessibleModules.length} modules</option>
-            </select>
-          </label>
-          {remoteMode !== 'all' && <label className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            Group
-            <select aria-label="Module group" value={expandedGroup?.id || ''} onChange={event => { const group = sourceSections.find(item => item.id === event.target.value); if (group) handleSelectMajorSection(group, false); }} className={controlClass + " min-w-0"} disabled={!sourceSections.length}>
-              {!sourceSections.length && <option value="">No groups</option>}
-              {sourceSections.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
-            </select>
-          </label>}
-          {onSwitchWorkspaceView && <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            Workspace view
-            <select aria-label="Workspace view" value={workspaceView} onChange={event => onSwitchWorkspaceView(event.target.value)} className={controlClass}>
-              <option value="both">Dual view</option><option value="office">Office view</option><option value="profiles">Roster and messages</option>
-            </select>
-          </label>}
-        </div>, controlsTarget)}
-      <div id="main-view-navigator-remote" className="mx-auto w-full max-w-[1440px] min-w-0 px-2 sm:px-3">
-        <section aria-label="Quick App Bar" className="rounded-2xl border-2 border-[#6561C9] bg-[#112C60] p-3 shadow-md">
-          <div className="flex flex-wrap items-center gap-2 pb-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#6846C6] text-white"><Zap className="h-4 w-4" /></span>
-            <h2 className="text-base font-extrabold text-white">Quick App Bar · Modules</h2>
-            {expandedGroup && <span className="ml-auto text-xs font-semibold text-[#C8DEFF]">{expandedGroup.modules.length} of {allAccessibleModules.length} · {expandedGroup.label}</span>}
-          </div>
-          {expandedGroup?.modules?.length > 0 ? <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} tileStyle={remoteMode === 'all'} /> : <p className="p-2 text-sm text-[#DCEAFF]">No modules available for your role.</p>}
-        </section>
+  const filterClass = remoteTile('cyan')+' workspace-remote-select';
+  return <>
+    {controlsTarget && onSwitchWorkspaceView && createPortal(
+      <label className={remoteTile('indigo')+' workspace-remote-select'}>
+        <span>Workspace view</span>
+        <select aria-label="Workspace view" value={workspaceView} onChange={event => onSwitchWorkspaceView(event.target.value)}>
+          <option value="both">Dual view</option><option value="office">Office view</option><option value="profiles">Roster and messages</option>
+        </select>
+      </label>, controlsTarget)}
+    <WorkspaceRemote id="main-view-navigator-remote" kind="apps" title="Quick App Bar · Modules" icon={LayoutGrid}
+      details={expandedGroup ? expandedGroup.modules.length+' of '+allAccessibleModules.length+' · '+expandedGroup.label : undefined}>
+      <div className="workspace-remote-filters" aria-label="Quick App module filters">
+        <label className={filterClass}>
+          <span>Module view</span>
+          <select aria-label="Module view" value={remoteMode} onChange={event => switchRemoteMode(event.target.value)}>
+            <option value="pillars5">5 Pillars</option>
+            <option value="os11">{PRIMARY_11_OS_NAV.length} Groups</option>
+            <option value="all">All {allAccessibleModules.length} modules</option>
+          </select>
+        </label>
+        {remoteMode !== 'all' && <label className={filterClass}>
+          <span>Module group</span>
+          <select aria-label="Module group" value={expandedGroup?.id || ''} onChange={event => { const group = sourceSections.find(item => item.id === event.target.value); if (group) handleSelectMajorSection(group, false); }} disabled={!sourceSections.length}>
+            {!sourceSections.length && <option value="">No groups</option>}
+            {sourceSections.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
+          </select>
+        </label>}
       </div>
-    </>
-  );
+      {expandedGroup?.modules?.length > 0 ? <QuickAppModuleList key={expandedGroup.id} modules={expandedGroup.modules} pathname={location.pathname} /> : <p className="workspace-remote-empty">No modules available for your role.</p>}
+    </WorkspaceRemote>
+  </>;
 }

@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Sparkles, Loader2, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {remoteTile} from '@/components/WorkspaceRemote';
 import { useRole } from '@/lib/useRole';
 import CopilotReport from '@/components/v8000/CopilotReport';
 import '@/components/v8000/v8000Glass.css';
@@ -51,11 +52,10 @@ export default function CopilotDock() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-label="Open Infinity Copilot"
-        className="workspace-copilot-button inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-extrabold text-white shadow-lg"
-        style={{ background: 'linear-gradient(120deg, #0072FF, #5A00D6)' }}
+        className={remoteTile('violet')}
       >
         <Sparkles className="h-4 w-4" aria-hidden="true" />
-        Ask Copilot
+        <span>Ask Copilot</span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
