@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { AlertTriangle, Clock3, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { MODULE_TRACKERS, loadTrackerCounts } from '@/lib/moduleTrackers';
+import { MODULE_TRACKERS } from '@/lib/moduleTrackers';
+import { useModuleTrackerCounts } from '@/lib/useModuleTrackerCounts';
+import { useRole } from '@/lib/useRole';
+import { useAuth } from '@/lib/AuthContext';
+import { trackerActor } from '@/lib/moduleTrackerEvidence';
 
 const APP_COLOURS = ['#0072FF', '#5A00D6', '#FF2E9A', '#A100FF', '#00C6FF'];
 
@@ -12,30 +16,14 @@ const GRADIENT_BORDER_STYLE = {
 };
 
 export default function ModuleComplianceStrip({ path: requested }) {
-  const path = MODULE_TRACKERS[requested] ? requested : '/compliance';
+  const path = requested;
+  const {user} = useRole();
+  const {isAuthenticated} = useAuth();
+  const query = useModuleTrackerCounts(path,user);
   const items = MODULE_TRACKERS[path];
-  const [counts, setCounts] = useState(null);
-  const [loadError, setLoadError] = useState(false);
-
-  useEffect(() => {
-    if (!items) return;
-    let cancelled = false;
-    setCounts(null);
-    setLoadError(false);
-    loadTrackerCounts(path)
-      .then((c) => {
-        if (!cancelled && Array.isArray(c)) setCounts(c);
-        else if (!cancelled) setLoadError(true);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadError(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [path]);
-
-  if (!items) return null;
+  const counts = isAuthenticated && trackerActor(user) ? query.data : null;
+  const loadError = !isAuthenticated || !trackerActor(user) || query.isError;
+  if (!items) return <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0A2B6D]" role="status"><AlertTriangle className="h-3.5 w-3.5"/>Module tracker not configured</span>;
   if (loadError) {
     return (
       <span
@@ -60,7 +48,8 @@ export default function ModuleComplianceStrip({ path: requested }) {
   }
 
   const alerts = counts.filter((c) => c.value > 0);
-  const totalOpen = alerts.reduce((sum, a) => sum + (Number(a.value) || 0), 0);
+  const totalOpen = alerts.reduce((sum, a) => sum + a.value, 0);
+  const incomplete = counts.some(c => c.value === null);
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -70,7 +59,7 @@ export default function ModuleComplianceStrip({ path: requested }) {
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
         <span style={{ color: '#0A2B6D' }}>
-          {totalOpen} tracked review item{totalOpen === 1 ? '' : 's'} due
+          {incomplete ? 'At least ' : ''}{totalOpen} tracked attention finding{totalOpen === 1 ? '' : 's'}
         </span>
       </span>
 
@@ -84,6 +73,7 @@ export default function ModuleComplianceStrip({ path: requested }) {
         </span>
       </span>
 
+      {incomplete && <span role="status" className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 px-3 py-0.5 text-[11px] font-bold text-[#0A2B6D]"><AlertTriangle className="h-3.5 w-3.5"/>Some source counts unavailable</span>}
       {alerts.map((a, idx) => {
         const symCol = APP_COLOURS[(idx + 2) % APP_COLOURS.length];
         return (

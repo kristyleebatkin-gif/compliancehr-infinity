@@ -1,11 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { MODULE_TRACKERS, trackerQuery, loadTrackerCounts } from '@/lib/moduleTrackers';
+import { MODULE_TRACKERS, trackerQuery } from '@/lib/moduleTrackers';
+import { useModuleTrackerCounts } from '@/lib/useModuleTrackerCounts';
+import { useRole } from '@/lib/useRole';
+import { useAuth } from '@/lib/AuthContext';
+import { trackerActor, scopedNotificationPage, trackerDate } from '@/lib/moduleTrackerEvidence';
 import { cn } from '@/lib/utils';
-import { AlertTriangle, Bell, BellRing, CheckCircle2, Clock3, Loader2 } from 'lucide-react';
+import { AlertTriangle, Bell, BellRing, Clock3, Loader2 } from 'lucide-react';
 
 // Best-guess display field for a tracker record (entities name their title differently).
 const TITLE_FIELDS = [
@@ -27,55 +32,62 @@ const recordTitle = (r) => {
 export default function ModuleAlertsButton() {
   const { pathname } = useLocation();
   const seg = `/${pathname.split('/')[1] || ''}`;
+  const {user,can} = useRole();
+  const {isAuthenticated} = useAuth();
+  const scope = isAuthenticated ? trackerActor(user) : null;
+  const key = JSON.stringify([scope?.tenant,scope?.userId,scope?.role,seg]);
+  return <ScopedModuleAlerts key={key} seg={seg} user={user} scope={scope} canNotify={Boolean(scope&&can('notifications'))}/>;
+}
+
+function ScopedModuleAlerts({seg,user,scope,canNotify}) {
   const items = MODULE_TRACKERS[seg];
-  const [counts, setCounts] = useState(null);
-  const [unread, setUnread] = useState([]);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [groups, setGroups] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setGroups(null);
-    setCounts(null);
-    loadTrackerCounts(seg).then((c) => { if (!cancelled) setCounts(c); });
-    base44.entities.Notification.filter({ read: false }, { limit: 50, sort: '-created_date' })
-      .then((page) => {
-        if (cancelled) return;
-        const list = (page.items || []).filter((n) => typeof n.action_url === 'string' && n.action_url.includes(seg));
-        setUnread(list);
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [seg]);
-
-  const activeCounts = (counts || []).filter((c) => c.value > 0);
-  const total = activeCounts.reduce((s, c) => s + c.value, 0) + unread.length;
-
-  const openPanel = async () => {
-    setOpen(true);
-    if (!items || groups || loading) return;
-    setLoading(true);
-    const active = items.filter((item) => (counts?.find((c) => c.label === item.label)?.value || 0) > 0);
-    const results = await Promise.allSettled(
-      active.map((item) => base44.entities[item.entity].filter(trackerQuery(item, item.dynamic), { limit: 5, sort: '-created_date' })),
-    );
-    setGroups(active.map((item, i) => ({
-      label: item.label,
-      mode: item.dynamic,
-      records: results[i].status === 'fulfilled' ? (results[i].value.items || []).map(recordTitle) : [],
-    })));
-    setLoading(false);
-  };
-
+  const tracker = useModuleTrackerCounts(seg,user);
+  const counts = scope ? tracker.data : null;
+  const activeCounts = (counts || []).filter(c => c.value > 0);
+  const day = trackerDate();
+  const notifications = useQuery({
+    queryKey:['module-alert-notifications',scope?.tenant,scope?.userId,scope?.role,seg],
+    enabled:canNotify,
+    queryFn:async()=>{
+      const page=await base44.entities.Notification.filter({tenant_id:scope.tenant,recipient_id:scope.userId,read:false},{limit:50,sort:'-created_date'});
+      return scopedNotificationPage(page,scope,seg);
+    },
+    staleTime:30000,gcTime:60000,refetchInterval:45000,refetchIntervalInBackground:false,retry:false,
+  });
+  const unread = canNotify && !notifications.isError ? notifications.data?.items || [] : [];
+  const activeLabels = activeCounts.map(c => c.label);
+  const details = useQuery({
+    queryKey:['module-alert-details',scope?.tenant,scope?.userId,scope?.role,seg,day,JSON.stringify(activeLabels)],
+    enabled:Boolean(scope && open && items && activeLabels.length),
+    queryFn:async()=>{
+      const now=Date.now();
+      const active=items.filter(item=>activeLabels.includes(item.label));
+      const results=await Promise.allSettled(active.map(item=>Promise.resolve().then(()=>base44.entities[item.entity].filter({...trackerQuery(item,item.dynamic,now),tenant_id:scope.tenant},{limit:5,sort:'-created_date'}))));
+      return active.map((item,index)=>{
+        const result=results[index];
+        const page=result.status==='fulfilled'?result.value:null;
+        const rows=Array.isArray(page)?page:page?.items;
+        const valid=Array.isArray(rows)&&rows.every(record=>record?.id&&record.tenant_id===scope.tenant);
+        return {label:item.label,mode:item.dynamic,records:valid?rows.map(recordTitle):[],unavailable:!valid};
+      });
+    },
+    staleTime:15000,gcTime:30000,retry:false,
+  });
+  const groups=scope && !details.isError ? details.data : null;
+  const partial=Boolean(notifications.data?.partial);
+  const unavailable=!scope || Boolean(items&&(tracker.isError||counts?.some(c=>c.value===null))) || Boolean(canNotify&&notifications.isError);
+  const pending=Boolean(scope&&((items&&tracker.isPending)||(canNotify&&notifications.isPending)||(open&&activeLabels.length&&details.isPending)));
+  const total=activeCounts.reduce((sum,c)=>sum+c.value,0)+unread.length;
+  const incomplete=unavailable||partial||pending||!items||!canNotify;
   return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) openPanel(); }}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="relative h-7 w-7 shrink-0 gap-1 rounded-lg border-border/60 bg-card/75 p-1 text-[11px] font-semibold shadow-sm hover:bg-muted [&_svg]:size-3.5" aria-label={`${seg.slice(1) || 'module'} alerts`}>
-          {total > 0 ? <BellRing className="h-4 w-4 text-danger" /> : <Bell className="h-4 w-4" />}
+        <Button variant="outline" size="sm" className="relative h-7 w-7 shrink-0 gap-1 rounded-lg border-border/60 bg-card/75 p-1 text-[11px] font-semibold shadow-sm hover:bg-muted [&_svg]:size-3.5" aria-label={`${seg.slice(1) || 'module'} alerts; ${incomplete ? 'not fully verified' : 'checked sources'}`}>
+          {total > 0 ? <BellRing className="h-4 w-4 text-danger" /> : incomplete ? <AlertTriangle className="h-4 w-4 text-warning" /> : <Bell className="h-4 w-4" />}
           {total > 0 && (
             <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-bold text-white shadow">
-              {total > 99 ? '99+' : total}
+              {total > 99 ? '99+' : incomplete ? total + '+' : total}
             </span>
           )}
         </Button>
@@ -85,27 +97,27 @@ export default function ModuleAlertsButton() {
           <div className="flex items-center gap-2 text-sm font-bold">
             <Bell className="h-4 w-4" /> Alerts &amp; Notifications
           </div>
-          <div className="mt-0.5 text-xs text-foreground/55">Live from this module's registers and your notifications</div>
+          <div className="mt-0.5 text-xs text-foreground/55">Tracked attention findings and recent unread notifications</div>
         </div>
 
         <div className="max-h-80 overflow-y-auto px-4 py-3">
-          {loading ? (
-            <div className="flex items-center gap-2 py-4 text-sm text-foreground/50">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading alerts…
-            </div>
-          ) : (!items || activeCounts.length === 0) && unread.length === 0 ? (
-            <div className="flex items-start gap-2 py-3 text-sm">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 text-safe" />
-              <span className="text-foreground/70">No active alerts for this module — everything is in date.</span>
-            </div>
-          ) : (
+          {pending && <p role="status" className="flex items-center gap-2 py-2 text-sm"><Loader2 className="h-4 w-4 animate-spin"/>Checking sources…</p>}
+          {unavailable && <p role="alert" className="mb-2 rounded-lg border border-amber-400 p-2 text-xs font-semibold">Some alert sources are unavailable; absence of an alert is not an all-clear.</p>}
+          {!items && <p className="mb-2 text-xs">No module-specific tracker configured.</p>}
+          {!canNotify && <p className="mb-2 text-xs">Notification access not verified.</p>}
+          {partial && <p className="mb-2 text-xs">Showing matching notifications from the latest 50 accessible unread entries, not a complete count.</p>}
+          {!pending && !incomplete && total===0 && <p role="status" className="py-2 text-sm">No attention findings in the checked sources. Other obligations are not assessed here.</p>}
+          {total > 0 && (
             <div className="space-y-4">
-              {groups?.filter((g) => g.records.length > 0).map((g) => (
+              {activeCounts.map(c=><p key={c.label} className="text-xs font-semibold">{c.value} {c.label} (tracked findings)</p>)}
+              {activeLabels.length>0 && details.isError && <p role="alert" className="text-xs">Matching record details unavailable.</p>}
+              {groups?.map((g) => (
                 <div key={g.label}>
                   <div className={cn('mb-1.5 flex items-center gap-1.5 text-xs font-bold', g.mode === 'soon' ? 'text-warning' : 'text-danger')}>
                     {g.mode === 'soon' ? <Clock3 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
                     {g.label}
                   </div>
+                  {g.unavailable ? <p role="alert" className="text-xs">Record details unavailable.</p> : <p className="text-xs text-muted-foreground">Up to 5 recent matches.</p>}
                   <ul className="space-y-1">
                     {g.records.map((name, i) => (
                       <li key={i} className="rounded-lg border border-border/50 bg-muted/40 px-2.5 py-1.5 text-xs text-foreground/80">
@@ -119,7 +131,7 @@ export default function ModuleAlertsButton() {
               {unread.length > 0 && (
                 <div>
                   <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-primary">
-                    <Bell className="h-3.5 w-3.5" /> Notifications ({unread.length})
+                    <Bell className="h-3.5 w-3.5" /> Recent matching notifications ({unread.length})
                   </div>
                   <ul className="space-y-1">
                     {unread.slice(0, 8).map((n) => (

@@ -28,13 +28,14 @@ export function moduleRoute(value) {
   return ROUTE_ALIASES[route] || route;
 }
 export function scopedNotificationPage(page, scope, path, limit = 50) {
-  if (!scope || !Array.isArray(page?.items)) throw new Error('Notification source unavailable');
+  const rows = Array.isArray(page) ? page : page?.items;
+  if (!scope || !Array.isArray(rows)) throw new Error('Notification source unavailable');
   const ids = new Set();
-  for (const row of page.items) {
-    if (!row || typeof row.id !== 'string' || !row.id || ids.has(row.id) || row.tenant_id !== scope.tenant || row.recipient_id !== scope.userId || row.read !== false) throw new Error('Notification scope unavailable');
+  for (const row of rows) {
+    if (!row || typeof row.id !== 'string' || !row.id || ids.has(row.id) || row.tenant_id !== scope.tenant || (row.organisation_id && row.organisation_id !== scope.tenant) || row.recipient_id !== scope.userId || row.read !== false) throw new Error('Notification scope unavailable');
     ids.add(row.id);
   }
   const route = moduleRoute(path);
-  return { items: route ? page.items.filter(n => moduleRoute(n.action_url) === route) : [],
-    partial: Boolean(page.next_cursor || page.has_more === true || page.items.length >= limit) };
+  return { items: route ? rows.filter(n => moduleRoute(n.action_url) === route) : [],
+    partial: Boolean(page?.next_cursor || page?.has_more === true || rows.length >= limit) };
 }
