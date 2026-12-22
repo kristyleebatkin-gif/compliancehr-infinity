@@ -15,7 +15,7 @@ import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantS
 import { studioTenant, studioRows } from '../../shared/workflowStudioAccess.ts';
 import { appendWorkflowEvent as appendEvent, readVerifiedWorkflowHistory, assertWorkflowHistoryReady } from '../../shared/workflowEvents.ts';
 import { launchPublishedWorkflow } from '../../shared/workflowLauncher.ts';
-import { assertWorkflowAction, readWorkflowRecords } from '../../shared/workflowSafety.ts';
+import { assertWorkflowAction } from '../../shared/workflowSafety.ts';
 import { publicationAuthority, approvalIndependence, definitionContributors } from '../../shared/workflowGovernance.ts';
 import {
   normaliseNodes,
@@ -100,9 +100,18 @@ function graphOf(definition: any): StudioNode[] {
 /* appendEvent (one append-only fact per run transition) lives in shared/workflowEvents.ts,
  * so the automation fabric records workflow facts exactly the same way this runtime does. */
 
+async function verifiedRunUpdate(read:any,write:any,instance:any,changes:Record<string,unknown>){
+  const matches=(record:any)=>record?.id===instance.id&&record.tenant_id===instance.tenant_id&&record.definition_id===instance.definition_id&&record.definition_version===instance.definition_version&&Object.entries(changes).every(([k,v])=>record[k]===v);
+  try{
+    const result=await write.WorkflowInstance.update(instance.id,changes);
+    const persisted=await read.WorkflowInstance.get(instance.id);
+    if(!matches(result)||!matches(persisted))throw new Error('Unconfirmed run update');
+    return persisted;
+  }catch{fail('Workflow state write is unconfirmed. Do not retry until an administrator has reconciled the run.',409);}
+}
 // An uncertain write may have committed. Never blindly overwrite history to compensate.
 async function commitTransition(read: any, write: any, instance: any, changes: Record<string, unknown>, event: Record<string, unknown>) {
-  const updated=await write.WorkflowInstance.update(instance.id,changes);
+  const updated=await verifiedRunUpdate(read,write,instance,changes);
   await appendEvent(read,write,event);
   assertWorkflowHistoryReady(updated,await readVerifiedWorkflowHistory(read,updated));
   return updated;
@@ -463,7 +472,7 @@ export default perBusiness(async function (req: Request) {
 
       if (nextNode.type === 'END') {
         steps.push({ node_id: nextNode.id, label: nextNode.label, type: nextNode.type, at, by: name, outcome: 'Workflow completed', note: '' });
-        const completed = await write.WorkflowInstance.update(instance.id, {
+        const completed = await verifiedRunUpdate(read,write,instance, {
           ...common,
           state: 'Completed',
           current_node_id: '', current_node_label: '', current_node_type: '',
@@ -482,7 +491,7 @@ export default perBusiness(async function (req: Request) {
 
       const fallbackHours = Number(instance.sla_hours) || 72;
       steps.push({ node_id: nextNode.id, label: nextNode.label, type: nextNode.type, at, by: name, outcome: 'Opened', note: '' });
-      const advanced = await write.WorkflowInstance.update(instance.id, {
+      const advanced = await verifiedRunUpdate(read,write,instance, {
         ...common,
         ...openStepChanges(nextNode, fallbackHours, now),
         current_step: Number(instance.current_step || 1) + 1,
@@ -504,7 +513,7 @@ export default perBusiness(async function (req: Request) {
       const reason = text(body.reason, 500);
       if (!reason) fail('Give a reason for the escalation.', 422);
       const at = new Date().toISOString();
-      const escalated = await write.WorkflowInstance.update(instance.id, {
+      const escalated = await verifiedRunUpdate(read,write,instance, {
         state: 'Escalated',
         escalated_at: at,
         escalation_reason: reason,

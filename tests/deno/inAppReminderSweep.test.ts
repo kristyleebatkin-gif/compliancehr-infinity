@@ -114,3 +114,16 @@ Deno.test('30-day scheduled-date scan does not assert older shifts were assessed
  const result=await f.run(finish+40*24*3600000);
  assertEquals(result.eligible,0);assertEquals(result.scan_window?.description.includes('older shifts not assessed'),true);
 });
+Deno.test('only exact active unchanged evidence association suppresses shift note reminder',async()=>{
+ const {evidenceHash,shiftEvidenceSnapshot,noteEvidenceSnapshot}=await import('../../base44/shared/serviceEvidence.ts');
+ const f=fixture();
+ const note={id:'note-a',tenant_id:tenant,note_entity:'ShiftNote',participant_name:'Participant',staff_name:'Worker',date:shift.date,what_happened:'Synthetic service note',lifecycle_status:'Approved'};
+ f.records.ShiftNote.push(note);
+ f.records.ServiceEvidenceLink.push({id:'link-a',tenant_id:tenant,shift_id:shift.id,worker_id:shift.staff_profile_id,participant_id:shift.participant_id,actor_id:manager.id,reason:'Synthetic reviewed association',recorded_at:'2026-12-21T00:00:00Z',action:'Link',note_entity:'ShiftNote',note_id:note.id,shift_hash:await evidenceHash(shiftEvidenceSnapshot(shift)),note_hash:await evidenceHash(noteEvidenceSnapshot(note))});
+ assertEquals((await f.run(finish+24*3600000,true)).eligible,0);
+ f.records.ServiceEvidenceLink[0].participant_id='wrong';
+ assertEquals((await f.run(finish+24*3600000,true)).eligible,2);
+ f.records.ServiceEvidenceLink[0].participant_id=shift.participant_id;
+ note.what_happened='changed';
+ assertEquals((await f.run(finish+24*3600000,true)).eligible,2);
+});

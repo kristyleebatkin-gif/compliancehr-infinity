@@ -14,6 +14,23 @@ export async function readVerifiedWorkflowHistory(read:any, instance:any):Promis
   catch{integrity('Workflow audit history could not be read completely. Refresh or ask an administrator to review it.');}
   rows.sort((a,b)=>a.sequence-b.sequence);
   if(rows.some((row,i)=>row.tenant_id!==instance.tenant_id||row.instance_id!==instance.id||row.definition_id!==instance.definition_id||row.definition_version!==instance.definition_version||!Number.isSafeInteger(row.sequence)||row.sequence!==i+1||!kinds.has(row.event_type)||(i===0?row.event_type!=='Started':row.event_type==='Started')||!nonempty(row.occurred_at)||!Number.isFinite(Date.parse(row.occurred_at))||!nonempty(row.node_id)))integrity(needsReview);
+  const keys=new Set<string>();
+  let current='';
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i],previous=rows[i-1]?.event_type;
+    if(row.command_key){
+      if(typeof row.command_key!=='string'||keys.has(row.command_key))integrity(needsReview);
+      keys.add(row.command_key);
+    }
+    if(!i)continue;
+    if(previous==='Completed'||previous==='Cancelled')integrity(needsReview);
+    const open=previous==='StepOpened'||previous==='Escalated';
+    const progressed=['StepCompleted','StepRejected','ApprovalRecorded','EvidenceRecorded','EvidenceVerified'].includes(previous);
+    if(row.event_type==='StepOpened'||row.event_type==='Completed'){
+      if(previous!=='Started'&&!progressed)integrity(needsReview);
+      current=row.node_id;
+    }else if(!open||row.node_id!==current)integrity(needsReview);
+  }
   return rows;
 }
 export function assertWorkflowHistoryReady(instance:any,history:any[]) {
@@ -40,7 +57,7 @@ export async function appendWorkflowEvent(read:any,write:any,payload:Record<stri
     const saved=await write.WorkflowEvent.create(expected);
     if(!matches(saved))integrity(needsReview);
     const after=await readVerifiedWorkflowHistory(read,instance);
-    if(after.length!==before.length+1||after.at(-1)?.id!==saved.id||!matches(after.at(-1))||before.some((row,i)=>row.id!==after[i]?.id))integrity(needsReview);
+    if(after.length!==before.length+1||after.at(-1)?.id!==saved.id||!matches(after.at(-1))||before.some((row,i)=>Object.entries(row).some(([k,v])=>JSON.stringify(v)!==JSON.stringify(after[i]?.[k]))))integrity(needsReview);
     return saved;
   }catch{integrity('Workflow audit write is unconfirmed. It may already exist. Do not retry until an administrator reconciles the run.');}
 }

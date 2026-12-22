@@ -677,11 +677,13 @@ export default perBusiness(async function (req: Request) {
       const launch = async (definitionId: string, definitionName: string, commandSuffix: string) => {
         const definition = await getOwn(entities.WorkflowDefinition, definitionId, tenantId);
         if (!definition) throw new Refusal('The workflow this route points to is no longer in your business.', 409);
+        const commandKey=`fabric:${options.message.idempotency_key}:${commandSuffix}`;
+        if(commandKey.length>120)throw new Refusal('The combined workflow command key exceeds its safe length; no run was started.',409);
         const result = await launchPublishedWorkflow({
           read: base44.entities,
           write: entities,
           definitionId: definition.id,
-          commandKey: `fabric:${options.message.idempotency_key}:${commandSuffix}`.slice(0, 120),
+          commandKey,
           contextLabel: context,
           actorName: 'Automation fabric',
           actorId: '',
