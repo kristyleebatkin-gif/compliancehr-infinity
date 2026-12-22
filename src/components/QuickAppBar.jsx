@@ -154,7 +154,10 @@ export default function QuickAppBar() {
   const query=moduleQuery.trim().toLowerCase();
   const displayedModules=query?allAccessibleModules.filter(m=>[m.label,m.group,m.blurb].filter(Boolean).join(' ').toLowerCase().includes(query)):expandedGroup?.modules||[];
   const pageData=modulePage(displayedModules, columns, page, remoteMode==='all');
-  useEffect(()=>{setPage(0);},[remoteMode,expandedGroup?.id,query,navRole,columns]);
+  useEffect(()=>{
+    const currentIndex=query?-1:displayedModules.findIndex(module=>matchesModulePath(location.pathname,module.path));
+    setPage(currentIndex>=0?Math.floor(currentIndex/Math.max(1,columns)):0);
+  },[remoteMode,expandedGroup?.id,query,navRole,columns,location.pathname]);
   const pager=pageData.pageCount>1?<div className="workspace-remote-pager" aria-label="Module pages">
     <button type="button" aria-label="Previous modules" disabled={pageData.page===0} onClick={()=>setPage(pageData.page-1)}><ChevronLeft aria-hidden="true"/></button>
     <span role="status">{pageData.first}–{pageData.last} of {pageData.total}</span>

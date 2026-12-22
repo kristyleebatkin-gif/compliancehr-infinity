@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {isQuickAppModule,WORKSPACE_ACTION_KEYS,WORKSPACE_CONTROL_KEYS,WORKSPACE_SHORTCUT_KEYS} from '../src/lib/workspaceNavigation.js';
 import {REMOTE_ENTRIES,permittedRemoteEntries} from '../src/lib/remoteNavigationDirectory.js';
 import {MODULE_DIRECTORY} from '../src/lib/moduleDirectory.js';
+import {modulePage} from '../src/lib/remoteModulePaging.js';
 import {REMOTE_TILE_TONES,moduleTileTone} from '../src/lib/remoteTilePalette.js';
 import {canAccessNav} from '../src/lib/roleMatrix.js';
 import {resolveRosterRecipient} from '../src/lib/rosterRecipientIdentity.js';
@@ -117,10 +118,10 @@ test('embedded and tablet workspaces keep the full navigation width and use comp
 test('compact remote stays header-aligned with smaller readable tiles, flexible text and touch targets',()=>{
  const css=read('src/components/workspaceRemote.css');
  const tile=css.match(/\.workspace-remote \.workspace-remote-tile\s*\{([^}]*)\}/)[1];
- assert.match(tile,/min-height:2rem;height:auto/);
- assert.match(tile,/font-size:\.72rem!important/);
+ assert.match(tile,/min-height:1\.625rem;height:auto/);
+ assert.match(tile,/font-size:\.68rem!important/);
  assert.match(tile,/white-space:normal;overflow-wrap:anywhere/);
- assert.match(css,/min\(100%,7\.4rem\)/);
+ assert.match(css,/min\(100%,6\.6rem\)/);
  assert.match(css,/@media \(max-width:639px\), \(pointer:coarse\)/);
  assert.match(css,/min-height:2\.75rem;font-size:\.75rem!important/);
  assert.doesNotMatch(css,/max-height:|text-overflow:|line-clamp:|overflow:\s*hidden/);
@@ -185,4 +186,38 @@ test('workspace view selectors occupy the trailing shortcut heading; equal tile 
  assert.match(css,/\.workspace-remote-grid\s*\{[^}]*repeat\(auto-fill,minmax[^}]*grid-auto-rows:1fr;align-items:stretch/);
  assert.match(css,/\.workspace-remote-filters\s*\{[^}]*grid-auto-rows:1fr;align-items:stretch/);
  assert.doesNotMatch(css,/max-height:|line-clamp:|overflow:\s*hidden/);
+});
+
+
+test('header-height compact navigation measures the real brand header and does not clip overflow',()=>{
+ const layout=read('src/components/AppLayout.jsx');
+ const bars=read('src/components/WorkspaceNavigationBars.jsx');
+ const css=read('src/components/workspaceRemote.css');
+ assert.match(layout,/brandHeaderElement.getBoundingClientRect\(\).height/);
+ assert.match(layout,/observer\?\.observe\(brandHeaderElement\)/);
+ assert.match(layout,/headerHeight=\{compactHeader\?0:brandHeaderHeight\}/);
+ assert.match(bars,/--workspace-header-height/);
+ assert.match(css,/min-height:var\(--workspace-header-height,0px\)/);
+ assert.match(css,/@media \(max-width:639px\), \(pointer:coarse\) \{\s*\.workspace-unpinned-navigation \{min-height:0/);
+ assert.doesNotMatch(css,/max-height:|overflow:\s*hidden|line-clamp:/);
+});
+
+test('grouped module pages maintain all permitted entries and All Modules expands without paging',()=>{
+ const items=Array.from({length:19},(_,index)=>({key:'module-'+index}));
+ for(const columns of [1,2,5,7,20]){
+   const first=modulePage(items,columns,0,false);
+   const visited=[];
+   for(let page=0;page<first.pageCount;page++)visited.push(...modulePage(items,columns,page,false).items);
+   assert.deepEqual(visited,items);
+   assert.equal(modulePage(items,columns,100,false).page,first.pageCount-1);
+   assert.deepEqual(modulePage(items,columns,4,true).items,items);
+   assert.equal(modulePage(items,columns,4,true).pageCount,1);
+ }
+ assert.deepEqual(modulePage([],0,-7,false).items,[]);
+ assert.equal(modulePage([],3,0,false).first,0);
+ const launcher=read('src/components/QuickAppBar.jsx');
+ assert.match(launcher,/modulePage\(displayedModules, columns, page, remoteMode==='all'\)/);
+ assert.match(launcher,/aria-label="Previous modules"/);
+ assert.match(launcher,/aria-label="Next modules"/);
+ assert.match(read('src/components/QuickAppModuleList.jsx'),/getComputedStyle\(grid\).gridTemplateColumns/);
 });
