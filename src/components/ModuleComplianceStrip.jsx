@@ -59,7 +59,7 @@ export default function ModuleComplianceStrip({ path: requested }) {
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: '#0072FF' }} />
         <span style={{ color: '#0A2B6D' }}>
-          {incomplete ? 'At least ' : ''}{totalOpen} tracked attention finding{totalOpen === 1 ? '' : 's'}
+          {counts.every(c => c.value === null) ? 'Tracker counts unavailable' : `${incomplete ? 'At least ' : ''}${totalOpen} tracked attention finding${totalOpen === 1 ? '' : 's'}`}
         </span>
       </span>
 

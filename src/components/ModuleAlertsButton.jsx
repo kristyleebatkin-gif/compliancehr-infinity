@@ -43,7 +43,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
   const items = MODULE_TRACKERS[seg];
   const [open, setOpen] = useState(false);
   const tracker = useModuleTrackerCounts(seg,user);
-  const counts = scope ? tracker.data : null;
+  const counts = scope && !tracker.isError ? tracker.data : null;
   const activeCounts = (counts || []).filter(c => c.value > 0);
   const day = trackerDate();
   const notifications = useQuery({
@@ -75,7 +75,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
     staleTime:15000,gcTime:30000,retry:false,
   });
   const groups=scope && !details.isError ? details.data : null;
-  const partial=Boolean(notifications.data?.partial);
+  const partial=Boolean(canNotify && !notifications.isError && notifications.data?.partial);
   const unavailable=!scope || Boolean(items&&(tracker.isError||counts?.some(c=>c.value===null))) || Boolean(canNotify&&notifications.isError);
   const pending=Boolean(scope&&((items&&tracker.isPending)||(canNotify&&notifications.isPending)||(open&&activeLabels.length&&details.isPending)));
   const total=activeCounts.reduce((sum,c)=>sum+c.value,0)+unread.length;
@@ -92,7 +92,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
+      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] p-0">
         <div className="border-b border-border/60 px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Bell className="h-4 w-4" /> Alerts &amp; Notifications
@@ -117,7 +117,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
                     {g.mode === 'soon' ? <Clock3 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
                     {g.label}
                   </div>
-                  {g.unavailable ? <p role="alert" className="text-xs">Record details unavailable.</p> : <p className="text-xs text-muted-foreground">Up to 5 recent matches.</p>}
+                  {g.unavailable ? <p role="alert" className="text-xs">Record details unavailable.</p> : <p className="text-xs text-muted-foreground">Up to 5 recent matches. Counts may change between checks.</p>}
                   <ul className="space-y-1">
                     {g.records.map((name, i) => (
                       <li key={i} className="rounded-lg border border-border/50 bg-muted/40 px-2.5 py-1.5 text-xs text-foreground/80">
@@ -131,7 +131,7 @@ function ScopedModuleAlerts({seg,user,scope,canNotify}) {
               {unread.length > 0 && (
                 <div>
                   <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-primary">
-                    <Bell className="h-3.5 w-3.5" /> Recent matching notifications ({unread.length})
+                    <Bell className="h-3.5 w-3.5" /> Recent matching notifications ({Math.min(unread.length,8)} shown of {unread.length} found)
                   </div>
                   <ul className="space-y-1">
                     {unread.slice(0, 8).map((n) => (
