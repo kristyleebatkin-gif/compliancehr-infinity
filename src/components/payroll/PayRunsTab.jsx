@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Landmark, ExternalLink } from 'lucide-react';
+import { downloadCsv } from '@/lib/csvExport';
 import { money } from '@/components/payroll/payrollShared';
 
 const STATUS_TONE = { Draft: 'bg-warning/15 text-warning border-transparent', 'Sent to bank': 'bg-teal/15 text-teal border-transparent', Paid: 'bg-safe/15 text-safe border-transparent', Cancelled: 'bg-muted text-muted-foreground border-transparent' };
@@ -27,17 +28,20 @@ export default function PayRunsTab() {
   const [runs, setRuns] = useState([]);
   const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [complete,setComplete]=useState(false);
   const [payslips, setPayslips] = useState([]);
   const [bank, setBank] = useState('');
   const bankLogin = BANKS.find((b) => b.name === bank)?.login || '';
 
   const load = useCallback(async () => {
-    setLoading(true); setLoadError(false);
+    setLoading(true); setLoadError(false); setComplete(false);
     try {
     const [r, p] = await Promise.all([
       base44.entities.PayRun.filter({}, { sort: '-run_date', limit: 100 }),
       base44.entities.Payslip.filter({}, { sort: '-pay_period_end', limit: 300 }),
     ]);
+    if(!Array.isArray(r?.items) || !Array.isArray(p?.items)) throw new Error('Invalid payroll records');
+    setComplete(!r.has_more && !r.next_cursor && (r.items.length < 100 || r.has_more===false));
     setRuns(r.items || []);
     setPayslips(p.items || []);
     } catch { setLoadError(true); } finally { setLoading(false); }
@@ -113,7 +117,8 @@ export default function PayRunsTab() {
               </CardContent></Card>
             );
           })}
-          <Button variant="outline" onClick={() => downloadCsv('payment-tracking.csv', [
+          {!complete && <p role="alert" className="text-xs text-muted-foreground">The run register may be incomplete; historical CSV export is unavailable.</p>}
+          <Button variant="outline" disabled={!complete || loading || loadError} onClick={() => complete && downloadCsv('payment-tracking.csv', [
             { label: 'Period start', key: 'period_start' }, { label: 'Period end', key: 'period_end' }, { label: 'Pay date', key: 'pay_date' },
             { label: 'Employees', key: 'employee_count' }, { label: 'Gross', key: 'total_gross' }, { label: 'PAYG', key: 'total_payg' },
             { label: 'Super', key: 'total_super' }, { label: 'Net', key: 'total_net' }, { label: 'Bank reference', key: 'bank_reference' }, { label: 'Status', key: 'status' },
