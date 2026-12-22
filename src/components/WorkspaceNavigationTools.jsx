@@ -4,7 +4,8 @@ import { base44 } from '@/api/base44Client';
 import CopilotDock from '@/components/v8000/CopilotDock';
 import { usePersonalReminders,useUnreadNotificationCount } from '@/lib/usePersonalReminders';
 import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
-import { LayoutGrid, Star, Bell, CircleHelp, LayoutDashboard, UserRound, Settings, Zap, LogOut, Moon, Sun, History, SlidersHorizontal, GitBranch, Inbox, Megaphone, MessageSquare, MapPin, ShieldCheck, UsersRound } from 'lucide-react';
+import WorkspaceRemote, {remoteTile} from '@/components/WorkspaceRemote';
+import { LayoutGrid, Star, Heart, Bell, CircleHelp, LayoutDashboard, UserRound, Settings, Zap, LogOut, Moon, Sun, History, SlidersHorizontal, GitBranch, Inbox, Megaphone, MessageSquare, MapPin, ShieldCheck, UsersRound } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { useRole } from '@/lib/useRole';
 import { navigationScope, readNavigation, cleanModuleKeys, matchesModulePath } from '@/lib/navigationPreferences';
@@ -12,7 +13,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } 
 
 const buttonClass = "inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-full border border-[#B7D6FF] bg-white px-3 py-1.5 text-xs font-bold text-[#123D80] shadow-sm transition hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500";
 const primaryClass = buttonClass + " !border-[#185BB5] !bg-[#1754A6] !text-white hover:!bg-[#123D80]";
-const groupClass = "flex flex-wrap items-center gap-1.5";
+
 
 
 export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode, onToggleTheme }) {
@@ -80,26 +81,14 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
     {key:'communications',label:'Communication',path:'/communications',Icon:Megaphone},
     {key:'feedback',label:'Feedback & Surveys',path:'/feedback',Icon:MessageSquare},
     {key:'community-council',label:'Community Council Hub',path:'/community-council',Icon:MapPin},
-    {key:'users',label:'Users & Permissions',path:'/users',Icon:UsersRound},
-    {key:'remote-access',label:'Remote Access',path:'/remote-access',Icon:ShieldCheck},
+    {key:'our-participants',label:'Participant Profiles',path:'/our-participants',Icon:Heart},
   ].filter(item=>can(item.key));
-  const link = (key, path, label, Icon) => can(key) ? <Link key={key+path} to={path} className={buttonClass} aria-current={location.pathname===path?'page':undefined}><Icon size={15} className="shrink-0" aria-hidden="true" />{label}</Link> : null;
-  return <section aria-label="Workspace controls and shortcuts" className="mx-auto w-full max-w-[1440px] min-w-0 px-2 pt-2 sm:px-3">
-    <div className="rounded-2xl border border-[#9CC8F8] bg-gradient-to-br from-[#EFF7FF] to-white p-3 text-[#123D80] shadow-sm">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-extrabold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#1754A6] text-white"><SlidersHorizontal size={17}/></span>Workspace Controls &amp; Shortcuts</h2>
-        <nav aria-label="Breadcrumb" className="min-w-0 break-words text-xs font-semibold">{active? <span aria-current="page">{active.label}</span>:'Workspace'}</nav>
-      </div>
-      <div className={groupClass}>
-        <Dialog open={favouritesOpen} onOpenChange={setFavouritesOpen}>
-          <DialogTrigger asChild><button type="button" className={buttonClass}><Star size={16} className="text-amber-600" />Favourites {favourites.length>0 && <span>({favourites.length})</span>}</button></DialogTrigger>
-          <DialogContent><DialogTitle>Favourites</DialogTitle><DialogDescription>Open your saved shortcuts or manage them in your workspace directory.</DialogDescription>
-            {favourites.length? favourites.map(key=>allowed.find(item=>item.key===key)).filter(Boolean).map(item=><div key={item.key} className="flex items-center gap-2 rounded-lg border p-2"><Link to={item.path} onClick={()=>setFavouritesOpen(false)} className="flex-1 font-semibold">{item.label}</Link><button type="button" onClick={()=>toggleFavourite(item.key)} className={buttonClass} aria-label={'Remove favourite: '+item.label}>Remove</button></div>):<p className="text-sm">No favourites saved yet.</p>}
-            <button className={primaryClass} onClick={()=>{setFavouritesOpen(false);setOpen(true);}}>Manage favourites</button>
-          </DialogContent>
-        </Dialog>
+  const link = (key, path, label, Icon, tone='blue') => can(key) ? <Link key={key+path} to={path} className={remoteTile(tone)} aria-current={location.pathname+location.search===path || (!location.search&&location.pathname===path)?'page':undefined}><Icon size={15} aria-hidden="true" /><span>{label}</span></Link> : null;
+  return <>
+    <WorkspaceRemote kind="controls" title="Workspace Controls" icon={SlidersHorizontal} details={active ? 'Current: '+active.label : undefined}>
+      <div className="workspace-remote-grid">
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><button type="button" className={primaryClass}><LayoutGrid size={16} />Open my workspace <span>({allowed.length})</span></button></DialogTrigger>
+          <DialogTrigger asChild><button type="button" className={remoteTile('cyan')}><LayoutGrid size={16} aria-hidden="true" /><span>Open my workspace ({allowed.length})</span></button></DialogTrigger>
           <DialogContent className="sm:max-w-3xl">
             <DialogTitle>Module directory</DialogTitle>
             <DialogDescription>Search your permitted workspaces and save up to 12 favourites. Personal shortcuts never change access permissions.</DialogDescription>
@@ -116,25 +105,38 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
             {(!scope || storageUnavailable) && <p role="status" className="text-sm">Personal shortcuts cannot be saved on this device right now.</p>}
           </DialogContent>
         </Dialog>
-        {link('dashboard','/dashboard','Dashboard',LayoutDashboard)}
-        {can('notifications') && <Link to="/notifications" className={buttonClass}><Bell size={16} className="text-[#B91C58] shrink-0" />Notifications &amp; Alerts {unreadQuery.data>0 && <span title="Unread stored notifications" className="rounded-full bg-[#FCE7F3] px-1.5 text-[#9D174D]">{unreadQuery.data}</span>}{reminderQuery.data?.reminders?.length>0 && <span className="rounded-full bg-amber-100 px-1.5 text-amber-900">{reminderQuery.data.reminders.length} due</span>}</Link>}
-        {link('help','/help','Help Centre',CircleHelp)}
-        {link('my-profile','/my-profile','My Profile',UserRound)}
-        {link('my-profile','/my-profile?tab=details','My Account',Settings)}
-        {link('frontline-hub','/frontline-hub','Frontline Rapid Hub',Zap)}
+
+        {link('my-profile','/my-profile','My Profile',UserRound,'blue')}
+        {link('my-profile','/my-profile?tab=details','My Account',Settings,'indigo')}
+        {link('users','/users','Users & Permissions',UsersRound,'violet')}
+        {link('remote-access','/remote-access','Remote Access',ShieldCheck,'teal')}
+        {link('help','/help','Help Centre',CircleHelp,'violet')}
+        {onToggleTheme && <button type="button" className={remoteTile('indigo')} onClick={onToggleTheme}>{darkMode?<Sun size={15} aria-hidden="true"/>:<Moon size={15} aria-hidden="true"/>}<span>{darkMode?'Light mode':'Dark mode'}</span></button>}
+        <button type="button" className={remoteTile('blue')} onClick={()=>base44.auth.logout()}><LogOut size={15} aria-hidden="true"/><span>Sign out</span></button>
+        <div ref={controlsRef} className="contents" />
+      </div>
+    </WorkspaceRemote>
+    <WorkspaceRemote kind="shortcuts" title="Shortcuts &amp; Quick Actions" icon={Zap}>
+      <div className="workspace-remote-grid">
+        <Dialog open={favouritesOpen} onOpenChange={setFavouritesOpen}>
+          <DialogTrigger asChild><button type="button" className={remoteTile('gold')}><Star size={16} aria-hidden="true" /><span>Favourites {favourites.length>0 && '('+favourites.length+')'}</span></button></DialogTrigger>
+          <DialogContent><DialogTitle>Favourites</DialogTitle><DialogDescription>Open your saved shortcuts or manage them in your workspace directory.</DialogDescription>
+            {favourites.length? favourites.map(key=>allowed.find(item=>item.key===key)).filter(Boolean).map(item=><div key={item.key} className="flex items-center gap-2 rounded-lg border p-2"><Link to={item.path} onClick={()=>setFavouritesOpen(false)} className="flex-1 font-semibold">{item.label}</Link><button type="button" onClick={()=>toggleFavourite(item.key)} className={buttonClass} aria-label={'Remove favourite: '+item.label}>Remove</button></div>):<p className="text-sm">No favourites saved yet.</p>}
+            <button className={primaryClass} onClick={()=>{setFavouritesOpen(false);setOpen(true);}}>Manage favourites</button>
+          </DialogContent>
+        </Dialog>
         <Dialog open={recentOpen} onOpenChange={setRecentOpen}>
-          <DialogTrigger asChild><button type="button" className={buttonClass}><History size={15}/>Recent</button></DialogTrigger>
+          <DialogTrigger asChild><button type="button" className={remoteTile('indigo')}><History size={15} aria-hidden="true"/><span>Recent</span></button></DialogTrigger>
           <DialogContent><DialogTitle>Recent workspaces</DialogTitle><DialogDescription>Your most recent permitted modules on this device.</DialogDescription>{recent.length?recent.map(key=>allowed.find(item=>item.key===key)).filter(Boolean).map(item=><Link key={item.key} to={item.path} onClick={()=>setRecentOpen(false)} className="rounded-lg border p-3 font-semibold">{item.label}</Link>):<p className="text-sm">No recent workspaces yet.</p>}</DialogContent>
         </Dialog>
-        {onToggleTheme && <button type="button" className={buttonClass} onClick={onToggleTheme}>{darkMode?<Sun size={15}/>:<Moon size={15}/>} {darkMode?'Light mode':'Dark mode'}</button>}
-        <button type="button" className={buttonClass} onClick={()=>base44.auth.logout()}><LogOut size={15}/>Sign out</button>
-      </div>
-      {actionLinks.length>0 && <div className="mt-2 border-t border-[#D4E5F9] pt-2"><h3 className="mb-1 text-xs font-bold text-[#345D91]">Communication, approvals &amp; access</h3><div className={groupClass}>{actionLinks.map(({key,path,label,Icon})=>link(key,path,label,Icon))}</div></div>}
-      <div className="mt-2 border-t border-[#D4E5F9] pt-2"><h3 className="mb-1 text-xs font-bold text-[#345D91]">Quick actions &amp; views</h3><div className={groupClass}>
+
+        {link('dashboard','/dashboard','Dashboard',LayoutDashboard,'cyan')}
+        {can('notifications') && <Link to="/notifications" aria-current={location.pathname==='/notifications'?'page':undefined} className={remoteTile('pink')}><Bell size={16} aria-hidden="true"/><span className="workspace-remote-notification-label">Notifications &amp; Alerts {unreadQuery.data>0 && <span title="Unread stored notifications" className="workspace-remote-count">{unreadQuery.data}</span>}{reminderQuery.data?.reminders?.length>0 && <span className="workspace-remote-count">{reminderQuery.data.reminders.length} due</span>}</span></Link>}
+        {link('frontline-hub','/frontline-hub','Frontline Rapid Hub',Zap,'violet')}
+        {actionLinks.map(({key,path,label,Icon},i)=>link(key,path,label,Icon,['blue','indigo','violet','pink','teal','blue'][i]))}
         <EnterpriseFloatingWorkspaceDock inline />
         <CopilotDock />
-        <div ref={controlsRef} className="min-w-0" />
-      </div></div>
-    </div>
-  </section>;
+      </div>
+    </WorkspaceRemote>
+  </>;
 }
