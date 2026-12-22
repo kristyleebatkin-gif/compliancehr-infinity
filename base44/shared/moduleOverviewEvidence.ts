@@ -12,8 +12,8 @@ export function recordModuleRead(bucket: Bucket, job: Job, result: PromiseSettle
   if (result.status !== 'fulfilled') { bucket.failed = true; return; }
   const value = result.value;
   if (job.kind === 'agg') {
-    const response = value as { rows?: unknown[]; next_cursor?: unknown; truncated?: boolean } | null;
-    if (!response || !Array.isArray(response.rows) || response.next_cursor || response.truncated) { bucket.failed = true; return; }
+    const response = value as { rows?: unknown[]; next_cursor?: unknown; truncated?: boolean; has_more?: boolean } | null;
+    if (!response || !Array.isArray(response.rows) || response.next_cursor || response.truncated || response.has_more === true) { bucket.failed = true; return; }
     const rows: {label: string; count: number}[] = [];
     const labels = new Set<string>();
     for (const candidate of response.rows) {

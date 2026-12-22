@@ -22,7 +22,7 @@ Deno.test('count or aggregation outage never becomes zero or verified history', 
   }
 });
 Deno.test('missing, malformed, partial, negative, duplicate or inconsistent aggregate is refused', () => {
-  for (const response of [undefined, {}, {rows:null}, {rows:[],next_cursor:'next'}, {rows:[],truncated:true},
+  for (const response of [undefined, {}, {rows:null}, {rows:[],next_cursor:'next'}, {rows:[],truncated:true}, {rows:[],has_more:true},
     {rows:[{status:'Open',count:'2'}]}, {rows:[{status:'Open',count:-1}]},
     {rows:[{status:'Open',count:1},{status:'Open',count:1}]}, {rows:[{status:'Open',count:1}]}]) {
     const b=newModuleBucket(true);

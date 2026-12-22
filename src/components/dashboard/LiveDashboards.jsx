@@ -151,7 +151,7 @@ export default function LiveDashboards({ embedded = false } = {}) {
           rows.push(row);
         }
         cursor = page.next_cursor;
-        if (cursor && (cursors.has(cursor) || cursors.size >= 99)) throw new Error('Incomplete export.');
+        if ((page.has_more === true && !cursor) || (cursor && (typeof cursor !== 'string' || cursors.has(cursor) || cursors.size >= 99))) throw new Error('Incomplete export.');
         if (cursor) cursors.add(cursor);
       } while (cursor);
       if (request !== requestNumber.current) throw new Error('Scope changed during export.');

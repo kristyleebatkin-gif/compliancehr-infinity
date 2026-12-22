@@ -17,5 +17,6 @@ test('dashboard visibly distinguishes source and snapshot failure, scopes curren
   assert.match(ui,/ModuleDailyStatus\.filter\(\{ tenant_id: tenant \}/);
   assert.match(ui,/row\.tenant_id !== tenant/);
   assert.match(ui,/Historical Verification/);
+  assert.match(ui,/page\.has_more === true && !cursor/);
   assert.doesNotMatch(ui,/ModuleDailyStatus\.list/);
 });
