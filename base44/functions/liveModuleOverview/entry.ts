@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { resolveTenantContext, scopeQuery, stampTenant, denied, TENANT_ENFORCEMENT_ON } from '../../shared/tenantContext.ts';
+import { newModuleBucket, recordModuleRead, completeModuleRead } from '../../shared/moduleOverviewEvidence.ts';
 
 const ALLOWED_ROLES = [
   'admin',
@@ -65,52 +66,44 @@ export default async function reqHandler(req: Request) {
           field: spec.groupBy,
           run: () => base44.asServiceRole.entities[spec.entity].aggregate({ query: q(), groupBy: spec.groupBy }),
         });
-      } else {
-        jobs.push({ index, kind: 'count', run: () => base44.asServiceRole.entities[spec.entity].count(q()) });
       }
+      jobs.push({ index, kind: 'count', run: () => base44.asServiceRole.entities[spec.entity].count(q()) });
       (spec.counts || []).forEach((entityName) => {
         jobs.push({ index, kind: 'count2', entity: entityName, run: () => base44.asServiceRole.entities[entityName].count(q()) });
       });
     });
 
-    const acc = SPECS.map(() => ({ total: 0, breakdown: [], counts: {} }));
+    const acc = SPECS.map(spec => newModuleBucket(Boolean(spec.groupBy)));
     const CHUNK = 6;
     for (let start = 0; start < jobs.length; start += CHUNK) {
       const slice = jobs.slice(start, start + CHUNK);
-      const settled = await Promise.allSettled(slice.map((job) => job.run()));
+      // Promise.resolve also turns synchronous SDK errors into an individual rejected job.
+      const settled = await Promise.allSettled(slice.map((job) => Promise.resolve().then(job.run)));
       settled.forEach((result, idx) => {
         const job = slice[idx];
-        const bucket = acc[job.index];
-        if (result.status !== 'fulfilled') return;
-        const value = result.value;
-        if (job.kind === 'agg') {
-          const rows = (value && value.rows) || [];
-          bucket.breakdown = rows.map((row) => ({ label: String(row[job.field] ?? 'Unspecified'), count: row.count || 0 }));
-          bucket.total = bucket.breakdown.reduce((sum, item) => sum + item.count, 0);
-        } else if (job.kind === 'count') {
-          bucket.total = typeof value === 'number' ? value : 0;
-        } else {
-          bucket.counts[job.entity] = typeof value === 'number' ? value : 0;
-        }
+        recordModuleRead(acc[job.index], job, result);
       });
     }
+    const modules = SPECS.map((spec, index) => ({
+      key: spec.key, title: spec.title, ...completeModuleRead(acc[index], spec.counts || []),
+    }));
 
     // Daily live status snapshot — one row per module per day (the exportable log)
     // Snapshot date in the business's own time zone; one row per business per module per day.
     const today = localDate('Australia/Brisbane');
     const capturedAt = new Date().toISOString();
-    const snapshotRows = SPECS.map((spec, index) => stampTenant({
-      module: spec.title,
+    const snapshotRows = modules.filter(module => module.scan_state === 'verified').map(module => stampTenant({
+      module: module.title,
       snapshot_date: today,
-      total: acc[index].total,
-      breakdown_json: JSON.stringify(acc[index].breakdown),
+      total: module.total,
+      breakdown_json: JSON.stringify(module.breakdown),
       captured_at: capturedAt,
     }, tenantId));
     let snapshotError = null;
     try {
-      await base44.asServiceRole.entities.ModuleDailyStatus.upsert(snapshotRows, { key: ['tenant_id', 'module', 'snapshot_date'] });
+      if (snapshotRows.length) await base44.asServiceRole.entities.ModuleDailyStatus.upsert(snapshotRows, { key: ['tenant_id', 'module', 'snapshot_date'] });
     } catch (error) {
-      snapshotError = error.message;
+      snapshotError = 'Daily status snapshot write could not be confirmed.';
     }
 
     return Response.json({
@@ -118,13 +111,8 @@ export default async function reqHandler(req: Request) {
       tenant_id: tenantId,
       business_scoped: TENANT_ENFORCEMENT_ON,
       snapshot_error: snapshotError,
-      modules: SPECS.map((spec, index) => ({
-        key: spec.key,
-        title: spec.title,
-        total: acc[index].total,
-        breakdown: acc[index].breakdown,
-        counts: acc[index].counts,
-      })),
+      incomplete_modules: modules.filter(module => module.scan_state !== 'verified').length,
+      modules,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
