@@ -1,4 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useRole } from '@/lib/useRole';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,29 +28,26 @@ const BANKS = [
 ];
 
 export default function PayRunsTab() {
-  const [runs, setRuns] = useState([]);
-  const [loadError, setLoadError] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [complete,setComplete]=useState(false);
-  const [payslips, setPayslips] = useState([]);
   const [bank, setBank] = useState('');
   const bankLogin = BANKS.find((b) => b.name === bank)?.login || '';
-
-  const load = useCallback(async () => {
-    setLoading(true); setLoadError(false); setComplete(false);
-    try {
-    const [r, p] = await Promise.all([
-      base44.entities.PayRun.filter({}, { sort: '-run_date', limit: 100 }),
-      base44.entities.Payslip.filter({}, { sort: '-pay_period_end', limit: 300 }),
-    ]);
-    if(!Array.isArray(r?.items) || !Array.isArray(p?.items)) throw new Error('Invalid payroll records');
-    setComplete(!r.has_more && !r.next_cursor && (r.items.length < 100 || r.has_more===false));
-    setRuns(r.items || []);
-    setPayslips(p.items || []);
-    } catch { setLoadError(true); } finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  const {user}=useRole();
+  const tenant=user?.tenant_id || user?.data?.tenant_id;
+  const ready=Boolean(user?.id && tenant);
+  const query=useQuery({
+    queryKey:['historical-pay-runs',user?.id,tenant],enabled:ready,
+    queryFn:async()=>{
+      const read=(name,sort)=>readDashboardCollection(options=>base44.entities[name].filter({tenant_id:tenant},{...options,sort}));
+      const [r,p]=await Promise.all([read('PayRun','-run_date'),read('Payslip','-pay_period_end')]);
+      if([r,p].some(x=>x.error || x.items.some(item=>item.tenant_id!==tenant)))throw new Error('Complete historical payroll register unavailable.');
+      return {runs:r.items,payslips:p.items};
+    },placeholderData:undefined,
+  });
+  const complete=ready && query.isSuccess && !query.isFetching;
+  const runs=complete?query.data.runs:[];
+  const payslips=complete?query.data.payslips:[];
+  const loading=ready && (query.isPending || query.isFetching);
+  const loadError=query.isError;
+  const load=()=>query.refetch();
 
   return (
     <div className="space-y-3">
@@ -82,7 +82,7 @@ export default function PayRunsTab() {
         <p className="mt-1 text-sm text-muted-foreground">Existing runs are available for reference. Automated creation, payment-file export and payment status changes are paused until employee identity, award interpretation, tax calculations and bank reconciliation are independently verified. Use the authorised payroll system for processing.</p>
       </CardContent></Card>
 
-      {loading ? <Card><CardContent className="p-6 text-sm">Loading historical pay runs…</CardContent></Card> : loadError ? <Card><CardContent className="p-6 text-sm">Unable to load pay runs. <Button variant="outline" onClick={load}>Retry</Button></CardContent></Card> : runs.length === 0 ? (
+      {!ready ? <Card><CardContent className="p-6 text-sm">A verified business workspace is required.</CardContent></Card> : loading ? <Card><CardContent className="p-6 text-sm">Loading historical pay runs…</CardContent></Card> : loadError ? <Card><CardContent className="p-6 text-sm">Unable to load pay runs. <Button variant="outline" onClick={load}>Retry</Button></CardContent></Card> : runs.length === 0 ? (
         <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">No historical pay runs available.</CardContent></Card>
       ) : (
         <div className="space-y-3">
@@ -117,7 +117,6 @@ export default function PayRunsTab() {
               </CardContent></Card>
             );
           })}
-          {!complete && <p role="alert" className="text-xs text-muted-foreground">The run register may be incomplete; historical CSV export is unavailable.</p>}
           <Button variant="outline" disabled={!complete || loading || loadError} onClick={() => complete && downloadCsv('payment-tracking.csv', [
             { label: 'Period start', key: 'period_start' }, { label: 'Period end', key: 'period_end' }, { label: 'Pay date', key: 'pay_date' },
             { label: 'Employees', key: 'employee_count' }, { label: 'Gross', key: 'total_gross' }, { label: 'PAYG', key: 'total_payg' },
