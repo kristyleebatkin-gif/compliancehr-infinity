@@ -58,7 +58,7 @@ test('three remote categories, module filters, and real view placement stay dist
  assert.match(apps,/aria-label="Module group"/);
  assert.match(apps,/Search all permitted modules/);
  assert.doesNotMatch(apps,/aria-label="Workspace view"/);
- assert.match(css,/min-height:2.8rem/);
+ assert.match(css,/min-height:2.75rem/);
  assert.match(css,/repeat\(auto-fit,minmax/);
  assert.doesNotMatch(css,/position:\s*(sticky|fixed)/);
 });
@@ -109,4 +109,17 @@ test('embedded and tablet workspaces keep the full navigation width and use comp
  assert.match(css,/\.workspace-unpinned-navigation\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
  assert.match(css,/\.workspace-remote-grid > \*\s*\{min-width:0;max-width:100%/);
  assert.match(css,/\.workspace-remote-filters\s*\{[^}]*min-width:0;max-width:min\(100%,54rem\)/);
+});
+
+
+test('compact remote stays header-aligned with smaller readable tiles, flexible text and touch targets',()=>{
+ const css=read('src/components/workspaceRemote.css');
+ const tile=css.match(/\.workspace-remote \.workspace-remote-tile\s*\{([^}]*)\}/)[1];
+ assert.match(tile,/min-height:2rem;height:auto/);
+ assert.match(tile,/font-size:\.72rem!important/);
+ assert.match(tile,/white-space:normal;overflow-wrap:anywhere/);
+ assert.match(css,/min\(100%,7\.4rem\)/);
+ assert.match(css,/@media \(max-width:639px\), \(pointer:coarse\)/);
+ assert.match(css,/min-height:2\.75rem;font-size:\.75rem!important/);
+ assert.doesNotMatch(css,/max-height:|text-overflow:|line-clamp:|overflow:\s*hidden/);
 });
