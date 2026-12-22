@@ -1,6 +1,6 @@
 {
   "name": "Procurement Order Alerts",
-  "description": "Notifies management and finance staff whenever a purchase order is created or its status changes",
+  "description": "Creates in-app purchase order notices for approved business procurement reviewers.",
   "trigger": {
     "condition": "${ (.trigger.event_type != \"update\" or .trigger.changed_fields == null or any(.trigger.changed_fields[]; (IN(\"tenant_id\", \"updated_date\", \"created_by_id\", \"created_by\", \"is_sample\") | not))) and (.trigger.event_type == \"create\" or (.trigger.changed_fields | index(\"status\") != null)) }",
     "config": {
@@ -34,7 +34,7 @@
           "then": "end",
           "x-base44": {
             "title": "Notify management",
-            "description": "Emails management and finance staff about the order"
+            "description": "In-app management and finance notices"
           }
         }
       }

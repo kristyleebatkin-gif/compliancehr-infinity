@@ -17,14 +17,14 @@
           },
           "then": "end",
           "x-base44": {
-            "title": "Run procurement automation",
-            "description": "Matches receipts, advances orders, reconciles payments"
+            "title": "Review potential matches",
+            "description": "In-app prompts; no financial state changes"
           }
         }
       }
     ]
   },
-  "description": "Runs the end-to-end procurement automation hourly: matches supplier receipts to orders, advances matched orders, reconciles bank payments and alerts management",
+  "description": "Reviews potential one-to-one receipt and payment matches and sends in-app prompts to approved procurement reviewers. Human confirmation is required; it never approves, posts or reconciles automatically.",
   "trigger": {
     "condition": null,
     "config": {
