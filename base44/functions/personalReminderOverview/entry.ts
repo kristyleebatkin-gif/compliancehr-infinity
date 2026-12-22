@@ -95,9 +95,11 @@ export default perBusiness(async function(req) {
         if(!EMPLOYEE_ROLES.includes(me.role))return;
         const actions=await scan(service.AuditAction,tenant,{status:{$in:['Open','In Progress']},due_date:{$lte:soon}},['allocated_email','title','status','due_date']);
         for(const action of actions.filter(a=>exactEmail(a.allocated_email,email)&&dateValid(a.due_date)))add('audit:'+action.id,action.due_date<today?'Audit action overdue':'Audit action due',String(action.title||'Assigned audit action')+' · '+action.due_date,'/compliance','Warning');
-        if(['admin','Provider Administrator','Compliance Manager','Compliance Administrator'].includes(me.role)){
-          const issues=await scan(service.ComplianceIssue,tenant,{status:{$in:['Open','In Progress']},target_date:{$lt:today}},['target_date','status']);
-          if(issues.length)add('compliance-issue-review','Overdue compliance issues require review',issues.length+' unresolved issues have passed their recorded target date. Review the compliance register and confirm assigned owners; no recipient is inferred from names.','/compliance','Warning');
+        if(['admin','Provider Administrator','Compliance Manager','Administration','Team Leader','Quality & Improvement Manager'].includes(me.role)){
+          const issues=await scan(service.ComplianceIssue,tenant,{status:{$in:['Open','In Progress']},target_date:{$lt:today}},['assigned_to','issue_id','target_date','status']);
+          const valid=issues.filter(i=>dateValid(i.target_date)&&i.target_date<today);
+          for(const i of valid.filter(i=>exactEmail(i.assigned_to,email)))add('issue:'+i.id,'Assigned compliance issue overdue',String(i.issue_id||'Issue')+' · target '+i.target_date,'/compliance','Warning');
+          if(valid.length&&['admin','Provider Administrator','Compliance Manager'].includes(me.role))add('compliance-issue-review','Overdue compliance issues require review',valid.length+' unresolved issues have passed their target date. Confirm assigned owners; no recipient is inferred from names.','/compliance','Warning');
         }
       }),
       run('Roster, vehicle and shift-note reminders',async()=>{

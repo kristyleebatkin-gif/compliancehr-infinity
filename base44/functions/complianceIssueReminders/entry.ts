@@ -1,90 +1,64 @@
-import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+import { perBusiness,createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+import { scopedAlertContext } from '../../shared/scopedAlertContext.ts';
+import { dateValid,normalizeEmail,EMAIL_PATTERN } from '../../shared/personalReminders.ts';
 
-// Daily automated scan: escalates compliance issues whose target date has
-// passed while still Open or In Progress. Creates deduplicated follow-up
-// tasks, management notifications and status-log entries.
-export default perBusiness(async function (req) {
-  try {
-    const base44 = createScopedClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+const REVIEW_ROLES=['admin','Provider Administrator','Compliance Manager'];
+const ISSUE_READ_ROLES=[...REVIEW_ROLES,'Administration','Team Leader','Quality & Improvement Manager'];
 
-    const svc = base44.asServiceRole;
-    const today = new Date().toISOString().slice(0, 10);
-
-    const overduePage = await svc.entities.ComplianceIssue.filter(
-      { status: { $in: ['Open', 'In Progress'] }, target_date: { $lt: today } },
-      { sort: 'target_date', limit: 100 },
-    );
-    const overdue = overduePage.items || [];
-    if (overdue.length === 0) {
-      return Response.json({ overdue: 0, tasks_created: 0, notifications_created: 0 });
-    }
-
-    const [taskPage, notifPage, users] = await Promise.all([
-      svc.entities.TodoTask.filter({ module: 'Compliance Issues' }, { limit: 500 }),
-      svc.entities.Notification.filter({ type: 'Overdue Escalation', linked_entity_type: 'ComplianceIssue' }, { limit: 500, sort: '-created_date' }),
-      svc.entities.User.list(),
-    ]);
-    const existingTaskTitles = new Set((taskPage.items || []).map((t) => t.title));
-    const notifKeys = new Set((notifPage.items || []).map((n) => `${n.linked_entity_id}|${String(n.message).slice(0, 80)}`));
-    const managers = (users || []).filter((u) => ['admin', 'Provider Administrator', 'Compliance Manager'].includes(u.role));
-
-    const tasks = [];
-    const notifications = [];
-    const statusLogs = [];
-    for (const issue of overdue) {
-      const taskTitle = `Follow up compliance issue ${issue.issue_id ? `${issue.issue_id}: ` : ''}${issue.title}`;
-      if (!existingTaskTitles.has(taskTitle)) {
-        tasks.push({
-          title: taskTitle,
-          module: 'Compliance Issues',
-          task_date: today,
-          due_date: issue.target_date,
-          status: 'Pending',
-          how_to_complete: 'Open the Compliance Hub, Compliance Issues tab, review the overdue issue and record its resolution.',
-          responsible: issue.assigned_to ? [issue.assigned_to] : [],
-          important_info: `Target date was ${issue.target_date}.`,
-        });
+export default perBusiness(async function(req){
+  try{
+    const base=createScopedClientFromRequest(req);
+    const c=await scopedAlertContext(base,['admin','Provider Administrator']);
+    if(!c)return Response.json({error:'Approved business administrator required.'},{status:403});
+    const body=await req.json().catch(()=>({}));
+    if(body.tenant_id&&body.tenant_id!==c.tenant)return Response.json({error:'Business mismatch.'},{status:403});
+    const issues=(await c.scan('ComplianceIssue',{status:{$in:['Open','In Progress']},target_date:{$lt:c.today}})).filter(i=>dateValid(i.target_date)&&i.target_date<c.today);
+    const managers=c.approved.filter(a=>REVIEW_ROLES.includes(a.role));
+    const tasks=await c.scan('TodoTask',{module:'Compliance Issues'});
+    let created=0,notifications=0,existing=0,unmatched=0,failed=0,logs=0,plannedTasks=0,plannedAlerts=0;
+    for(const issue of issues){
+      const email=normalizeEmail(issue.assigned_to);
+      const owner=EMAIL_PATTERN.test(email)?c.approved.find(a=>normalizeEmail(a.email)===email&&ISSUE_READ_ROLES.includes(a.role)):null;
+      if(!owner)unmatched++;
+      const title='Follow up compliance issue '+(issue.issue_id?issue.issue_id+': ':'')+issue.title;
+      const linked=tasks.find(t=>t.linked_entity_type==='ComplianceIssue'&&t.linked_entity_id===issue.id);
+      const legacy=tasks.some(t=>t.title===title&&!t.linked_entity_id);
+      const recipients=[...new Map([...managers,...(owner?[owner]:[])].map(a=>[a.id,a])).values()];
+      plannedAlerts+=recipients.length;
+      if(owner&&!linked&&!legacy)plannedTasks++;
+      if(body.dry_run===true)continue;
+      let taskConfirmed=Boolean(linked);
+      // A legacy name is not a routing key. Preserve legacy tasks; let management
+      // reconcile their owner rather than making a duplicate or assigning by guess.
+      if(owner&&!linked&&!legacy){
+        try{
+          const saved=await c.entities.TodoTask.create({title,module:'Compliance Issues',task_type:'General',task_date:c.today,due_date:issue.target_date,status:'Pending',assigned_to:owner.full_name||owner.email,assigned_email:owner.email,responsible:[owner.full_name||owner.email],responsible_emails:[owner.email],linked_entity_type:'ComplianceIssue',linked_entity_id:issue.id,how_to_complete:'Review the linked issue in Compliance Hub and document its resolution.'});
+          if(!saved?.id||saved.linked_entity_id!==issue.id)throw new Error('Task receipt unconfirmed.');
+          created++;taskConfirmed=true;
+        }catch{failed++;}
       }
-      const message = `Compliance issue ${issue.issue_id || ''} is overdue (target ${issue.target_date}): ${issue.title}`.trim();
-      for (const m of managers) {
-        const key = `${issue.id}|${message}`;
-        if (m.email && !notifKeys.has(key)) {
-          notifications.push({
-            type: 'Overdue Escalation',
-            recipient_id: m.id,
-            recipient: m.email,
-            message,
-            linked_entity_type: 'ComplianceIssue',
-            linked_entity_id: issue.id,
-            action_url: '/compliance',
-          });
-        }
+      let notified=0;
+      for(const a of recipients){
+        try{
+          const message='Compliance issue overdue · '+(issue.issue_id||'Recorded issue')+' · target '+issue.target_date+(owner?' · Review the compliance register.':' · Confirm the assigned account in the compliance register.');
+          if(await c.notify({type:'Overdue Escalation',severity:'Warning',recipient:a.email,recipient_id:a.id,linked_entity_type:'ComplianceIssue',linked_entity_id:issue.id,action_url:'/compliance',message})){notifications++;notified++;}else{existing++;notified++;}
+        }catch{failed++;}
       }
-      statusLogs.push({
-        entity_type: 'Compliance Issues',
-        record_id: issue.issue_id || String(issue.id),
-        record_title: issue.title,
-        from_status: issue.status,
-        to_status: issue.status,
-        changed_by: 'Automated overdue escalation',
-        notes: `Target date ${issue.target_date} has passed — escalated to management.`,
-      });
+      // Record escalation only when at least one real recipient has a confirmed
+      // current alert. A failed or unassigned task is not reported as completed.
+      if(notified){
+        const notes='Target date '+issue.target_date+' passed; in-app management review notice confirmed.';
+        try{
+          const found=await c.scan('StatusLog',{entity_type:'Compliance Issues',record_id:issue.id,notes});
+          if(!found.length){
+            const saved=await c.entities.StatusLog.create({entity_type:'Compliance Issues',record_id:issue.id,record_title:issue.title,from_status:issue.status,to_status:issue.status,changed_by:'Automated overdue review',notes});
+            if(!saved?.id)throw new Error('Log receipt unconfirmed.');
+            logs++;
+          }
+        }catch{failed++;}
+      }
+      if(owner&&!taskConfirmed&&!legacy)failed++;
     }
-
-    if (tasks.length) await svc.entities.TodoTask.bulkCreate(tasks);
-    if (notifications.length) await svc.entities.Notification.bulkCreate(notifications);
-    if (statusLogs.length) await svc.entities.StatusLog.bulkCreate(statusLogs);
-
-    return Response.json({
-      overdue: overdue.length,
-      tasks_created: tasks.length,
-      notifications_created: notifications.length,
-      escalated: overdue.map((i) => ({ id: i.issue_id || i.id, target_date: i.target_date })),
-    });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
-  }
+    return Response.json({ok:failed===0&&unmatched===0,dry_run:body.dry_run===true,overdue:issues.length,planned_tasks:plannedTasks,planned_alerts:plannedAlerts,tasks_created:created,notifications_created:notifications,existing,unmatched,failed,status_logs:logs},{status:failed?503:200});
+  }catch{return Response.json({error:'Overdue issue review could not be verified.'},{status:503});}
 });
