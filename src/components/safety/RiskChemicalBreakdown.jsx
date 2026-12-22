@@ -7,11 +7,12 @@ import { filteredRiskQuery, filteredChemicalQuery } from '@/components/safety/ri
 
 export default function RiskChemicalBreakdown({ kind, riskRating, hazardClass }) {
   const { user } = useRole();
+  const tenant = user?.tenant_id || user?.data?.tenant_id;
   const isRisk = kind === 'risk';
   const field = isRisk ? 'rating' : 'hazard_class';
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['risk-chemical-dashboard', 'breakdown', kind, user?.id, isRisk ? riskRating : hazardClass], enabled: !!user?.id,
-    queryFn: () => base44.entities[isRisk ? 'Risk' : 'Chemical'].aggregate({ query: isRisk ? filteredRiskQuery(riskRating) : filteredChemicalQuery(hazardClass), groupBy: field }),
+    queryKey: ['risk-chemical-dashboard', 'breakdown', kind, tenant, user?.id, isRisk ? riskRating : hazardClass], enabled: !!tenant, user?.id,
+    queryFn: async () => {const result=await base44.entities[isRisk ? 'Risk' : 'Chemical'].aggregate({ query: isRisk ? filteredRiskQuery(riskRating) : filteredChemicalQuery(hazardClass), groupBy: field });if(!Array.isArray(result?.rows)||result.rows.some(row=>!Number.isSafeInteger(row.count)||row.count<0))throw new Error('Breakdown unavailable');return result;},
   });
   const rows = (data?.rows || []).map((row) => ({ label: row[field] || 'Not recorded', count: row.count })).sort((a, b) => b.count - a.count);
   const max = Math.max(1, ...rows.map((row) => row.count));

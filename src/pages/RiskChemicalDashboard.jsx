@@ -5,6 +5,7 @@ import { ArrowLeft, RefreshCw, ShieldAlert } from 'lucide-react';
 import RiskChemicalSummary from '@/components/safety/RiskChemicalSummary';
 import RiskChemicalFilters from '@/components/safety/RiskChemicalFilters';
 import RiskChemicalBreakdown from '@/components/safety/RiskChemicalBreakdown';
+import ChemicalEvidenceReview from '@/components/safety/ChemicalEvidenceReview';
 import RiskChemicalDueList from '@/components/safety/RiskChemicalDueList';
 import '@/components/executive/executiveGlass.css';
 
@@ -25,6 +26,7 @@ export default function RiskChemicalDashboard() {
       <RiskChemicalFilters riskRating={riskRating} setRiskRating={setRiskRating} hazardClass={hazardClass} setHazardClass={setHazardClass} />
       <RiskChemicalSummary riskRating={riskRating} hazardClass={hazardClass} />
       <div className="grid gap-4 lg:grid-cols-2"><RiskChemicalBreakdown kind="risk" riskRating={riskRating} /><RiskChemicalBreakdown kind="chemical" hazardClass={hazardClass} /></div>
+      <ChemicalEvidenceReview hazardClass={hazardClass} />
       <div className="grid gap-4 lg:grid-cols-2"><RiskChemicalDueList kind="risk" riskRating={riskRating} /><RiskChemicalDueList kind="asset" /></div>
     </div>
   );

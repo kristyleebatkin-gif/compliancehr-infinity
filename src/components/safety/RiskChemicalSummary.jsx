@@ -7,9 +7,10 @@ import { safetyDashboardToday, filteredRiskQuery, filteredChemicalQuery } from '
 
 export default function RiskChemicalSummary({ riskRating, hazardClass }) {
   const { user } = useRole();
+  const tenant = user?.tenant_id || user?.data?.tenant_id;
   const today = safetyDashboardToday();
   const { data, isPending } = useQuery({
-    queryKey: ['risk-chemical-dashboard', 'summary', user?.id, today, riskRating, hazardClass], enabled: !!user?.id,
+    queryKey: ['risk-chemical-dashboard', 'summary', tenant, user?.id, today, riskRating, hazardClass], enabled: !!tenant, user?.id,
     queryFn: async () => {
       const results = await Promise.allSettled([
         base44.entities.Risk.count(filteredRiskQuery(riskRating)),
@@ -17,7 +18,7 @@ export default function RiskChemicalSummary({ riskRating, hazardClass }) {
         base44.entities.Chemical.count(filteredChemicalQuery(hazardClass)),
         base44.entities.Asset.count({ status: { $ne: 'Retired' }, next_service_date: { $gte: '1900-01-01', $lt: today } }),
       ]);
-      return results.map((r) => r.status === 'fulfilled' ? r.value : null);
+      return results.map((r) => r.status === 'fulfilled' && Number.isSafeInteger(r.value) && r.value >= 0 ? r.value : null);
     },
   });
   const cards = [
