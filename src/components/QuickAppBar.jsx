@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { LayoutGrid } from 'lucide-react';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
+import { permittedRemoteEntries } from '@/lib/remoteNavigationDirectory';
 import { PRIMARY_11_OS_NAV, FOCUSED_5_PILLAR_NAV } from '@/components/ObsidianSidebarRemote';
 import { useRole } from '@/lib/useRole';
 import { useAuth } from '@/lib/AuthContext';
@@ -17,7 +18,7 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
   const [moduleQuery,setModuleQuery]=useState('');
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { can, role, user } = useRole();
+  const { can, role, user, navRole } = useRole();
   const [remoteMode, setRemoteMode] = useState(
     () => { try { const mode=localStorage.getItem('chr-active-remote-mode'); return ['all','os11','pillars5'].includes(mode)?mode:'os11'; } catch { return 'os11'; } }
   );
@@ -28,12 +29,8 @@ export default function QuickAppBar({ workspaceView, onSwitchWorkspaceView, cont
 
   const allAccessibleModules = useMemo(
     () =>
-      MODULE_DIRECTORY.filter(
-        (m) =>
-          can(m.key) && !(m.key === 'staff-progress' && MODULE_DIRECTORY.some((e) => e.key === 'staff')) &&
-          isQuickAppModule(m.key)
-      ),
-    [role, user]
+      permittedRemoteEntries(can,navRole).filter(m=> (!m.kind || m.kind==='module') && isQuickAppModule(m.key)),
+    [role, user, navRole]
   );
 
   const sourceSections = useMemo(() => {

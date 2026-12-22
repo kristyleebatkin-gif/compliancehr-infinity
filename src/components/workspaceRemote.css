@@ -62,3 +62,7 @@
 .workspace-remote .workspace-remote-select :is(select,input) {min-height:2.75rem;}
 /* Retain the quick-action gradient look with consistent remote tile edges. */
 .workspace-remote--shortcuts .workspace-remote-tile:not(.workspace-remote-select) {border-radius:1rem;}
+.workspace-remote-title {display:flex;align-items:center;gap:.55rem;min-width:0;}
+.workspace-remote-menu {display:grid;place-items:center;width:2.75rem;height:2.75rem;flex:none;border-radius:.7rem;background:linear-gradient(120deg,#156abe,#184595);color:#fff;border:1px solid #6ee1ff;box-shadow:0 2px 5px #061b3c55}
+.workspace-remote-menu svg {width:1.25rem;height:1.25rem}
+.workspace-remote-menu:focus-visible {outline:3px solid #ffdc77;outline-offset:2px}

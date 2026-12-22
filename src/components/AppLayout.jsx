@@ -7,7 +7,7 @@ import { useRole } from '@/lib/useRole';
 import { canAccessNav, ROLES } from '@/lib/roles';
 import { MODULE_DIRECTORY as PRIMARY_NAV } from '@/lib/moduleDirectory';
 import { moduleKeyColour } from '@/components/dashboard/dashboardModuleColours';
-import { Menu, ChevronDown, MoreHorizontal, ShieldQuestion,
+import { ChevronDown, MoreHorizontal, ShieldQuestion,
   LayoutDashboard, Users, Heart, GraduationCap, ShieldCheck,
 } from 'lucide-react';
 import WorkspaceNavigationBars from '@/components/WorkspaceNavigationBars';
@@ -272,29 +272,15 @@ export default function AppLayout() {
           ) : (
             <div className="bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
               <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-end gap-0">
-                <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5">
-                  <div className="flex min-w-0 flex-col items-end gap-1">
-                    <button
-                      onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMobileOpen(true); }}
-                      aria-label="Open menu"
-                      aria-expanded={mobileOpen}
-                      className="min-h-11 min-w-11 shrink-0 rounded-lg border-2 border-[#00C6FF] bg-workspace-navy p-1 text-[#00C6FF] shadow-2xs transition hover:border-[#FF2E9A] md:hidden"
-                    >
-                      <Menu className="h-3.5 w-3.5" style={{ color: '#00C6FF' }} />
-                    </button>
-                  </div>
-                  <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
-                    <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
-                  </Link>
-                  <div className="flex min-w-0 flex-wrap items-center justify-start gap-1">
-                  </div>
-                </div>
+                <Link to="/dashboard" className="inline-flex min-w-0 flex-col items-center text-center transition">
+                  <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
+                </Link>
                 <BrandSlogan size="md" lightBackground className="mt-0 mb-3 text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
               </div>
             </div>
           )}
 
-          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} />
+          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
         </header>
 
 

@@ -5,8 +5,9 @@ import CopilotDock from '@/components/v8000/CopilotDock';
 import { usePersonalReminders,useUnreadNotificationCount } from '@/lib/usePersonalReminders';
 import EnterpriseFloatingWorkspaceDock from '@/components/EnterpriseFloatingWorkspaceDock';
 import WorkspaceRemote, {remoteTile} from '@/components/WorkspaceRemote';
-import { LayoutGrid, Star, Heart, Bell, CircleHelp, LayoutDashboard, UserRound, Settings, Zap, LogOut, Moon, Sun, History, SlidersHorizontal, GitBranch, Inbox, Megaphone, MessageSquare, MapPin, ShieldCheck, UsersRound } from 'lucide-react';
-import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
+import { LayoutGrid, Star, Heart, Menu, Monitor, FolderOpen, LockKeyhole, Bell, CircleHelp, LayoutDashboard, UserRound, Settings, Zap, LogOut, Moon, Sun, History, SlidersHorizontal, GitBranch, Inbox, Megaphone, MessageSquare, MapPin, ShieldCheck, UsersRound } from 'lucide-react';
+import { permittedRemoteEntries } from '@/lib/remoteNavigationDirectory';
+import { SECOND_SCREEN_VIEWS, secondScreenPath } from '@/lib/secondScreen';
 import { useRole } from '@/lib/useRole';
 import { navigationScope, readNavigation, cleanModuleKeys, matchesModulePath } from '@/lib/navigationPreferences';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -16,10 +17,10 @@ const primaryClass = buttonClass + " !border-[#185BB5] !bg-[#1754A6] !text-white
 
 
 
-export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode, onToggleTheme }) {
+export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode, onToggleTheme, onOpenMenu, menuOpen, onSecurityPin, onScreensaver, viewOptions }) {
   const location = useLocation();
   const { user, can, navRole } = useRole();
-  const allowed = MODULE_DIRECTORY.filter((item) => can(item.key));
+  const allowed = permittedRemoteEntries(can,navRole);
   const allowedKeyString = allowed.map((item) => item.key).join('|');
   const keys = useMemo(() => allowedKeyString.split('|').filter(Boolean), [allowedKeyString]);
   const scope = navigationScope(user);
@@ -27,6 +28,9 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   const [open, setOpen] = useState(false);
   const [favouritesOpen, setFavouritesOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
+  const [personalOpen,setPersonalOpen]=useState(false);
+  const [documentOpen,setDocumentOpen]=useState(false);
+  const [secondScreenOpen,setSecondScreenOpen]=useState(false);
   const reminderQuery = usePersonalReminders();
   const unreadQuery=useUnreadNotificationCount();
   const [query, setQuery] = useState('');
@@ -67,6 +71,9 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   const favourites = preferences.scope === scope ? cleanModuleKeys(preferences.favourites, keys) : [];
   const recent = preferences.scope === scope ? cleanModuleKeys(preferences.recent, keys, 5) : [];
   const results = allowed.filter((item) => (!group || item.group === group) && (item.label + ' ' + item.blurb + ' ' + item.group).toLowerCase().includes(query.trim().toLowerCase()));
+  const extra = kind => allowed.filter(item=>item.kind===kind);
+  const secondScreenViews=SECOND_SCREEN_VIEWS.filter(item=>can(item.navKey));
+  const extraLinks = (kind,close) => extra(kind).map(item=><Link key={item.key} to={item.path} onClick={()=>close(false)} className="flex min-h-11 items-center gap-2 rounded-lg border p-3 font-semibold"><item.icon aria-hidden="true" size={17}/>{item.label}</Link>);
   const toggleFavourite = (key) => {
     if (!scope) return;
     setPreferences((previous) => {
@@ -85,7 +92,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   ].filter(item=>can(item.key));
   const link = (key, path, label, Icon, tone='blue') => can(key) ? <Link key={key+path} to={path} className={remoteTile(tone)} aria-current={location.pathname+location.search===path || (!location.search&&location.pathname===path)?'page':undefined}><Icon size={15} aria-hidden="true" /><span>{label}</span></Link> : null;
   return <>
-    <WorkspaceRemote kind="controls" title="Workspace Controls" icon={SlidersHorizontal} details={active ? 'Current: '+active.label : undefined}>
+    <WorkspaceRemote kind="controls" title="Workspace Controls" icon={SlidersHorizontal} details={active ? 'Current: '+active.label : undefined} leading={onOpenMenu && <button type="button" className="workspace-remote-menu" aria-label="Open workspace menu" aria-expanded={menuOpen} onClick={onOpenMenu}><Menu aria-hidden="true"/></button>}>
       <div className="workspace-remote-grid">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><button type="button" className={remoteTile('cyan')}><LayoutGrid size={16} aria-hidden="true" /><span>Open my workspace ({allowed.length})</span></button></DialogTrigger>
@@ -111,6 +118,13 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         {link('users','/users','Users & Permissions',UsersRound,'violet')}
         {link('remote-access','/remote-access','Remote Access',ShieldCheck,'teal')}
         {link('help','/help','Help Centre',CircleHelp,'violet')}
+        {extra('controls').map(item=><Link key={item.key} to={item.path} className={remoteTile('teal')}><item.icon aria-hidden="true"/><span>{item.label}</span></Link>)}
+        {extra('personal').length>0 && <Dialog open={personalOpen} onOpenChange={setPersonalOpen}>
+          <DialogTrigger asChild><button type="button" className={remoteTile('indigo')}><UserRound aria-hidden="true"/><span>Personal options</span></button></DialogTrigger>
+          <DialogContent><DialogTitle>Personal options</DialogTitle><DialogDescription>Open your permitted profile sections.</DialogDescription>{extraLinks('personal',setPersonalOpen)}</DialogContent>
+        </Dialog>}
+        {onSecurityPin && <button type="button" className={remoteTile('blue')} onClick={onSecurityPin}><LockKeyhole aria-hidden="true"/><span>Workspace Security PIN</span></button>}
+        {onScreensaver && <button type="button" className={remoteTile('indigo')} onClick={onScreensaver}><Monitor aria-hidden="true"/><span>Screensaver settings</span></button>}
         {onToggleTheme && <button type="button" className={remoteTile('indigo')} onClick={onToggleTheme}>{darkMode?<Sun size={15} aria-hidden="true"/>:<Moon size={15} aria-hidden="true"/>}<span>{darkMode?'Light mode':'Dark mode'}</span></button>}
         <button type="button" className={remoteTile('blue')} onClick={()=>base44.auth.logout()}><LogOut size={15} aria-hidden="true"/><span>Sign out</span></button>
       </div>
@@ -133,8 +147,18 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
         {can('notifications') && <Link to="/notifications" aria-current={location.pathname==='/notifications'?'page':undefined} className={remoteTile('pink')}><Bell size={16} aria-hidden="true"/><span className="workspace-remote-notification-label">Notifications &amp; Alerts {unreadQuery.data>0 && <span title="Unread stored notifications" className="workspace-remote-count">{unreadQuery.data}</span>}{reminderQuery.data?.reminders?.length>0 && <span className="workspace-remote-count">{reminderQuery.data.reminders.length} due</span>}</span></Link>}
         {link('frontline-hub','/frontline-hub','Frontline Rapid Hub',Zap,'violet')}
         {actionLinks.map(({key,path,label,Icon},i)=>link(key,path,label,Icon,['blue','indigo','violet','pink','teal','blue'][i]))}
+        {extra('shortcuts').filter(item=>item.key!=='notifications').map(item=><Link key={item.key} to={item.path} className={remoteTile('indigo')}><item.icon aria-hidden="true"/><span>{item.label}</span></Link>)}
+        {extra('document').length>0 && <Dialog open={documentOpen} onOpenChange={setDocumentOpen}>
+          <DialogTrigger asChild><button type="button" className={remoteTile('teal')}><FolderOpen aria-hidden="true"/><span>Document tools</span></button></DialogTrigger>
+          <DialogContent><DialogTitle>Document tools</DialogTitle><DialogDescription>Open permitted Document Vault sections.</DialogDescription>{extraLinks('document',setDocumentOpen)}</DialogContent>
+        </Dialog>}
+        {secondScreenViews.length>0 && <Dialog open={secondScreenOpen} onOpenChange={setSecondScreenOpen}>
+          <DialogTrigger asChild><button type="button" className={remoteTile('blue')}><Monitor aria-hidden="true"/><span>Second screen</span></button></DialogTrigger>
+          <DialogContent><DialogTitle>Open a second screen</DialogTitle><DialogDescription>Choose a permitted module to open in a new browser tab.</DialogDescription>{secondScreenViews.map(entry=><a key={entry.key} href={secondScreenPath(entry.key)} target="_blank" rel="noopener noreferrer" onClick={()=>setSecondScreenOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg border p-3 font-semibold"><Monitor aria-hidden="true" size={17}/>{entry.label}</a>)}</DialogContent>
+        </Dialog>}
         <EnterpriseFloatingWorkspaceDock inline />
         <CopilotDock />
+        {viewOptions}
         <div ref={controlsRef} className="contents" />
       </div>
     </WorkspaceRemote>
