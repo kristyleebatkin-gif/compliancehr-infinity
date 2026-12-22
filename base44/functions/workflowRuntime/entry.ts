@@ -13,7 +13,7 @@
 // the matching event cannot be recorded. Documented in docs/history/PHASE11_ACCEPTANCE_LOG.md.
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 import { studioTenant, studioRows } from '../../shared/workflowStudioAccess.ts';
-import { appendWorkflowEvent as appendEvent } from '../../shared/workflowEvents.ts';
+import { appendWorkflowEvent as appendEvent, readVerifiedWorkflowHistory, assertWorkflowHistoryReady } from '../../shared/workflowEvents.ts';
 import { launchPublishedWorkflow } from '../../shared/workflowLauncher.ts';
 import { assertWorkflowAction, readWorkflowRecords } from '../../shared/workflowSafety.ts';
 import { publicationAuthority, approvalIndependence, definitionContributors } from '../../shared/workflowGovernance.ts';
@@ -100,19 +100,11 @@ function graphOf(definition: any): StudioNode[] {
 /* appendEvent (one append-only fact per run transition) lives in shared/workflowEvents.ts,
  * so the automation fabric records workflow facts exactly the same way this runtime does. */
 
-/** Writes the run, then its event. If the event cannot be recorded the run is put back. */
-async function commitTransition(read: any, write: any, instance: any, changes: Record<string, unknown>, event: Record<string, unknown>, previous: Record<string, unknown>) {
-  const updated = await write.WorkflowInstance.update(instance.id, changes);
-  try {
-    await appendEvent(read, write, event);
-  } catch (error) {
-    try {
-      await write.WorkflowInstance.update(instance.id, previous);
-    } catch {
-      fail('The run moved but its audit event could not be written. Stop this run and report it to your administrator.', 500);
-    }
-    throw error;
-  }
+// An uncertain write may have committed. Never blindly overwrite history to compensate.
+async function commitTransition(read: any, write: any, instance: any, changes: Record<string, unknown>, event: Record<string, unknown>) {
+  const updated=await write.WorkflowInstance.update(instance.id,changes);
+  await appendEvent(read,write,event);
+  assertWorkflowHistoryReady(updated,await readVerifiedWorkflowHistory(read,updated));
   return updated;
 }
 
@@ -295,7 +287,8 @@ export default perBusiness(async function (req: Request) {
         node_id: step?.node_id || '', label: step?.label || '', type: step?.type || '',
         outcome: step?.outcome || '', by: step?.by || '', authority: step?.authority || '', at: step?.at || '',
       }));
-      const events = await pageOf(read.WorkflowEvent, { instance_id: instance.id }, 'sequence', 200);
+      const events = await readVerifiedWorkflowHistory(read,instance);
+      assertWorkflowHistoryReady(instance,events);
       return json({
         steps,
         events: events.map((event: any) => ({
@@ -366,7 +359,7 @@ export default perBusiness(async function (req: Request) {
         read,
         write,
         definitionId: text(body.definition_id, 80),
-        commandKey: text(body.command_key, 120),
+        commandKey: typeof body.command_key==='string'?body.command_key:'',
         contextLabel: text(body.context_label, 200),
         actorName: name,
         actorId: String(user.id || ''),
@@ -380,17 +373,22 @@ export default perBusiness(async function (req: Request) {
     if (action === 'act') {
       const instance = await readInstance(read, body.instance_id);
 
-      // A retried command returns what it already recorded, even if the run has since closed.
-      const commandKey = text(body.command_key, 120);
-      if (commandKey) {
-        const duplicate = await pageOf(read.WorkflowEvent, { instance_id: instance.id, command_key: commandKey }, '-occurred_at', 1);
-        if (duplicate[0]) return json({ instance, deduplicated: true });
+      const history=await readVerifiedWorkflowHistory(read,instance);
+      assertWorkflowHistoryReady(instance,history);
+      const commandKey=typeof body.command_key==='string'?body.command_key.trim():'';
+      if(!commandKey||commandKey.length>120)fail('A valid unique action command key is required.',400);
+      const duplicates=history.filter(event=>event.command_key===commandKey);
+      if(duplicates.length){
+        const event=duplicates[0];
+        const reject=event.event_type==='StepRejected'||event.event_type==='Cancelled';
+        if(duplicates.length!==1||!['StepRejected','Cancelled','StepCompleted','ApprovalRecorded','EvidenceRecorded'].includes(event.event_type)||event.actor_id!==user.id||event.node_id!==body.expected_node_id||!['approve','reject'].includes(body.decision)||(body.decision==='reject')!==reject||String(event.note||'')!==text(body.note,1000))fail('The command does not match a completed prior action.',409);
+        return json({instance,deduplicated:true});
       }
 
       if (!OPEN_INSTANCE_STATES.includes(instance.state)) fail('This run is already closed.', 409);
 
       const snapshot = instance.version_id ? await read.WorkflowVersion.get(instance.version_id) : null;
-      if (!snapshot) fail('The pinned version for this run is unavailable, so it cannot advance.', 409);
+      if (!snapshot||snapshot.id!==instance.version_id||snapshot.definition_id!==instance.definition_id||snapshot.tenant_id!==instance.tenant_id||snapshot.version!==instance.definition_version) fail('The pinned version for this run is unavailable, so it cannot advance.',409);
       const nodes = normaliseNodes(parseJson(snapshot.nodes_json));
       if (await contentHash(nodes) !== snapshot.content_hash || snapshot.content_hash !== instance.content_hash) fail('The pinned version failed its content integrity check.', 409);
       if (body.expected_node_id && body.expected_node_id !== instance.current_node_id) fail('This run has moved to another step. Refresh before acting.', 409);
@@ -403,7 +401,6 @@ export default perBusiness(async function (req: Request) {
       if (!['approve', 'reject'].includes(body.decision)) fail('Choose approve or reject explicitly.', 422);
       const decision = body.decision === 'reject' ? 'reject' : 'approve';
       if (decision === 'approve' && isApprovalNode(node)) {
-        const history = await readWorkflowRecords(read.WorkflowEvent, { instance_id: instance.id });
         const independenceError = approvalIndependence(user.id, history);
         if (independenceError) fail(independenceError, 403);
       }
@@ -418,18 +415,6 @@ export default perBusiness(async function (req: Request) {
       const steps = parseSteps(instance.steps_json);
       const previousHuman = [...steps].reverse().find((step) => step?.by && step.node_id !== 'start');
       const selfApproved = decision === 'approve' && isApprovalNode(node) && Boolean(previousHuman) && previousHuman.by === name;
-
-      const previous = {
-        state: instance.state, current_node_id: instance.current_node_id, current_node_label: instance.current_node_label,
-        current_node_type: instance.current_node_type, current_step: instance.current_step, task_kind: instance.task_kind,
-        task_label: instance.task_label, task_role: instance.task_role, evidence_required: instance.evidence_required,
-        due_at: instance.due_at, sla_state: instance.sla_state, sla_hours: instance.sla_hours,
-        evidence_count: Number(instance.evidence_count || 0), approval_count: Number(instance.approval_count || 0),
-        completed_at: instance.completed_at, last_action_by: instance.last_action_by,
-        last_action_at: instance.last_action_at, last_action_note: instance.last_action_note,
-        escalated_at: instance.escalated_at, escalation_reason: instance.escalation_reason,
-        steps_json: instance.steps_json,
-      };
 
       const outcome = decision === 'approve'
         ? (isApprovalNode(node) ? 'Approved' : 'Completed')
@@ -464,7 +449,7 @@ export default perBusiness(async function (req: Request) {
           current_node_id: '', current_node_label: '', current_node_type: '',
           task_kind: '', task_label: '', task_role: '', evidence_required: false,
           due_at: '', sla_state: 'Closed', completed_at: at,
-        }, { ...eventBase, event_type: 'Cancelled', outcome: 'Run cancelled', note: note || 'Step rejected' }, previous);
+        }, { ...eventBase, event_type: 'Cancelled', outcome: 'Run cancelled', note: note || 'Step rejected' });
         return json({ instance: cancelled });
       }
 
@@ -472,7 +457,7 @@ export default perBusiness(async function (req: Request) {
       const nextNode = nodes.find((item) => item.id === nextId);
       if (!nextNode) fail('The pinned graph has no next step for that outcome, so the run cannot advance.', 409);
 
-      const evidenceEventType = ['EVIDENCE_UPLOAD', 'EVIDENCE_REQUEST'].includes(node.type) ? 'EvidenceRecorded' : null;
+      const evidenceEventType = decision==='approve'&&['EVIDENCE_UPLOAD', 'EVIDENCE_REQUEST'].includes(node.type) ? 'EvidenceRecorded' : null;
       const stepEventType = evidenceEventType || (isApprovalNode(node) && decision === 'approve' ? 'ApprovalRecorded' : (decision === 'reject' ? 'StepRejected' : 'StepCompleted'));
       if (stepEventType) await appendEvent(read, write, { ...eventBase, event_type: stepEventType, outcome });
 
@@ -491,7 +476,8 @@ export default perBusiness(async function (req: Request) {
           event_type: 'Completed', node_id: nextNode.id, node_label: nextNode.label, node_type: nextNode.type,
           outcome: 'Workflow completed', actor_id: user.id, actor_name: name, actor_role: text(user.role, 60), authority: 'System',
         });
-        return json({ instance: completed });
+        assertWorkflowHistoryReady(completed,await readVerifiedWorkflowHistory(read,completed));
+      return json({ instance: completed });
       }
 
       const fallbackHours = Number(instance.sla_hours) || 72;
@@ -507,11 +493,13 @@ export default perBusiness(async function (req: Request) {
         event_type: 'StepOpened', node_id: nextNode.id, node_label: nextNode.label, node_type: nextNode.type,
         outcome: 'Opened', actor_id: user.id, actor_name: name, actor_role: text(user.role, 60), authority: 'System',
       });
+      assertWorkflowHistoryReady(advanced,await readVerifiedWorkflowHistory(read,advanced));
       return json({ instance: advanced });
     }
 
     if (action === 'escalate') {
       const instance = await readInstance(read, body.instance_id);
+      assertWorkflowHistoryReady(instance,await readVerifiedWorkflowHistory(read,instance));
       if (!OPEN_INSTANCE_STATES.includes(instance.state)) fail('This run is already closed.', 409);
       const reason = text(body.reason, 500);
       if (!reason) fail('Give a reason for the escalation.', 422);
@@ -530,6 +518,7 @@ export default perBusiness(async function (req: Request) {
         node_type: instance.current_node_type, outcome: 'Escalated', note: reason,
         actor_id: user.id, actor_name: name, actor_role: text(user.role, 60), authority: 'Assigned role',
       });
+      assertWorkflowHistoryReady(escalated,await readVerifiedWorkflowHistory(read,escalated));
       return json({ instance: escalated });
     }
 

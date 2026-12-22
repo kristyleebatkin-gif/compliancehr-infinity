@@ -17,7 +17,8 @@ import {
   stepKind,
   dueAtFor,
 } from './workflowEngine.ts';
-import { appendWorkflowEvent } from './workflowEvents.ts';
+import { appendWorkflowEvent, readVerifiedWorkflowHistory, assertWorkflowHistoryReady } from './workflowEvents.ts';
+import { readWorkflowRecords } from './workflowSafety.ts';
 
 function fail(message: string, status = 400): never {
   const error: any = new Error(message);
@@ -31,12 +32,6 @@ function parseJson(value: unknown): any {
   } catch {
     fail('The stored workflow graph could not be read.', 409);
   }
-}
-
-async function pageOf(dao: any, query: any, sort: string, limit: number): Promise<any[]> {
-  const page = await dao.filter(query, sort, limit, 0);
-  const rows = Array.isArray(page) ? page : page?.items;
-  return Array.isArray(rows) ? rows : [];
 }
 
 export type LaunchInput = {
@@ -66,24 +61,28 @@ export async function launchPublishedWorkflow(input: LaunchInput): Promise<Launc
   if (!definition) fail('Workflow not found.', 404);
   if (definition.state !== 'Published') fail('Only a published workflow can start. Publish it first.', 409);
 
-  const versions = await pageOf(read.WorkflowVersion, { definition_id: definition.id }, '-version', 1);
-  const snapshot = versions[0];
-  if (!snapshot) fail('The published version snapshot is missing, so this workflow cannot start.', 409);
-  if (snapshot.content_hash !== definition.content_hash) {
-    fail('The published snapshot no longer matches the workflow. Publish it again before starting a run.', 409);
-  }
+  const tenant=definition.tenant_id;
+  if(typeof tenant!=='string'||!tenant||definition.id!==definitionId||!definition.published_version_id)fail('Published workflow identity is unavailable.',409);
+  const snapshot=await read.WorkflowVersion.get(definition.published_version_id);
+  if(!snapshot||snapshot.id!==definition.published_version_id||snapshot.tenant_id!==tenant||snapshot.definition_id!==definition.id||snapshot.version!==definition.version||!Number.isSafeInteger(snapshot.version)||snapshot.version<1||snapshot.content_hash!==definition.content_hash)fail('The pinned published version could not be verified.',409);
 
   const nodes = normaliseNodes(parseJson(snapshot.nodes_json));
   if (await contentHash(nodes) !== snapshot.content_hash) fail('The published snapshot failed its content integrity check.', 409);
   const report = validateGraph(nodes);
   if (!report.valid) fail('The published graph does not pass execution checks. Publish a corrected version.', 409);
 
-  const commandKey = String(input.commandKey ?? '').trim().slice(0, 120);
-  if (commandKey) {
-    const duplicate = await pageOf(read.WorkflowInstance, { definition_id: definition.id, start_key: commandKey }, '-created_date', 1);
-    if (duplicate[0]) {
-      return { instance: duplicate[0], deduplicated: true, definitionVersion: Number(duplicate[0].definition_version), contentHash: String(duplicate[0].content_hash || '') };
-    }
+  const commandKey = String(input.commandKey ?? '').trim();
+  if(!commandKey||commandKey.length>120)fail('A valid unique workflow start command key is required.',400);
+  const contextLabel=String(input.contextLabel??'').trim().slice(0,200);
+  const duplicates=await readWorkflowRecords(read.WorkflowInstance,{tenant_id:tenant,definition_id:definition.id,start_key:commandKey});
+  if(duplicates.length>1)fail('The start command has multiple runs. Administrator reconciliation is required.',409);
+  if(duplicates.length===1){
+    const prior=duplicates[0];
+    if(prior.tenant_id!==tenant||prior.definition_id!==definition.id||prior.start_key!==commandKey||prior.context_label!==contextLabel)fail('The start command does not match the existing run.',409);
+    const history=await readVerifiedWorkflowHistory(read,prior);
+    assertWorkflowHistoryReady(prior,history);
+    if(history[0].command_key!==commandKey||history[0].actor_id!==String(input.actorId??'')||history[0].actor_role!==String(input.actorRole??'Automation fabric'))fail('The original start command identity does not match.',409);
+    return {instance:prior,deduplicated:true,definitionVersion:prior.definition_version,contentHash:String(prior.content_hash||'')};
   }
 
   const startNode = nodes.find((node) => node.type === 'START');
@@ -98,7 +97,8 @@ export async function launchPublishedWorkflow(input: LaunchInput): Promise<Launc
     node_id: 'start', label: startNode?.label || 'Started', type: 'START', at, by: actorName, outcome: 'Started', note: '',
   };
 
-  const instance = await write.WorkflowInstance.create({
+  const instancePayload = {
+    tenant_id:tenant,
     definition_id: definition.id,
     definition_code: definition.code,
     definition_name: definition.name,
@@ -117,7 +117,7 @@ export async function launchPublishedWorkflow(input: LaunchInput): Promise<Launc
     task_label: closesImmediately ? '' : first.label,
     task_role: closesImmediately ? '' : first.role,
     assigned_role: first.role || definition.owner_role || '',
-    context_label: String(input.contextLabel ?? '').trim().slice(0, 200),
+    context_label: contextLabel,
     priority: 'Medium',
     sla_hours: Number(first.sla_hours) || fallbackHours,
     due_at: closesImmediately ? '' : dueAtFor(first, now, fallbackHours),
@@ -135,7 +135,10 @@ export async function launchPublishedWorkflow(input: LaunchInput): Promise<Launc
       base,
       { node_id: first.id, label: first.label, type: first.type, at, by: actorName, outcome: closesImmediately ? 'Workflow completed' : 'Opened', note: '' },
     ]),
-  });
+  };
+  const instance=await write.WorkflowInstance.create(instancePayload);
+  const matches=(row:any)=>typeof row?.id==='string'&&!!row.id&&['tenant_id','definition_id','definition_version','version_id','content_hash','start_key','context_label','state','current_node_id'].every(k=>row[k]===instancePayload[k]);
+  if(!matches(instance)||!matches(await read.WorkflowInstance.get(instance.id)))fail('Run creation unconfirmed. Reconcile before retrying.',409);
 
   await appendWorkflowEvent(read, write, {
     instance_id: instance.id, definition_id: definition.id, definition_version: snapshot.version,
@@ -143,15 +146,16 @@ export async function launchPublishedWorkflow(input: LaunchInput): Promise<Launc
     outcome: 'Started', actor_id: String(input.actorId ?? ''), actor_name: actorName,
     actor_role: String(input.actorRole ?? 'Automation fabric'), authority: 'System', command_key: commandKey,
   });
-  if (!closesImmediately) {
+  {
     await appendWorkflowEvent(read, write, {
       instance_id: instance.id, definition_id: definition.id, definition_version: snapshot.version,
-      event_type: 'StepOpened', node_id: first.id, node_label: first.label, node_type: first.type,
-      outcome: 'Opened', actor_id: String(input.actorId ?? ''), actor_name: actorName,
+      event_type: closesImmediately?'Completed':'StepOpened', node_id: first.id, node_label: first.label, node_type: first.type,
+      outcome: closesImmediately?'Workflow completed':'Opened', actor_id: String(input.actorId ?? ''), actor_name: actorName,
       actor_role: String(input.actorRole ?? 'Automation fabric'), authority: 'System',
     });
   }
 
+  assertWorkflowHistoryReady(instance,await readVerifiedWorkflowHistory(read,instance));
   return {
     instance,
     deduplicated: false,
