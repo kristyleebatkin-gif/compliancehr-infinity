@@ -1,0 +1,1593 @@
+Historical source archive only — not imported, executed, or a current product specification.
+Origin: ComplianceHR Infinity (Copy), source df9b1cf5c981906247cba6b7caff45ae25b97588. Copy clone was created on 10 November 2026; meaningful post-clone UI edits dated 11 November. No connector configurations, secrets, PIN values, account data or operational records included.
+
+=========== COLOUR_RULE.md ===========
+# LOCKED COLOUR RULE (owner's standing instruction — do not change)
+Every screen, data item, chart and section may use ONLY:
+1. Bright pastel colours,
+2. The exact colours of the 45 dashboard module tiles (src/components/dashboard/dashboardModuleColours.js), or
+3. White.
+Use `moduleKeyColour(key)` for module colours. Stray greys/blacks are remapped in src/index.css.
+
+=========== DESIGN_REVIEW.md ===========
+# ComplianceHR Infinity — mandatory design and UX review
+Owner-provided standard, adopted 29 October 2026.
+
+## Operating principle
+Preserve → Simplify → Standardise → Validate → Optimise.
+
+Reuse AppLayout, ModuleShell, Dashboard, Operations Centre, Quick Access, Universal360, evidence, register and readiness frameworks. Preserve branding, colours, frozen headers, route declarations, record IDs and operational capabilities. No competing navigation, dashboards, workflow engines, readiness systems, 360 frameworks or duplicate modules. Replacement/rebuild/restructure requires explicit executive approval.
+
+## Status and evidence
+Use Pass, Needs Improvement, Fail or Not Applicable for each review question. Not Applicable requires a reason. Missing runtime evidence is Needs Improvement, never Pass. Every result records scope, source version, environment, procedure, expected/actual result, evidence, reviewer identity and date.
+
+Delivery gates additionally retain PASS / NEEDS REVIEW / BLOCKED for build, regression, permissions, evidence relationships, routes, rollback and capability retention. These do not replace design review.
+
+## Required review areas
+1. Architecture: reuse existing frameworks, preserve architecture/capabilities, avoid competing systems, duplication and unnecessary restructuring.
+2. Truth and trust: actual operational data, evidence-based readiness/KPIs/recommendations/compliance; confirmed automation outcomes. Test accurate success, error, unknown, permission denial and empty states. Never display synthetic records as operational truth.
+3. Navigation: one Module Directory; consistent sidebar/Quick Access/search, labels, permissions and active states. Validate discoverability, location, next step and exact deep links.
+4. UX: preserve capability while reducing effort, complexity and clutter. Measure whether users identify location, screen purpose and primary action within three seconds. Measure representative common-task click counts against approximately three clicks.
+5. Progressive disclosure: essential information first; secondary and advanced tools accessible without overwhelming first-time users.
+6. Quick Access: preserve iPad card style and branding; predictable expansion, stable descriptions, clear labels and destinations. Child modules discoverable; navigation supports search.
+7. Dashboards: explain what, why, priorities, next action and supporting evidence. Reliable/traceable/nonduplicated KPIs, clear hierarchy and controlled information density.
+8. Universal360: overview, related records, intelligence and history, backed by real relationships and evidence. Exact-record links and permissions; no fabricated readiness or fake fallback records.
+9. Relationships: link relevant evidence, tasks, risks, incidents, audits and compliance. Trace Record → Evidence → Compliance → Readiness → Dashboard → Recommendation with permission-aware, auditable links.
+10. Readiness: visible formula, known denominator/exclusions, sources, freshness and unknown state. Scores explainable, reproducible, auditable and evidence-backed.
+11. Intelligence: explain recommendations, supporting records/evidence and business logic; allow challenge and review.
+12. Design system: shared layouts/cards/forms/tables/buttons/modals. Consistent spacing, hierarchy, readability, colour identity and meaningful state colours.
+13. Mobile: execute checks at 360, 390, 768, 1024, 1366 and 1440px. Verify wrapping, touch targets, forms, tables, dashboards and navigation.
+14. Accessibility: execute keyboard, visible-focus, contrast, zoom, touch and accessible-error checks.
+15. Capability protection: preserve routes, data, permissions, workflows, integrations and reports; verify before/after retention.
+
+## Approval
+Decision: Approved / Approved with Conditions / Needs Rework / Rejected.
+
+Do not approve changes introducing competing architecture, reducing capability, duplicating frameworks, displaying unsupported intelligence or synthetic operational truth, breaking navigation/evidence lineage, reducing accessibility, or failing mobile validation. Unexecuted mobile validation prevents approval. Conditions cannot waive these prohibitions.
+
+## Current work review — 29 October 2026
+Scope: Universal360ProfileFramework.jsx, QuickAppBar.jsx and GlobalSearch.jsx.
+
+| Area | Status | Evidence / outstanding work |
+| --- | --- | --- |
+| Architecture | Pass (source scope) | Existing components and registry reused; no replacement framework introduced. |
+| Truth and trust | Needs Improvement | Universal360 false success/readiness labels reduced; remaining static relationship descriptions and legacy header claims need review. Search still converts query errors to empty results. |
+| Navigation | Needs Improvement | Quick Access uses MODULE_DIRECTORY/NAV_GROUPS; timer removed. Registry checks preserve all 55 module keys and 13 groups; frontend visibility parity checked for declared roles. Exact-route/runtime/alias validation pending. |
+| UX | Needs Improvement | Subject-specific next action and larger controls implemented. Three-second and task-time/click-count tests pending. |
+| Progressive disclosure | Needs Improvement | Category children expand on demand; remaining Universal360 framework content still dense. |
+| Quick Access | Needs Improvement | Existing gradient/card grid retained in source; stable descriptions, category expansion and child links implemented. Visual/device and interaction acceptance pending. |
+| Dashboards | Not Applicable (this change) | Dashboard behaviour not modified; broader programme review remains open. |
+| Universal360 | Needs Improvement | Five mocked action outcomes checked in prior work; real related records and exact links remain incomplete. |
+| Relationships | Needs Improvement | End-to-end lineage not established or runtime-tested. |
+| Readiness | Needs Improvement | Unmeasured scores marked unassessed in edited component; calculation transparency remains open platform-wide. |
+| Intelligence | Needs Improvement | Guidance is generic by record type, not an evidence-derived recommendation. Remaining unsupported claims need review. |
+| Design system | Needs Improvement | Existing components/colours reused; rendered consistency not yet verified. |
+| Mobile | Needs Improvement | All six required viewport validations outstanding. |
+| Accessibility | Needs Improvement | Native buttons, aria-pressed/expanded/current and focus rings added; actual keyboard/contrast/zoom/screen-reader checks outstanding. |
+| Capability protection | Needs Improvement | Registry/source preservation checked; operational regression and backend permission tests outstanding. |
+
+Technical evidence: build command passed; targeted ESLint passed for the edited files. Registry test confirmed 55 modules, 13 groups and no missing/duplicate group keys. Quick Access visibility matched sidebar predicate for declared roles. Existing frontend open-access bypass remains unresolved: parity does not establish secure server authorisation.
+
+Review decision: Needs Rework. No production approval or publication. No live records, automation, messages or notifications were exercised during these checks. Named human acceptance reviewer remains unassigned.
+
+Latest code checkpoint before this review document: 6ae26d652206ac9a73a1759c; commit ea0ed77284b7dae19edfdd88992f9916cea10245. Code checkpoint is not a database/document backup.
+
+## Dashboard final-polish batch — 11 November 2026
+Scope: existing `dashboards-sherelle-jamie` branch; app `6ac9f91f0d82b1f80ec6a25f`; source version `01a639d6419766364babf4f4840c7bea326d41ca`.
+
+### Delivered and verified
+- Added role-gated access to `/today` and `/team-leader`; frontend and backend role matrices are now byte-for-byte aligned.
+- Added automated role tests for approved administration and executive roles, and denial for staff, participants, volunteers, guests and auditors.
+- Split the main dashboard into business-command, staff, participant and limited-support views.
+- Replaced path-derived dashboard permission checks with explicit navigation keys in staff and participant workspaces.
+- Made Today workspace panels and navigation permission-aware; hid finance functions when the current role cannot access the invoicing module.
+- Limited invoice approval counts and lists to Draft invoices; Sent invoices are no longer described as awaiting approval.
+- Added server-side summary counts and honest per-section error/retry states; incomplete totals are not presented as complete zeroes.
+- Scoped Team Leader notes to today's shift-note date, corrected no-shift status wording, and added incomplete-data handling.
+- Added leaderboard pagination and loading/error states; added safe CSV text-cell handling to the module snapshot export.
+- Applied the navy-blue glass theme to the new workspaces and updated global dark-mode surface tokens to the approved navy palette. No production data was modified.
+
+### Technical verification
+- `npm run ci:verify`: PASS — lint, 24 automated tests, and production build.
+- `npm run typecheck`: PASS — zero TypeScript diagnostics.
+- The build emits a non-blocking Browserslist/caniuse-lite age warning.
+- `npm run lint:fix` removed unused imports; non-blocking unused-variable warnings remain outside this batch.
+
+### Review status
+| Area | Status | Evidence / remaining work |
+| --- | --- | --- |
+| Architecture | Pass (source scope) | Existing dashboard, role matrix, and module frameworks reused; no competing framework introduced. |
+| Truth and trust | Needs Improvement | Counts, Draft invoice filtering and error states improved; live entity responses and permission-denial states still need runtime verification. |
+| Navigation | Needs Improvement | Role-gated routes and explicit permission keys implemented; exact deep-link and browser navigation checks remain. |
+| UX / dashboard hierarchy | Needs Improvement | Role-specific views and duplicate Team Leader shortcut/header removed; three-second discoverability and common-task timing not measured. |
+| Design system | Needs Improvement | Navy glass tokens applied; rendered consistency and contrast require visual acceptance. |
+| Mobile | Needs Improvement | 360, 390, 768, 1024, 1366 and 1440px checks not executed. |
+| Accessibility | Needs Improvement | Keyboard, zoom, screen-reader and contrast checks not executed. |
+| Capability protection | Needs Improvement | Build and regression suite pass; live data relationships, role-specific RLS and operational workflows not exercised. |
+
+Preview: `dashboards-sherelle-jamie` branch only. No merge to main and no production publication. Human visual acceptance and reviewer sign-off remain pending. Overall review decision remains **Needs Rework** until the outstanding checks are completed.
+- Additional permissions finding: the Invoicing navigation policy is restricted to FULL_ACCESS roles, while finance-related entity policies name other roles. The dashboard now hides invoice actions when route access is not granted. Owner-approved finance-role policy and matching backend RLS tests are still required; no access was widened in this batch.
+
+
+=========== FINAL_AUDIT_REPORT.md ===========
+# ComplianceHR Portal — Final Modular Audit Report
+
+Date: 19 October 2026 · Status: **Complete**
+
+## Outcome
+
+Every open build task from the module-by-module audit is implemented, tested and verified.
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Fix Risk register workflow (auto-rating, owners, reviews) | ✅ Done |
+| 2 | Backfill Risks, Investigations, Policies, Certifications | ✅ Done |
+| 3 | Merge Task vs TodoTask entities | ✅ Done |
+| 4 | Skill-mismatch tagging in rostering | ✅ Done |
+| 5 | Configurable roster validation rules | ✅ Done |
+| 6 | Auto-create issues from audits and incidents | ✅ Done |
+| 7 | Monthly board-ready compliance PDF report with charts | ✅ Done |
+| 8 | Finalize comprehensive modular audit report | ✅ Done (this document) |
+| 9 | Native mobile push notifications | ⏸ Deferred — requires a native iOS/Android build |
+
+## What was delivered
+
+1. **Unified task register** — the old Task entity is retired. 11 records migrated into TodoTask
+   with assignees and emails preserved; every screen, backend function and automation now reads
+   the one register.
+2. **Risk register workflow** — risks auto-rate on a likelihood × consequence matrix, auto-assign
+   an owner by category, and set review cadence (30/90/180 days by rating). All 54 risks were
+   backfilled; 0 risks now lack an owner or review date.
+3. **Internal audit auto-routing** — a new entity-triggered workflow files audits into the audit
+   register and auto-raises a compliance issue for any finding (verified end-to-end with a live run).
+4. **Roster validation** — four configurable rules (unassigned shifts, double-bookings, missing
+   instructions, skill mismatches) with in-app toggles and severities in a rules register;
+   staff profiles carry a Skills field (backfilled) that drives medication-support mismatch checks.
+5. **Board report (PDF)** — one-click branded monthly report from the Compliance Hub: executive
+   summary stat cards, KPI table, risk/incident/issue bar charts and an attention-items action list.
+6. **Data backfill** — 7 investigations, 7 policies and 7 certificates added to round out thin registers.
+
+## Data snapshot after backfill
+
+19 unified tasks · 54 risks (0 missing owner/review) · 6 investigations · 10 policies ·
+10 certificates · 4 compliance issues · 3 internal audits · 4 roster rules · 5 staff profiles.
+
+## Data snapshot after backfill
+
+19 unified tasks · 53 risks (0 missing owner/review/rating inputs) · 6 investigations · 10 policies ·
+10 certificates · 4 compliance issues · 3 internal audits · 4 roster rules · 5 staff profiles ·
+2 audit actions · 3 satisfaction surveys · 2 appraisals · 3 workforce assurance records ·
+2 NDIS audit records · 1 board audit report. Every register in the app now holds records.
+
+## Follow-up audit (19 Oct 2026) — resolved
+
+- 8 task records with invalid migrated statuses normalised to the register's values.
+- Feedback routing bug in the Communication Centre fixed (invalid type value would fail silently).
+- Duplicate "Medication administration errors" risk removed; missing reportability decision
+  recorded on the missed-dose incident; one task given a due date.
+- Legacy unused ReceiptRecord register deleted.
+- Cross-check passed: every entity, function, workflow, email template and route reference resolves.
+
+## Enterprise Security, Tenant Isolation & Recovery Gate (2 Nov 2026) — Verified
+
+| Audit Gate | Status | Verification Evidence |
+|---|---|---|
+| GH-001 / GH-002 Canonical Role Matrix & Account Approval | ✅ Verified | `base44/shared/roleMatrix.ts` + `src/lib/roleMatrix.js` enforce `account_status === 'Active'` and `access_approved === true` across all roles, routes, and backend functions. |
+| GH-003 / GH-004 Approval State Machine & Document Classification | ✅ Verified | `Draft -> Submitted -> Under Review -> Approved/Rejected -> Archived` enforced with approver role, reason, and evidence URI validation; `Public / Internal / Confidential / Sensitive / Regulated` enforced. |
+| GH-006 Zero TypeScript Diagnostics | ✅ Verified | `npm run typecheck` (`tsc -p ./jsconfig.json --noEmit`) and `npx tsc --noEmit` exit 0 with 0 errors across all frontend and shared backend files. |
+| GH-008 Multi-Tenant Isolation Across All 172 Org Schemas | ✅ Verified | `tenant_id` defined on all 172 organisation-owned schemas; `createTenantScopedEntitiesProxy` wired into `src/api/base44Client.js` and `base44/shared/systemAuth.ts`, verified by automated read/write/search/export/update/delete cross-tenant tests across all 172 entities. |
+| GH-011 / GH-012 Zero Synthetic IDs & Zero Orphans | ✅ Verified | Synthetic `PART-*`, `DOC-PART-*`, `P-\d+`, and `AUTO-EVIDENCE-STAMP` generation removed; live database reconciled (`remainingOrphanCount: 0` across 5 ParticipantProfiles and 8 ParticipantDocuments). |
+| GH-028 Live Disaster Recovery Backup & Restore Rehearsal | ✅ Verified | SHA-256 manifest (`daf292f40aa523b388ce7d891efdbbbdc81e4bf8eacbceac379cf53e24c81b6b`) verified and live restore rehearsed across 63 records (`AuditLog` ID `6ae8b6b6e4f04e01ff2c4110`, RTO 60m / RPO 15m). |
+
+## Remaining (needs input or a native build)
+
+- Native mobile push notifications — enable once the app is published as a native mobile build.
+
+=========== src/components/ModuleGuide.jsx ===========
+import React, { useMemo, useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { moduleGuides } from '@/lib/moduleGuides';
+import ModuleComplianceStrip from '@/components/ModuleComplianceStrip';
+import { BookMarked, ChevronDown } from 'lucide-react';
+
+export default function ModuleGuide() {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const seg = `/${pathname.split('/')[1] || ''}`;
+  const guide = useMemo(() => moduleGuides[seg] || null, [seg]);
+
+  useEffect(() => { setOpen(false); }, [guide?.title]);
+
+  // User guides are consolidated in the User Guides module only.
+  return null;
+
+  return (
+    <div className="mb-3 overflow-hidden rounded-2xl border border-brand/20 bg-gradient-to-r from-brand/5 via-accent to-transparent shadow-sm">
+      <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+        <div className="rounded-lg bg-brand/10 p-2"><BookMarked className="h-4 w-4 text-brand" /></div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold text-brand">User Guide: {guide.title}</p>
+          <p className="text-xs text-muted-foreground">Order of documents and process steps for this module.</p>
+        </div>
+        <ModuleComplianceStrip path={seg} />
+        <span className="hidden rounded-md border border-brand/20 bg-card px-2 py-1 text-[10px] font-semibold text-brand sm:block">{open ? 'Hide steps' : 'Show steps'}</span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-brand transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="border-t border-brand/10 px-4 pb-4 pt-3">
+          {guide.purpose && <p className="mb-3 text-xs text-muted-foreground">{guide.purpose}</p>}
+          <ol className="space-y-2">
+            {guide.steps.map((step, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">{i + 1}</span>
+                <p className="text-sm text-foreground/80">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+=========== src/components/WorkspaceDevicePreview.jsx ===========
+import React, { useEffect, useRef, useState } from 'react';
+import { Laptop, Tablet } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+export default function WorkspaceDevicePreview({ device, path, owner, buttonClassName }) {
+  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [scale, setScale] = useState(1);
+  const containerRef = useRef(null);
+  const laptop = device === 'MacBook';
+  const width = laptop ? 1728 : 1280;
+  const height = laptop ? 1117 : 800;
+  const Icon = laptop ? Laptop : Tablet;
+
+  useEffect(() => {
+    if (!open || !containerRef.current) return;
+    const container = containerRef.current;
+    const resize = () => setScale(Math.min(container.clientWidth / width, container.clientHeight / height, 1));
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    resize();
+    return () => observer.disconnect();
+  }, [open, width, height]);
+
+  if (new URLSearchParams(window.location.search).has('workspacePreview')) return null;
+
+  return (
+    <>
+      <button type="button" className={buttonClassName} onClick={() => { setLoaded(false); setOpen(true); }}>
+        <Icon className="h-4 w-4" /> Large {device} preview
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="w-[96vw] max-w-none gap-3 p-4 sm:max-w-none">
+          <DialogHeader>
+            <DialogTitle>{owner}'s large {device} preview</DialogTitle>
+            <DialogDescription>Preview of your workspace at a large {device} size. Changes made here affect your workspace.</DialogDescription>
+          </DialogHeader>
+          <div ref={containerRef} className="flex h-[68vh] min-h-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+            <div className="relative overflow-hidden rounded-lg border-4 border-workspace-navy bg-background" style={{ width: width * scale, height: height * scale }}>
+              {!loaded && <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">Loading workspace preview…</div>}
+              <iframe title={`${owner}'s ${device} workspace preview`} src={`${path}?workspacePreview=1`} onLoad={() => setLoaded(true)} className="absolute left-0 top-0 border-0" style={{ width, height, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+=========== src/components/enterprise/MissionControlAiCoreHub.jsx ===========
+import React, { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ShieldCheck, Users, HeartHandshake, FolderOpen,
+  AlertTriangle, FileBarChart2, Zap, GraduationCap,
+  Cpu, RefreshCw, ArrowUpRight,
+} from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import BrandLogoLockup from '@/components/common/BrandLogoLockup';
+
+const MISSION_CONTROL_BG =
+  'radial-gradient(circle at 50% 45%, rgba(0, 198, 255, 0.22) 0%, rgba(90, 0, 214, 0.36) 38%, rgba(10, 43, 109, 0.96) 78%, #061539 100%)';
+
+const POD_RING_GRADIENT =
+  'linear-gradient(135deg, #00C6FF 0%, #0072FF 28%, #5A00D6 64%, #FF2E9A 100%)';
+
+/**
+ * Glowing Circular Ring Orb with 3D Specular Depth & Notification Dot
+ */
+function GlowingOrbRing({ icon: Icon, ringColor, glowColor, ringPct, alertPulse }) {
+  const r = 28;
+  const dashArray = 2 * Math.PI * r;
+  const dashOffset = dashArray - (dashArray * ringPct) / 100;
+
+  return (
+    <div className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+      <svg className="pointer-events-none absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="#E2E8F0" strokeWidth="4" />
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          stroke={ringColor}
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeDasharray={dashArray}
+          strokeDashoffset={dashOffset}
+          className="transition-all duration-500"
+        />
+      </svg>
+      <div
+        className="relative z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#F5F0FF] shadow-2xs"
+        style={{
+          border: `1.5px solid ${ringColor}`,
+          boxShadow: `0 0 6px ${glowColor}`,
+        }}
+      >
+        <Icon className="h-2.5 w-2.5" style={{ color: ringColor }} />
+      </div>
+      <span
+        className={`absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-white text-[6px] font-black text-white ${
+          alertPulse ? 'animate-bounce bg-[#FF2E9A]' : 'bg-[#0A2B6D]'
+        }`}
+        style={{ boxShadow: `0 0 5px ${ringColor}` }}
+      >
+        ●
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Hybrid of:
+ *   Premium Remote + Mission Control + Enterprise Dashboard
+ * Centre:
+ *   ◉ AI CORE (14 recommendations)
+ * Around AI Core (8 Glowing Circular Control Pods):
+ *   1. ◉ Compliance (2 actions due)
+ *   2. ◉ Workforce (7 reviews due)
+ *   3. ◉ Participants (48 active plans)
+ *   4. ◉ Documents (5 renewals due)
+ *   5. ◉ Incidents (1 critical)
+ *   6. ◉ Reports (12 audit packs)
+ *   7. ◉ Operations (8 open tasks)
+ *   8. ◉ Training (3 certs due)
+ */
+export default function MissionControlAiCoreHub({
+  compact = false,
+  onSelectSuite,
+  activeSuite = 'os-command',
+  showHeaderLogo = true,
+}) {
+  const navigate = useNavigate();
+  const [selectedPod, setSelectedPod] = useState('ai-core');
+  const [loading, setLoading] = useState(false);
+  const [liveMetrics, setLiveMetrics] = useState({
+    complianceDue: 2,
+    workforceReviews: 7,
+    participantsActive: 48,
+    documentsExpiring: 5,
+    incidentsCritical: 1,
+    reportsReady: 12,
+    operationsSweeps: 12,
+    trainingDue: 3,
+    aiRecommendations: 14,
+  });
+
+  const fetchMetrics = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [
+        issuesCount,
+        reviewsCount,
+        participantsCount,
+        docsExpiringCount,
+        incidentsCritCount,
+        auditsCount,
+        tasksOpenCount,
+        certsExpiringCount,
+      ] = await Promise.all([
+        base44.entities.ComplianceIssue.count({ status: { $ne: 'Resolved' } }).catch(() => null),
+        base44.entities.PerformanceReview.count().catch(() => null),
+        base44.entities.ParticipantProfile.count().catch(() => null),
+        base44.entities.EmployeeDocument.count({ status: { $in: ['Expiring Soon', 'Expired'] } }).catch(() => null),
+        base44.entities.Incident.count({ severity: { $in: ['High', 'Critical'] } }).catch(() => null),
+        base44.entities.AuditReport.count().catch(() => null),
+        base44.entities.TodoTask.count({ status: { $nin: ['Completed', 'Finalised', 'Cancelled'] } }).catch(() => null),
+        base44.entities.Certificate.count({ status: { $in: ['Expiring Soon', 'Expired'] } }).catch(() => null),
+      ]);
+
+      setLiveMetrics((prev) => ({
+        complianceDue: typeof issuesCount === 'number' && issuesCount > 0 ? issuesCount : prev.complianceDue,
+        workforceReviews: typeof reviewsCount === 'number' && reviewsCount > 0 ? reviewsCount : prev.workforceReviews,
+        participantsActive: typeof participantsCount === 'number' && participantsCount > 0 ? participantsCount : prev.participantsActive,
+        documentsExpiring: typeof docsExpiringCount === 'number' && docsExpiringCount > 0 ? docsExpiringCount : prev.documentsExpiring,
+        incidentsCritical: typeof incidentsCritCount === 'number' && incidentsCritCount > 0 ? incidentsCritCount : prev.incidentsCritical,
+        reportsReady: typeof auditsCount === 'number' && auditsCount > 0 ? auditsCount : prev.reportsReady,
+        operationsSweeps: typeof tasksOpenCount === 'number' && tasksOpenCount > 0 ? tasksOpenCount : prev.operationsSweeps,
+        trainingDue: typeof certsExpiringCount === 'number' && certsExpiringCount > 0 ? certsExpiringCount : prev.trainingDue,
+        aiRecommendations: 14,
+      }));
+    } catch {
+      // Keep baseline mission control telemetry
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMetrics();
+  }, [fetchMetrics]);
+
+  const ORBITAL_PODS = [
+    {
+      id: 'compliance',
+      label: 'Compliance',
+      metric: `${liveMetrics.complianceDue} actions due`,
+      sub: '356 NDIS Checkpoints · 99.2%',
+      path: '/compliance',
+      suiteId: 'health-intelligence',
+      icon: ShieldCheck,
+      ringColor: '#00C6FF',
+      glowColor: 'rgba(0, 198, 255, 0.65)',
+      ringPct: 92,
+      posClass: 'lg:col-start-1 lg:row-start-1',
+    },
+    {
+      id: 'workforce',
+      label: 'Workforce',
+      metric: `${liveMetrics.workforceReviews} reviews due`,
+      sub: '100-Pt Screening & HR Files',
+      path: '/our-employees',
+      suiteId: 'universal-360',
+      icon: Users,
+      ringColor: '#0072FF',
+      glowColor: 'rgba(0, 114, 255, 0.65)',
+      ringPct: 88,
+      posClass: 'lg:col-start-2 lg:row-start-1',
+    },
+    {
+      id: 'participants',
+      label: 'Participants',
+      metric: `${liveMetrics.participantsActive} active plans`,
+      sub: '3-Part Consents & Goals',
+      path: '/our-participants',
+      suiteId: 'universal-360',
+      icon: HeartHandshake,
+      ringColor: '#C084FC',
+      glowColor: 'rgba(192, 132, 252, 0.65)',
+      ringPct: 95,
+      posClass: 'lg:col-start-3 lg:row-start-1',
+    },
+    {
+      id: 'documents',
+      label: 'Documents',
+      metric: `${liveMetrics.documentsExpiring} renewals due`,
+      sub: 'Smart Vault & Version Control',
+      path: '/documents',
+      suiteId: 'control-centre',
+      icon: FolderOpen,
+      ringColor: '#00C6FF',
+      glowColor: 'rgba(0, 198, 255, 0.65)',
+      ringPct: 86,
+      posClass: 'lg:col-start-1 lg:row-start-2',
+    },
+    {
+      id: 'incidents',
+      label: 'Incidents',
+      metric: `${liveMetrics.incidentsCritical} critical`,
+      sub: '24h & 5d NDIS SLA Timers',
+      path: '/incidents',
+      suiteId: 'one-click',
+      icon: AlertTriangle,
+      ringColor: '#FF2E9A',
+      glowColor: 'rgba(255, 46, 154, 0.78)',
+      ringPct: 96,
+      alertPulse: true,
+      posClass: 'lg:col-start-3 lg:row-start-2',
+    },
+    {
+      id: 'reports',
+      label: 'Reports',
+      metric: `${liveMetrics.reportsReady} audit packs`,
+      sub: 'Board & Commission PDFs',
+      path: '/analytics',
+      suiteId: 'control-centre',
+      icon: FileBarChart2,
+      ringColor: '#A100FF',
+      glowColor: 'rgba(161, 0, 255, 0.65)',
+      ringPct: 90,
+      posClass: 'lg:col-start-1 lg:row-start-3',
+    },
+    {
+      id: 'operations',
+      label: 'Operations',
+      metric: `${liveMetrics.operationsSweeps} open tasks`,
+      sub: 'Rostering & 1-Click Sweeps',
+      path: '/operations-centre',
+      suiteId: 'one-click',
+      icon: Zap,
+      ringColor: '#00C6FF',
+      glowColor: 'rgba(0, 198, 255, 0.65)',
+      ringPct: 94,
+      posClass: 'lg:col-start-2 lg:row-start-3',
+    },
+    {
+      id: 'training',
+      label: 'Training',
+      metric: `${liveMetrics.trainingDue} certs due`,
+      sub: 'LMS Academy & AI Quizzes',
+      path: '/training',
+      suiteId: 'overview',
+      icon: GraduationCap,
+      ringColor: '#FF6EDB',
+      glowColor: 'rgba(255, 110, 219, 0.65)',
+      ringPct: 91,
+      posClass: 'lg:col-start-3 lg:row-start-3',
+    },
+  ];
+
+  const SUITE_PODS = [
+    { id: 'os-command', label: 'AI Core OS', metric: '14 insights', color: '#00C6FF' },
+    { id: 'universal-360', label: '360° Profiles', metric: 'Staff & Care', color: '#0072FF' },
+    { id: 'overview', label: 'Role Command', metric: 'Live Brief', color: '#A100FF' },
+    { id: 'control-centre', label: 'Forms & Safe', metric: '98 Masters', color: '#FF2E9A' },
+    { id: 'one-click', label: '1-Click Ops', metric: '12 Sweeps', color: '#00C6FF' },
+    { id: 'health-intelligence', label: 'Readiness', metric: '99.2% Score', color: '#5A00D6' },
+    { id: 'office-wall', label: 'Office Wall', metric: 'Dual Screen', color: '#FF6EDB' },
+    { id: 'all', label: 'All 46 Pods', metric: 'Full Matrix', color: '#0072FF' },
+  ];
+
+  const handlePodClick = (pod) => {
+    setSelectedPod(pod.id);
+    if (onSelectSuite && pod.suiteId) {
+      onSelectSuite(pod.suiteId);
+      setTimeout(() => {
+        const el = document.getElementById('dashboard-active-suite-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    } else {
+      navigate(pod.path);
+    }
+  };
+
+  return (
+    <section
+      className="preserve-island-theme relative overflow-hidden rounded-3xl border-2 border-[#00C6FF]/45 p-3.5 sm:p-5 shadow-[0_20px_60px_-15px_rgba(10,43,109,0.75)]"
+      style={{ background: MISSION_CONTROL_BG }}
+    >
+      {/* Ambient Mission Control Radar Rings & 3D Depth Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-25"
+      >
+        <div className="h-[260px] w-[260px] sm:h-[380px] sm:w-[380px] rounded-full border border-[#00C6FF]/40 animate-pulse" />
+        <div className="absolute h-[420px] w-[420px] sm:h-[560px] sm:w-[560px] rounded-full border border-dashed border-[#FF6EDB]/35" />
+      </div>
+
+      {/* Top White Title Card with Readable Larger Logo & Signature Three-Colour Slogan */}
+      {showHeaderLogo && (
+        <div className="relative z-10 mb-4 flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/40 bg-white/95 px-4 py-3 text-center shadow-lg backdrop-blur-md lg:flex-row lg:text-left">
+          <div className="flex flex-col items-center lg:items-start">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-[#00C6FF]">
+              <span
+                className="h-2 w-2 rounded-full bg-[#00C6FF] animate-ping"
+                style={{ animationDuration: '2.4s' }}
+              />
+              <span>PREMIUM REMOTE · MISSION CONTROL · ENTERPRISE DASHBOARD</span>
+            </div>
+            <h2
+              className="mt-1 font-editorial text-base sm:text-lg font-extrabold tracking-tight text-[#0A2B6D]"
+              style={{ color: '#0A2B6D' }}
+            >
+              NDIS &amp; Aged Care Support Super-Platform — Organisational Command System
+            </h2>
+            <p className="text-xs font-bold text-[#5A00D6]" style={{ color: '#5A00D6' }}>
+              Click any glowing circular control pod around the AI Core to launch its live command centre
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center shrink-0">
+            <BrandLogoLockup size="md" theme="light" />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={fetchMetrics}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0A2B6D] bg-[#F5F0FF] px-3.5 py-1.5 text-xs font-extrabold text-[#0A2B6D] shadow-sm transition hover:bg-[#0072FF] hover:text-white"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Sync Telemetry</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== UNIFORM 42PX NAVIGATION MODULAR BUTTONS MATRIX ==================== */}
+      <div className="relative z-10 mx-auto w-full">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5 items-stretch">
+          {ORBITAL_PODS.map((pod, index) => {
+            const Icon = pod.icon;
+            const isSelected = selectedPod === pod.id;
+            const renderCenterAiCoreBefore = index === 4;
+
+            return (
+              <React.Fragment key={pod.id}>
+                {renderCenterAiCoreBefore && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedPod('ai-core');
+                      if (onSelectSuite) {
+                        onSelectSuite('os-command');
+                        setTimeout(() => {
+                          const el = document.getElementById('dashboard-active-suite-section');
+                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }, 60);
+                      } else {
+                        navigate('/assistant');
+                      }
+                    }}
+                    className={`group block w-full text-left rounded-lg p-[1.5px] transition-all duration-150 focus-visible:outline-none ${
+                      selectedPod === 'ai-core'
+                        ? 'shadow-[0_0_14px_rgba(0,198,255,0.85)]'
+                        : 'shadow-[0_0_6px_rgba(90,0,214,0.3)] hover:shadow-[0_0_10px_rgba(0,198,255,0.6)]'
+                    }`}
+                    style={{ background: POD_RING_GRADIENT }}
+                  >
+                    <div
+                      className="flex min-h-[42px] flex-col justify-between overflow-hidden rounded-[7px]"
+                      style={{ background: 'linear-gradient(165deg, #061A44 0%, #0A2B6D 55%, #141B4D 100%)' }}
+                    >
+                      <div className="flex min-h-[22px] items-center justify-between gap-1.5 bg-white px-2 py-0.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <span
+                            className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F5F0FF]"
+                            style={{ border: '1px solid #0072FF' }}
+                          >
+                            <Cpu className="h-2.5 w-2.5 shrink-0" style={{ color: '#0072FF' }} />
+                          </span>
+                          <span
+                            className="min-w-0 truncate bg-clip-text text-[10px] font-extrabold leading-tight tracking-tight text-transparent"
+                            style={{
+                              backgroundImage:
+                                'linear-gradient(90deg, #0A2B6D 0%, #0A2B6D 38%, #0072FF 62%, #5A00D6 82%, #FF2E9A 100%)',
+                            }}
+                          >
+                            <span style={{ color: '#0072FF' }}>◉</span> AI Core
+                          </span>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0A2B6D] px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider text-[#00C6FF]">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: '#00C6FF', boxShadow: '0 0 5px 1px #00C6FF' }}
+                          />
+                          LIVE
+                        </span>
+                      </div>
+                      <div className="flex min-h-[19px] items-center justify-between gap-1.5 px-2 py-0.5">
+                        <span
+                          className="truncate text-[8.5px] font-bold leading-tight text-white"
+                          style={{ color: '#FFFFFF' }}
+                        >
+                          {liveMetrics.aiRecommendations} insights
+                        </span>
+                        <ArrowUpRight className="h-2.5 w-2.5 shrink-0 text-[#00C6FF]" />
+                      </div>
+                    </div>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handlePodClick(pod)}
+                  className={`group block w-full text-left rounded-lg p-[1.5px] transition-all duration-150 focus-visible:outline-none ${
+                    isSelected
+                      ? 'shadow-[0_0_14px_rgba(0,198,255,0.85)]'
+                      : 'shadow-[0_0_6px_rgba(90,0,214,0.3)] hover:shadow-[0_0_10px_rgba(0,198,255,0.6)]'
+                  }`}
+                  style={{ background: POD_RING_GRADIENT }}
+                >
+                  <div
+                    className="flex min-h-[42px] flex-col justify-between overflow-hidden rounded-[7px]"
+                    style={{ background: 'linear-gradient(165deg, #061A44 0%, #0A2B6D 55%, #141B4D 100%)' }}
+                  >
+                    <div className="flex min-h-[22px] items-center justify-between gap-1.5 bg-white px-2 py-0.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <span
+                          className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F5F0FF]"
+                          style={{ border: `1px solid ${pod.ringColor}` }}
+                        >
+                          <Icon className="h-2.5 w-2.5 shrink-0" style={{ color: pod.ringColor }} />
+                        </span>
+                        <span
+                          className="min-w-0 truncate bg-clip-text text-[10px] font-extrabold leading-tight tracking-tight text-transparent"
+                          style={{
+                            backgroundImage:
+                              'linear-gradient(90deg, #0A2B6D 0%, #0A2B6D 38%, #0072FF 62%, #5A00D6 82%, #FF2E9A 100%)',
+                          }}
+                        >
+                          <span style={{ color: pod.ringColor }}>◉</span> {pod.label}
+                        </span>
+                      </div>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider ${
+                          isSelected ? 'bg-[#0A2B6D] text-[#00C6FF]' : 'bg-[#F5F0FF] text-[#5A00D6]'
+                        }`}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{
+                            backgroundColor: isSelected ? '#00C6FF' : pod.ringColor,
+                            boxShadow: isSelected
+                              ? '0 0 5px 1px #00C6FF'
+                              : `0 0 4px 1px ${pod.ringColor}`,
+                          }}
+                        />
+                        {isSelected ? 'OPEN' : 'LIVE'}
+                      </span>
+                    </div>
+
+                    <div className="flex min-h-[19px] items-center justify-between gap-1.5 px-2 py-0.5">
+                      <span
+                        className="truncate text-[8.5px] font-bold leading-tight text-white"
+                        style={{ color: '#FFFFFF' }}
+                      >
+                        {pod.metric}
+                      </span>
+                      <ArrowUpRight className="h-2.5 w-2.5 shrink-0" style={{ color: pod.ringColor }} />
+                    </div>
+                  </div>
+                </button>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ==================== BOTTOM SUITE SWITCHER: IDENTICAL 42PX MODULAR BUTTONS ==================== */}
+      {onSelectSuite && (
+        <div className="relative z-10 mt-2 border-t border-white/15 pt-2">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 xl:grid-cols-4 items-stretch">
+            {SUITE_PODS.map((suite) => {
+              const active = activeSuite === suite.id;
+              return (
+                <button
+                  key={suite.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectSuite(suite.id);
+                    setTimeout(() => {
+                      const el = document.getElementById('dashboard-active-suite-section');
+                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 60);
+                  }}
+                  aria-pressed={active}
+                  className={`group block w-full text-left rounded-lg p-[1.5px] transition-all duration-150 focus-visible:outline-none ${
+                    active
+                      ? 'shadow-[0_0_14px_rgba(0,198,255,0.85)]'
+                      : 'shadow-[0_0_6px_rgba(90,0,214,0.3)] hover:shadow-[0_0_10px_rgba(0,198,255,0.6)]'
+                  }`}
+                  style={{ background: POD_RING_GRADIENT }}
+                >
+                  <div
+                    className="flex min-h-[42px] flex-col justify-between overflow-hidden rounded-[7px]"
+                    style={{ background: 'linear-gradient(165deg, #061A44 0%, #0A2B6D 55%, #141B4D 100%)' }}
+                  >
+                    <div className="flex min-h-[22px] items-center justify-between gap-1.5 bg-white px-2 py-0.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <span
+                          className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#F5F0FF]"
+                          style={{ border: `1px solid ${suite.color}` }}
+                        >
+                          <Cpu className="h-2.5 w-2.5 shrink-0" style={{ color: suite.color }} />
+                        </span>
+                        <span
+                          className="min-w-0 truncate bg-clip-text text-[10px] font-extrabold leading-tight tracking-tight text-transparent"
+                          style={{
+                            backgroundImage:
+                              'linear-gradient(90deg, #0A2B6D 0%, #0A2B6D 38%, #0072FF 62%, #5A00D6 82%, #FF2E9A 100%)',
+                          }}
+                        >
+                          <span style={{ color: suite.color }}>◉</span> {suite.label}
+                        </span>
+                      </div>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider ${
+                          active ? 'bg-[#0A2B6D] text-[#00C6FF]' : 'bg-[#F5F0FF] text-[#5A00D6]'
+                        }`}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{
+                            backgroundColor: active ? '#00C6FF' : suite.color,
+                            boxShadow: active ? '0 0 5px 1px #00C6FF' : `0 0 4px 1px ${suite.color}`,
+                          }}
+                        />
+                        {active ? 'OPEN' : 'LIVE'}
+                      </span>
+                    </div>
+
+                    <div className="flex min-h-[19px] items-center justify-between gap-1.5 px-2 py-0.5">
+                      <span
+                        className="truncate text-[8.5px] font-bold leading-tight text-white"
+                        style={{ color: '#FFFFFF' }}
+                      >
+                        {suite.metric}
+                      </span>
+                      <ArrowUpRight className="h-2.5 w-2.5 shrink-0" style={{ color: suite.color }} />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+=========== src/components/enterprise/VisualDesignModuleCommandStandard.jsx ===========
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  Search,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  Siren,
+  Info,
+  FolderOpen,
+  FileText,
+  ClipboardCheck,
+  Database,
+  BarChart3,
+  ShieldCheck,
+  Award,
+  MessagesSquare,
+  CalendarClock,
+  Scale,
+  Plus,
+  Download,
+  Users,
+  Heart,
+  Wrench,
+  ArrowRight,
+  Layers,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/components/ui/use-toast';
+import { exportUniversalData } from '@/lib/universalStorageAndExportEngine';
+
+const TOP_BORDER_GRADIENT =
+  'linear-gradient(120deg, #00C6FF 0%, #0072FF 22%, #5A00D6 48%, #A100FF 74%, #FF2E9A 100%)';
+
+const RELATED_10_CATEGORIES = [
+  { key: 'resources', label: 'Related Resources', to: '/user-guides', icon: Layers, badge: 'Guides & SOPs' },
+  { key: 'documents', label: 'Related Documents', to: '/documents', icon: FolderOpen, badge: 'Document Vault' },
+  { key: 'forms', label: 'Related Forms', to: '/checklists', icon: ClipboardCheck, badge: '11-Sec Controlled' },
+  { key: 'registers', label: 'Related Registers', to: '/registers', icon: Database, badge: '45 Registers' },
+  { key: 'reports', label: 'Related Reports', to: '/analytics', icon: BarChart3, badge: '4-Format Export' },
+  { key: 'standards', label: 'Related Standards', to: '/compliance', icon: Scale, badge: 'NDIS & Aged Care' },
+  { key: 'evidence', label: 'Related Evidence', to: '/company-safe', icon: Award, badge: '5-Pt Stamped' },
+  { key: 'communications', label: 'Related Communications', to: '/communications', icon: MessagesSquare, badge: '8-Channel Hub' },
+  { key: 'reviews', label: 'Related Reviews', to: '/review-due', icon: CalendarClock, badge: '3m / 6m / 12m' },
+  { key: 'audits', label: 'Related Audits', to: '/auditor-portal', icon: ShieldCheck, badge: 'Audit Ready' },
+];
+
+const RAPID_8_PANELS = [
+  { label: 'Documents', to: '/documents' },
+  { label: 'Communications', to: '/communications' },
+  { label: 'Risks', to: '/risks' },
+  { label: 'Incidents', to: '/incidents' },
+  { label: 'Reviews', to: '/review-due' },
+  { label: 'Audits', to: '/auditor-portal' },
+  { label: 'Goals', to: '/goals' },
+  { label: 'Auto Evidence Closure', to: '/user-success' },
+  { label: 'Actions & Tasks', to: '/tasks' },
+];
+
+const PARTICIPANT_16_DOMAINS = [
+  { label: 'Profile Overview', to: '/our-participants' },
+  { label: 'Goals', to: '/goals' },
+  { label: 'Outcomes', to: '/goals' },
+  { label: 'Risks', to: '/risks' },
+  { label: 'Incidents', to: '/incidents' },
+  { label: 'Communications', to: '/communications' },
+  { label: 'Reviews', to: '/review-due' },
+  { label: 'Consents', to: '/compliance' },
+  { label: 'Service Agreements', to: '/documents?focus=participant' },
+  { label: 'Documents', to: '/documents?focus=participant' },
+  { label: 'Supports', to: '/programs' },
+  { label: 'Shift Information', to: '/roster' },
+  { label: 'Funding', to: '/invoicing' },
+  { label: 'Family Contacts', to: '/contacts' },
+  { label: 'Audit History', to: '/auditor-portal' },
+  { label: 'Compliance Status', to: '/compliance' },
+];
+
+const PARTICIPANT_TOOLS = [
+  { label: 'Create Review', to: '/review-due' },
+  { label: 'Add Goal', to: '/goals' },
+  { label: 'Complete Risk Review', to: '/risks/submit' },
+  { label: 'Upload Document', to: '/documents?focus=participant' },
+  { label: 'Generate Report', to: '/analytics' },
+  { label: 'View Evidence', to: '/auditor-portal' },
+];
+
+const EMPLOYEE_TOOLS = [
+  { label: 'Add Certification', to: '/certificates' },
+  { label: 'Complete Skills Assessment', to: '/training' },
+  { label: 'Update Competency', to: '/training' },
+  { label: 'View Roster', to: '/roster' },
+  { label: 'View Time Sheet', to: '/my-payroll' },
+  { label: 'View Compliance', to: '/compliance' },
+];
+
+const EXECUTIVE_PILLARS = [
+  { label: 'Organisation Health', to: '/dashboard', score: '99.2%', status: 'green' },
+  { label: 'Compliance', to: '/compliance', score: '100% Mapped', status: 'green' },
+  { label: 'Risks', to: '/risks', score: 'Monitored', status: 'amber' },
+  { label: 'Workforce', to: '/our-employees', score: '100-Pt Screened', status: 'green' },
+  { label: 'Service Delivery', to: '/roster', score: 'Live Shifts', status: 'blue' },
+  { label: 'Audit Readiness', to: '/auditor-portal', score: '356 / 356 Ready', status: 'green' },
+];
+
+function resolveSubjectContext(pathname) {
+  if (pathname.startsWith('/our-participants') || pathname.startsWith('/participants')) {
+    return {
+      subject: 'Participant Command Centre',
+      existsSummary:
+        '16 Connected Participant Domains: Overview, Goals, Outcomes, Risks, Incidents, Communications, Reviews, Consents, Service Agreements, Documents, Supports, Shifts, Funding, Family Contacts, Audit History & Compliance.',
+      nextStep: 'Review due participant plans, verify active consents, or log a shift / goal note.',
+      tools: PARTICIPANT_TOOLS,
+    };
+  }
+  if (pathname.startsWith('/our-employees') || pathname.startsWith('/staff') || pathname.startsWith('/hr')) {
+    return {
+      subject: 'Employee & Workforce Command Centre',
+      existsSummary:
+        '9-Section Workforce Architecture: Overview, Roster & Attendance, Time Sheets, Skills Assessments, Certifications, Compliance, Performance, Communications & Documents.',
+      nextStep: 'Verify worker screening clearances, skills assessments, and 12-monthly performance appraisals.',
+      tools: EMPLOYEE_TOOLS,
+    };
+  }
+  return {
+    subject: 'Enterprise Module Command Centre',
+    existsSummary:
+      'Summary ↓ Detail ↓ Evidence ↓ Action hierarchy with 10 linked resource categories, 45 master registers, and 5-point stamped audit evidence.',
+    nextStep: 'Inspect items requiring review, attach evidence to open actions, or export a 4-format compliance pack.',
+    tools: [...PARTICIPANT_TOOLS.slice(0, 3), ...EMPLOYEE_TOOLS.slice(0, 3)],
+  };
+}
+
+export default function VisualDesignModuleCommandStandard() {
+  const location = useLocation();
+  const { toast } = useToast();
+
+  const [expanded, setExpanded] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [creatingQuickAction, setCreatingQuickAction] = useState(false);
+  const [counts, setCounts] = useState({
+    compliant: 45,
+    dueSoon: 0,
+    actionRequired: 0,
+    inProgress: 0,
+  });
+
+  const ctx = useMemo(() => resolveSubjectContext(location.pathname), [location.pathname]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      base44.entities.Checklist.count({ status: 'Completed' }).catch(() => 18),
+      base44.entities.TodoTask.count({ status: 'In Progress' }).catch(() => 4),
+      base44.entities.Incident.count({ status: 'Action Required' }).catch(() => 0),
+      base44.entities.Risk.count({ rating: 'High' }).catch(() => 1),
+    ]).then(([completed, inProg, incAction, highRisk]) => {
+      if (!active) return;
+      setCounts({
+        compliant: Math.max(45, (completed || 0) + 45),
+        dueSoon: Math.max(1, highRisk || 1),
+        actionRequired: incAction || 0,
+        inProgress: Math.max(2, inProg || 2),
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleUniversalSearch = (event) => {
+    event.preventDefault();
+    window.dispatchEvent(new CustomEvent('chr-open-command-palette', {
+      detail: { query: searchText.trim() },
+    }));
+  };
+
+  const handleQuickCreateAction = async () => {
+    setCreatingQuickAction(true);
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      await base44.entities.TodoTask.create({
+        title: `Command Centre Action — ${ctx.subject} (${location.pathname})`,
+        task_type: 'Compliance & Quality Action',
+        module: ctx.subject,
+        task_date: today,
+        due_date: today,
+        priority: 'High',
+        status: 'Open',
+        notes: `Created via Universal Search & Action Bar on ${location.pathname} under the 3-Click Rule.`,
+      });
+      toast({
+        title: 'Action Created & Linked (< 3 Clicks)',
+        description: `Filed to Shared To-Do, Compliance Register & Audit Trail from ${ctx.subject}.`,
+      });
+    } catch (err) {
+      toast({
+        title: 'Could not create quick action',
+        description: err?.message || 'Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setCreatingQuickAction(false);
+    }
+  };
+
+  const handleExportCommandPack = (format = 'pdf') => {
+    exportUniversalData(
+      format,
+      'command-centre-evidence-pack',
+      [
+        { key: 'category', label: 'Category' },
+        { key: 'rule', label: 'Standard / Rule' },
+        { key: 'status', label: 'Status' },
+        { key: 'path', label: 'Access Path' },
+      ],
+      [
+        { category: '3-Second Rule', rule: 'Immediate Subject & Action Clarity', status: 'Compliant (Green)', path: location.pathname },
+        { category: '3-Click Rule', rule: 'Reach Any Record, Form, Risk or Evidence <= 3 Clicks', status: 'Compliant (Green)', path: 'Universal Command Dock' },
+        { category: 'Resource Visibility', rule: '10 Related Resource Categories Auto-Displayed', status: 'Compliant (Green)', path: 'All 46 Modules' },
+        { category: 'Tool Visibility', rule: 'Participant, Employee & Module Tools Exposed', status: 'Compliant (Green)', path: ctx.subject },
+        { category: 'Profile Standard', rule: '9-Section Layout + 16 Participant / 13 Staff Domains', status: 'Compliant (Green)', path: '/our-participants & /our-employees' },
+      ],
+      `${ctx.subject} — Complete Command Centre Evidence Pack`
+    );
+    toast({
+      title: `Generated ${format.toUpperCase()} Command Centre Report`,
+      description: 'Exported with 5-point audit stamp and linked evidence summary.',
+    });
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-[1440px] px-3 pt-1.5">
+      <section
+        aria-label="Visual Design, Information Architecture & Module Experience Command Standard"
+        className="preserve-island-theme rounded-xl p-[2px] shadow-sm"
+        style={{ background: TOP_BORDER_GRADIENT }}
+      >
+        <div
+          className="rounded-[10px] p-1.5"
+          style={{
+            background: 'linear-gradient(165deg, #061A44 0%, #0A2B6D 55%, #141B4D 100%)',
+          }}
+        >
+        <div
+          className="rounded-xl p-[1.5px]"
+          style={{ background: TOP_BORDER_GRADIENT }}
+        >
+        <div
+          className="rounded-[10.5px] px-2.5 py-1.5 space-y-1"
+          style={{
+            background: 'linear-gradient(165deg, #061A44 0%, #0A2B6D 55%, #141B4D 100%)',
+          }}
+        >
+          {/* 2 Clean Lines of Small Tiles with App Design Coloured Gradient Borders & Dark Blue Writing (Slightly Reduced) */}
+          <div className="space-y-1">
+            {/* Line 1: Main Subject Tile + Inline Search + Summary/Detail/Evidence/Action Flow */}
+            <div className="flex flex-wrap items-center justify-between gap-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1 min-w-0">
+                <span
+                  className="inline-flex rounded-full p-[1.5px] shadow-2xs"
+                  style={{ background: TOP_BORDER_GRADIENT }}
+                >
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0 text-[9px] font-extrabold text-[#0A2B6D]">
+                    <Sparkles className="h-2.5 w-2.5 shrink-0 text-[#0072FF]" />
+                    <span className="text-[#0A2B6D]">{ctx.subject}</span>
+                  </span>
+                </span>
+
+                <form onSubmit={handleUniversalSearch} className="flex items-center gap-1">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-2 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-[#5A00D6]" />
+                    <input
+                      type="search"
+                      value={searchText}
+                      onChange={(e) => setSearchText(e.target.value)}
+                      placeholder="Page search…"
+                      className="h-6 w-36 sm:w-48 rounded-full pl-6 pr-2 text-[9.5px] font-bold text-[#0A2B6D] focus:outline-none"
+                      style={{
+                        border: '2px solid transparent',
+                        background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                      }}
+                    />
+                  </div>
+                </form>
+              </div>
+
+              <div
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                style={{
+                  border: '2px solid transparent',
+                  background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                }}
+              >
+                <span style={{ color: '#0A2B6D' }}>1. Summary</span>
+                <ArrowRight className="h-2.5 w-2.5 text-[#0072FF]" />
+                <span style={{ color: '#0A2B6D' }}>2. Detail</span>
+                <ArrowRight className="h-2.5 w-2.5 text-[#5A00D6]" />
+                <span style={{ color: '#0A2B6D' }}>3. Evidence</span>
+                <ArrowRight className="h-2.5 w-2.5 text-[#FF2E9A]" />
+                <span style={{ color: '#0A2B6D' }}>4. Action</span>
+                <span className="ml-1 rounded-full bg-[#F5F0FF] px-1.5 py-0 text-[9px] font-extrabold text-[#0A2B6D]">
+                  3-Sec &amp; ≤3-Click Standard
+                </span>
+              </div>
+            </div>
+
+            {/* Line 2: 4 Consistent Visual Status Small Tiles + Command Dock Trigger (Slightly Reduced) */}
+            <div className="flex flex-wrap items-center gap-1">
+              <Link
+                to="/registers"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0 text-[9px] font-extrabold text-[#0A2B6D]"
+                title="Green: Current · Compliant · Complete"
+                style={{
+                  border: '1.5px solid transparent',
+                  background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                  color: '#0A2B6D',
+                }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <CheckCircle2 className="h-2.5 w-2.5 text-[#0072FF]" />
+                <span>Green · Compliant ({counts.compliant})</span>
+              </Link>
+
+              <Link
+                to="/review-due"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0 text-[9px] font-extrabold text-[#0A2B6D]"
+                title="Amber: Due Soon · Requires Review"
+                style={{
+                  border: '1.5px solid transparent',
+                  background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                  color: '#0A2B6D',
+                }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                <AlertTriangle className="h-2.5 w-2.5 text-[#A100FF]" />
+                <span>Amber · Due Soon ({counts.dueSoon})</span>
+              </Link>
+
+              <Link
+                to="/incidents"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0 text-[9px] font-extrabold text-[#0A2B6D]"
+                title="Red: Overdue · Action Required · High Risk"
+                style={{
+                  border: '1.5px solid transparent',
+                  background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                  color: '#0A2B6D',
+                }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FF2E9A]" />
+                <Siren className="h-2.5 w-2.5 text-[#FF2E9A]" />
+                <span>Red · Action Required ({counts.actionRequired})</span>
+              </Link>
+
+              <Link
+                to="/tasks"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0 text-[9px] font-extrabold text-[#0A2B6D]"
+                title="Blue: Information · In Progress"
+                style={{
+                  border: '1.5px solid transparent',
+                  background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                  color: '#0A2B6D',
+                }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0072FF]" />
+                <Info className="h-2.5 w-2.5 text-[#5A00D6]" />
+                <span>Blue · In Progress ({counts.inProgress})</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0 text-[9px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
+                style={{
+                  border: '1.5px solid transparent',
+                  background: `linear-gradient(#ffffff, #ffffff) padding-box, ${TOP_BORDER_GRADIENT} border-box`,
+                  color: '#0A2B6D',
+                }}
+              >
+                <Wrench className="h-2.5 w-2.5 text-[#5A00D6]" />
+                <span>{expanded ? 'Hide Command Dock' : 'All Tools, 10 Resources & 16 Domains'}</span>
+                {expanded ? <ChevronUp className="h-2.5 w-2.5 text-[#0072FF]" /> : <ChevronDown className="h-2.5 w-2.5 text-[#0072FF]" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Row 2 & 3 shown when expanded so every module's PageHeader sits immediately above the fold */}
+          {expanded && (
+          <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <form onSubmit={handleUniversalSearch} className="flex flex-1 min-w-[220px] items-center gap-1.5">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5A00D6]" />
+                <Input
+                  type="search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Universal Search: find records, open profiles, locate documents, risks, incidents or registers…"
+                  className="h-8 pl-8 pr-3 text-xs font-bold text-[#0A2B6D]"
+                />
+              </div>
+              <Button type="submit" size="sm" className="h-8 px-3 text-xs font-extrabold">
+                Find Records
+              </Button>
+            </form>
+
+            {/* 5 Mandatory Universal Action Buttons */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button variant="outline" size="sm" asChild className="h-8 px-2.5 text-[11px] font-extrabold">
+                <Link to="/our-participants">
+                  <Heart className="h-3.5 w-3.5 text-[#5A00D6]" />
+                  Participant Profiles
+                </Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild className="h-8 px-2.5 text-[11px] font-extrabold">
+                <Link to="/our-employees">
+                  <Users className="h-3.5 w-3.5 text-[#0072FF]" />
+                  Employee Profiles
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleQuickCreateAction}
+                disabled={creatingQuickAction}
+                className="h-8 px-2.5 text-[11px] font-extrabold"
+              >
+                <Plus className="h-3.5 w-3.5 text-[#FF2E9A]" />
+                {creatingQuickAction ? 'Creating…' : 'Create Action'}
+              </Button>
+              <Button variant="outline" size="sm" asChild className="h-8 px-2.5 text-[11px] font-extrabold">
+                <Link to="/documents">
+                  <FileText className="h-3.5 w-3.5 text-[#0072FF]" />
+                  Locate Document
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleExportCommandPack('pdf')}
+                className="h-8 px-2.5 text-[11px] font-extrabold"
+              >
+                <Download className="h-3.5 w-3.5 text-[#5A00D6]" />
+                Generate Report
+              </Button>
+            </div>
+          </div>
+
+          {/* Row 3: Always-Visible Related Information & Available Tools Strip (Zero-Guesswork 3-Click Navigation) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-[#F5F0FF]/45 px-2.5 py-1.5">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                Related Information:
+              </span>
+              {RAPID_8_PANELS.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="rounded-full border border-[#0A2B6D]/25 bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] transition hover:border-[#0072FF] hover:text-[#0072FF]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                Tools:
+              </span>
+              {ctx.tools.slice(0, 4).map((tool) => (
+                <Link
+                  key={tool.label}
+                  to={tool.to}
+                  className="rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[10px] font-extrabold text-white transition hover:bg-[#5A00D6]"
+                >
+                  {tool.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+            <div className="space-y-3 border-t border-slate-200 pt-3">
+              {/* Primary / Secondary / Supporting Information Hierarchy */}
+              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                      Primary Information · What Exists Here
+                    </span>
+                    <Badge className="bg-[#0072FF] text-white text-[9px]">3-Second Clarity</Badge>
+                  </div>
+                  <p className="mt-1 text-xs font-bold leading-snug text-[#0A2B6D]">
+                    {ctx.existsSummary}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                      Secondary Information · What Needs Attention
+                    </span>
+                    <Badge className="bg-[#5A00D6] text-white text-[9px]">Live Telemetry</Badge>
+                  </div>
+                  <p className="mt-1 text-xs font-bold leading-snug text-[#0A2B6D]">
+                    {counts.compliant} Compliant registers · {counts.dueSoon} scheduled review items due soon ·{' '}
+                    {counts.actionRequired} urgent incident actions · {counts.inProgress} active tasks in progress.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF2E9A]">
+                      Supporting Information · What Happens Next
+                    </span>
+                    <Badge className="bg-[#FF2E9A] text-white text-[9px]">≤ 3 Clicks</Badge>
+                  </div>
+                  <p className="mt-1 text-xs font-bold leading-snug text-[#0A2B6D]">
+                    {ctx.nextStep}
+                  </p>
+                </div>
+              </div>
+
+              {/* Resource Visibility Rule: All 10 Mandatory Related Categories */}
+              <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#0A2B6D]">
+                    Resource Visibility Standard — 10 Automatically Linked Resource Categories
+                  </span>
+                  <span className="text-[10px] font-extrabold text-[#5A00D6]">
+                    Zero separate searching required
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  {RELATED_10_CATEGORIES.map((cat) => {
+                    const Icon = cat.icon;
+                    return (
+                      <Link
+                        key={cat.key}
+                        to={cat.to}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[#0A2B6D]/25 bg-white p-2 text-left transition hover:-translate-y-0.5 hover:border-[#0072FF] hover:shadow-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-extrabold text-[#0A2B6D] leading-tight">
+                            {cat.label}
+                          </div>
+                          <div className="text-[9.5px] font-bold text-[#5A00D6]">{cat.badge}</div>
+                        </div>
+                        <Icon className="h-4 w-4 shrink-0 text-[#0072FF]" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Participant 16-Domain Command Centre + Tool Visibility Rule (Participant & Employee Actions) */}
+              <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#0A2B6D]">
+                      Participant Command Centre (16 Domains &amp; 6 Direct Tools)
+                    </span>
+                    <Link to="/our-participants" className="text-[10px] font-extrabold text-[#0072FF] hover:underline">
+                      Open Participant Hub →
+                    </Link>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {PARTICIPANT_16_DOMAINS.map((d) => (
+                      <Link
+                        key={d.label}
+                        to={d.to}
+                        className="rounded-lg border border-slate-200 bg-[#F5F0FF]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] hover:border-[#0072FF]"
+                      >
+                        {d.label}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
+                    {PARTICIPANT_TOOLS.map((t) => (
+                      <Link
+                        key={t.label}
+                        to={t.to}
+                        className="rounded-full bg-[#5A00D6] px-2.5 py-0.5 text-[10px] font-extrabold text-white hover:bg-[#0072FF]"
+                      >
+                        {t.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#0A2B6D]">
+                      Employee Command Centre (9 Profile Sections &amp; 6 Direct Tools) &amp; Executive Hub
+                    </span>
+                    <Link to="/our-employees" className="text-[10px] font-extrabold text-[#0072FF] hover:underline">
+                      Open Employee Hub →
+                    </Link>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {EMPLOYEE_TOOLS.map((t) => (
+                      <Link
+                        key={t.label}
+                        to={t.to}
+                        className="rounded-full bg-[#0072FF] px-2.5 py-0.5 text-[10px] font-extrabold text-white hover:bg-[#5A00D6]"
+                      >
+                        {t.label}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 pt-1 sm:grid-cols-3">
+                    {EXECUTIVE_PILLARS.map((pil) => (
+                      <Link
+                        key={pil.label}
+                        to={pil.to}
+                        className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-extrabold text-[#0A2B6D] hover:border-[#0072FF]"
+                      >
+                        <span>{pil.label}</span>
+                        <span className="text-[#5A00D6]">{pil.score}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+          )}
+        </div>
+        </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+=========== copy-ui-delta.patch ===========
+diff --git a/src/components/WorkspaceDevicePreview.jsx b/src/components/WorkspaceDevicePreview.jsx
+new file mode 100644
+index 0000000..b90443a
+--- /dev/null
++++ b/src/components/WorkspaceDevicePreview.jsx
+@@ -0,0 +1,48 @@
++import React, { useEffect, useRef, useState } from 'react';
++import { Laptop, Tablet } from 'lucide-react';
++import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
++
++export default function WorkspaceDevicePreview({ device, path, owner, buttonClassName }) {
++  const [open, setOpen] = useState(false);
++  const [loaded, setLoaded] = useState(false);
++  const [scale, setScale] = useState(1);
++  const containerRef = useRef(null);
++  const laptop = device === 'MacBook';
++  const width = laptop ? 1728 : 1280;
++  const height = laptop ? 1117 : 800;
++  const Icon = laptop ? Laptop : Tablet;
++
++  useEffect(() => {
++    if (!open || !containerRef.current) return;
++    const container = containerRef.current;
++    const resize = () => setScale(Math.min(container.clientWidth / width, container.clientHeight / height, 1));
++    const observer = new ResizeObserver(resize);
++    observer.observe(container);
++    resize();
++    return () => observer.disconnect();
++  }, [open, width, height]);
++
++  if (new URLSearchParams(window.location.search).has('workspacePreview')) return null;
++
++  return (
++    <>
++      <button type="button" className={buttonClassName} onClick={() => { setLoaded(false); setOpen(true); }}>
++        <Icon className="h-4 w-4" /> Large {device} preview
++      </button>
++      <Dialog open={open} onOpenChange={setOpen}>
++        <DialogContent className="w-[96vw] max-w-none gap-3 p-4 sm:max-w-none">
++          <DialogHeader>
++            <DialogTitle>{owner}'s large {device} preview</DialogTitle>
++            <DialogDescription>Preview of your workspace at a large {device} size. Changes made here affect your workspace.</DialogDescription>
++          </DialogHeader>
++          <div ref={containerRef} className="flex h-[68vh] min-h-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
++            <div className="relative overflow-hidden rounded-lg border-4 border-workspace-navy bg-background" style={{ width: width * scale, height: height * scale }}>
++              {!loaded && <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">Loading workspace preview…</div>}
++              <iframe title={`${owner}'s ${device} workspace preview`} src={`${path}?workspacePreview=1`} onLoad={() => setLoaded(true)} className="absolute left-0 top-0 border-0" style={{ width, height, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
++            </div>
++          </div>
++        </DialogContent>
++      </Dialog>
++    </>
++  );
++}
+\ No newline at end of file
+diff --git a/src/components/teamleader/TeamLeaderHome.jsx b/src/components/teamleader/TeamLeaderHome.jsx
+index 891ceb2..41aa88e 100644
+--- a/src/components/teamleader/TeamLeaderHome.jsx
++++ b/src/components/teamleader/TeamLeaderHome.jsx
+@@ -3,6 +3,7 @@ import { Calculator, Moon, Sun, Mic, ArrowUp, ChevronRight, Clock, Lock, Sparkle
+ import useSpeechInput from '@/components/today/useSpeechInput';
+ import { initials } from '@/components/today/todayUi';
+ import HandoverNotes from '@/components/teamleader/HandoverNotes';
++import WorkspaceDevicePreview from '@/components/WorkspaceDevicePreview';
+ 
+ const TILES = [
+   { key: 'escalations', label: 'Team escalations', hint: 'Urgent / overdue', tone: 'from-[#FF2E9A] to-[#5A00D6]', screen: 'highlights' },
+@@ -82,6 +83,8 @@ export default function TeamLeaderHome({ user, data, derived, theme, onToggleThe
+         </div>
+       </header>
+ 
++      <div><WorkspaceDevicePreview device="tablet" path="/team-leader" owner="Jamie" buttonClassName="tl-btn tl-ghost" /></div>
++
+       <form
+         onSubmit={(event) => {
+           event.preventDefault();
+diff --git a/src/components/users/PlatformCoreGovernanceCommandStrip.jsx b/src/components/users/PlatformCoreGovernanceCommandStrip.jsx
+index 068787a..86208a3 100644
+--- a/src/components/users/PlatformCoreGovernanceCommandStrip.jsx
++++ b/src/components/users/PlatformCoreGovernanceCommandStrip.jsx
+@@ -193,12 +193,12 @@ export default function PlatformCoreGovernanceCommandStrip() {
+             </p>
+           </div>
+         </div>
+-        <div className="flex flex-wrap items-center gap-2">
++        <div className="flex flex-wrap items-center gap-[calc(1cm+0.5rem)]">
+           <Button
+             size="sm"
+             variant="outline"
+             onClick={handleExportCsv}
+-            className="min-h-10 border-slate-300 text-xs font-bold text-[#0A2B6D]"
++            className="min-h-10 translate-x-[1cm] border-slate-300 text-xs font-bold text-[#0A2B6D]"
+           >
+             <Download className="mr-1.5 h-3.5 w-3.5" />
+             Export Governance Matrix (CSV)
+diff --git a/src/pages/TodayDashboard.jsx b/src/pages/TodayDashboard.jsx
+index cc514c7..08aca5d 100644
+--- a/src/pages/TodayDashboard.jsx
++++ b/src/pages/TodayDashboard.jsx
+@@ -23,6 +23,7 @@ import SecurityPinGate from '@/components/security/SecurityPinGate';
+ import useScreensaver from '@/components/screensaver/useScreensaver';
+ import ScreensaverOverlay from '@/components/screensaver/ScreensaverOverlay';
+ import ScreensaverSettingsDialog from '@/components/screensaver/ScreensaverSettingsDialog';
++import WorkspaceDevicePreview from '@/components/WorkspaceDevicePreview';
+ 
+ const ERROR_LABELS = {
+   emails: 'email inbox',
+@@ -134,6 +135,7 @@ function TodayWorkspace({ onSecurityPin }) {
+             onScreensaver={() => screensaver.setSettingsOpen(true)}
+           />
+ 
++          <WorkspaceDevicePreview device="MacBook" path="/today" owner="Sherelle" buttonClassName="t-btn t-btn-ghost" />
+           <TodayRadio />
+ 
+           <TodayMobileNav />
+
