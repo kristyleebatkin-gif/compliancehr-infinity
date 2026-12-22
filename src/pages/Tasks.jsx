@@ -93,17 +93,18 @@ function Tasks() {
       setTaskMetrics({ dueToday, overdue, averageMinutes: timedCount ? Math.round(timedMinutes / timedCount) : 0 });
       setTaskTotals(totals.rows || []);
       setList(page.items || []);
-      setUsers(userPage || []);
+      setUsers((Array.isArray(userPage) ? userPage : userPage?.items || []).filter(u => u.account_status === 'Active' && u.access_approved === true && u.email && u.id));
     } catch (e) { console.error(e); }
     setLoading(false);
   }, [taskId, filter]);
   useEffect(() => { load(); }, [load]);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-  const assignUser = (name) => {
-    const user = users.find((u) => u.full_name === name);
-    setForm((f) => ({ ...f, assigned_to: name, assigned_email: user?.email || f.assigned_email }));
-    if (user?.email) setEmailAssignee(true);
+  const assignUser = (id) => {
+    const account = users.find((u) => u.id === id);
+    const unique = account && users.filter(u => u.email.trim().toLowerCase() === account.email.trim().toLowerCase()).length === 1;
+    setForm((f) => ({ ...f, assigned_to: unique ? account.full_name || account.email : '', assigned_email: unique ? account.email : '' }));
+    setEmailAssignee(Boolean(unique));
   };
 
   const openNew = () => { setEditing('new'); setForm({ ...blank, due_date: new Date().toISOString().slice(0, 10) }); setEmailAssignee(false); };
@@ -112,7 +113,7 @@ function Tasks() {
   const alertAssignee = async (task) => {
     try {
       const { data } = await base44.functions.invoke('taskWorkflowAlerts', { action: 'manual', task_id: task.id });
-      toast({ title: data.sent ? 'Task alert sent' : 'No new alerts sent', description: data.sent ? 'The alert links directly to this task.' : 'An alert was already sent for this version, or no assigned account was found.' });
+      toast({ title: data.unmatched || data.failed ? 'Some recipients require review' : data.sent ? 'In-app task alert created' : 'No new alerts created', description: data.unmatched || data.failed ? 'Confirm the assigned account is active and approved in this business.' : data.sent ? 'The alert links directly to this task.' : 'An alert may already exist for this version.', variant: data.unmatched || data.failed ? 'destructive' : 'default' });
     } catch (error) {
       toast({ title: 'Alert could not be sent', description: error.response?.data?.error || error.message, variant: 'destructive' });
     }
@@ -128,19 +129,15 @@ function Tasks() {
       responsible: (form.responsible || []).map((name) => name.trim()).filter(Boolean),
       completed_date: form.status === 'Completed' ? (form.completed_date || new Date().toISOString().slice(0, 10)) : form.completed_date,
     };
-    const previous = editing === 'new' ? null : list.find((t) => t.id === editing);
-    if (editing === 'new') await base44.entities.TodoTask.create(payload);
-    else await base44.entities.TodoTask.update(editing, payload);
-    if (payload.assigned_to && emailAssignee && payload.assigned_email && (!previous || previous.assigned_to !== payload.assigned_to)) {
-      try {
-        await base44.functions.invoke('sendAppEmail', {
-          to: payload.assigned_email,
-          subject: `Task allocated: ${payload.title}${payload.due_date ? ` (due ${format(new Date(payload.due_date), 'd MMM yyyy')})` : ''}`,
-          body: `You have been allocated the task "${payload.title}"${payload.due_date ? `, due ${format(new Date(payload.due_date), 'EEEE d MMMM yyyy')}` : ''}. Priority: ${payload.priority}.${payload.notes ? `\n\nDetails: ${payload.notes}` : ''}\n\nPlease open the Tasks module to keep it up to date.`,
-        });
-      } catch { /* email is best-effort here */ }
+    try {
+      const saved = editing === 'new' ? await base44.entities.TodoTask.create(payload) : await base44.entities.TodoTask.update(editing, payload);
+      if (!saved?.id) throw new Error('Task save could not be confirmed.');
+      toast({ title: 'Task saved' });
+      if (emailAssignee && payload.assigned_email) await alertAssignee(saved);
+    } catch (error) {
+      toast({ title: 'Task save not confirmed', description: error.message, variant: 'destructive' });
+      return;
     }
-    toast({ title: 'Task saved' });
     setEditing(null);
     load();
   };
@@ -299,10 +296,10 @@ function Tasks() {
                 <Field label="Priority"><Select value={form.priority} onChange={(e) => set('priority', e.target.value)}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</Select></Field>
               </div>
               <Field label="Allocate to">
-                <Select value={form.assigned_to || ''} onChange={(e) => assignUser(e.target.value)}>
+                <Select value={users.find(u => u.email === form.assigned_email)?.id || (form.assigned_to ? '__legacy__' : '')} onChange={(e) => assignUser(e.target.value)}>
                   <option value="">Unassigned</option>
-                  {users.map((u) => <option key={u.id} value={u.full_name}>{u.full_name || u.email}</option>)}
-                  {form.assigned_to && !users.some((u) => u.full_name === form.assigned_to) && <option value={form.assigned_to}>{form.assigned_to}</option>}
+                  {users.filter(u => users.filter(other => other.email.trim().toLowerCase() === u.email.trim().toLowerCase()).length === 1).map(u => <option key={u.id} value={u.id}>{u.full_name || u.email} ({u.email})</option>)}
+                  {form.assigned_to && !users.some(u => u.email === form.assigned_email) && <option value="__legacy__" disabled>{form.assigned_to} — verify assignment</option>}
                 </Select>
               </Field>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -318,7 +315,7 @@ function Tasks() {
               {form.assigned_to && (
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={emailAssignee} onChange={(e) => setEmailAssignee(e.target.checked)} />
-                  Email the task to {form.assigned_to} and send an in-app alert
+                  Create an in-app alert for {form.assigned_to}
                 </label>
               )}
               <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted">Cancel</button><button type="submit" className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">Save</button></div>

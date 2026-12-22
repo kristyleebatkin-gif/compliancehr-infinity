@@ -1,5 +1,5 @@
 export const TASK_APPROVERS = ['admin', 'Provider Administrator', 'Compliance Manager', 'Administration', 'Team Leader', 'Human Resources Manager', 'Quality & Improvement Manager'];
-export const taskEmails = (task) => [...new Set([task.assigned_email, ...(task.responsible_emails || [])].filter(Boolean).map((email) => String(email).trim().toLowerCase()))];
+export const taskEmails = (task) => [...new Set([task.assigned_email, ...(Array.isArray(task.responsible_emails) ? task.responsible_emails : [])].filter(Boolean).map((email) => String(email).trim().toLowerCase()))];
 export function taskAlertPlan(task, body) {
   const old = body.previous || {};
   const assignmentsChanged = JSON.stringify(taskEmails(task).sort()) !== JSON.stringify(taskEmails(old).sort());
