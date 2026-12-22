@@ -22,6 +22,7 @@ export default function StaffRiskSummary({ staff }) {
     </CardContent></Card>;
   }
 
+  if(data.unavailable) return <Card><CardContent className="p-5 text-sm" role="alert">Risk indicators unavailable. Confirm staff identity and linked evidence, then refresh. No clear score is inferred.</CardContent></Card>;
   const riskPoints = 100 - data.score;
 
   const counts = [
@@ -48,14 +49,14 @@ export default function StaffRiskSummary({ staff }) {
       {riskPoints > RISK_ALERT_THRESHOLD && (
         <div className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
           <ShieldAlert className="h-4 w-4 shrink-0" />
-          Compliance risk score {riskPoints} exceeds the alert threshold of {RISK_ALERT_THRESHOLD} — admins are notified automatically.
+          Compliance risk score {riskPoints} exceeds the alert threshold of {RISK_ALERT_THRESHOLD} — review the linked evidence. Automated alert delivery depends on workflow availability.
         </div>
       )}
       <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
         <Card className="shadow-panel">
           <CardContent className="flex flex-col items-center gap-2 p-6">
             <ScoreRing value={data.score} size={150} label="Risk score" />
-            <p className="text-center text-xs font-medium text-muted-foreground">100 = fully clear. Deductions for overdue tasks, expired documents and certificates.</p>
+            <p className="text-center text-xs font-medium text-muted-foreground">100 = no deductions among accessible linked records. Not a compliance certification.</p>
           </CardContent>
         </Card>
         <Card className="shadow-panel">
@@ -118,7 +119,7 @@ export default function StaffRiskSummary({ staff }) {
       )}
 
       {overdueRows.length === 0 && upcomingRows.length === 0 && (
-        <Card><CardContent className="p-10 text-center text-sm text-foreground/60">All clear — no overdue or upcoming compliance items for this staff member.</CardContent></Card>
+        <Card><CardContent className="p-10 text-center text-sm text-foreground/60">No overdue or upcoming items were found in the accessible linked records.</CardContent></Card>
       )}
     </div>
   );
