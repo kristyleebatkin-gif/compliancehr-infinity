@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { PenLine, CheckCircle2 } from 'lucide-react';
-import { findUnassigned, findDoubleBookings, findMissingInstructions } from '@/lib/rosterValidation';
+import { findUnassigned, findDoubleBookings, findMissingInstructions, findInvalidRosterTimes } from '@/lib/rosterValidation';
 
 // Weekly roster compliance sign-off: records who signed off the week and the exception counts at signing time.
 export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
@@ -20,6 +20,7 @@ export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
   const weekKey = format(weekStart, 'yyyy-MM-dd');
   const thisWeek = signOffs.filter((s) => s.week_start === weekKey);
   const signed = thisWeek.length > 0 ? thisWeek[0] : null;
+  const blockers = findUnassigned(shifts).length + findDoubleBookings(shifts).length + findInvalidRosterTimes(shifts).length;
 
   const load = async () => {
     try {
@@ -34,6 +35,7 @@ export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
   }, []);
 
   const signOff = async () => {
+    if (blockers || !myName || !shifts.length) return;
     setSaving(true);
     try {
       await base44.entities.RosterSignOff.create({
@@ -59,7 +61,7 @@ export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
   return (
     <SectionCard
       title="Weekly roster sign-off"
-      description="Confirm the week's roster has been reviewed and is ready to go live. Exceptions are snapshotted at sign-off."
+      description="Record a review of the visible roster. This is not a release authorisation or a full compliance assessment."
     >
       <div className="space-y-3">
         <div className="flex-1 space-y-3">
@@ -70,6 +72,7 @@ export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
             {findDoubleBookings(shifts).length > 0 && <Badge className="border-transparent bg-danger/10 text-danger">{findDoubleBookings(shifts).length} double-bookings</Badge>}
             {findMissingInstructions(shifts).length > 0 && <Badge className="border-transparent bg-brand/10 text-brand">{findMissingInstructions(shifts).length} missing instructions</Badge>}
           </div>
+          {blockers > 0 && <p role="alert" className="text-sm text-danger">Resolve {blockers} unassigned, conflicting or invalid-time findings before recording a new review.</p>}
           {signed ? (
             <div className="flex items-center gap-2 rounded-lg border border-safe/30 bg-safe/5 p-3">
               <CheckCircle2 className="h-5 w-5 text-safe" />
@@ -81,7 +84,7 @@ export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
           ) : (
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional sign-off notes" />
-              <Button onClick={signOff} disabled={saving || shifts.length === 0} className="shrink-0">
+              <Button onClick={signOff} disabled={saving || shifts.length === 0 || blockers > 0 || !myName} className="shrink-0">
                 <PenLine className="mr-2 h-4 w-4" />{saving ? 'Signing off…' : 'Sign off this week'}
               </Button>
             </div>
