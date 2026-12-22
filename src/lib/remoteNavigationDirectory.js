@@ -1,5 +1,5 @@
 import { MODULE_DIRECTORY } from './moduleDirectory.js';
-import { isVaultProvider } from '../components/documents/vaultAccess.js';
+import { isVaultProvider, isVaultManager } from '../components/documents/vaultAccess.js';
 import {BookOpen, Bell, ShieldCheck, Lock, LayoutDashboard, Wallet, Workflow, FlaskConical, FolderOpen, FileText, Archive, CalendarDays, Sparkles, Mail, ClipboardList, UploadCloud, BriefcaseBusiness, IdCard} from 'lucide-react';
 
 // Distinct entry points missing from the canonical catalog. Permission keys match
@@ -26,7 +26,6 @@ export const REMOTE_ENTRIES = [
  {key:'controlled-forms-vault',permissionKey:'documents',kind:'document',label:'Forms Vault & Templates',path:'/documents?tab=controlled-forms-vault',icon:FileText,group:'Documents & policies'},
  {key:'vault-uploads',permissionKey:'documents',vaultManager:true,kind:'document',label:'Vault Uploads & Templates',path:'/documents?tab=vault-uploads',icon:UploadCloud,group:'Documents & policies'},
 ];
-import { isVaultManager } from '../components/documents/vaultAccess.js';
 const gateByKey={'workflow-studio':'compliance','assurance-matrix':'evidence'};
 export function permittedRemoteEntries(can,role) {
  return [...MODULE_DIRECTORY.map(m=>({...m,permissionKey:gateByKey[m.key]||m.key})),...REMOTE_ENTRIES]

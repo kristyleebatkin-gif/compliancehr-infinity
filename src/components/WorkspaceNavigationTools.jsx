@@ -36,7 +36,7 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
   const [storageUnavailable, setStorageUnavailable] = useState(false);
-  const active = allowed.find((item) => matchesModulePath(location.pathname, item.path))
+  const active = allowed.find(item=>item.path===location.pathname+location.search) || allowed.find((item) => matchesModulePath(location.pathname, item.path))
     || (['/roster', '/shifts'].some((path) => matchesModulePath(location.pathname, path)) ? allowed.find((item) => item.key === 'rostering') : null);
 
   useEffect(() => {
@@ -92,11 +92,11 @@ export default function WorkspaceNavigationTools({ controlsRef, unread, darkMode
   ].filter(item=>can(item.key));
   const link = (key, path, label, Icon, tone='blue') => can(key) ? <Link key={key+path} to={path} className={remoteTile(tone)} aria-current={location.pathname+location.search===path || (!location.search&&location.pathname===path)?'page':undefined}><Icon size={15} aria-hidden="true" /><span>{label}</span></Link> : null;
   return <>
-    <WorkspaceRemote kind="controls" title="Workspace Controls" icon={SlidersHorizontal} details={active ? 'Current: '+active.label : undefined} leading={onOpenMenu && <button type="button" className="workspace-remote-menu" aria-label="Open workspace menu" aria-expanded={menuOpen} onClick={onOpenMenu}><Menu aria-hidden="true"/></button>}>
+    <WorkspaceRemote kind="controls" title="Workspace Controls" icon={SlidersHorizontal} details={active ? 'Current: '+active.label : undefined} leading={<button type="button" className="workspace-remote-menu" aria-label="Open workspace menu" aria-expanded={onOpenMenu?menuOpen:open} onClick={onOpenMenu||(()=>{setQuery('');setGroup('');setOpen(true);})}><Menu aria-hidden="true"/></button>}>
       <div className="workspace-remote-grid">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><button type="button" className={remoteTile('cyan')}><LayoutGrid size={16} aria-hidden="true" /><span>Open my workspace ({allowed.length})</span></button></DialogTrigger>
-          <DialogContent className="sm:max-w-3xl">
+          <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
             <DialogTitle>Module directory</DialogTitle>
             <DialogDescription>Search your permitted workspaces and save up to 12 favourites. Personal shortcuts never change access permissions.</DialogDescription>
             <div className="grid gap-3 sm:grid-cols-2">

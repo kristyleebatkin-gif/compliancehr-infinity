@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {isQuickAppModule,WORKSPACE_ACTION_KEYS,WORKSPACE_CONTROL_KEYS,WORKSPACE_SHORTCUT_KEYS} from '../src/lib/workspaceNavigation.js';
+import {REMOTE_ENTRIES,permittedRemoteEntries} from '../src/lib/remoteNavigationDirectory.js';
+import {canAccessNav} from '../src/lib/roleMatrix.js';
 import {resolveRosterRecipient} from '../src/lib/rosterRecipientIdentity.js';
 import {workflowHealthSnapshot} from '../src/lib/workflowHealthSnapshot.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -59,4 +61,24 @@ test('three remote categories, module filters, and real view placement stay dist
  assert.match(css,/min-height:2.8rem/);
  assert.match(css,/repeat\(auto-fit,minmax/);
  assert.doesNotMatch(css,/position:\s*(sticky|fixed)/);
+});
+
+test('remote extras map to real registered routes and maintain the same role boundaries',()=>{
+ const routes=read('src/App.jsx');
+ for(const entry of REMOTE_ENTRIES)assert.ok(routes.includes('path="'+entry.path.split('?')[0]+'"'),entry.path);
+ for(const role of ['admin','Provider Administrator','Employee','Participant','Auditor','Team Leader','Finance & Accounts Officer','Quality & Improvement Manager']){
+   const items=permittedRemoteEntries(key=>canAccessNav(role,key),role);
+   assert.equal(new Set(items.map(m=>m.key)).size,items.length);
+   assert.ok(items.every(m=>canAccessNav(role,m.permissionKey)));
+   if(!['admin','Provider Administrator'].includes(role))assert.ok(!items.some(m=>m.key==='data-control')||['Compliance Administrator','Compliance Manager'].includes(role));
+ }
+ assert.equal(permittedRemoteEntries(()=>false,'admin').length,0);
+ const worker=permittedRemoteEntries(k=>canAccessNav('Employee',k),'Employee');
+ assert.ok(!worker.some(m=>m.key==='company-safe'||m.key==='vault-uploads'));
+ const quality=permittedRemoteEntries(k=>canAccessNav('Quality & Improvement Manager',k),'Quality & Improvement Manager');
+ assert.ok(quality.some(m=>m.key==='workflow-studio'));
+ const nav=read('src/components/AppLayout.jsx');
+ assert.match(nav,/onOpenMenu=\{event=>/);
+ assert.doesNotMatch(nav,/aria-label="Open menu"/);
+ assert.match(read('src/components/WorkspaceNavigationTools.jsx'),/aria-label="Open workspace menu"/);
 });
