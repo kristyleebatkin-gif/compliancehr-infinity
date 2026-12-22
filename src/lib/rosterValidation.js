@@ -16,22 +16,16 @@ export const findMissingInstructions = (shifts) =>
 // Skill mismatch: flags shifts where the participant's documented support needs
 // (e.g. medication support) require a skill the assigned staff member has not recorded.
 export const findSkillMismatches = (shifts, staff = [], participants = []) => {
-  const staffSkills = {};
-  (staff || []).forEach((s) => {
-    const key = (s.full_name || '').toLowerCase();
-    if (key) staffSkills[key] = String(s.skills || '').toLowerCase();
-  });
-  const partBy = {};
-  (participants || []).forEach((p) => {
-    const key = (p.full_name || '').toLowerCase();
-    if (key) partBy[key] = p;
-  });
-  return (shifts || []).filter((s) => {
-    if (s.status === 'Cancelled' || !s.employee_name || !s.participant_name) return false;
-    const p = partBy[String(s.participant_name).toLowerCase()];
-    if (!p) return false;
-    const needsMedication = String(p.medications_dosage || '').trim() !== '';
-    const skills = staffSkills[String(s.employee_name).toLowerCase()] || '';
-    return needsMedication && !skills.includes('medication');
+  const profile = (rows, id, name) => {
+    const matches = rows.filter(row=>id ? row.id===id : name && row.full_name?.trim().toLowerCase()===name.trim().toLowerCase());
+    return matches.length===1 ? matches[0] : null;
+  };
+  return (shifts || []).filter(s=>{
+    if(s.status==='Cancelled' || (!s.staff_profile_id && !s.employee_name) || (!s.participant_id && !s.participant_name)) return false;
+    const p=profile(participants || [],s.participant_id,s.participant_name);
+    const employee=profile(staff || [],s.staff_profile_id,s.employee_name);
+    if(!p || !employee) return true; // unresolved data is a review finding, not clearance
+    const needsMedication=String(p.medications_dosage || '').trim()!=='';
+    return needsMedication && !String(employee.skills || '').toLowerCase().includes('medication');
   });
 };
