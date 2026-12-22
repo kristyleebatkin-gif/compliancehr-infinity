@@ -10,7 +10,7 @@ export default function RiskChemicalSummary({ riskRating, hazardClass }) {
   const tenant = user?.tenant_id || user?.data?.tenant_id;
   const today = safetyDashboardToday();
   const { data, isPending } = useQuery({
-    queryKey: ['risk-chemical-dashboard', 'summary', tenant, user?.id, today, riskRating, hazardClass], enabled: !!tenant, user?.id,
+    queryKey: ['risk-chemical-dashboard', 'summary', tenant, user?.id, today, riskRating, hazardClass], enabled: !!tenant && !!user?.id,
     queryFn: async () => {
       const results = await Promise.allSettled([
         base44.entities.Risk.count(filteredRiskQuery(riskRating)),

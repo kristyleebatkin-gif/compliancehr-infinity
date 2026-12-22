@@ -12,7 +12,7 @@ export default function RiskChemicalDueList({ kind, riskRating }) {
   const field = risk ? 'review_date' : 'next_service_date';
   const today = safetyDashboardToday();
   const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['risk-chemical-dashboard', 'dates', kind, tenant, user?.id, risk ? riskRating : null], enabled: !!tenant, user?.id, initialPageParam: undefined,
+    queryKey: ['risk-chemical-dashboard', 'dates', kind, tenant, user?.id, risk ? riskRating : null], enabled: !!tenant && !!user?.id, initialPageParam: undefined,
     queryFn: ({ pageParam }) => base44.entities[risk ? 'Risk' : 'Asset'].filter({ ...(risk ? filteredRiskQuery(riskRating) : { status: { $ne: 'Retired' } }), [field]: { $gte: '1900-01-01' } }, { sort: field, limit: 10, ...(pageParam ? { cursor: pageParam } : {}) }),
     getNextPageParam: (page) => page.has_more ? page.next_cursor : undefined,
   });

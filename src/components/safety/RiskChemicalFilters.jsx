@@ -7,7 +7,7 @@ export default function RiskChemicalFilters({ riskRating, setRiskRating, hazardC
   const { user } = useRole();
   const tenant = user?.tenant_id || user?.data?.tenant_id;
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['risk-chemical-dashboard', 'hazard-options', tenant, user?.id], enabled: !!tenant, user?.id,
+    queryKey: ['risk-chemical-dashboard', 'hazard-options', tenant, user?.id], enabled: !!tenant && !!user?.id,
     queryFn: async () => {const result=await base44.entities.Chemical.list({ distinct: 'hazard_class' });if(!Array.isArray(result?.items))throw new Error('Classes unavailable');return result;},
   });
   const classes = (data?.items || []).filter((value) => typeof value === 'string' && value.trim()).sort((a, b) => a.localeCompare(b));
