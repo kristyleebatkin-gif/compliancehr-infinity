@@ -1,4 +1,4 @@
-import { BUSINESS_TIME_ZONE } from '@/lib/businessTime';
+import { BUSINESS_TIME_ZONE } from '../../lib/businessTime.js';
 export const openRiskQuery = { status: { $in: ['Identified', 'Assessed', 'Treating', 'Monitored'] } };
 export const filteredRiskQuery = (rating) => ({ ...openRiskQuery, ...(rating ? { rating } : {}) });
 export const filteredChemicalQuery = (hazardClass) => hazardClass === '__no_class__'
