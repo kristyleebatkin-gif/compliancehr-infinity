@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bell, ChevronDown, ListTodo, Menu, MessageCircle, Search, SlidersHorizontal, Smartphone } from 'lucide-react';
 import { DEFAULT_BRAND_LOGO } from '@/components/common/BrandLogoLockup';
-import BrandSlogan from '@/components/common/BrandSlogan';
 import { useRole } from '@/lib/useRole';
 import { useUnreadNotificationCount } from '@/lib/usePersonalReminders';
 
@@ -23,12 +22,9 @@ export default function SlimHeaderBar({ controlsOpen, onToggleControls, onOpenMe
       {onOpenMenu && <button type="button" className={`${item} lg:!hidden`} aria-label="Menu" aria-expanded={Boolean(menuOpen)} onClick={onOpenMenu}><Menu aria-hidden="true" /></button>}
       <Link to="/dashboard" className="slim-header-brand" aria-label="ComplianceHR Infinity, go to dashboard">
         <img src={DEFAULT_BRAND_LOGO} alt="" className="slim-header-logo" />
-        <span className="min-w-0">
-          <span className="slim-header-name">Compliance<b>HR Infinity</b></span>
-          <BrandSlogan size="xs" compact lightBackground className="slim-header-slogan !mt-0" />
-        </span>
+        <span className="slim-header-name">Compliance <b>HR Infinity</b></span>
       </Link>
-      <button type="button" className={`${item} slim-header-search`} onClick={() => window.dispatchEvent(new Event('chr-open-module-directory'))}><Search aria-hidden="true" /><span>Find anything</span></button>
+      <button type="button" className={`${item} slim-header-search`} aria-label="Find anything" onClick={() => window.dispatchEvent(new Event('chr-open-module-directory'))}><Search aria-hidden="true" /><span>Find anything</span></button>
       <nav aria-label="Everyday places" className="slim-header-links">
         {LINKS.filter((link) => can(link.key)).map(({ key, to, label, Icon }) => <Link key={key} to={to} className={`${item} slim-header-wide`} aria-current={pathname === to ? 'page' : undefined}><Icon aria-hidden="true" /><span>{label}</span></Link>)}
         {can('notifications') && <Link to="/notifications" className={item} aria-current={pathname === '/notifications' ? 'page' : undefined} aria-label={unread ? `Alerts, ${unread} unread` : 'Alerts'}><Bell aria-hidden="true" /><span>Alerts</span>{unread > 0 && <b className="slim-header-count">{unread}</b>}</Link>}
