@@ -94,7 +94,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
           base44.entities.Incident.count({ status: { $nin: ['Resolved', 'Closed'] } }).catch(() => 0),
           base44.entities.EmployeeDocument.count({ status: { $in: ['Expired', 'Expiring Soon'] } }).catch(() => 0),
           base44.entities.TodoTask.count({ status: { $in: ['Pending', 'Overdue', 'In Progress'] } }).catch(() => 0),
-          base44.entities.Shift.count({ employee_name: null }).catch(() => 0),
+          base44.entities.Shift.count({ employee_name: { $in: [null, ''] } }).catch(() => 0),
         ]);
         liveStats = { openIncidents, expiringDocs, pendingTasks, unfilledShifts };
       }

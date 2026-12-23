@@ -233,7 +233,7 @@ export default function SmeGarmBoardDashboardTab({
                         ))}
                       </div>
                     ) : (
-                      <span className="text-[11px] font-semibold text-slate-500">{band.rating}</span>
+                      <span className="text-[11px] font-semibold" style={{ color: '#E2ECFF' }}>{band.rating}</span>
                     )}
                   </div>
                 );

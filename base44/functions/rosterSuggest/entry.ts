@@ -20,7 +20,7 @@ export default perBusiness(async function(req) {
 
     const [shiftPage, staffPage, availPage, participantPage] = await Promise.all([
       service.entities.Shift.filter(
-        { date: { $gte: today, $lte: horizon }, employee_name: null, status: { $ne: 'Cancelled' } },
+        { date: { $gte: today, $lte: horizon }, employee_name: { $in: [null, ''] }, status: { $ne: 'Cancelled' } },
         { sort: 'date', limit: 100 },
       ),
       service.entities.StaffProfile.filter({ status: 'Active' }, { limit: 100, fields: ['full_name', 'position', 'position_level', 'participant_team'] }),

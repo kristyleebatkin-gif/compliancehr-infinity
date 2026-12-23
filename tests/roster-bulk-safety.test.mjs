@@ -37,3 +37,10 @@ test('unfilled shifts pass through untouched', () => {
   const open = { date: day, participant_name: 'P', start_time: '09:00', end_time: '10:00' };
   assert.deepEqual(splitAssignable([open], ctx({ screening: [] })), { shifts: [open], unassigned: [] });
 });
+
+test('unfilled shift checks find blank names as well as missing ones', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const files = ['src', 'base44'].flatMap((root) => readdirSync(new URL(`../${root}`, import.meta.url), { recursive: true }).filter((f) => /\.(jsx?|ts)$/.test(f)).map((f) => `../${root}/${f}`));
+  const missed = files.filter((f) => /employee_name:\s*null/.test(readFileSync(new URL(f, import.meta.url), 'utf8')));
+  assert.deepEqual(missed, []);
+});

@@ -117,7 +117,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     try {
       const [week, unfilled, pending, completed, awaitingConfirmation] = await Promise.all([
         base44.entities.Shift.count({ ...scope, date: { $gte: mon, $lte: sun } }),
-        profileKind === 'staff' ? Promise.resolve(0) : base44.entities.Shift.count({ ...scope, date: { $gte: format(new Date(), 'yyyy-MM-dd'), $lte: in14 }, employee_name: null }),
+        profileKind === 'staff' ? Promise.resolve(0) : base44.entities.Shift.count({ ...scope, date: { $gte: format(new Date(), 'yyyy-MM-dd'), $lte: in14 }, status: { $ne: 'Cancelled' }, employee_name: { $in: [null, ''] } }),
         base44.entities.Shift.count({ ...scope, approval_status: 'Pending Approval' }),
         base44.entities.Shift.count({ ...scope, status: 'Completed', date: { $gte: mon, $lte: sun } }),
         base44.entities.Shift.count({ ...scope, staff_confirmation: 'Pending Confirmation', date: { $gte: format(new Date(), 'yyyy-MM-dd'), $lte: in14 } }),

@@ -241,7 +241,7 @@ export default function MeetingMasterpieceSuite({
               Click any preset below to pre-fill a complete 2026-compliant agenda, purpose, duration, and structure in one click.
             </p>
           </div>
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-body text-[11px] font-black text-white">
+          <span className="rounded-full bg-[#5A00D6] px-2.5 py-0.5 font-body text-[11px] font-black text-white">
             6 Smart Presets Ready
           </span>
         </div>

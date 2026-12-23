@@ -27,7 +27,7 @@ export async function collectComplianceScore(service) {
     service.entities.Risk.count({ review_date: { $lt: today }, status: { $ne: 'Closed' } }),
     service.entities.CompanyDocument.count({ review_date: { $lt: today }, status: 'Current' }),
     service.entities.TodoTask.count({ due_date: { $lt: today }, status: { $ne: 'Finalised' } }),
-    service.entities.Shift.count({ date: { $gte: today, $lte: in2 }, employee_name: null, status: { $ne: 'Cancelled' } }),
+    service.entities.Shift.count({ date: { $gte: today, $lte: in2 }, employee_name: { $in: [null, ''] }, status: { $ne: 'Cancelled' } }),
   ]);
 
   const controls = [

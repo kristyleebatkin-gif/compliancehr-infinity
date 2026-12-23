@@ -420,7 +420,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
         style={{ background: HEADER_GRADIENT }}
       >
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#5A00D6] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
             <Cpu className="h-3.5 w-3.5 text-[#00C6FF]" />
             <span>Living Organisational Operating System · 19 Unified Management Systems</span>
           </div>
@@ -431,7 +431,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
             Continuously: {LIVING_12_VERBS.join(' · ')}
           </p>
         </div>
-        <Badge className="bg-white/20 text-white border border-white/40 text-[11px] shrink-0">
+        <Badge className="bg-[#5A00D6] text-white border border-white/40 text-[11px] shrink-0">
           Zero Passive Records · 100% Evidence &amp; Audit-Logged
         </Badge>
       </div>

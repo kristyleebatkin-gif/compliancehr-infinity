@@ -25,7 +25,7 @@ export default perBusiness(async function(req) {
       s.TodoTask.count({ status: 'In Progress' }),
       s.CommunicationEntry.count({ entry_date: { $gte: weekAgo } }),
       s.CommunicationEntry.count({ entry_kind: 'Team Banter', entry_date: { $gte: weekAgo } }),
-      s.Shift.count({ date: { $gte: today, $lte: in7 }, employee_name: null }),
+      s.Shift.count({ date: { $gte: today, $lte: in7 }, employee_name: { $in: [null, ''] } }),
     ]);
 
     const ai = await loggedInvokeLLM(base44.asServiceRole, { feature: 'commDailyInsight', user: user }, {

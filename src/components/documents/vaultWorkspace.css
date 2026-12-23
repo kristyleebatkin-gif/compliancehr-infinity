@@ -32,7 +32,7 @@
 .vault-workspace #staff-docs [data-staff-action="scan"] { border-color: #BAE6FD; background: #F0F7FF; }
 .vault-workspace #staff-docs [data-staff-action="export"] { border-color: #BAE6FD; background: #FFFFFF; }
 .vault-workspace #staff-docs [data-staff-action="bulk"] button { border-color: #0072FF; background: #F0F7FF; }
-.vault-workspace #staff-docs [data-staff-action="add"] { border-color: #0A2B6D; background: #0A2B6D; color: #FFFFFF; }
+.vault-workspace #staff-docs .vault-staff-actions button[data-staff-action="add"] { border-color: #0A2B6D; background: #0A2B6D; color: #FFFFFF; }
 .vault-workspace #staff-docs .vault-staff-actions button:hover { filter: brightness(.97); }
 .vault-workspace > :first-child { min-width: 0; }
 .vault-workspace > :first-child > :first-child { margin-bottom: 0; }

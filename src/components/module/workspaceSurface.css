@@ -22,3 +22,11 @@ html:not(.dark) .workspace-surface .text-warning { color: #934500; }
 
 /* Navy table heads keep their white words. */
 .workspace-surface .app-dashboard-canvas thead[class*="text-white"] th { color: #fff !important; background-color: transparent !important; }
+
+/* Roster cards, coloured by the kind of support. */
+.roster-shift-card { border: 1px solid color-mix(in srgb, var(--shift) 30%, white); border-left: 6px solid var(--shift); background: linear-gradient(135deg, #fff 30%, color-mix(in srgb, var(--shift) 13%, white)); box-shadow: 0 8px 18px -14px var(--shift); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.roster-shift-card:hover { transform: translateY(-2px); box-shadow: 0 14px 24px -14px var(--shift); }
+.roster-shift-unfilled { border-style: dashed; border-left-style: solid; }
+.roster-shift-service { background: color-mix(in srgb, var(--shift) 14%, white); color: var(--shift); }
+.dark .roster-shift-card { background: color-mix(in srgb, var(--shift) 45%, #0A2B6D); }
+@media (prefers-reduced-motion: reduce) { .roster-shift-card { transition: none; } .roster-shift-card:hover { transform: none; } }

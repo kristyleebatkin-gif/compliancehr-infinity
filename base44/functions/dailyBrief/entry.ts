@@ -73,13 +73,13 @@ export default perBusiness(async function(req) {
       s.EmployeeDocument.count({ expiry_date: { $gte: today, $lte: in30 }, status: { $ne: 'Archived' } }),
       s.EmployeeDocument.count({ expiry_date: { $lt: today }, status: { $ne: 'Archived' } }),
       s.TodoTask.count({ status: 'Pending', due_date: { $lt: today } }),
-      s.Shift.count({ date: { $gte: today, $lte: in7 }, employee_name: null }),
+      s.Shift.count({ date: { $gte: today, $lte: in7 }, employee_name: { $in: [null, ''] } }),
       s.Shift.count({ approval_status: 'Pending Approval' }),
       s.LeaveRequest.count({ status: 'Pending' }),
       s.EmployeeDocument.filter({ expiry_date: { $gte: today, $lte: in30 }, status: { $ne: 'Archived' } }, { sort: 'expiry_date', limit: 5, fields: ['title', 'employee_name', 'expiry_date', 'document_type'] }),
       s.EmployeeDocument.filter({ expiry_date: { $lt: today }, status: { $ne: 'Archived' } }, { sort: '-expiry_date', limit: 5, fields: ['title', 'employee_name', 'expiry_date', 'document_type'] }),
       s.TodoTask.filter({ status: 'Pending', due_date: { $lt: today } }, { sort: 'due_date', limit: 5, fields: ['title', 'due_date'] }),
-      s.Shift.filter({ date: { $gte: today, $lte: in7 }, employee_name: null }, { sort: 'date', limit: 5, fields: ['date', 'participant_name', 'start_time', 'end_time'] }),
+      s.Shift.filter({ date: { $gte: today, $lte: in7 }, employee_name: { $in: [null, ''] } }, { sort: 'date', limit: 5, fields: ['date', 'participant_name', 'start_time', 'end_time'] }),
     ]);
 
     const brief = {

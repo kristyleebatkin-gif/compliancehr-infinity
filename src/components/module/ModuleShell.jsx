@@ -84,7 +84,7 @@ function ScopedModuleShell({
 
   const tilesBlock = small ? (
     <div
-      className={`module-shell-tiles grid gap-3 sm:grid-cols-2 ${
+      className={`module-shell-tiles grid grid-cols-2 gap-3 ${
         React.Children.count(small) === 5
           ? 'md:grid-cols-3 lg:grid-cols-5'
           : 'lg:grid-cols-4'
