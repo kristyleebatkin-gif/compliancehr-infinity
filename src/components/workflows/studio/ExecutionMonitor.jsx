@@ -36,7 +36,7 @@ export default function ExecutionMonitor({ instances = [], definitions = [], bus
 
   const submitDecision = async () => {
     if (!decision) return;
-    if (decision.kind === 'escalate') await onEscalate?.(decision.instance.id, note);
+    if (decision.kind === 'escalate') await onEscalate?.(decision.instance.id, note, decision.instance.current_node_id);
     else await onAct?.(decision.instance.id, decision.kind, note, decision.instance.current_node_id);
     setDecision(null);
     setNote('');

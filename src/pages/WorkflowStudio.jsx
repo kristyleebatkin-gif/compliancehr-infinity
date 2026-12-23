@@ -271,7 +271,7 @@ function WorkflowStudioView() {
               presetDefinitionId={startPreset}
               onStart={(definitionId) => call({ action: 'start', definition_id: definitionId, command_key: commandKey() })}
               onAct={(instanceId, decision, note, expectedNodeId) => call({ action: 'act', instance_id: instanceId, decision, note, expected_node_id: expectedNodeId, command_key: commandKey() })}
-              onEscalate={(instanceId, reason) => call({ action: 'escalate', instance_id: instanceId, reason, command_key: commandKey() })}
+              onEscalate={(instanceId, reason, expectedNodeId) => call({ action: 'escalate', instance_id: instanceId, reason, expected_node_id: expectedNodeId, command_key: commandKey() })}
               onOpen={setOpenInstance}
             />
           </TabsContent>

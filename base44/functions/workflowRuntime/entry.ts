@@ -9,8 +9,8 @@
 //
 // What it deliberately refuses: any node type without a verified handler (notifications,
 // waits, AI, API calls, webhooks, sub-workflows, register lookups). Persistence has no
-// cross-entity transaction, so runs stay single-writer and each write is compensated if
-// the matching event cannot be recorded. Documented in docs/history/PHASE11_ACCEPTANCE_LOG.md.
+// cross-entity transaction. Incomplete/uncertain histories are blocked for reconciliation;
+// single-writer operation and true concurrent uniqueness remain release gates.
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 import { studioTenant, studioRows } from '../../shared/workflowStudioAccess.ts';
 import { appendWorkflowEvent as appendEvent, readVerifiedWorkflowHistory, assertWorkflowHistoryReady } from '../../shared/workflowEvents.ts';
@@ -400,7 +400,8 @@ export default perBusiness(async function (req: Request) {
       if (!snapshot||snapshot.id!==instance.version_id||snapshot.definition_id!==instance.definition_id||snapshot.tenant_id!==instance.tenant_id||snapshot.version!==instance.definition_version) fail('The pinned version for this run is unavailable, so it cannot advance.',409);
       const nodes = normaliseNodes(parseJson(snapshot.nodes_json));
       if (await contentHash(nodes) !== snapshot.content_hash || snapshot.content_hash !== instance.content_hash) fail('The pinned version failed its content integrity check.', 409);
-      if (body.expected_node_id && body.expected_node_id !== instance.current_node_id) fail('This run has moved to another step. Refresh before acting.', 409);
+      if (typeof body.expected_node_id!=='string'||!body.expected_node_id||body.expected_node_id !== instance.current_node_id) fail('This run has moved to another step. Refresh before acting.', 409);
+      if(!validateGraph(nodes).valid)fail('The pinned workflow no longer passes execution validation.',409);
       const node = nodes.find((item) => item.id === instance.current_node_id);
       if (!node) fail('This run is pointing at a step that is not in its pinned version.', 409);
 
@@ -508,10 +509,21 @@ export default perBusiness(async function (req: Request) {
 
     if (action === 'escalate') {
       const instance = await readInstance(read, body.instance_id);
-      assertWorkflowHistoryReady(instance,await readVerifiedWorkflowHistory(read,instance));
-      if (!OPEN_INSTANCE_STATES.includes(instance.state)) fail('This run is already closed.', 409);
-      const reason = text(body.reason, 500);
-      if (!reason) fail('Give a reason for the escalation.', 422);
+      const history=await readVerifiedWorkflowHistory(read,instance);
+      assertWorkflowHistoryReady(instance,history);
+      const reason=text(body.reason,500);
+      if(!reason)fail('Give a reason for the escalation.',422);
+      const commandKey=typeof body.command_key==='string'?body.command_key.trim():'';
+      if(!commandKey||commandKey.length>120)fail('A valid unique escalation command key is required.',400);
+      const existing=history.filter(e=>e.command_key===commandKey);
+      if(existing.length){
+        const e=existing[0];
+        if(existing.length!==1||e.event_type!=='Escalated'||e.actor_id!==user.id||e.node_id!==body.expected_node_id||e.note!==reason)fail('The escalation command does not match the prior action.',409);
+        return json({instance,deduplicated:true});
+      }
+      if(instance.state!=='Running')fail('Escalation is only available once per open step. Review the existing escalation.',409);
+      if(typeof body.expected_node_id!=='string'||!body.expected_node_id||body.expected_node_id!==instance.current_node_id)fail('This run has moved to another step. Refresh before escalating.',409);
+      
       const at = new Date().toISOString();
       const escalated = await verifiedRunUpdate(read,write,instance, {
         state: 'Escalated',
@@ -525,7 +537,7 @@ export default perBusiness(async function (req: Request) {
         instance_id: instance.id, definition_id: instance.definition_id, definition_version: instance.definition_version,
         event_type: 'Escalated', node_id: instance.current_node_id, node_label: instance.current_node_label,
         node_type: instance.current_node_type, outcome: 'Escalated', note: reason,
-        actor_id: user.id, actor_name: name, actor_role: text(user.role, 60), authority: 'Assigned role',
+        actor_id: user.id, actor_name: name, actor_role: text(user.role, 60), authority: 'Assigned role', command_key:commandKey,
       });
       assertWorkflowHistoryReady(escalated,await readVerifiedWorkflowHistory(read,escalated));
       return json({ instance: escalated });

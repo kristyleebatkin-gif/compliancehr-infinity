@@ -97,3 +97,16 @@ Deno.test('launcher refuses missing pin, ambiguous runs and incomplete start',as
  await assertRejects(()=>launchPublishedWorkflow(f.input),Error);
  assertEquals(f.writes(),3);
 });
+Deno.test('structurally invalid next event is blocked before writing; valid escalation tracks current step',async()=>{
+ const f=mock();
+ await appendWorkflowEvent(f.dao,f.dao,payload);
+ await appendWorkflowEvent(f.dao,f.dao,opened);
+ await assertRejects(()=>appendWorkflowEvent(f.dao,f.dao,{...opened,event_type:'StepOpened',node_id:'another'}),Error);
+ assertEquals(f.writes(),2);
+ const escalation=await appendWorkflowEvent(f.dao,f.dao,{...opened,event_type:'Escalated',actor_name:'Actor',note:'Synthetic reason',command_key:'escalation'});
+ const escalated={...initial,state:'Escalated',escalated_at:escalation.occurred_at,last_action_by:'Actor',escalation_reason:'Synthetic reason'};
+ assertWorkflowHistoryReady(escalated,await readVerifiedWorkflowHistory(f.dao,escalated));
+ assertThrows(()=>assertWorkflowHistoryReady({...escalated,escalation_reason:'Different reason'},f.records.WorkflowEvent),Error);
+ await assertRejects(()=>appendWorkflowEvent(f.dao,f.dao,{...opened,event_type:'StepCompleted',command_key:'escalation'}),Error);
+ assertEquals(f.writes(),3);
+});
