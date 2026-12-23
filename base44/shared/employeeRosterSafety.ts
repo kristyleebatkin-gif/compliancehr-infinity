@@ -82,7 +82,7 @@ async function authorisedContext(base: any, body: any, now: number) {
 
 function ownShift(shift: any, staff: any, tenant: string) {
   return Boolean(validId(shift?.id) && exactTenant(shift, tenant) &&
-    shift.staff_profile_id === staff.id && shift.employee_name === staff.full_name && validId(shift.participant_id) &&
+    shift.staff_profile_id === staff.id && shift.employee_name === staff.full_name && validId(shift.participant_id) && dateValid(shift.date) &&
     typeof shift.participant_name === 'string' && shift.participant_name.trim());
 }
 function participantMatches(shift: any, person: any, tenant: string) {
@@ -100,7 +100,7 @@ function permissions(shift: any, staff: any, person: any, now: number) {
   // This is attendance evidence only, not authorisation of care or pay approval.
   if (canFinish(shift, now)) return ['finish'];
   if (staff.status !== 'Active' || !isApprovedParticipant(person) || shift.status !== 'Scheduled' ||
-      present(shift.clock_in) || present(shift.clock_out)) return [];
+      present(shift.clock_in) || present(shift.clock_out) || shift.staff_confirmation === 'Declined') return [];
   return shift.staff_confirmation === 'Confirmed' ? ['start'] : ['confirm','start'];
 }
 function safeShift(shift: any, staff: any, person: any, now: number) {
