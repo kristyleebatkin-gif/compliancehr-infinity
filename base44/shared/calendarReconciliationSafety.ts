@@ -24,7 +24,7 @@ export async function readCalendarTaskPages(tenant: string, filter: (q: Record<s
   let cursor: string | undefined;
   for (let i = 0; i < 40; i++) {
     const page = await filter({ tenant_id: tenant }, { sort: 'id', limit: 100, ...(cursor ? { cursor } : {}) }) as { items?: Task[]; next_cursor?: unknown; has_more?: unknown };
-    if (!Array.isArray(page?.items) || (page.has_more !== undefined && typeof page.has_more !== 'boolean')) throw new Error('Task page unavailable.');
+    if (!Array.isArray(page?.items) || typeof page.has_more !== 'boolean') throw new Error('Task page unavailable.');
     for (const row of page.items) {
       if (!idOk(row?.id) || row.tenant_id !== tenant || ids.has(row.id)) throw new Error('Duplicate, malformed or foreign task.');
       ids.add(row.id); tasks.push(row);
@@ -85,6 +85,7 @@ export function planCalendarReconciliation(tenant: string, binding: Binding, tas
     eventIds.add(event.id);
     const tags = event.extendedProperties?.private;
     if (tags?.app !== APP_TAG) continue;
+    if (idOk(tags.tenant_id) && tags.tenant_id !== tenant) throw new Error('Foreign ownership in dedicated calendar; reconcile binding.');
     if (tags.tenant_id !== tenant || tags.version !== VERSION || !idOk(tags.task_id)) {
       // Legacy/foreign ownership is never adopted. An overlapping ID blocks re-creation.
       if (idOk(tags.task_id)) legacy.add(tags.task_id);
@@ -102,8 +103,8 @@ export function planCalendarReconciliation(tenant: string, binding: Binding, tas
     }
     const match = matches[0];
     const isActive = active.has(task.status || '') && task.archived !== true;
-    if (task.archived !== undefined && typeof task.archived !== 'boolean' || !isActive || !date || !nextDay(date)) {
-      if (match || !terminal.has(task.status || '') && task.archived !== true) operations.push({ action: 'manual_review', taskId: task.id, reason: 'Not an active dated task; no automatic deletion.' });
+    if ((task.archived !== undefined && typeof task.archived !== 'boolean') || !isActive || !date || !nextDay(date)) {
+      if (match || (!terminal.has(task.status || '') && task.archived !== true)) operations.push({ action: 'manual_review', taskId: task.id, reason: 'Not an active dated task; no automatic deletion.' });
       continue;
     }
     const desired: EventBody = { summary: 'ComplianceHR task deadline', description: 'Sign in to ComplianceHR to review your authorised tasks.',

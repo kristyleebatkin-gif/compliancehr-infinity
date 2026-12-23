@@ -106,16 +106,16 @@ export function planEmployeeReviewFollowUp(input: {
 // No sent/delivered flags are inferred from an attempted notification, queued or accepted send.
 // The evidence adapter must independently validate provenance and receipt before calling this function.
 export function reviewDeliveryState(input: {
-  recipientIds: string[]; receiptReadComplete: boolean;
-  receipts: { recipientId: string; correlationKey: string; receiptId: string; state: 'queued' | 'accepted' | 'delivered' | 'failed' | 'unknown'; independentlyVerified: boolean }[];
+  tenantId: string; channel: 'in_app' | 'email'; recipientIds: string[]; receiptReadComplete: boolean;
+  receipts: { tenantId: string; channel: 'in_app' | 'email'; recipientId: string; correlationKey: string; receiptId: string; state: 'queued' | 'accepted' | 'delivered' | 'failed' | 'unknown'; independentlyVerified: boolean }[];
   correlationKey: string;
 }) {
   const ids = input.recipientIds;
-  if (!exactId(input.correlationKey) || input.receiptReadComplete !== true || !Array.isArray(ids) || !Array.isArray(input.receipts) ||
+  if (!exactId(input.tenantId) || !['in_app', 'email'].includes(input.channel) || !exactId(input.correlationKey) || input.receiptReadComplete !== true || !Array.isArray(ids) || !Array.isArray(input.receipts) ||
       !ids.length || ids.some(id => !exactId(id)) || new Set(ids).size !== ids.length) return 'unverified';
   const seen = new Set<string>(), receiptIds = new Set<string>();
   for (const receipt of input.receipts) {
-    if (!receipt || !ids.includes(receipt.recipientId) || receipt.correlationKey !== input.correlationKey ||
+    if (!receipt || receipt.tenantId !== input.tenantId || receipt.channel !== input.channel || !ids.includes(receipt.recipientId) || receipt.correlationKey !== input.correlationKey ||
         !exactId(receipt.receiptId) || receiptIds.has(receipt.receiptId) || seen.has(receipt.recipientId) ||
         receipt.independentlyVerified !== true || receipt.state !== 'delivered') return 'unverified';
     seen.add(receipt.recipientId); receiptIds.add(receipt.receiptId);
