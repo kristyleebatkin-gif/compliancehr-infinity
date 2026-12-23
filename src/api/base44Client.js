@@ -2,6 +2,7 @@ import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
 import { createTenantScopedEntitiesProxy } from '@/lib/roleMatrix';
 import { TENANT_ENFORCEMENT_ON } from '@/lib/tenantEnforcement';
+import { observeEntities } from '@/lib/appFeedback';
 import { BUSINESS_OWNED_ENTITIES } from '@/lib/tenantClassification';
 
 const { appId, token, functionsVersion, appBaseUrl } = appParams;
@@ -54,7 +55,7 @@ rawClient.auth.me = async (...args) => {
   return me;
 };
 
-const scopedEntities = createTenantScopedEntitiesProxy(rawClient.entities, () => activeTenantContext, {
+const scopedEntities = observeEntities(createTenantScopedEntitiesProxy(rawClient.entities, () => activeTenantContext, {
   // Release 1: narrow only the entities that were already tagged. Release 2 (TENANT_ENFORCEMENT_ON):
   // every business-owned entity is narrowed and untagged records are hidden. Server access rules
   // remain the real boundary; this is defence in depth.
@@ -64,7 +65,7 @@ const scopedEntities = createTenantScopedEntitiesProxy(rawClient.entities, () =>
   strictUntagged: TENANT_ENFORCEMENT_ON,
   enableReadCache: true,
   readCacheTtlMs: 15000,
-});
+}));
 
 export const base44 = new Proxy(rawClient, {
   get(target, prop) {

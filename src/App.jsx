@@ -6,6 +6,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
+import AppSafetyNotices from '@/components/AppSafetyNotices';
 import { Navigate } from 'react-router-dom';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { isOpenAccessWindowActive } from '@/lib/roles';
@@ -290,6 +291,7 @@ function App() {
         <Router>
           <ScrollToTop />
           <AuthenticatedApp />
+          <AppSafetyNotices />
         </Router>
         <Toaster />
       </QueryClientProvider>

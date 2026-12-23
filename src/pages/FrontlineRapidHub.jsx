@@ -3,6 +3,7 @@ import { Smartphone } from 'lucide-react';
 import VehicleSafetyCheckPanel from '@/components/rostering/VehicleSafetyCheckPanel';
 import ModuleShell from '@/components/module/ModuleShell';
 import FrontlineWorkerMobileRapidSuite from '@/components/operations/FrontlineWorkerMobileRapidSuite';
+import MyShiftsToday from '@/components/operations/MyShiftsToday';
 import Frontline60SecondFieldBar from '@/components/operations/Frontline60SecondFieldBar';
 
 export default function FrontlineRapidHub() {
@@ -11,9 +12,10 @@ export default function FrontlineRapidHub() {
       <ModuleShell
         icon={Smartphone}
         moduleKey="tasks"
-        title="Frontline Worker, Mobile-First & Rapid Completion Hub"
-        subtitle="My Day Dashboard, Single-Screen Shift Workspace, Voice-to-Text, AI-Assisted Notes, ✓ Yes / ✗ No Smart Checklists, Shift preparation & evidence review"
+        title="My Day"
+        subtitle="Your shifts, car check, shift notes and checklists in one place."
       />
+      <MyShiftsToday />
       <VehicleSafetyCheckPanel />
       <Frontline60SecondFieldBar />
       <FrontlineWorkerMobileRapidSuite />

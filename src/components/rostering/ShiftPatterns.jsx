@@ -8,6 +8,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Save, Loader2, Trash2, Copy, Plus, CalendarPlus } from 'lucide-react';
 import { format, addDays, startOfWeek, endOfWeek } from 'date-fns';
 import { shiftHours } from '@/lib/rostering';
+import { splitAssignable } from '@/lib/rosterBulkSafety';
+import { readAssignmentContext } from '@/lib/rosterAssignmentContext';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 
 // Runtime fields never copied into a pattern.
 const PATTERN_FIELDS = ['employee_name', 'participant_name', 'staff_profile_id', 'participant_id', 'start_time', 'end_time', 'service_type', 'funding_source', 'location', 'notes', 'break_minutes', 'travel_km', 'billable_rate'];
@@ -149,16 +152,20 @@ export default function ShiftPatterns() {
       if (entries.length === 0) { setApplyResult('This template has no shifts.'); return; }
 
       // Skip duplicates: same date, staff and start time already rostered in the target week.
-      const existingPage = await base44.entities.Shift.filter({ date: { $gte: fromStr, $lte: toStr } }, { limit: 300, fields: ['date', 'employee_name', 'start_time'] });
-      const existing = new Set((existingPage.items || []).map((s) => `${s.date}|${s.employee_name || ''}|${s.start_time || ''}`));
+      const existingPage = await readDashboardCollection((options) => base44.entities.Shift.filter({ date: { $gte: fromStr, $lte: toStr } }, options));
+      if (existingPage.error) throw new Error('This week could not be read completely. Nothing was added.');
+      const existing = new Set(existingPage.items.map((s) => `${s.date}|${s.employee_name || ''}|${s.start_time || ''}`));
       const toCreate = entries
         .map((e) => ({ ...e, date: format(addDays(new Date(weekStart + 'T00:00:00'), e.day_offset || 0), 'yyyy-MM-dd') }))
         .filter((e) => !existing.has(`${e.date}|${e.employee_name || ''}|${e.start_time || ''}`))
         .map((e) => ({ ...e, status: 'Scheduled' }));
       if (toCreate.length === 0) { setApplyResult('All shifts in this pattern are already rostered for this week.'); return; }
-      await base44.entities.Shift.bulkCreate(toCreate);
-      setApplyResult(`Created ${toCreate.length} shift${toCreate.length === 1 ? '' : 's'}${entries.length - toCreate.length > 0 ? ` (${entries.length - toCreate.length} already rostered, skipped)` : ''}.`);
+      const { shifts, unassigned } = splitAssignable(toCreate, await readAssignmentContext(fromStr, toStr));
+      await base44.entities.Shift.bulkCreate(shifts);
+      setApplyResult(`Created ${shifts.length} shift${shifts.length === 1 ? '' : 's'}${entries.length - toCreate.length > 0 ? ` (${entries.length - toCreate.length} already rostered, skipped)` : ''}.${unassigned.length ? ` ${unassigned.length} need a worker: ${unassigned.slice(0, 3).map((u) => `${u.shift.date}, ${u.reason}`).join('; ')}.` : ''}`);
       await load(weekStart);
+    } catch (error) {
+      setApplyResult(error?.message || 'The pattern was not applied. Try again.');
     } finally {
       setApplying(null);
     }

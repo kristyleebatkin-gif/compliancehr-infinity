@@ -29,7 +29,8 @@ import ShiftForm from '@/components/rostering/ShiftForm';
 import ShiftList from '@/components/rostering/ShiftList';
 import ApprovalsPanel from '@/components/rostering/ApprovalsPanel';
 import { workforce } from '@/lib/workforceClient';
-import { availabilityForDate, approvedLeaveForShift, findShiftConflicts } from '@/lib/rostering';
+import { assignmentProblem, splitAssignable } from '@/lib/rosterBulkSafety';
+import { readAssignmentContext } from '@/lib/rosterAssignmentContext';
 import AvailabilityPanel, { AvailabilityFormDialog } from '@/components/rostering/AvailabilityPanel';
 import FillShiftDialog from '@/components/rostering/FillShiftDialog';
 import ShiftCalendar from '@/components/rostering/ShiftCalendar';
@@ -203,9 +204,8 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
         const context = await readAssignmentContext(dates[0], dates[dates.length - 1]);
         for (const date of dates) {
           const candidate = { ...scopedData, date, id: editingShift?.id || 'candidate-' + date };
-          if (approvedLeaveForShift(context.leaves, candidate.employee_name, date, candidate.start_time, candidate.end_time) ||
-              availabilityForDate(context.availability, candidate.employee_name, candidate.start_time, candidate.end_time, date) === 'unavailable' ||
-              findShiftConflicts([...context.shifts.filter(r => r.id !== candidate.id), candidate]).has(candidate.id)) throw new Error(`Assignment conflicts with approved leave, recorded unavailability or a rostered shift on ${date}.`);
+          const problem = assignmentProblem(candidate, context);
+          if (problem) throw new Error(`${problem} (${date}).`);
         }
       }
       if (editingShift) {
@@ -245,18 +245,12 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     setSaving(true);
     try {
       const prevStart = addDays(weekStart, -7);
-      const [prevPage, existingPage] = await Promise.all([
-        base44.entities.Shift.filter({
-          ...scope,
-          date: { $gte: format(prevStart, 'yyyy-MM-dd'), $lte: format(endOfWeek(prevStart, { weekStartsOn: 1 }), 'yyyy-MM-dd') },
-        }, { sort: 'date', limit: 300 }),
-        base44.entities.Shift.filter({
-          ...scope,
-          date: { $gte: format(weekStart, 'yyyy-MM-dd'), $lte: format(endOfWeek(weekStart, { weekStartsOn: 1 }), 'yyyy-MM-dd') },
-        }, { limit: 300, fields: ['date', 'employee_name', 'start_time'] }),
-      ]);
-      const existing = new Set((existingPage.items || []).map((s) => `${s.date}|${s.employee_name || ''}|${s.start_time || ''}`));
-      const toCreate = (prevPage.items || [])
+      const week = (start) => ({ ...scope, date: { $gte: format(start, 'yyyy-MM-dd'), $lte: format(endOfWeek(start, { weekStartsOn: 1 }), 'yyyy-MM-dd') } });
+      const [prevPage, existingPage] = await Promise.all([prevStart, weekStart].map((start) =>
+        readDashboardCollection((options) => base44.entities.Shift.filter(week(start), { sort: 'date', ...options }))));
+      if (prevPage.error || existingPage.error) throw new Error('Both weeks could not be read completely. Nothing was copied.');
+      const existing = new Set(existingPage.items.map((s) => `${s.date}|${s.employee_name || ''}|${s.start_time || ''}`));
+      const toCreate = prevPage.items
         .filter((s) => s.status !== 'Cancelled')
         .map((s) => ({ ...s, date: format(addDays(new Date(s.date + 'T00:00:00'), 7), 'yyyy-MM-dd') }))
         .filter((s) => !existing.has(`${s.date}|${s.employee_name || ''}|${s.start_time || ''}`))
@@ -267,10 +261,17 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
       if (toCreate.length === 0) {
         toast({ title: 'Nothing to copy', description: 'Last week was empty or all of its shifts are already rostered this week.' });
       } else {
-        await base44.entities.Shift.bulkCreate(toCreate);
-        toast({ title: `Roster completed from last week`, description: `${toCreate.length} shift${toCreate.length === 1 ? '' : 's'} copied into the viewed week.` });
+        const { shifts, unassigned } = splitAssignable(toCreate, await readAssignmentContext(weekRange.from, weekRange.to));
+        await base44.entities.Shift.bulkCreate(shifts);
+        toast({
+          title: unassigned.length ? `${unassigned.length} of ${shifts.length} copied shifts need a worker` : `${shifts.length} shift${shifts.length === 1 ? '' : 's'} copied from last week`,
+          description: unassigned.length ? unassigned.slice(0, 3).map((u) => `${u.shift.date}: ${u.reason}`).join('. ') : 'Leave, availability, clashes and worker screening were checked.',
+          variant: unassigned.length ? 'destructive' : undefined,
+        });
       }
       await refresh();
+    } catch (error) {
+      toast({ title: 'Last week was not copied', description: error?.message || 'Try again.', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -291,17 +292,6 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     await refresh();
   };
 
-  const readAssignmentContext = async (from, to = from) => {
-    const adjacent = (value, delta) => { const d = new Date(value + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + delta); return d.toISOString().slice(0, 10); };
-    const range = { $gte: adjacent(from, -1), $lte: adjacent(to, 1) };
-    const [shiftRows, availabilityRows, leaveRows] = await Promise.all([
-      readDashboardCollection(options => base44.entities.Shift.filter({ date: range }, options)),
-      readDashboardCollection(options => base44.entities.StaffAvailability.filter({ date: range, archived: { $ne: true } }, options)),
-      workforce('listLeave'),
-    ]);
-    if (shiftRows.error || availabilityRows.error || !Array.isArray(leaveRows.items)) throw new Error('Cannot confirm shifts, availability or approved leave.');
-    return { shifts: shiftRows.items, availability: availabilityRows.items, leaves: leaveRows.items };
-  };
   const openFill = async (shift) => {
     try { setFillData(await readAssignmentContext(shift.date)); setFillShift(shift); }
     catch (e) { toast({ title: 'Assignment checks unavailable', description: e.message, variant: 'destructive' }); }

@@ -23,7 +23,7 @@ export async function readAssignmentContext(from, to = from) {
   }
   const screening = [
     ...deadlineRows.items.map((r) => ({ owner: r.owner, due_date: r.due_date })),
-    ...documentRows.items.filter((d) => /worker screening/i.test(`${d.document_type || ''} ${d.title || ''} ${d.category || ''}`))
+    ...documentRows.items.filter((d) => !['Expired', 'Revoked', 'Archived'].includes(d.status) && /worker screening/i.test(`${d.document_type || ''} ${d.title || ''} ${d.category || ''}`))
       .map((d) => ({ owner: d.employee_name, due_date: d.expiry_date })),
   ];
   return { shifts: shiftRows.items, availability: availabilityRows.items, leaves: leaveRows.items, screening };
