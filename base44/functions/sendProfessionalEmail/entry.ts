@@ -2,6 +2,8 @@ import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantS
 
 import { MANAGEMENT_ROLES, STAFF_SEND_ROLES, hasAnyRole, appContactEmails } from '../../shared/systemAuth.ts';
 
+import { attachmentAllowed } from '../../shared/attachmentAccess.ts';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Attachment URLs must point at this app's own file storage; arbitrary
@@ -59,6 +61,9 @@ export default perBusiness(async function(req: Request) {
       if (a.content) {
         resolvedAttachments.push({ filename, content: String(a.content) });
       } else if (a.file_uri) {
+        if (!(await attachmentAllowed(base44, String(a.file_uri)))) {
+          return Response.json({ error: `You do not have access to the attachment "${filename}". The email was not sent.` }, { status: 403 });
+        }
         const signed = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({
           file_uri: String(a.file_uri),
           expires_in: 300,

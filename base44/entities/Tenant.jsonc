@@ -114,7 +114,7 @@
         {
           "$and": [
             {
-              "data.organisation_id": "{{user.data.organisation_id}}"
+              "data.organisation_id": "{{user.data.tenant_id}}"
             },
             {
               "user_condition": {
@@ -126,7 +126,7 @@
         {
           "$and": [
             {
-              "data.organisation_id": "{{user.data.organisation_id}}"
+              "data.organisation_id": "{{user.data.tenant_id}}"
             },
             {
               "user_condition": {
@@ -138,7 +138,7 @@
         {
           "$and": [
             {
-              "data.organisation_id": "{{user.data.organisation_id}}"
+              "data.organisation_id": "{{user.data.tenant_id}}"
             },
             {
               "user_condition": {
@@ -150,7 +150,7 @@
         {
           "$and": [
             {
-              "data.organisation_id": "{{user.data.organisation_id}}"
+              "data.organisation_id": "{{user.data.tenant_id}}"
             },
             {
               "user_condition": {
@@ -162,7 +162,7 @@
         {
           "$and": [
             {
-              "data.organisation_id": "{{user.data.organisation_id}}"
+              "data.organisation_id": "{{user.data.tenant_id}}"
             },
             {
               "user_condition": {
@@ -188,7 +188,7 @@
         {
           "$and": [
             {
-              "data.organisation_id": "{{user.data.organisation_id}}"
+              "data.organisation_id": "{{user.data.tenant_id}}"
             },
             {
               "user_condition": {

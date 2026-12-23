@@ -9,9 +9,9 @@ export default function Frontline60SecondFieldBar() {
   const [participants, setParticipants] = useState([]);
   const [goals, setGoals] = useState([]);
   const [preShiftChecks, setPreShiftChecks] = useState({
-    ppeAndEnvironmentSafe: true,
-    consentAndSupportPlanRead: true,
-    medicationAndRiskChecked: true,
+    ppeAndEnvironmentSafe: false,
+    consentAndSupportPlanRead: false,
+    medicationAndRiskChecked: false,
   });
   const [form, setForm] = useState({
     participant_name: '',
@@ -22,6 +22,7 @@ export default function Frontline60SecondFieldBar() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [savedBanner, setSavedBanner] = useState('');
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -36,12 +37,6 @@ export default function Frontline60SecondFieldBar() {
         const gList = goalRes?.items || [];
         setParticipants(pList);
         setGoals(gList);
-        if (pList[0]?.full_name) {
-          setForm((f) => ({ ...f, participant_name: pList[0].full_name }));
-        }
-        if (gList[0]?.goal_title || gList[0]?.title) {
-          setForm((f) => ({ ...f, goal: gList[0].goal_title || gList[0].title }));
-        }
       } catch (e) {
         console.error(e);
       }
@@ -54,13 +49,17 @@ export default function Frontline60SecondFieldBar() {
 
   const allPreShiftChecked =
     preShiftChecks.ppeAndEnvironmentSafe &&
-    preShiftChecks.consentAndRiskChecked !== false &&
     preShiftChecks.consentAndSupportPlanRead &&
     preShiftChecks.medicationAndRiskChecked;
 
   const handleQuickLog = async (e) => {
     e.preventDefault();
-    if (!form.note_summary.trim() || submitting) return;
+    if (submitting) return;
+    if (!form.note_summary.trim() || !participants.some((p) => p.full_name === form.participant_name.trim())) {
+      setSaveError('Choose the participant from the list, then write what happened.');
+      return;
+    }
+    setSaveError('');
     setSubmitting(true);
     setSavedBanner('');
     try {
@@ -71,13 +70,13 @@ export default function Frontline60SecondFieldBar() {
       await base44.entities.CommunicationEntry.create({
         entry_kind: 'Shift Note',
         person_type: 'Participant',
-        person_name: form.participant_name || 'Assigned Participant',
+        person_name: form.participant_name.trim(),
         note_type: '60-Second Rapid Field Shift Note',
-        goal: form.goal || 'Daily Living & Independence Goal',
+        goal: form.goal.trim() || undefined,
         medication_supervised: form.medication_supervised,
-        subject: `Rapid Shift Note — ${form.participant_name || 'Participant'} (${todayStr})`,
+        subject: `Rapid Shift Note — ${form.participant_name.trim()} (${todayStr})`,
         body: form.note_summary.trim(),
-        issues_concerns: form.incident_occurred ? 'Incident flagged during shift — escalated to Incident Clinic' : 'None reported',
+        issues_concerns: form.incident_occurred ? 'Worker flagged an incident on this shift. A separate incident report is still required.' : 'None reported',
         entry_date: todayStr,
         entry_time: timeStr,
         sender_name: me?.full_name || 'Support Worker',
@@ -87,9 +86,10 @@ export default function Frontline60SecondFieldBar() {
       });
 
       setForm((f) => ({ ...f, note_summary: '', incident_occurred: false }));
-      setSavedBanner('60-Second Shift Note & Goal Progress logged to Communication Centre and Participant File.');
+      setSavedBanner('Shift note saved.');
     } catch (err) {
       console.error(err);
+      setSaveError('Your note did not save. It is still here, so check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -231,6 +231,7 @@ export default function Frontline60SecondFieldBar() {
           </div>
         </form>
 
+        {saveError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-800">{saveError}</p>}
         {savedBanner && (
           <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-900">
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />

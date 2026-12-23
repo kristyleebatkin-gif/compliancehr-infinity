@@ -1,7 +1,7 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
 import { readWorkflowRecords } from '../../shared/workflowSafety.ts';
 import { authorizeSystemCall } from '../../shared/systemAuth.ts';
-import { reminderSweep } from '../../shared/inAppReminderSweep.ts';
+import { reminderSweep, sweepHttpStatus } from '../../shared/inAppReminderSweep.ts';
 import { auDate, exactTenantIdentity, verifiedReminderMembership } from '../../shared/personalReminders.ts';
 
 // This function no longer sends email or guesses a recipient by display name.
@@ -18,6 +18,6 @@ export default perBusiness(async function(req) {
     if(!verifiedReminderMembership(membership,me.id,tenant,today))return Response.json({error:'Active business membership required'},{status:403});
     const body=await req.json().catch(()=>({}));
     const result=await reminderSweep(base44,'shift-note',body.dry_run===true);
-    return Response.json(result,{status:result.ok?200:409});
+    return Response.json(result,{status:sweepHttpStatus(result)});
   }catch{return Response.json({error:'In-app reminder sweep could not be verified. Review the workflow and recipient links.'},{status:503});}
 });

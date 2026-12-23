@@ -169,7 +169,7 @@ export const NAV_PERMISSIONS = {
   'universal-storage': PERSONAL,
   documents: PERSONAL,
   'company-safe': FULL_ACCESS,
-  'remote-access': PERSONAL,
+  'remote-access': FULL_ACCESS,
   certificates: OPERATIONS,
   'audit-log': OPERATIONS,
   'auditor-portal': [...FULL_ACCESS, ROLES.AUDITOR],

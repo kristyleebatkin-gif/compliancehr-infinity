@@ -113,14 +113,7 @@
               }
             },
             {
-              "$and": [
-                {
-                  "data.recipient_id": "{{user.id}}"
-                },
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                }
-              ]
+              "data.recipient_id": "{{user.id}}"
             }
           ]
         },
@@ -169,14 +162,7 @@
               }
             },
             {
-              "$and": [
-                {
-                  "data.recipient_id": "{{user.id}}"
-                },
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                }
-              ]
+              "data.recipient_id": "{{user.id}}"
             }
           ]
         },
@@ -204,14 +190,7 @@
               }
             },
             {
-              "$and": [
-                {
-                  "data.recipient_id": "{{user.id}}"
-                },
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                }
-              ]
+              "data.recipient_id": "{{user.id}}"
             }
           ]
         },

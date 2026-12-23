@@ -1,4 +1,5 @@
 import { perBusiness, createScopedClientFromRequest } from '../../shared/tenantScope.ts';
+import { MANAGEMENT_ROLES, hasAnyRole } from '../../shared/systemAuth.ts';
 
 const pageItems = (page) => page?.items || page || [];
 
@@ -7,6 +8,8 @@ export default perBusiness(async function(req) {
     const base44 = createScopedClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // Creates tasks and alerts for the whole team, so only an active, approved manager may run it.
+    if (!hasAnyRole(user, MANAGEMENT_ROLES)) return Response.json({ error: 'Only a manager can run automations.' }, { status: 403 });
 
     const [participants, reviews, trainComp, policies, incidents, existingTasks, existingNotifs, users] = await Promise.all([
       base44.entities.ParticipantProfile.filter({}, { limit: 2000 }).catch(() => []),

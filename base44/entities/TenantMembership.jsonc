@@ -128,52 +128,24 @@
               "data.user_id": "{{user.id}}"
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Provider Administrator"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Provider Administrator"
+              }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Compliance Manager"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Compliance Manager"
+              }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Compliance Administrator"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Compliance Administrator"
+              }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Human Resources Manager"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Human Resources Manager"
+              }
             }
           ]
         },
@@ -201,28 +173,14 @@
               }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Provider Administrator"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Provider Administrator"
+              }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Human Resources Manager"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Human Resources Manager"
+              }
             }
           ]
         },
@@ -250,28 +208,14 @@
               }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Provider Administrator"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Provider Administrator"
+              }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Human Resources Manager"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Human Resources Manager"
+              }
             }
           ]
         },
@@ -299,16 +243,9 @@
               }
             },
             {
-              "$and": [
-                {
-                  "data.organisation_id": "{{user.data.organisation_id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "Provider Administrator"
-                  }
-                }
-              ]
+              "user_condition": {
+                "role": "Provider Administrator"
+              }
             }
           ]
         },

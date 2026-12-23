@@ -24,6 +24,32 @@ export function profileRecipient(profile:any,profiles:any[],accounts:any[],kind:
   const matches=accounts.filter(a=>normalizeEmail(a.email)===email&&(kind==='participant'?a.role==='Participant':employeeRoles.includes(a.role)));
   return matches.length===1?matches[0]:null;
 }
+// An account may leave its organisation blank. The verified active membership is the authoritative
+// record of it, so use that. It is still never invented from the business (tenant) key.
+export function recipientOrganisation(account:any,members:any[],tenant:string,today:string):string|null|undefined{
+  const own=reminderOrganisation(account);
+  if(own!==null||!account)return own;
+  if(!verifiedReminderMembership(members,account.id,tenant,today))return null;
+  const id=members.find(m=>m?.user_id===account.id&&m?.tenant_id===tenant&&m.status==='Active')?.organisation_id;
+  return typeof id==='string'&&id.trim()===id&&id?id:null;
+}
+// Register tasks are given to job titles rather than people. Only exact, known titles are used;
+// personal names are never guessed. Owner decision (Nov 2026): when nobody holds the Compliance
+// Manager role, the Provider Administrators act as the Compliance Manager recipients.
+const TASK_TITLES=[...new Set([...employeeRoles,'Quality & Improvement Manager','Intake Officer','CRM & Marketing Officer'])].filter(r=>r!=='admin');
+export function titleRecipients(assignedTo:any,approved:any[]):any[]{
+  if(typeof assignedTo!=='string')return [];
+  const found=new Map<string,any>();
+  for(const title of assignedTo.split(',').map(v=>v.trim()).filter(v=>TASK_TITLES.includes(v))){
+    let holders=approved.filter(a=>a.role===title);
+    if(!holders.length&&title==='Compliance Manager')holders=approved.filter(a=>a.role==='Provider Administrator');
+    for(const a of holders)found.set(a.id,a);
+  }
+  return [...found.values()];
+}
+// A task nobody can be matched to is reported in the body for follow-up. It must not fail the run:
+// repeated failures make the platform switch the whole job off and stop everybody's reminders.
+export function sweepHttpStatus(r:any):number{return r.failed===0&&r.unconfirmed===0&&r.duplicates===0?200:409;}
 export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,now=Date.now()){
   const tenant=base.businessId;
   if(typeof tenant!=='string'||!tenant||!Number.isFinite(now))throw new Error('Business scope or time missing.');
@@ -40,7 +66,7 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
   const candidates:any[]=[];const keys=new Set<string>();let unmatched=0,timingUnavailable=0,configurationIssues=0;
   const add=(account:any,entity:string,id:string,phase:string,message:string,route:string,severity='Warning')=>{
     // Organisation and tenant are distinct. Do not invent an organisation from the tenant.
-    const organisation=reminderOrganisation(account);
+    const organisation=recipientOrganisation(account,members,tenant,today);
     if(!account||typeof id!=='string'||!id||typeof organisation!=='string'){unmatched++;return;}
     const prefix='['+(['overdue-task','task-expiry','compliance'].includes(mode)&&entity==='TodoTask'?'task':mode)+' · '+phase+'] ';
     const title=prefix+message;
@@ -53,8 +79,9 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
     const tasks=await scan('TodoTask',{due_date:{$lte:mode==='overdue-task'?today:soon}});
     for(const t of tasks.filter(t=>!t.archived&&!['Completed','Cancelled','Finalised'].includes(t.status)&&dateValid(t.due_date)&&(mode!=='overdue-task'||t.due_date<today))){
       const recipients=[...new Set([...emailList(t.assigned_email),...emailList(t.responsible_emails)])];
-      if(!recipients.length)unmatched++;
-      for(const email of recipients)add(accountFor(email),'TodoTask',t.id,t.due_date<today?'overdue':'due', 'Assigned task '+String(t.title||'Task')+' · '+t.due_date,'/tasks');
+      const accounts=recipients.length?recipients.map(accountFor):titleRecipients(t.assigned_to,approved);
+      if(!accounts.length)unmatched++;
+      for(const account of accounts)add(account,'TodoTask',t.id,t.due_date<today?'overdue':'due', 'Assigned task '+String(t.title||'Task')+' · '+t.due_date,'/tasks');
     }
   }
   if(mode==='meeting'){
@@ -105,7 +132,7 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
         const due=shifts.filter(s=>timing.get(s.id)?.state==='due');
         const business=await scan('BusinessDetails');
         const configured=business.length===1&&Array.isArray(business[0].shift_note_reminder_manager_ids)?business[0].shift_note_reminder_manager_ids:[];
-        const eligibleManagers=approved.filter(a=>configured.includes(a.id)&&managerRoles.includes(a.role)&&typeof reminderOrganisation(a)==='string');
+        const eligibleManagers=approved.filter(a=>configured.includes(a.id)&&managerRoles.includes(a.role)&&typeof recipientOrganisation(a,members,tenant,today)==='string');
         const invalidConfig=business.length!==1||!Array.isArray(business[0]?.shift_note_reminder_manager_ids)||configured.some(id=>typeof id!=='string'||!eligibleManagers.some(a=>a.id===id))||new Set(configured).size!==configured.length;
         if(invalidConfig)configurationIssues++;
         const managers=invalidConfig?[]:eligibleManagers;

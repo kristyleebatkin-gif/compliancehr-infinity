@@ -48,11 +48,11 @@ export function verifyPublicAbuseControls(body, headers = new Headers(), nowMs =
     return { allowed: false, status: 400, error: 'Automated bot submission rejected.' };
   }
 
-  // 2. CAPTCHA challenge check (when challenge_a & challenge_b or captcha_expected are supplied)
-  if (body?.challenge_a !== undefined && body?.challenge_b !== undefined) {
+  // 2. Human check. Required on the complaint and volunteer forms, which both show it.
+  if (['complaint', 'volunteer_interest'].includes(body?.kind) || body?.challenge_a !== undefined || body?.challenge_b !== undefined) {
     const expected = Number(body.challenge_a) + Number(body.challenge_b);
     const provided = Number(String(body.captcha_answer ?? '').trim());
-    if (!Number.isFinite(provided) || provided !== expected) {
+    if (String(body?.captcha_answer ?? '').trim() === '' || !Number.isFinite(expected) || !Number.isFinite(provided) || provided !== expected) {
       return { allowed: false, status: 400, error: 'Please complete the human verification challenge correctly.' };
     }
   }
