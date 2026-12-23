@@ -41,6 +41,9 @@ export async function buildTenantMatrix(){
       tenant_required:schema.required?.includes('tenant_id')?'yes':'no',...ruleScan,
       field_rls_count:Object.values(schema.properties||{}).filter(p=>p.rls).length,
       canonical_rule_match:JSON.stringify(withTenantRls(schema).rls)===JSON.stringify(schema.rls)?'yes (source only)':'review',
+      owner_option_a_source:group==='shared_with_copies'?'verified platform master only; deny tenant copy':group==='shared_library'?'verified platform-published shared items only':schema.name==='Tenant'?'derived tenant metadata only; deny raw row':'deny raw content and row; approved derived metadata only where applicable',
+      owner_option_a_channels:'UI; REST; GraphQL; MCP; export/download/PDF/email; admin/database; cache/analytics/search/bulk',
+      owner_option_a_runtime:'NOT RUN — native enforcement and role separation unverified',
       allowed_case,denied_case,indirect_case,live_status:'NOT RUN',live_evidence:'',reviewer:'',tested_version:'',release_decision:'OPEN'};
   }));
 }
