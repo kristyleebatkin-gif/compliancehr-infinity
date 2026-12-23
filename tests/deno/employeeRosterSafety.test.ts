@@ -95,3 +95,11 @@ Deno.test('AT22-R07: malformed or partial pages are unavailable rather than a ve
   const g=fixture();g.entities.Shift.filter=async()=>({items:[shift,shift],has_more:false});
   await assertRejects(()=>canonicalEmployeeRosterAction(g.base,body('list',{from:day,to:day}),now));assertEquals(g.writes.length,0);
 });
+
+Deno.test('canonical roster denies start/confirm on declined or invalid-date assignment',async()=>{
+  for(const invalid of [{staff_confirmation:'Declined'},{date:'2026-02-30'}]){
+    const f=fixture({shifts:[{...shift,...invalid}]});
+    for(const action of ['confirm','start'])await assertRejects(()=>canonicalEmployeeRosterAction(f.base,body(action,{shift_id:shift.id}),now));
+    assertEquals(f.writes.length,0);
+  }
+});
