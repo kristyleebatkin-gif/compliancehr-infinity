@@ -13,7 +13,8 @@ Deno.test('a person whose organisation is recorded only on their membership stil
  const w=setup([person('sam','Employee')],[membership('sam')],[{assigned_email:'sam@example.test'}]);
  const r=await w.run();
  assertEquals([r.created,r.unmatched,r.ok],[1,0,true]);
- assertEquals(w.records.Notification[0].organisation_id,'org-1');
+ // Left blank like the account, so the recipient's own alert screens accept it.
+ assertEquals(w.records.Notification[0].organisation_id,undefined);
 });
 Deno.test('no organisation anywhere is still refused rather than invented from the business',async()=>{
  const w=setup([person('sam','Employee')],[membership('sam',{organisation_id:undefined})],[{assigned_email:'sam@example.test'}]);

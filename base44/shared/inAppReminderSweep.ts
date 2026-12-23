@@ -73,7 +73,10 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
     const stagePrefix=mode==='shift-note'?prefix:null;
     const key=account.id+'|'+entity+'|'+id+'|'+(stagePrefix||title);
     if(keys.has(key))return;keys.add(key);
-    candidates.push({stagePrefix,record:{tenant_id:tenant,organisation_id:organisation,recipient_id:account.id,recipient:account.email,linked_entity_type:entity,linked_entity_id:id,message:title,type:'General',severity,action_url:route,read:false}});
+    // The recipient's own access and alert screens compare this with their account, so it is only
+    // written when the account itself carries one; membership still had to be verified above.
+    const own=reminderOrganisation(account);
+    candidates.push({stagePrefix,record:{tenant_id:tenant,...(own?{organisation_id:own}:{}),recipient_id:account.id,recipient:account.email,linked_entity_type:entity,linked_entity_id:id,message:title,type:'General',severity,action_url:route,read:false}});
   };
   if(['overdue-task','compliance','task-expiry'].includes(mode)){
     const tasks=await scan('TodoTask',{due_date:{$lte:mode==='overdue-task'?today:soon}});
@@ -172,7 +175,7 @@ export async function reminderSweep(base:any,mode:ReminderMode,dryRun:boolean,no
       const query={recipient_id:c.recipient_id,linked_entity_type:c.linked_entity_type,linked_entity_id:c.linked_entity_id,...(!stagePrefix?{message:c.message}:{})};
       const sameStage=(row:any)=>stagePrefix?typeof row.message==='string'&&row.message.startsWith(stagePrefix):row.message===c.message;
       const sameIdentity=(row:any)=>row.tenant_id===tenant&&row.recipient_id===c.recipient_id&&row.linked_entity_type===c.linked_entity_type&&row.linked_entity_id===c.linked_entity_id;
-      const verified=(row:any)=>typeof row?.id==='string'&&!!row.id&&sameIdentity(row)&&row.organisation_id===c.organisation_id&&row.type===c.type&&row.severity===c.severity&&row.action_url===c.action_url&&typeof row.read==='boolean'&&sameStage(row);
+      const verified=(row:any)=>typeof row?.id==='string'&&!!row.id&&sameIdentity(row)&&(row.organisation_id??null)===(c.organisation_id??null)&&row.type===c.type&&row.severity===c.severity&&row.action_url===c.action_url&&typeof row.read==='boolean'&&sameStage(row);
       const find=async()=>{
         const rows=await scan('Notification',query);
         if(rows.some(row=>!sameIdentity(row)||(!stagePrefix&&!sameStage(row))))throw new Error('Notification query scope not confirmed.');

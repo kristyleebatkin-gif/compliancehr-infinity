@@ -34,7 +34,7 @@ export function scopedNotificationPage(page, scope, path, limit = 50) {
   if (!scope || !Array.isArray(rows)) throw new Error('Notification source unavailable');
   const ids = new Set();
   for (const row of rows) {
-    if (!row || typeof row.id !== 'string' || !row.id || ids.has(row.id) || row.tenant_id !== scope.tenant || (row.organisation_id && scope.organisation && row.organisation_id !== scope.organisation) || row.recipient_id !== scope.userId || row.read !== false) throw new Error('Notification scope unavailable');
+    if (!row || typeof row.id !== 'string' || !row.id || ids.has(row.id) || row.tenant_id !== scope.tenant || (row.organisation_id && row.organisation_id !== scope.organisation) || row.recipient_id !== scope.userId || row.read !== false) throw new Error('Notification scope unavailable');
     ids.add(row.id);
   }
   const route = moduleRoute(path);
