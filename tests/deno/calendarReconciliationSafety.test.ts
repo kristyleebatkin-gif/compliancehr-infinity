@@ -1,5 +1,5 @@
 import { assertEquals, assertRejects, assertThrows } from 'jsr:@std/assert@1';
-import { readCalendarTaskPages, readCalendarEventPages, planCalendarReconciliation } from '../../base44/shared/calendarReconciliationSafety.ts';
+import { readCalendarTaskPages, readCalendarEventPages, planCalendarReconciliation, previewCalendarReconciliation } from '../../base44/shared/calendarReconciliationSafety.ts';
 const tenant='tenant-a';
 const binding={tenantId:tenant,calendarId:'calendar-a@example.test',independentlyVerified:true,dedicatedToTenant:true};
 const task={id:'task-a',tenant_id:tenant,status:'Open',due_date:'2026-12-31',title:'Sensitive title',important_info:'Sensitive narrative',assigned_to:'Sensitive staff'};
@@ -63,4 +63,21 @@ Deno.test('calendar update candidates require verified ownership, revision and a
   for(const bad of [{...event,etag:undefined},{...event,status:'cancelled'},{...event,attendees:[{email:'any@example.test'}]},{...event,start:{dateTime:'2026-12-31T00:00:00Z'}}]) {
     assertEquals(planCalendarReconciliation(tenant,binding,[task],[bad],true).operations[0].action,'manual_review');
   }
+});
+
+Deno.test('unlinked legacy calendar events block all candidate changes until reconciled',()=>{
+  const legacy={...event,extendedProperties:{private:{app:'compliancehr-tasks'}}};
+  const result=planCalendarReconciliation(tenant,binding,[task,{...task,id:'task-b'}],[legacy],true);
+  assertEquals(result.operations.every(o=>o.action==='manual_review'),true);
+});
+Deno.test('calendar preview aborts before connector read if binding or task completeness fails',async()=>{
+  let taskReads=0, providerReads=0;
+  const input={tenant,binding,filterTasks:async()=>{taskReads++; return {items:[task],has_more:true};},
+    fetchCalendarPage:async()=>{providerReads++; return {items:[]};}};
+  await assertRejects(()=>previewCalendarReconciliation({...input,binding:{...binding,tenantId:'other'}}));
+  assertEquals(taskReads,0); assertEquals(providerReads,0);
+  await assertRejects(()=>previewCalendarReconciliation(input));
+  assertEquals(taskReads,1); assertEquals(providerReads,0);
+  const complete=await previewCalendarReconciliation({...input,filterTasks:async()=>({items:[task],has_more:false})});
+  assertEquals(providerReads,1); assertEquals(complete.writesPerformed,0); assertEquals(complete.operations[0].action,'create');
 });

@@ -74,6 +74,7 @@ export function planCalendarReconciliation(tenant: string, binding: Binding, tas
   assertCalendarBinding(tenant, binding);
   if (readsComplete !== true || !Array.isArray(tasks) || !Array.isArray(events)) throw new Error('Source reads not complete.');
   const taskIds = new Set<string>(), eventIds = new Set<string>();
+  let unlinkedLegacy = false;
   const owned = new Map<string, Event[]>(), legacy = new Set<string>();
   const operations: Operation[] = [];
   for (const task of tasks) {
@@ -89,6 +90,7 @@ export function planCalendarReconciliation(tenant: string, binding: Binding, tas
     if (tags.tenant_id !== tenant || tags.version !== VERSION || !idOk(tags.task_id)) {
       // Legacy/foreign ownership is never adopted. An overlapping ID blocks re-creation.
       if (idOk(tags.task_id)) legacy.add(tags.task_id);
+      else unlinkedLegacy = true;
       operations.push({ action: 'manual_review', reason: 'Legacy or foreign ownership metadata.' });
       continue;
     }
@@ -98,7 +100,7 @@ export function planCalendarReconciliation(tenant: string, binding: Binding, tas
   for (const task of tasks) {
     const matches = owned.get(task.id) || [];
     const date = calendarDate(task.due_date);
-    if (matches.length > 1 || legacy.has(task.id)) {
+    if (unlinkedLegacy || matches.length > 1 || legacy.has(task.id)) {
       operations.push({ action: 'manual_review', taskId: task.id, reason: 'Ambiguous event ownership.' }); continue;
     }
     const match = matches[0];
@@ -123,4 +125,18 @@ export function planCalendarReconciliation(tenant: string, binding: Binding, tas
   }
   for (const taskId of owned.keys()) if (!taskIds.has(taskId)) operations.push({ action: 'manual_review', reason: 'Owned event absent from complete task read; retain for review.' });
   return { mode: 'dry_run' as const, operations, writesPerformed: 0 };
+}
+
+// The candidate orchestration has no mutation dependency at all. It obtains completeness
+// from both bounded readers, not an unchecked flag in a browser request. The caller still
+// must authorize the user and retrieve the destination binding from trusted configuration.
+export async function previewCalendarReconciliation(input: {
+  tenant: string; binding: Binding;
+  filterTasks: Parameters<typeof readCalendarTaskPages>[1];
+  fetchCalendarPage: Parameters<typeof readCalendarEventPages>[2];
+}) {
+  assertCalendarBinding(input.tenant, input.binding);
+  const tasks = await readCalendarTaskPages(input.tenant, input.filterTasks);
+  const events = await readCalendarEventPages(input.tenant, input.binding, input.fetchCalendarPage);
+  return planCalendarReconciliation(input.tenant, input.binding, tasks, events, true);
 }
