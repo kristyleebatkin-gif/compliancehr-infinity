@@ -3,7 +3,7 @@
 .dark .workspace-surface { background: linear-gradient(165deg, #0A2B6D 0%, #0A2B6D 55%, #5A00D6 100%); }
 
 /* Command Centre is designed on navy, so it brings its own background. */
-.workspace-surface .v8-root { background: linear-gradient(165deg, #0A2B6D 0%, #0A2B6D 55%, #5A00D6 100%); border-radius: 1rem; padding: 0.75rem; }
+.workspace-surface .v8-shell { background: linear-gradient(165deg, #0A2B6D 0%, #0A2B6D 55%, #5A00D6 100%); border-radius: 1rem; padding: 0.75rem; }
 
 /* Number tiles: each one gets a brand colour. */
 .module-shell-tiles { --tile-1: #0072FF; --tile-2: #5A00D6; --tile-3: #C4146B; --tile-4: #00708A; --tile-5: #A84F00; }
