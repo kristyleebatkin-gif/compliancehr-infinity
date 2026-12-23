@@ -29,7 +29,7 @@ export default perBusiness(async function (req: Request) {
     try { staff = await employeeRosterIdentity(base44, user); } catch (error: any) { return Response.json({ error: error.message }, { status: 409 }); }
     const entities = base44.asServiceRole.entities;
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane' }).format(new Date());
-    const [profile, documents, certificates, completions, modules, buddyShifts, unconfirmed, goals, reviews] = await Promise.all([
+    const [profile, documents, certificates, completions, modules, buddyShifts, unconfirmed, goals, reviews, contracts, descriptions, tasks] = await Promise.all([
       entities.StaffProfile.get(staff.id),
       everything(entities.EmployeeDocument, employeeDocumentScope(staff, user), ['title', 'document_type', 'expiry_date', 'status']),
       everything(entities.Certificate, { staff_id: staff.id }, ['module_title', 'expiry_date', 'status', 'training_module_id']),
@@ -39,8 +39,11 @@ export default perBusiness(async function (req: Request) {
       entities.Shift.count({ employee_name: staff.full_name, status: 'Scheduled', staff_confirmation: 'Pending Confirmation', date: { $gte: today } }),
       entities.StaffGoal.count({ staff_email: user.email, status: 'In Progress' }),
       entities.EmployeePerformanceAppraisal.filter({ staff_profile_id: staff.id, archived: { $ne: true }, status: { $nin: ['Completed', 'Cancelled'] } }, { sort: 'scheduled_review_date', limit: 1, fields: ['scheduled_review_date'] }),
+      entities.EmployeeEmploymentContract.count({ staff_profile_id: staff.id, archived: { $ne: true }, contract_status: { $in: ['Signed', 'Active'] } }),
+      entities.EmployeePositionDescription.count({ staff_profile_id: staff.id, archived: { $ne: true }, status: 'Acknowledged' }),
+      entities.TodoTask.count({ archived: { $ne: true }, status: { $nin: ['Completed', 'Finalised'] }, $or: [{ assigned_email: user.email }, { responsible_emails: user.email }, { assigned_to: staff.full_name }, { responsible: staff.full_name }] }),
     ]);
-    const steps = buildWorkerJourney({ profile, documents, certificates, completions, modules, buddyShifts, unconfirmed, goals, review: reviews.items?.[0] || null }, today);
+    const steps = buildWorkerJourney({ profile, documents, certificates, completions, modules, buddyShifts, unconfirmed, goals, contracts, descriptions, tasks, review: reviews.items?.[0] || null }, today);
     return Response.json({ ok: true, steps });
   } catch (error) {
     console.error('workerJourney failed', error);

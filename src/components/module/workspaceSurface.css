@@ -30,3 +30,16 @@ html:not(.dark) .workspace-surface .text-warning { color: #934500; }
 .roster-shift-service { background: color-mix(in srgb, var(--shift) 14%, white); color: var(--shift); }
 .dark .roster-shift-card { background: color-mix(in srgb, var(--shift) 45%, #0A2B6D); }
 @media (prefers-reduced-motion: reduce) { .roster-shift-card { transition: none; } .roster-shift-card:hover { transform: none; } }
+
+/* Support worker checklist */
+.worker-stage { border: 1px solid color-mix(in srgb, var(--stage) 30%, white); box-shadow: 0 14px 28px -20px var(--stage); }
+.worker-step { border-top: 1px solid color-mix(in srgb, var(--stage) 14%, white); }
+.worker-step:hover { background: color-mix(in srgb, var(--stage) 8%, white); }
+.worker-step-icon { background: color-mix(in srgb, var(--stage) 14%, white); color: var(--stage); }
+
+/* Dark mode: white cards keep navy words, so nothing disappears. */
+.dark .workspace-surface :is([class~="bg-white"], [class*="bg-slate-50"], [class*="bg-purple-50"], [class*="bg-blue-50"], [class*="bg-[#F0F7FF]"], [class*="bg-[#F8FAFC]"], .module-shell-tiles > *) {
+  --foreground: 220 83% 23%; --muted-foreground: 220 58% 27%; --card: 0 0% 100%; --card-foreground: 220 83% 23%; --background: 210 40% 98%;
+  --popover: 0 0% 100%; --muted: 210 40% 96%; --secondary: 210 40% 96%; --accent: 210 40% 96%; --border: 214 32% 91%; --input: 214 32% 88%;
+}
+.dark .workspace-surface :is([class~="bg-white"], [class*="bg-slate-50"], [class*="bg-purple-50"], [class*="bg-blue-50"], [class*="bg-[#F0F7FF]"], [class*="bg-[#F8FAFC]"]):not([class*="text-"]) { color: #0A2B6D; }

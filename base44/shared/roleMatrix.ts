@@ -214,7 +214,8 @@ export const NAV_PERMISSIONS = {
   crm: OPERATIONS,
   procurement: FULL_ACCESS,
   projects: OPERATIONS,
-  'my-payroll': FULL_ACCESS,
+  // Own payslips and pay details only: the server returns records linked to the signed-in person.
+  'my-payroll': [...FULL_ACCESS, ROLES.EMPLOYEE],
 };
 
 export const RESTRICTED_EXECUTIVE_KEYS = [

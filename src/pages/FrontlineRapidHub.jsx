@@ -4,6 +4,7 @@ import VehicleSafetyCheckPanel from '@/components/rostering/VehicleSafetyCheckPa
 import ModuleShell from '@/components/module/ModuleShell';
 import FrontlineWorkerMobileRapidSuite from '@/components/operations/FrontlineWorkerMobileRapidSuite';
 import MyShiftsToday from '@/components/operations/MyShiftsToday';
+import WorkerJourney from '@/components/operations/WorkerJourney';
 import Frontline60SecondFieldBar from '@/components/operations/Frontline60SecondFieldBar';
 
 export default function FrontlineRapidHub() {
@@ -16,9 +17,13 @@ export default function FrontlineRapidHub() {
         subtitle="Your shifts, car check, shift notes and checklists in one place."
       />
       <MyShiftsToday />
-      <VehicleSafetyCheckPanel />
-      <Frontline60SecondFieldBar />
-      <FrontlineWorkerMobileRapidSuite />
+      <div id="car-check"><VehicleSafetyCheckPanel /></div>
+      <div id="shift-note"><Frontline60SecondFieldBar /></div>
+      <WorkerJourney />
+      <details className="rounded-2xl border border-border bg-card p-4">
+        <summary className="cursor-pointer text-base font-bold">More tools</summary>
+        <div className="mt-4"><FrontlineWorkerMobileRapidSuite /></div>
+      </details>
     </div>
   );
 }

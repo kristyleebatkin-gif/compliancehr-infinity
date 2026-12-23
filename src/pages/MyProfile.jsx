@@ -25,7 +25,7 @@ import CompleteProfile13SectionNavigator from '@/components/profile/CompleteProf
 
 import { useQueryClient } from '@tanstack/react-query';
 import { logUserAction } from '@/lib/actionLog';
-import { UserRound, BriefcaseBusiness } from 'lucide-react';
+import { UserRound, BriefcaseBusiness, FolderOpen } from 'lucide-react';
 
 const STAFF_FIELDS = [
   ['position', 'Profession / Position Title', 'input', 'Profession, Role & Qualifications'],
@@ -196,7 +196,7 @@ export default function MyProfile() {
           }} />}
           details={<OurProfileData personal profile={person} kind={kind} initialTab={tab === 'forms' ? 'forms' : 'details'} detailsContent={formBlock} />}
           moduleOverrides={{ documents: <MyDocuments embedded />, 'name-tag': <NameTags embedded /> }}
-          extraModules={[{ key: 'work', label: 'My Work', Icon: BriefcaseBusiness, content: <StaffHome embedded /> }]}
+          extraModules={[...(kind === 'staff' ? [{ key: 'documents', label: 'My Documents', Icon: FolderOpen, content: null }] : []), { key: 'work', label: 'My Work', Icon: BriefcaseBusiness, content: <StaffHome embedded /> }]}
         />;
       })()}
     </div>

@@ -49,7 +49,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
     consents: 0,
     documents: 0,
     schedule: 0,
-    compliance: 96,
+    compliance: 0,
   });
   const [streamMap, setStreamMap] = useState({});
 
@@ -109,7 +109,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
         consents: data.consents.length,
         documents: data.documents.length,
         schedule: data.schedule.length,
-        compliance: `${Math.max(85, 100 - openTasks.length)}%`,
+        compliance: data.compliance.length,
       });
       setStreamMap(data);
     } finally {
