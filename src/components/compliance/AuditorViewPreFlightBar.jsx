@@ -125,25 +125,25 @@ export default function AuditorViewPreFlightBar({
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
           <span className="font-semibold text-slate-600">
-            Auditor-Visible Docs: <strong className="font-extrabold text-[#0A2B6D]">{stats.consentedDocs}</strong>
+            Auditor-Visible Docs: <strong className="font-extrabold text-[#0A2B6D]">{stats.failed ? "Not loaded" : stats.consentedDocs}</strong>
           </span>
         </div>
         <div className="flex items-center gap-2">
           <Lock className="h-4 w-4 text-amber-600 shrink-0" />
           <span className="font-semibold text-slate-600">
-            Withheld (No Consent): <strong className="font-extrabold text-amber-700">{stats.withheldDocs}</strong>
+            Withheld (No Consent): <strong className="font-extrabold text-amber-700">{stats.failed ? "Not loaded" : stats.withheldDocs}</strong>
           </span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
           <span className="font-semibold text-slate-600">
-            Auditor-Visible Certs: <strong className="font-extrabold text-[#0A2B6D]">{stats.consentedCerts}</strong>
+            Auditor-Visible Certs: <strong className="font-extrabold text-[#0A2B6D]">{stats.failed ? "Not loaded" : stats.consentedCerts}</strong>
           </span>
         </div>
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[#0072FF] shrink-0" />
           <span className="font-semibold text-slate-600">
-            Active Sharing Consents: <strong className="font-extrabold text-[#0A2B6D]">{stats.activeConsents}</strong>
+            Active Sharing Consents: <strong className="font-extrabold text-[#0A2B6D]">{stats.failed ? "Not loaded" : stats.activeConsents}</strong>
           </span>
         </div>
       </div>
