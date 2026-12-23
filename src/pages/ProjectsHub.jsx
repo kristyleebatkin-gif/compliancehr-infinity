@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import ModuleShell from '@/components/module/ModuleShell';
@@ -47,6 +48,7 @@ export default function ProjectsHub() {
     e.preventDefault();
     const f = new FormData(e.target);
     setSaving(true);
+    try {
     await base44.entities.BusinessProject.create({
       name: f.get('name'),
       description: f.get('description'),
@@ -60,6 +62,7 @@ export default function ProjectsHub() {
     setSaving(false);
     setShowForm(false);
     load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const patch = async (project, data) => {
@@ -141,17 +144,17 @@ export default function ProjectsHub() {
       {showForm && (
         <Card><CardContent className="p-4">
           <form className="grid gap-3 md:grid-cols-2" onSubmit={save}>
-            <div className="grid gap-1.5"><Label>Project name *</Label><Input name="name" required /></div>
-            <div className="grid gap-1.5"><Label>Owner</Label><Input name="owner" /></div>
+            <div className="grid gap-1.5"><Label>Project name *</Label><Input aria-label="Project name" name="name" required /></div>
+            <div className="grid gap-1.5"><Label>Owner</Label><Input aria-label="Owner" name="owner" /></div>
             <div className="grid gap-1.5"><Label>Priority</Label>
-              <select name="priority" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+              <select aria-label="Priority" name="priority" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                 {['Low', 'Medium', 'High'].map((p) => <option key={p}>{p}</option>)}
               </select>
             </div>
-            <div className="grid gap-1.5"><Label>Due date</Label><Input name="due_date" type="date" /></div>
-            <div className="grid gap-1.5 md:col-span-2"><Label>Description</Label><Input name="description" /></div>
+            <div className="grid gap-1.5"><Label>Due date</Label><Input aria-label="Due date" name="due_date" type="date" /></div>
+            <div className="grid gap-1.5 md:col-span-2"><Label>Description</Label><Input aria-label="Description" name="description" /></div>
             <div className="grid gap-1.5 md:col-span-2"><Label>Milestones (one per line)</Label>
-              <textarea name="milestones" rows={3} className="rounded-md border border-input bg-transparent px-3 py-2 text-sm" />
+              <textarea aria-label="Milestones (one per line)" name="milestones" rows={3} className="rounded-md border border-input bg-transparent px-3 py-2 text-sm" />
             </div>
             <div className="flex gap-2 md:col-span-2">
               <Button size="sm" type="submit" disabled={saving}>Create project</Button>

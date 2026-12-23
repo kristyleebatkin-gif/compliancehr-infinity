@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -58,7 +59,7 @@ function DeclarationDialog({ open, onOpenChange, record, onSaved }) {
     }
   };
 
-  const remove = async () => {
+  const remove = async () => { if (!(await confirmDelete('this declaration'))) return;
     if (!record?.id) return;
     setSaving(true);
     try {
@@ -107,15 +108,15 @@ function DeclarationDialog({ open, onOpenChange, record, onSaved }) {
           {choice('Status', 'status', STATUSES)}
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Declaration / Conflict Details</Label>
-            <Textarea rows={2} value={form.conflict_details} onChange={(event) => set('conflict_details')(event.target.value)} />
+            <Textarea aria-label="Declaration / Conflict Details" rows={2} value={form.conflict_details} onChange={(event) => set('conflict_details')(event.target.value)} />
           </div>
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Management Plan</Label>
-            <Textarea rows={2} value={form.management_plan} onChange={(event) => set('management_plan')(event.target.value)} />
+            <Textarea aria-label="Management Plan" rows={2} value={form.management_plan} onChange={(event) => set('management_plan')(event.target.value)} />
           </div>
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Notes</Label>
-            <Textarea rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
+            <Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
           </div>
         </div>
         {error && <p className="mt-2 text-sm font-semibold text-[#FF2E9A]">{error}</p>}

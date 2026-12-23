@@ -118,7 +118,7 @@ function ProfileTodoList({ staff, person }) {
         <DialogContent>
           <DialogHeader><DialogTitle>Submit task for manager sign-off</DialogTitle></DialogHeader>
           <p className="text-xs text-muted-foreground">{finaliseTarget?.title}</p>
-          <Input type="number" min="0" placeholder="How long did it take? (minutes)" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+          <Input aria-label="How long did it take? (minutes)" type="number" min="0" placeholder="How long did it take? (minutes)" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setFinaliseTarget(null)}>Cancel</Button>
             <Button onClick={finalise} disabled={saving}><ListTodo className="h-4 w-4" />{saving ? 'Submitting…' : 'Submit for sign-off'}</Button>

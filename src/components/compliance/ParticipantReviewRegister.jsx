@@ -106,17 +106,17 @@ export default function ParticipantReviewRegister() {
             <div className="grid gap-3">
               <div className="grid gap-1.5"><Label>Participant *</Label>
                 <Select value={form.participant_id} onValueChange={pickParticipant}>
-                  <SelectTrigger><SelectValue placeholder="Select participant" /></SelectTrigger>
+                  <SelectTrigger aria-label="Participant"><SelectValue placeholder="Select participant" /></SelectTrigger>
                   <SelectContent>
                     {participants.map((p) => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Review date *</Label><Input type="date" value={form.review_date} onChange={(e) => set('review_date', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Review date *</Label><Input aria-label="Review date" type="date" value={form.review_date} onChange={(e) => set('review_date', e.target.value)} /></div>
                 <div className="grid gap-1.5"><Label>Review type</Label>
                   <Select value={form.review_type} onValueChange={(v) => set('review_type', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Review type"><SelectValue /></SelectTrigger>
                     <SelectContent>{REVIEW_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -124,14 +124,14 @@ export default function ParticipantReviewRegister() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Status</Label>
                   <Select value={form.status} onValueChange={(v) => set('status', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                     <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-1.5"><Label>Reviewer</Label><Input value={form.reviewer} onChange={(e) => set('reviewer', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Reviewer</Label><Input aria-label="Reviewer" value={form.reviewer} onChange={(e) => set('reviewer', e.target.value)} /></div>
               </div>
-              <div className="grid gap-1.5"><Label>Next review due</Label><Input type="date" value={form.next_review_due} onChange={(e) => set('next_review_due', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={3} value={form.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Goals reviewed, progress, outcomes, satisfaction..." /></div>
+              <div className="grid gap-1.5"><Label>Next review due</Label><Input aria-label="Next review due" type="date" value={form.next_review_due} onChange={(e) => set('next_review_due', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={3} value={form.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Goals reviewed, progress, outcomes, satisfaction..." /></div>
               <Button onClick={save} disabled={saving || !form.participant_id || !form.review_date}>{editingId ? 'Save changes' : 'Save review'}</Button>
             </div>
           </DialogContent>

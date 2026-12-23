@@ -149,7 +149,7 @@ export default function DashboardGrandCelebrationBar() {
             ))}
           </div>
           <div className="flex flex-1 items-center gap-1.5 min-w-[220px]">
-            <Input
+            <Input aria-label="Custom organisation or participant victory reward"
               value={customDraft}
               onChange={(e) => setCustomDraft(e.target.value)}
               placeholder="Custom organisation or participant victory reward..."

@@ -209,14 +209,14 @@ export default function TrainingTemplates() {
         <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
           <DialogHeader><DialogTitle>New role template</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <Input placeholder="Template name (e.g. New Support Worker Induction)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input aria-label="Template name (e.g. New Support Worker Induction)" placeholder="Template name (e.g. New Support Worker Induction)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Input placeholder="Description (optional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <Input aria-label="Description (optional)" placeholder="Description (optional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-foreground/60">Select modules ({form.selected.length} chosen)</p>
               <Button size="sm" variant="outline" onClick={suggestWithAi} disabled={suggesting}>

@@ -738,7 +738,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Reviewer</label>
-                        <input
+                        <input aria-label="Reviewer"
                           type="text"
                           value={activeTemplate.reviewer || activeTemplate.owner}
                           onChange={(e) => updateTemplateField('reviewer', e.target.value)}
@@ -747,7 +747,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                       </div>
                       <div>
                         <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Review Outcome</label>
-                        <input
+                        <input aria-label="Review Outcome"
                           type="text"
                           value={activeTemplate.reviewOutcome || 'Compliant & Verified'}
                           onChange={(e) => updateTemplateField('reviewOutcome', e.target.value)}
@@ -775,7 +775,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Approver</label>
-                        <input
+                        <input aria-label="Approver"
                           type="text"
                           value={activeTemplate.approvedBy}
                           onChange={(e) => updateTemplateField('approvedBy', e.target.value)}
@@ -784,7 +784,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                       </div>
                       <div>
                         <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Approval Status</label>
-                        <input
+                        <input aria-label="Approval Status"
                           type="text"
                           value={activeTemplate.status}
                           onChange={(e) => updateTemplateField('status', e.target.value)}
@@ -1020,7 +1020,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                 <option value="Participant Services">Participant Services</option>
                 <option value="People & Culture (HR)">People &amp; Culture (HR)</option>
               </select>
-              <input
+              <input aria-label="Filter by Subject, Participant, Employee, Reviewer"
                 type="text"
                 value={filterOwner}
                 onChange={(e) => setFilterOwner(e.target.value)}
@@ -1305,7 +1305,7 @@ export default function EnterpriseStandardQualityGateSuite() {
             <div className="space-y-2 text-xs">
               <div>
                 <label className="font-bold text-[#0A2B6D]">Platform / Organisation Brand Name</label>
-                <input
+                <input aria-label="Platform / Organisation Brand Name"
                   type="text"
                   value={themeConfig.brandName}
                   onChange={(e) => applyPlatformBranding({ ...themeConfig, brandName: e.target.value })}

@@ -31,7 +31,7 @@ export function ParticipantConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label>Participant *</Label>
-              <select
+              <select aria-label="Participant"
                 value={form.participant_id}
                 onChange={(e) => {
                   const p = participants.find((x) => x.id === e.target.value);
@@ -54,7 +54,7 @@ export function ParticipantConsentDialog({
             </div>
             <div>
               <Label>Participant Name *</Label>
-              <Input
+              <Input aria-label="Participant Name"
                 value={form.participant_name}
                 onChange={(e) => setForm({ ...form, participant_name: e.target.value })}
                 placeholder="Full name"
@@ -65,7 +65,7 @@ export function ParticipantConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label>Consent Type (18 Standard Categories) *</Label>
-              <select
+              <select aria-label="Consent Type (18 Standard Categories)"
                 value={form.consent_type}
                 onChange={(e) => setForm({ ...form, consent_type: e.target.value })}
                 className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-xs font-bold text-[#0A2B6D]"
@@ -79,7 +79,7 @@ export function ParticipantConsentDialog({
             </div>
             <div>
               <Label>Consent Status</Label>
-              <select
+              <select aria-label="Consent Status"
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
                 className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-xs font-bold text-[#0A2B6D]"
@@ -105,14 +105,14 @@ export function ParticipantConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <Label>Signed By</Label>
-              <Input
+              <Input aria-label="Signed By"
                 value={form.participant_signatory_name}
                 onChange={(e) => setForm({ ...form, participant_signatory_name: e.target.value })}
               />
             </div>
             <div>
               <Label>Relationship to Participant</Label>
-              <Input
+              <Input aria-label="Relationship to Participant"
                 value={form.relationship}
                 onChange={(e) => setForm({ ...form, relationship: e.target.value })}
                 placeholder="Self, Guardian, Nominee..."
@@ -120,7 +120,7 @@ export function ParticipantConsentDialog({
             </div>
             <div>
               <Label>Authorised Recipient / Body</Label>
-              <Input
+              <Input aria-label="Authorised Recipient / Body"
                 value={form.recipient_name}
                 onChange={(e) => setForm({ ...form, recipient_name: e.target.value })}
                 placeholder="GP, NDIS Auditor, Family..."
@@ -131,7 +131,7 @@ export function ParticipantConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <Label>Date Signed</Label>
-              <Input
+              <Input aria-label="Date Signed"
                 type="date"
                 value={form.participant_signed_date}
                 onChange={(e) => setForm({ ...form, participant_signed_date: e.target.value })}
@@ -139,7 +139,7 @@ export function ParticipantConsentDialog({
             </div>
             <div>
               <Label>Review Date</Label>
-              <Input
+              <Input aria-label="Review Date"
                 type="date"
                 value={form.review_date}
                 onChange={(e) => setForm({ ...form, review_date: e.target.value })}
@@ -147,7 +147,7 @@ export function ParticipantConsentDialog({
             </div>
             <div>
               <Label>Expiry Date</Label>
-              <Input
+              <Input aria-label="Expiry Date"
                 type="date"
                 value={form.consent_end_date}
                 onChange={(e) => setForm({ ...form, consent_end_date: e.target.value })}
@@ -162,7 +162,7 @@ export function ParticipantConsentDialog({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
                 <Label>Participant Digital Signature</Label>
-                <Input
+                <Input aria-label="Participant Digital Signature"
                   value={form.participant_signature}
                   onChange={(e) => setForm({ ...form, participant_signature: e.target.value })}
                   placeholder="Typed digital signature"
@@ -170,7 +170,7 @@ export function ParticipantConsentDialog({
               </div>
               <div>
                 <Label>Guardian / Representative Signature</Label>
-                <Input
+                <Input aria-label="Guardian / Representative Signature"
                   value={form.guardian_signature}
                   onChange={(e) => setForm({ ...form, guardian_signature: e.target.value })}
                   placeholder="If signed by guardian/nominee"
@@ -188,7 +188,7 @@ export function ParticipantConsentDialog({
               </div>
               <div>
                 <Label>Provider Approval Signature</Label>
-                <Input
+                <Input aria-label="Provider Approval Signature"
                   value={form.approval_signature}
                   onChange={(e) => setForm({ ...form, approval_signature: e.target.value })}
                   placeholder="Approving manager signature"
@@ -249,7 +249,7 @@ export function EmployeeConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label>Select Staff Member</Label>
-              <select
+              <select aria-label="Select Staff Member"
                 value={form.employee_id}
                 onChange={(e) => {
                   const emp = employees.find((x) => x.id === e.target.value);
@@ -273,7 +273,7 @@ export function EmployeeConsentDialog({
             </div>
             <div>
               <Label>Employee Name *</Label>
-              <Input
+              <Input aria-label="Employee Name"
                 value={form.employee_name}
                 onChange={(e) => setForm({ ...form, employee_name: e.target.value })}
               />
@@ -283,7 +283,7 @@ export function EmployeeConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label>Employee Consent Type (12 Categories) *</Label>
-              <select
+              <select aria-label="Employee Consent Type (12 Categories)"
                 value={form.consent_type}
                 onChange={(e) => setForm({ ...form, consent_type: e.target.value })}
                 className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-xs font-bold text-[#0A2B6D]"
@@ -297,7 +297,7 @@ export function EmployeeConsentDialog({
             </div>
             <div>
               <Label>Auditor Visibility Permission</Label>
-              <select
+              <select aria-label="Auditor Visibility Permission"
                 value={form.audit_consent}
                 onChange={(e) => setForm({ ...form, audit_consent: e.target.value })}
                 className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-xs font-bold text-[#0A2B6D]"
@@ -310,7 +310,7 @@ export function EmployeeConsentDialog({
 
           <div>
             <Label>Consent Description</Label>
-            <Textarea
+            <Textarea aria-label="Consent Description"
               rows={2}
               value={form.consent_description}
               onChange={(e) => setForm({ ...form, consent_description: e.target.value })}
@@ -320,7 +320,7 @@ export function EmployeeConsentDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <Label>Date Signed</Label>
-              <Input
+              <Input aria-label="Date Signed"
                 type="date"
                 value={form.date_signed}
                 onChange={(e) => setForm({ ...form, date_signed: e.target.value })}
@@ -328,7 +328,7 @@ export function EmployeeConsentDialog({
             </div>
             <div>
               <Label>Review Date</Label>
-              <Input
+              <Input aria-label="Review Date"
                 type="date"
                 value={form.review_date}
                 onChange={(e) => setForm({ ...form, review_date: e.target.value })}
@@ -336,7 +336,7 @@ export function EmployeeConsentDialog({
             </div>
             <div>
               <Label>Expiry Date</Label>
-              <Input
+              <Input aria-label="Expiry Date"
                 type="date"
                 value={form.expiry_date}
                 onChange={(e) => setForm({ ...form, expiry_date: e.target.value })}
@@ -347,7 +347,7 @@ export function EmployeeConsentDialog({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 rounded-xl border border-[#C084FC] bg-[#F5F0FF] p-3">
             <div>
               <Label>Employee Signature</Label>
-              <Input
+              <Input aria-label="Employee Signature"
                 value={form.employee_signature}
                 onChange={(e) => setForm({ ...form, employee_signature: e.target.value })}
                 placeholder="Typed signature"
@@ -355,7 +355,7 @@ export function EmployeeConsentDialog({
             </div>
             <div>
               <Label>Witness Signature</Label>
-              <Input
+              <Input aria-label="Witness Signature"
                 value={form.witness_name}
                 onChange={(e) =>
                   setForm({ ...form, witness_name: e.target.value, witness_signature: e.target.value })
@@ -365,7 +365,7 @@ export function EmployeeConsentDialog({
             </div>
             <div>
               <Label>Approval Signature</Label>
-              <Input
+              <Input aria-label="Approval Signature"
                 value={form.approval_signature}
                 onChange={(e) => setForm({ ...form, approval_signature: e.target.value })}
                 placeholder="HR / Manager approval"

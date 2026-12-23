@@ -86,7 +86,7 @@ function TemplateQuickSend({ open, onOpenChange, subject, body }) {
           <div className="grid gap-1.5">
             <Label>Recipients</Label>
             <ContactPicker contacts={contacts} selected={selected} onChange={setSelected} />
-            <Input placeholder="...or type email addresses, comma separated" value={manual} onChange={(e) => setManual(e.target.value)} />
+            <Input aria-label="...or type email addresses, comma separated" placeholder="...or type email addresses, comma separated" value={manual} onChange={(e) => setManual(e.target.value)} />
           </div>
           <div className="flex justify-end">
             <Button onClick={send} disabled={sending}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Send email</Button>

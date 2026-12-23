@@ -45,7 +45,7 @@ export default function ResourceLibrary() {
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-52 flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search services, needs or phone numbers..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search services, needs or phone numbers" className="pl-8" placeholder="Search services, needs or phone numbers..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>

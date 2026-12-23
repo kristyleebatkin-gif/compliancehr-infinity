@@ -67,17 +67,17 @@ export default function ComplaintLogDialog({ open, onOpenChange, onLogged }) {
         <div className="grid gap-3">
           <div className="grid gap-1.5">
             <Label>Complaint Title *</Label>
-            <Input value={form.title} onChange={(e) => set('title')(e.target.value)} placeholder="e.g. Late arrival to scheduled shift" />
+            <Input aria-label="Complaint Title" value={form.title} onChange={(e) => set('title')(e.target.value)} placeholder="e.g. Late arrival to scheduled shift" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label>Complainant Name</Label>
-              <Input value={form.complainant_name} onChange={(e) => set('complainant_name')(e.target.value)} placeholder="Who raised it" />
+              <Input aria-label="Complainant Name" value={form.complainant_name} onChange={(e) => set('complainant_name')(e.target.value)} placeholder="Who raised it" />
             </div>
             <div className="grid gap-1.5">
               <Label>Relationship</Label>
               <Select value={form.complainant_relationship} onValueChange={set('complainant_relationship')}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Relationship"><SelectValue /></SelectTrigger>
                 <SelectContent>{RELATIONSHIPS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -86,30 +86,30 @@ export default function ComplaintLogDialog({ open, onOpenChange, onLogged }) {
             <div className="grid gap-1.5">
               <Label>Category</Label>
               <Select value={form.category} onValueChange={set('category')}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                 <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5">
               <Label>Priority</Label>
               <Select value={form.priority} onValueChange={set('priority')}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                 <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid gap-1.5">
             <Label>Description</Label>
-            <Textarea value={form.description} onChange={(e) => set('description')(e.target.value)} rows={3} placeholder="What happened, when, and any immediate action taken" />
+            <Textarea aria-label="Description" value={form.description} onChange={(e) => set('description')(e.target.value)} rows={3} placeholder="What happened, when, and any immediate action taken" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label>Assigned To</Label>
-              <Input value={form.assigned_to} onChange={(e) => set('assigned_to')(e.target.value)} placeholder="Responsible person" />
+              <Input aria-label="Assigned To" value={form.assigned_to} onChange={(e) => set('assigned_to')(e.target.value)} placeholder="Responsible person" />
             </div>
             <div className="grid gap-1.5">
               <Label>Target Resolution Date</Label>
-              <Input type="date" value={form.target_resolution_date} onChange={(e) => set('target_resolution_date')(e.target.value)} />
+              <Input aria-label="Target Resolution Date" type="date" value={form.target_resolution_date} onChange={(e) => set('target_resolution_date')(e.target.value)} />
             </div>
           </div>
         </div>

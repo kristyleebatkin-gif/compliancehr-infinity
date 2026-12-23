@@ -75,7 +75,7 @@ export default function ActivityLog() {
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search by person, module, action or record..." value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && load(search)} />
+          <Input aria-label="Search by person, module, action or record" className="pl-8" placeholder="Search by person, module, action or record..." value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && load(search)} />
         </div>
         <Button variant="outline" size="sm" onClick={() => load(search)}>Search</Button>
       </div>

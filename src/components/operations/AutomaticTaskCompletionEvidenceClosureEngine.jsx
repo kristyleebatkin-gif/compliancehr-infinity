@@ -748,7 +748,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
                 <div>
                   <label className="text-[11px] font-extrabold text-[#0A2B6D]">Participant Name</label>
-                  <Input
+                  <Input aria-label="Participant Name"
                     value={participantNameInput}
                     onChange={(e) => setParticipantNameInput(e.target.value)}
                     className="mt-1 h-8 text-xs font-bold"
@@ -758,7 +758,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                   <label className="text-[11px] font-extrabold text-[#0A2B6D]">
                     Shift Note / Progress Note / Communication Text (Type or test keywords below)
                   </label>
-                  <textarea
+                  <textarea aria-label="Shift Note / Progress Note / Communication Text (Type or test keywords below)"
                     rows={2}
                     value={sampleNote}
                     onChange={(e) => setSampleNote(e.target.value)}
@@ -883,7 +883,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                   <p className="text-[11px] font-semibold text-[#0A2B6D]/80">
                     When a new employee starts, automatically assigns Workforce Induction, Skills Assessments, Mandatory Policies, and Clinical Competencies.
                   </p>
-                  <Input
+                  <Input aria-label="New Employee Name"
                     value={employeeNameInput}
                     onChange={(e) => setEmployeeNameInput(e.target.value)}
                     placeholder="New Employee Name"

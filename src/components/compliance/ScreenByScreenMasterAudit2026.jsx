@@ -574,7 +574,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
         <div className="flex flex-col gap-1 rounded-lg bg-white text-center">
           <div className="relative flex w-full items-center rounded-full border border-[#0A2B6D]/35 bg-white">
             <Search className="pointer-events-none absolute left-3 h-3 w-3 text-[#0A2B6D]" />
-            <input
+            <input aria-label="Search screens, topics, 2026 Smart-Fill documents, or audit tasks"
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -657,7 +657,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-1.5 text-[8px]">
             <div>
               <label className="font-extrabold text-blue-950">2026 Document Title</label>
-              <input
+              <input aria-label="2026 Document Title"
                 type="text"
                 value={smartForm.title}
                 onChange={(e) => setSmartForm({ ...smartForm, title: e.target.value })}
@@ -675,7 +675,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
             </div>
             <div>
               <label className="font-extrabold text-blue-950">Smart-Fill Person (Staff / Participant)</label>
-              <select
+              <select aria-label="Smart-Fill Person (Staff / Participant)"
                 value={smartForm.relatedPerson}
                 onChange={(e) => setSmartForm({ ...smartForm, relatedPerson: e.target.value })}
                 className="mt-0.5 w-full rounded border border-[#0A2B6D]/30 bg-white px-2 py-1 font-bold text-blue-950"
@@ -707,7 +707,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5 text-[8px]">
             <div>
               <label className="font-extrabold text-blue-950">Smart-Filled Executive Summary</label>
-              <textarea
+              <textarea aria-label="Smart-Filled Executive Summary"
                 rows={2}
                 value={smartForm.smartSummary}
                 onChange={(e) => setSmartForm({ ...smartForm, smartSummary: e.target.value })}

@@ -322,7 +322,7 @@ export default function MeetingMasterpieceSuite({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="font-extrabold text-blue-950">1. Select Target Meeting</label>
-              <select
+              <select aria-label="1. Select Target Meeting"
                 value={selectedMeetingId}
                 onChange={(e) => setSelectedMeetingId(e.target.value)}
                 className="mt-0.5 w-full rounded-lg border border-purple-300 bg-purple-50/50 px-2 py-1.5 font-bold text-blue-950"
@@ -385,7 +385,7 @@ export default function MeetingMasterpieceSuite({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-1.5 items-end rounded-xl border border-purple-200 bg-purple-50/40 p-2">
             <div className="md:col-span-5">
               <label className="font-extrabold text-blue-950">Assign Follow-Up Task at the Same Time (Optional)</label>
-              <input
+              <input aria-label="Assign Follow-Up Task at the Same Time (Optional)"
                 type="text"
                 value={smartMinutes.newActionTitle}
                 onChange={(e) => setSmartMinutes({ ...smartMinutes, newActionTitle: e.target.value })}
@@ -395,7 +395,7 @@ export default function MeetingMasterpieceSuite({
             </div>
             <div className="md:col-span-3">
               <label className="font-extrabold text-blue-950">Owner</label>
-              <select
+              <select aria-label="Owner"
                 value={smartMinutes.newActionOwner}
                 onChange={(e) => setSmartMinutes({ ...smartMinutes, newActionOwner: e.target.value })}
                 className="mt-0.5 w-full rounded border border-purple-300 bg-white px-2 py-1 font-bold text-blue-950"
@@ -410,7 +410,7 @@ export default function MeetingMasterpieceSuite({
             </div>
             <div className="md:col-span-2">
               <label className="font-extrabold text-blue-950">Due Date</label>
-              <input
+              <input aria-label="Due Date"
                 type="date"
                 value={smartMinutes.newActionDue}
                 onChange={(e) => setSmartMinutes({ ...smartMinutes, newActionDue: e.target.value })}

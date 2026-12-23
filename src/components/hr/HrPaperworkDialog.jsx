@@ -122,7 +122,7 @@ export default function HrPaperworkDialog({ open, onOpenChange, staff, business,
             <div className="grid gap-1.5">
               <Label>Document type</Label>
               <Select value={kind} onValueChange={(v) => setKind(v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Document type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="contract">Employment Contract</SelectItem>
                   <SelectItem value="position">Position Description</SelectItem>
@@ -132,7 +132,7 @@ export default function HrPaperworkDialog({ open, onOpenChange, staff, business,
             <div className="grid gap-1.5">
               <Label>Staff member (prefills the form)</Label>
               <Select value={form.staff_profile_id} onValueChange={pickStaff}>
-                <SelectTrigger><SelectValue placeholder="Select staff member" /></SelectTrigger>
+                <SelectTrigger aria-label="Staff member (prefills the form)"><SelectValue placeholder="Select staff member" /></SelectTrigger>
                 <SelectContent>
                   {staff.map((s) => <SelectItem key={s.id} value={s.id}>{s.full_name}{s.position ? ` - ${s.position}` : ''}</SelectItem>)}
                 </SelectContent>
@@ -141,35 +141,35 @@ export default function HrPaperworkDialog({ open, onOpenChange, staff, business,
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5"><Label>Employee name *</Label><Input value={form.employee_name} onChange={(e) => setF('employee_name', e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Position title *</Label><Input value={form.position_title} onChange={(e) => setF('position_title', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Employee name *</Label><Input aria-label="Employee name" value={form.employee_name} onChange={(e) => setF('employee_name', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Position title *</Label><Input aria-label="Position title" value={form.position_title} onChange={(e) => setF('position_title', e.target.value)} /></div>
             <div className="grid gap-1.5"><Label>Employment type</Label>
-              <select className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={form.employment_type} onChange={(e) => setF('employment_type', e.target.value)}>
+              <select aria-label="Employment type" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={form.employment_type} onChange={(e) => setF('employment_type', e.target.value)}>
                 {EMPLOYMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
               </select>
             </div>
-            <div className="grid gap-1.5"><Label>Classification / level</Label><Input value={form.classification} onChange={(e) => setF('classification', e.target.value)} placeholder="e.g. SCHADS Level 2.1" /></div>
-            <div className="grid gap-1.5 sm:col-span-2"><Label>Award / agreement</Label><Input value={form.industrial_instrument} onChange={(e) => setF('industrial_instrument', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Classification / level</Label><Input aria-label="Classification / level" value={form.classification} onChange={(e) => setF('classification', e.target.value)} placeholder="e.g. SCHADS Level 2.1" /></div>
+            <div className="grid gap-1.5 sm:col-span-2"><Label>Award / agreement</Label><Input aria-label="Award / agreement" value={form.industrial_instrument} onChange={(e) => setF('industrial_instrument', e.target.value)} /></div>
           </div>
 
           {kind === 'contract' ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="grid gap-1.5"><Label>Manager / supervisor</Label><Input value={form.manager_name} onChange={(e) => setF('manager_name', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Commencement date</Label><Input type="date" value={form.commencement_date} onChange={(e) => setF('commencement_date', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Probation end date</Label><Input type="date" value={form.probation_end_date} onChange={(e) => setF('probation_end_date', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>End date (fixed term only)</Label><Input type="date" value={form.end_date} onChange={(e) => setF('end_date', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Ordinary weekly hours</Label><Input type="number" step="0.5" value={form.ordinary_weekly_hours} onChange={(e) => setF('ordinary_weekly_hours', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Hourly rate ($)</Label><Input type="number" step="0.01" value={form.hourly_rate} onChange={(e) => setF('hourly_rate', e.target.value)} /></div>
-              <div className="grid gap-1.5 sm:col-span-2"><Label>Position duties (one per line)</Label><Textarea rows={6} value={form.position_duties} onChange={(e) => setF('position_duties', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Manager / supervisor</Label><Input aria-label="Manager / supervisor" value={form.manager_name} onChange={(e) => setF('manager_name', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Commencement date</Label><Input aria-label="Commencement date" type="date" value={form.commencement_date} onChange={(e) => setF('commencement_date', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Probation end date</Label><Input aria-label="Probation end date" type="date" value={form.probation_end_date} onChange={(e) => setF('probation_end_date', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>End date (fixed term only)</Label><Input aria-label="End date (fixed term only)" type="date" value={form.end_date} onChange={(e) => setF('end_date', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Ordinary weekly hours</Label><Input aria-label="Ordinary weekly hours" type="number" step="0.5" value={form.ordinary_weekly_hours} onChange={(e) => setF('ordinary_weekly_hours', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Hourly rate ($)</Label><Input aria-label="Hourly rate ($)" type="number" step="0.01" value={form.hourly_rate} onChange={(e) => setF('hourly_rate', e.target.value)} /></div>
+              <div className="grid gap-1.5 sm:col-span-2"><Label>Position duties (one per line)</Label><Textarea aria-label="Position duties (one per line)" rows={6} value={form.position_duties} onChange={(e) => setF('position_duties', e.target.value)} /></div>
             </div>
           ) : (
             <div className="grid gap-3">
-              <div className="grid gap-1.5"><Label>Reports to</Label><Input value={form.reports_to} onChange={(e) => setF('reports_to', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Position purpose</Label><Textarea rows={3} value={form.position_purpose} onChange={(e) => setF('position_purpose', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Key responsibilities (one per line)</Label><Textarea rows={7} value={form.key_responsibilities} onChange={(e) => setF('key_responsibilities', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Essential requirements (one per line)</Label><Textarea rows={4} value={form.essential_requirements} onChange={(e) => setF('essential_requirements', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Qualifications and experience</Label><Textarea rows={3} value={form.qualifications_experience} onChange={(e) => setF('qualifications_experience', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Performance measures (one per line)</Label><Textarea rows={4} value={form.performance_measures} onChange={(e) => setF('performance_measures', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Reports to</Label><Input aria-label="Reports to" value={form.reports_to} onChange={(e) => setF('reports_to', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Position purpose</Label><Textarea aria-label="Position purpose" rows={3} value={form.position_purpose} onChange={(e) => setF('position_purpose', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Key responsibilities (one per line)</Label><Textarea aria-label="Key responsibilities (one per line)" rows={7} value={form.key_responsibilities} onChange={(e) => setF('key_responsibilities', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Essential requirements (one per line)</Label><Textarea aria-label="Essential requirements (one per line)" rows={4} value={form.essential_requirements} onChange={(e) => setF('essential_requirements', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Qualifications and experience</Label><Textarea aria-label="Qualifications and experience" rows={3} value={form.qualifications_experience} onChange={(e) => setF('qualifications_experience', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Performance measures (one per line)</Label><Textarea aria-label="Performance measures (one per line)" rows={4} value={form.performance_measures} onChange={(e) => setF('performance_measures', e.target.value)} /></div>
             </div>
           )}
 

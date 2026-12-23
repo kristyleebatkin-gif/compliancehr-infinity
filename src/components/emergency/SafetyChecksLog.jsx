@@ -107,36 +107,36 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
           <DialogContent>
             <DialogHeader><DialogTitle>Log safety check</DialogTitle></DialogHeader>
             <div className="grid gap-3">
-              <div className="grid gap-1.5"><Label>Title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Smoke alarm test - Ruby Street" /></div>
+              <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Smoke alarm test - Ruby Street" /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Check type</Label>
                   <Select value={form.check_type} onValueChange={(v) => setForm({ ...form, check_type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Check type"><SelectValue /></SelectTrigger>
                     <SelectContent>{CHECK_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-1.5"><Label>Location</Label><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Location</Label><Input aria-label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Date completed</Label><Input type="date" value={form.date_completed} onChange={(e) => onDateCompleted(e.target.value)} /></div>
-                <div className="grid gap-1.5"><Label>Next due (verified schedule) *</Label><Input type="date" value={form.next_due_date} onChange={(e) => setForm({ ...form, next_due_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Date completed</Label><Input aria-label="Date completed" type="date" value={form.date_completed} onChange={(e) => onDateCompleted(e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Next due (verified schedule) *</Label><Input aria-label="Next due (verified schedule)" type="date" value={form.next_due_date} onChange={(e) => setForm({ ...form, next_due_date: e.target.value })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Completed by</Label><Input value={form.completed_by} onChange={(e) => setForm({ ...form, completed_by: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Completed by</Label><Input aria-label="Completed by" value={form.completed_by} onChange={(e) => setForm({ ...form, completed_by: e.target.value })} /></div>
                 <div className="grid gap-1.5"><Label>Result *</Label>
                   <Select value={form.result} onValueChange={(v) => setForm({ ...form, result: v, ...(v === 'Scheduled' ? {date_completed:'',completed_by:''} : {}) })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Result"><SelectValue /></SelectTrigger>
                     <SelectContent>{RESULTS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
               {form.result === 'Issues Found' && (
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="grid gap-1.5"><Label>Issues found</Label><Textarea rows={2} value={form.issues_found} onChange={(e) => setForm({ ...form, issues_found: e.target.value })} /></div>
-                  <div className="grid gap-1.5"><Label>Action taken</Label><Textarea rows={2} value={form.action_taken} onChange={(e) => setForm({ ...form, action_taken: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Issues found</Label><Textarea aria-label="Issues found" rows={2} value={form.issues_found} onChange={(e) => setForm({ ...form, issues_found: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Action taken</Label><Textarea aria-label="Action taken" rows={2} value={form.action_taken} onChange={(e) => setForm({ ...form, action_taken: e.target.value })} /></div>
                 </div>
               )}
-              <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               <div className="grid gap-1.5">
                 <Label>Attach completed record (optional)</Label>
                 <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-muted">

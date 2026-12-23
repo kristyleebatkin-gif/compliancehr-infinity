@@ -1037,7 +1037,7 @@ export default function IntakeCaseWorkflow({ intakeType, profile, profileView })
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
+            <input aria-label="Search name or case number"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name or case number..."

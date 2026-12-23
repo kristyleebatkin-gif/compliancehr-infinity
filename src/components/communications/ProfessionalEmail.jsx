@@ -122,16 +122,16 @@ export default function ProfessionalEmail() {
           </div>
           <Label>Recipients (tick one, several for bulk, or type addresses below)</Label>
           <ContactPicker contacts={contacts} selected={selected} onChange={setSelected} />
-          <Input placeholder="...or type extra email addresses, comma separated" value={manual} onChange={(e) => setManual(e.target.value)} />
+          <Input aria-label="...or type extra email addresses, comma separated" placeholder="...or type extra email addresses, comma separated" value={manual} onChange={(e) => setManual(e.target.value)} />
         </div>
-        <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.date} onChange={set('date')} /></div>
-        <div className="grid gap-1.5"><Label>Subject *</Label><Input value={form.subject} onChange={set('subject')} /></div>
-        <div className="grid gap-1.5"><Label>Attention line</Label><Input placeholder="e.g. Ms J Smith, Plan Manager" value={form.attention} onChange={set('attention')} /></div>
-        <div className="grid gap-1.5"><Label>Greeting</Label><Input value={form.greeting} onChange={set('greeting')} /></div>
-        <div className="grid gap-1.5 md:col-span-2"><Label>Email body *</Label><Textarea rows={6} value={form.body} onChange={set('body')} /></div>
+        <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.date} onChange={set('date')} /></div>
+        <div className="grid gap-1.5"><Label>Subject *</Label><Input aria-label="Subject" value={form.subject} onChange={set('subject')} /></div>
+        <div className="grid gap-1.5"><Label>Attention line</Label><Input aria-label="Attention line" placeholder="e.g. Ms J Smith, Plan Manager" value={form.attention} onChange={set('attention')} /></div>
+        <div className="grid gap-1.5"><Label>Greeting</Label><Input aria-label="Greeting" value={form.greeting} onChange={set('greeting')} /></div>
+        <div className="grid gap-1.5 md:col-span-2"><Label>Email body *</Label><Textarea aria-label="Email body" rows={6} value={form.body} onChange={set('body')} /></div>
         <div className="grid gap-1.5 md:col-span-2">
           <Label>Attach documents (up to 5)</Label>
-          <Input type="file" multiple onChange={addFiles} className="h-9" />
+          <Input aria-label="Attach documents (up to 5)" type="file" multiple onChange={addFiles} className="h-9" />
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {files.map((f, i) => (

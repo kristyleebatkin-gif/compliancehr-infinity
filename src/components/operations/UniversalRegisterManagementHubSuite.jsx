@@ -528,7 +528,7 @@ export default function UniversalRegisterManagementHubSuite() {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">1. Source Item Type (28 Types)</Label>
-                <select
+                <select aria-label="1. Source Item Type (28 Types)"
                   value={entryForm.source_type}
                   onChange={(e) => setEntryForm({ ...entryForm, source_type: e.target.value })}
                   className="mt-1 h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs font-bold text-[#0A2B6D]"
@@ -542,7 +542,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">2. Record ID</Label>
-                <Input
+                <Input aria-label="2. Record ID"
                   value={entryForm.record_id}
                   onChange={(e) => setEntryForm({ ...entryForm, record_id: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -550,7 +550,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">3. Category</Label>
-                <Input
+                <Input aria-label="3. Category"
                   value={entryForm.category}
                   onChange={(e) => setEntryForm({ ...entryForm, category: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -558,7 +558,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div className="sm:col-span-2">
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">4. Subject</Label>
-                <Input
+                <Input aria-label="4. Subject"
                   value={entryForm.subject}
                   onChange={(e) => setEntryForm({ ...entryForm, subject: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -566,7 +566,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">5. Owner</Label>
-                <Input
+                <Input aria-label="5. Owner"
                   value={entryForm.owner}
                   onChange={(e) => setEntryForm({ ...entryForm, owner: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -574,7 +574,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">6. Participant</Label>
-                <Input
+                <Input aria-label="6. Participant"
                   value={entryForm.participant}
                   onChange={(e) => setEntryForm({ ...entryForm, participant: e.target.value, person: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -582,7 +582,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">7. Employee</Label>
-                <Input
+                <Input aria-label="7. Employee"
                   value={entryForm.employee}
                   onChange={(e) => setEntryForm({ ...entryForm, employee: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -590,7 +590,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">8. Location / Site</Label>
-                <Input
+                <Input aria-label="8. Location / Site"
                   value={entryForm.location}
                   onChange={(e) => setEntryForm({ ...entryForm, location: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -598,7 +598,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">9. Date</Label>
-                <Input
+                <Input aria-label="9. Date"
                   type="date"
                   value={entryForm.date}
                   onChange={(e) => setEntryForm({ ...entryForm, date: e.target.value })}
@@ -607,7 +607,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">10. Time</Label>
-                <Input
+                <Input aria-label="10. Time"
                   value={entryForm.time}
                   onChange={(e) => setEntryForm({ ...entryForm, time: e.target.value })}
                   className="mt-1 h-8 text-xs"
@@ -615,7 +615,7 @@ export default function UniversalRegisterManagementHubSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">11. Review Date</Label>
-                <Input
+                <Input aria-label="11. Review Date"
                   type="date"
                   value={entryForm.review_date}
                   onChange={(e) => setEntryForm({ ...entryForm, review_date: e.target.value })}
@@ -720,7 +720,7 @@ export default function UniversalRegisterManagementHubSuite() {
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <Input
+              <Input aria-label="Search 45 registers by name, owner or standard"
                 placeholder="Search 45 registers by name, owner or standard..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

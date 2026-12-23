@@ -55,7 +55,7 @@ export default function HelpCentre() {
         search={
           <div className="relative max-w-xl">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
+            <Input aria-label="Search every guide and how-to article"
               className="bg-white pl-9"
               placeholder="Search every guide and how-to article..."
               value={query}

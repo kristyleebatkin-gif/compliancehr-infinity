@@ -99,7 +99,7 @@ export default function PublicVolunteer() {
         <div>
           <Label>I would like to apply as a</Label>
           <Select value={form.interest_type} onValueChange={set('interest_type')}>
-            <SelectTrigger className="mt-1.5 bg-white"><SelectValue placeholder="Volunteer or student placement" /></SelectTrigger>
+            <SelectTrigger aria-label="I would like to apply as a" className="mt-1.5 bg-white"><SelectValue placeholder="Volunteer or student placement" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Volunteer">Volunteer</SelectItem>
               <SelectItem value="Student Placement">Student Placement</SelectItem>

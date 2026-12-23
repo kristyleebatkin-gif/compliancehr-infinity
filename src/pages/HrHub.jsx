@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -118,6 +119,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
     e.preventDefault();
     const f = new FormData(e.target);
     setSaving(true);
+    try {
     await base44.entities.PerformanceReview.create({
       staff_name: f.get('staff_name'),
       review_type: f.get('review_type'),
@@ -128,6 +130,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
     setSaving(false);
     setShowReviewForm(false);
     load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const completeReview = async (review) => {
@@ -229,16 +232,16 @@ export default function HrHub({ profile, embedded = false } = {}) {
           {showLeaveForm && (
             <Card><CardContent className="p-4">
               <form className="grid gap-3 md:grid-cols-2" onSubmit={saveLeave}>
-                <div className="grid gap-1.5"><Label>Staff member *</Label><Input name="staff_name" required defaultValue={profile?.full_name || (isManager ? undefined : me?.full_name || '')} readOnly={!isManager} /></div>
+                <div className="grid gap-1.5"><Label>Staff member *</Label><Input aria-label="Staff member" name="staff_name" required defaultValue={profile?.full_name || (isManager ? undefined : me?.full_name || '')} readOnly={!isManager} /></div>
                 <div className="grid gap-1.5"><Label>Leave type</Label>
-                  <select name="leave_type" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                  <select aria-label="Leave type" name="leave_type" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                     {['Annual', 'Personal / Sick', "Carer's", 'Family & Domestic Violence', 'Compassionate / Bereavement', 'Community Service', 'Parental', 'Unpaid', 'Long Service', 'Study', 'Other'].map((t) => <option key={t}>{t}</option>)}
                   </select>
                 </div>
-                <div className="grid gap-1.5"><Label>Start date</Label><Input required name="start_date" type="date" defaultValue={today()} /></div>
-                <div className="grid gap-1.5"><Label>End date</Label><Input required name="end_date" type="date" /></div>
-                <div className="grid gap-1.5 md:col-span-2"><Label>Reason (optional)</Label><Input name="reason" maxLength={1000} placeholder="Avoid sensitive medical or personal details" /></div>
-                <div className="grid gap-1.5 md:col-span-2"><Label>Proposed coverage (not rostered)</Label><Input name="coverage_arranged" disabled={!isManager} placeholder="Proposed cover, subject to roster review" /></div>
+                <div className="grid gap-1.5"><Label>Start date</Label><Input aria-label="Start date" required name="start_date" type="date" defaultValue={today()} /></div>
+                <div className="grid gap-1.5"><Label>End date</Label><Input aria-label="End date" required name="end_date" type="date" /></div>
+                <div className="grid gap-1.5 md:col-span-2"><Label>Reason (optional)</Label><Input aria-label="Reason (optional)" name="reason" maxLength={1000} placeholder="Avoid sensitive medical or personal details" /></div>
+                <div className="grid gap-1.5 md:col-span-2"><Label>Proposed coverage (not rostered)</Label><Input aria-label="Proposed coverage (not rostered)" name="coverage_arranged" disabled={!isManager} placeholder="Proposed cover, subject to roster review" /></div>
                 <div className="flex gap-2 md:col-span-2">
                   <Button size="sm" type="submit" disabled={saving}>Save request</Button>
                   <Button size="sm" variant="outline" type="button" onClick={() => setShowLeaveForm(false)}>Cancel</Button>
@@ -286,14 +289,14 @@ export default function HrHub({ profile, embedded = false } = {}) {
           {showReviewForm && (
             <Card><CardContent className="p-4">
               <form className="grid gap-3 md:grid-cols-2" onSubmit={saveReview}>
-                <div className="grid gap-1.5"><Label>Staff member *</Label><Input name="staff_name" required /></div>
+                <div className="grid gap-1.5"><Label>Staff member *</Label><Input aria-label="Staff member" name="staff_name" required /></div>
                 <div className="grid gap-1.5"><Label>Review type</Label>
-                  <select name="review_type" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                  <select aria-label="Review type" name="review_type" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                     {['Probation', '6-Month Review', 'Annual Review', 'Return from Leave', 'Other'].map((t) => <option key={t}>{t}</option>)}
                   </select>
                 </div>
-                <div className="grid gap-1.5"><Label>Review date</Label><Input name="review_date" type="date" defaultValue={today()} /></div>
-                <div className="grid gap-1.5"><Label>Reviewer</Label><Input name="reviewer" /></div>
+                <div className="grid gap-1.5"><Label>Review date</Label><Input aria-label="Review date" name="review_date" type="date" defaultValue={today()} /></div>
+                <div className="grid gap-1.5"><Label>Reviewer</Label><Input aria-label="Reviewer" name="reviewer" /></div>
                 <div className="flex gap-2 md:col-span-2">
                   <Button size="sm" type="submit" disabled={saving}>Schedule</Button>
                   <Button size="sm" variant="outline" type="button" onClick={() => setShowReviewForm(false)}>Cancel</Button>

@@ -204,9 +204,9 @@ export default function MeetingStudio() {
 
         <div className="t-card space-y-1.5 p-3">
           <span className="studio-label">Meeting title</span>
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Monday team huddle" className="studio-input" />
+          <input aria-label="e.g. Monday team huddle" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Monday team huddle" className="studio-input" />
           <span className="studio-label mt-2">Transcript</span>
-          <textarea
+          <textarea aria-label="Record, upload, or paste the transcript here"
             value={transcript}
             onChange={(event) => setTranscript(event.target.value)}
             rows={9}

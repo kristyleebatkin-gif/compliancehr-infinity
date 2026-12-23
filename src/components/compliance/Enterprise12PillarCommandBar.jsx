@@ -176,7 +176,7 @@ export default function Enterprise12PillarCommandBar({
             />
           </div>
           <div className="sm:col-span-2">
-            <input
+            <input aria-label="Document Owner"
               type="text"
               value={ownerRole}
               onChange={(e) => setOwnerRole(e.target.value)}
@@ -270,7 +270,7 @@ export default function Enterprise12PillarCommandBar({
             ))}
           </div>
           <div className="flex items-center gap-1.5">
-            <input
+            <input aria-label="Save current filter view as"
               type="text"
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}

@@ -54,7 +54,7 @@ export default function LocalServices() {
           <label className="text-sm font-semibold">Postcode</label>
           <p className="mb-3 text-xs text-muted-foreground">Enter a postcode to list local supports and community services near that area.</p>
           <div className="flex flex-wrap gap-2">
-            <Input
+            <Input aria-label="e.g. 4810"
               className="max-w-40"
               inputMode="numeric"
               maxLength={4}

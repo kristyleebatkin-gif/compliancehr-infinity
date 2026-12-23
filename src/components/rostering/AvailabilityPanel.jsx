@@ -111,23 +111,23 @@ export function AvailabilityFormDialog({ open, onOpenChange, form, setForm, onSa
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label>Staff *</Label>
               <Select value={form.staff_name} onValueChange={(v) => setForm({ ...form, staff_name: v })}>
-                <SelectTrigger><SelectValue placeholder="Select staff" /></SelectTrigger>
+                <SelectTrigger aria-label="Staff"><SelectValue placeholder="Select staff" /></SelectTrigger>
                 <SelectContent>{staff.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5"><Label>Type</Label>
               <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="Unavailable">Unavailable</SelectItem><SelectItem value="Available">Available</SelectItem></SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="grid gap-1.5"><Label>Date *</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Date *</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
             {!form.all_day && (
               <>
-                <div className="grid gap-1.5"><Label>From</Label><Input type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>To</Label><Input type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>From</Label><Input aria-label="From" type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>To</Label><Input aria-label="To" type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} /></div>
               </>
             )}
           </div>
@@ -135,7 +135,7 @@ export function AvailabilityFormDialog({ open, onOpenChange, form, setForm, onSa
             <Checkbox checked={form.all_day} onCheckedChange={(c) => setForm({ ...form, all_day: Boolean(c) })} /> All day
           </label>
           <p className="text-xs text-muted-foreground">For overnight availability, create separate entries for each date.</p>
-          <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

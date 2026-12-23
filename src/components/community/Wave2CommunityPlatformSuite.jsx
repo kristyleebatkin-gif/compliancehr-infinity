@@ -437,13 +437,13 @@ export default function Wave2CommunityPlatformSuite() {
                 <Badge className="bg-emerald-50 text-emerald-700 border-emerald-300 font-bold">Real-Time NDIS/Phone/Email Redaction</Badge>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Input
+                <Input aria-label="Question or discussion title"
                   placeholder="Question or discussion title..."
                   value={newPostTitle}
                   onChange={(e) => setNewPostTitle(e.target.value)}
                 />
                 <div className="flex gap-2">
-                  <Input
+                  <Input aria-label="Details (try typing NDIS ID 430 123 456 to test PII redaction)"
                     placeholder="Details (try typing NDIS ID 430 123 456 to test PII redaction)..."
                     value={newPostBody}
                     onChange={(e) => setNewPostBody(e.target.value)}
@@ -618,7 +618,7 @@ export default function Wave2CommunityPlatformSuite() {
               <h4 className="text-sm font-extrabold text-[#0A2B6D]">Bookings &amp; Verified Review Gate</h4>
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#0A2B6D]">Session Duration (Hours)</label>
-                <Input
+                <Input aria-label="Session Duration (Hours)"
                   type="number"
                   min={1}
                   max={8}
@@ -637,7 +637,7 @@ export default function Wave2CommunityPlatformSuite() {
               </div>
               <div className="space-y-2 border-t border-slate-200 pt-3">
                 <label className="text-xs font-extrabold text-[#0A2B6D]">Submit Verified Review for {selectedAdviser.name}</label>
-                <Input
+                <Input aria-label="Share your advisory experience"
                   placeholder="Share your advisory experience..."
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
@@ -675,7 +675,7 @@ export default function Wave2CommunityPlatformSuite() {
               </ul>
               <div className="space-y-2 pt-2 border-t border-slate-200">
                 <label className="text-xs font-bold text-[#0A2B6D]">Report Reason</label>
-                <select
+                <select aria-label="Report Reason"
                   className="w-full rounded-md border border-slate-300 p-2 text-xs font-semibold text-[#0A2B6D]"
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
@@ -685,7 +685,7 @@ export default function Wave2CommunityPlatformSuite() {
                   <option value="Unverified Commercial Spam">Unverified Commercial Spam (P2)</option>
                   <option value="Harassment or Abuse">Harassment or Abuse (P1)</option>
                 </select>
-                <Input
+                <Input aria-label="Additional context for moderators"
                   placeholder="Additional context for moderators..."
                   value={reportDetails}
                   onChange={(e) => setReportDetails(e.target.value)}

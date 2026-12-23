@@ -81,7 +81,7 @@ export default function CommunityCouncil() {
           <label className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">Australian Postcode Lookup</label>
           <p className="mb-2.5 text-xs font-medium text-[#0A2B6D]/80">Enter your 4-digit Australian postcode to look up the local council, contact details, and community events.</p>
           <div className="flex flex-wrap gap-2">
-            <Input
+            <Input aria-label="e.g. 2000"
               className="max-w-40 border-2 border-[#0A2B6D] bg-white font-bold text-[#0A2B6D]"
               inputMode="numeric"
               maxLength={4}

@@ -83,7 +83,7 @@ export default function RosterWeeklySignOff({ shifts = [], weekStart }) {
             </div>
           ) : (
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional sign-off notes" />
+              <Input aria-label="Optional sign-off notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional sign-off notes" />
               <Button onClick={signOff} disabled={saving || shifts.length === 0 || blockers > 0 || !myName} className="shrink-0">
                 <PenLine className="mr-2 h-4 w-4" />{saving ? 'Signing off…' : 'Sign off this week'}
               </Button>

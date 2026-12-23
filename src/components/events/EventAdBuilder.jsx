@@ -74,9 +74,9 @@ export default function EventAdBuilder({ open, onOpenChange, event, business, on
         <DialogHeader><DialogTitle>Advertisement — {event?.title}</DialogTitle></DialogHeader>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid content-start gap-3">
-            <div className="grid gap-1.5"><Label>Headline</Label><Input value={headline} onChange={(e) => setHeadline(e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Advertisement body</Label><Textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Call to action</Label><Input value={cta} onChange={(e) => setCta(e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Headline</Label><Input aria-label="Headline" value={headline} onChange={(e) => setHeadline(e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Advertisement body</Label><Textarea aria-label="Advertisement body" rows={5} value={body} onChange={(e) => setBody(e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Call to action</Label><Input aria-label="Call to action" value={cta} onChange={(e) => setCta(e.target.value)} /></div>
             <Button variant="outline" onClick={generate} disabled={generating}>
               {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 text-amber-500" />}
               {imageUrl ? 'Regenerate image with AI' : 'Generate image with AI'}

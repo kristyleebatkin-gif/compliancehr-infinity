@@ -213,13 +213,13 @@ export default function CalculatorScreen({ onBack, draftScope }) {
           <div className="space-y-1.5">
             {rows.map((row) => (
               <div key={row.id} className="flex items-center gap-1.5">
-                <input
+                <input aria-label="Name"
                   value={row.name}
                   onChange={(event) => setRows(rows.map((item) => (item.id === row.id ? { ...item, name: event.target.value } : item)))}
                   placeholder="Name"
                   className="min-w-0 flex-1 rounded-xl border border-[#0A2B6D]/12 bg-white/70 px-2 py-1.5 text-[11.5px] text-[#0A2B6D] outline-none"
                 />
-                <input
+                <input aria-label="Hrs"
                   type="number"
                   value={row.hours}
                   onChange={(event) => setRows(rows.map((item) => (item.id === row.id ? { ...item, hours: event.target.value } : item)))}
@@ -250,7 +250,7 @@ export default function CalculatorScreen({ onBack, draftScope }) {
             <Mic className="h-3.5 w-3.5" />
           </button>
         </div>
-        <textarea
+        <textarea aria-label="Working note for handover"
           value={note}
           onChange={(event) => setNote(event.target.value)}
           rows={3}

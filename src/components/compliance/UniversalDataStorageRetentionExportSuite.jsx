@@ -537,7 +537,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Item Type (25 Types)</Label>
-                <select
+                <select aria-label="Item Type (25 Types)"
                   value={form.itemType}
                   onChange={(e) => setForm({ ...form, itemType: e.target.value })}
                   className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
@@ -552,7 +552,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Profile Type</Label>
-                <select
+                <select aria-label="Profile Type"
                   value={form.personType}
                   onChange={(e) => setForm({ ...form, personType: e.target.value })}
                   className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
@@ -566,7 +566,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">
                   Related Participant / Employee Name *
                 </Label>
-                <Input
+                <Input aria-label="Related Participant / Employee Name"
                   value={form.personName}
                   onChange={(e) => setForm({ ...form, personName: e.target.value })}
                   placeholder="e.g. Jordan Taylor"
@@ -576,7 +576,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Record Title / Description</Label>
-                <Input
+                <Input aria-label="Record Title / Description"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Signed NDIS Service Agreement 2026"
@@ -595,7 +595,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Mapped Standard</Label>
-                <Input
+                <Input aria-label="Mapped Standard"
                   value={form.standard}
                   onChange={(e) => setForm({ ...form, standard: e.target.value })}
                   className="mt-1 border-[#0A2B6D] bg-white"
@@ -604,7 +604,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Digital Signature</Label>
-                <Input
+                <Input aria-label="Digital Signature"
                   value={form.signature}
                   onChange={(e) => setForm({ ...form, signature: e.target.value })}
                   placeholder="Type full name to digitally sign"
@@ -648,7 +648,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
           {/* 11-Attribute Filter Bar */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="lg:col-span-2">
-              <Input
+              <Input aria-label="Search by Name, User, Record ID, Doc #, Date, Site, Standard"
                 value={filters.query}
                 onChange={(e) => setFilters({ ...filters, query: e.target.value })}
                 placeholder="Search by Name, User, Record ID, Doc #, Date, Site, Standard..."

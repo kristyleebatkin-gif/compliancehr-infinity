@@ -342,7 +342,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
           <div>
             <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">1. Department</label>
-            <Input
+            <Input aria-label="1. Department"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               className="h-8 text-xs font-semibold bg-white"
@@ -350,7 +350,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
           </div>
           <div>
             <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">2. Site / Residence</label>
-            <Input
+            <Input aria-label="2. Site / Residence"
               value={site}
               onChange={(e) => setSite(e.target.value)}
               className="h-8 text-xs font-semibold bg-white"
@@ -358,7 +358,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
           </div>
           <div>
             <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">3. Program (NDIS / Aged Care)</label>
-            <Input
+            <Input aria-label="3. Program (NDIS / Aged Care)"
               value={program}
               onChange={(e) => setProgram(e.target.value)}
               className="h-8 text-xs font-semibold bg-white"
@@ -366,7 +366,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
           </div>
           <div>
             <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">4. Participant Scope</label>
-            <Input
+            <Input aria-label="4. Participant Scope"
               value={participantFilter}
               onChange={(e) => setParticipantFilter(e.target.value)}
               className="h-8 text-xs font-semibold bg-white"
@@ -374,7 +374,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
           </div>
           <div>
             <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">5. Employee Scope</label>
-            <Input
+            <Input aria-label="5. Employee Scope"
               value={employeeFilter}
               onChange={(e) => setEmployeeFilter(e.target.value)}
               className="h-8 text-xs font-semibold bg-white"
@@ -382,7 +382,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
           </div>
           <div>
             <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">6. Date Range</label>
-            <Input
+            <Input aria-label="6. Date Range"
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
               className="h-8 text-xs font-semibold bg-white"

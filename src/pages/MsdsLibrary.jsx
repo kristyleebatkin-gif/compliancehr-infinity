@@ -118,7 +118,7 @@ export default function MsdsLibrary() {
         <Button variant="outline" onClick={() => downloadChemicalRegister(chemicals)} disabled={loading || loadError || chemicals.length === 0}><Printer className="mr-2 h-4 w-4" />Print reference summary PDF</Button>
         <div className="relative min-w-52 flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search by chemical name or CAS number..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search by chemical name or CAS number" className="pl-8" placeholder="Search by chemical name or CAS number..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
@@ -169,23 +169,23 @@ export default function MsdsLibrary() {
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader><DialogTitle>{editing?'Complete chemical source record':'Add chemical to register'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Chemical / product name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Chemical / product name *</Label><Input aria-label="Chemical / product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>CAS number</Label><Input value={form.cas_number} onChange={(e) => setForm({ ...form, cas_number: e.target.value })} placeholder="e.g. 67-64-1 or Mixture" /></div>
+              <div className="grid gap-1.5"><Label>CAS number</Label><Input aria-label="CAS number" value={form.cas_number} onChange={(e) => setForm({ ...form, cas_number: e.target.value })} placeholder="e.g. 67-64-1 or Mixture" /></div>
               <div className="grid gap-1.5"><Label>Category</Label>
                 <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                   <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>Hazard class / GHS</Label><Input value={form.hazard_class} onChange={(e) => setForm({ ...form, hazard_class: e.target.value })} placeholder="e.g. Corrosive, oxidiser" /></div>
-            <div className="grid gap-1.5"><Label>First aid measures</Label><Textarea rows={3} value={form.first_aid} onChange={(e) => setForm({ ...form, first_aid: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Storage notes</Label><Input value={form.storage_notes} onChange={(e) => setForm({ ...form, storage_notes: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Manufacturer or supplier *</Label><Input value={form.manufacturer} onChange={e=>setForm({...form,manufacturer:e.target.value})}/></div>
-            <div className="grid gap-1.5"><Label>Actual SDS revision date *</Label><Input type="date" value={form.sds_revision_date} onChange={e=>setForm({...form,sds_revision_date:e.target.value})}/></div>
-            <div className="grid gap-1.5"><Label>Manufacturer SDS PDF *</Label><Input key={open?'open':'closed'} type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/></div>
-            <div className="grid gap-1.5"><Label>SDS link (optional)</Label><Input value={form.sds_url} onChange={(e) => setForm({ ...form, sds_url: e.target.value })} placeholder="Direct link to the SDS document" /></div>
+            <div className="grid gap-1.5"><Label>Hazard class / GHS</Label><Input aria-label="Hazard class / GHS" value={form.hazard_class} onChange={(e) => setForm({ ...form, hazard_class: e.target.value })} placeholder="e.g. Corrosive, oxidiser" /></div>
+            <div className="grid gap-1.5"><Label>First aid measures</Label><Textarea aria-label="First aid measures" rows={3} value={form.first_aid} onChange={(e) => setForm({ ...form, first_aid: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Storage notes</Label><Input aria-label="Storage notes" value={form.storage_notes} onChange={(e) => setForm({ ...form, storage_notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Manufacturer or supplier *</Label><Input aria-label="Manufacturer or supplier" value={form.manufacturer} onChange={e=>setForm({...form,manufacturer:e.target.value})}/></div>
+            <div className="grid gap-1.5"><Label>Actual SDS revision date *</Label><Input aria-label="Actual SDS revision date" type="date" value={form.sds_revision_date} onChange={e=>setForm({...form,sds_revision_date:e.target.value})}/></div>
+            <div className="grid gap-1.5"><Label>Manufacturer SDS PDF *</Label><Input aria-label="Manufacturer SDS PDF" key={open?'open':'closed'} type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/></div>
+            <div className="grid gap-1.5"><Label>SDS link (optional)</Label><Input aria-label="SDS link (optional)" value={form.sds_url} onChange={(e) => setForm({ ...form, sds_url: e.target.value })} placeholder="Direct link to the SDS document" /></div>
             <Button onClick={save} disabled={saving || !form.name.trim()}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save chemical'}</Button>
           </div>
         </DialogContent>

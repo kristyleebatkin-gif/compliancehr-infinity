@@ -25,7 +25,7 @@ export default function SignPrompts() {
           <Hand className="h-4 w-4 text-brand" />
           <span className="text-sm font-semibold">Sign language prompts</span>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <Input placeholder="Search signs..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-44" />
+            <Input aria-label="Search signs" placeholder="Search signs..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-44" />
             <div className="grid gap-1.5">
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger className="h-9 w-[150px]"><SelectValue /></SelectTrigger>

@@ -72,7 +72,7 @@ export default function WeatherBoard() {
       </div>
 
       <div className="flex max-w-xs items-center gap-2">
-        <Input type="number" inputMode="decimal" placeholder="Temperature (°C)" value={temp} onChange={(e) => persist(selected, e.target.value)} />
+        <Input aria-label="Temperature (°C)" type="number" inputMode="decimal" placeholder="Temperature (°C)" value={temp} onChange={(e) => persist(selected, e.target.value)} />
         <span className="text-sm font-semibold text-muted-foreground">°C</span>
       </div>
     </div>

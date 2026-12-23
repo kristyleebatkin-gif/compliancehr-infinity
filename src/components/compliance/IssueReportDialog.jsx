@@ -44,7 +44,7 @@ export default function IssueReportDialog({ open, onOpenChange, issues }) {
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label>Status</Label>
               <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All statuses</SelectItem>
                   {['Open', 'In Progress', 'Resolved', 'Closed'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -53,7 +53,7 @@ export default function IssueReportDialog({ open, onOpenChange, issues }) {
             </div>
             <div className="grid gap-1.5"><Label>Category</Label>
               <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All categories</SelectItem>
                   {CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -62,8 +62,8 @@ export default function IssueReportDialog({ open, onOpenChange, issues }) {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Logged from</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Logged to</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Logged from</Label><Input aria-label="Logged from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Logged to</Label><Input aria-label="Logged to" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
           </div>
           <Button onClick={download} disabled={filtered.length === 0}>Download PDF report ({filtered.length})</Button>
         </div>

@@ -349,7 +349,7 @@ export default function DesignStudio() {
 
         <div className="t-card space-y-2 p-3">
           <span className="studio-label">Write it for me</span>
-          <textarea
+          <textarea aria-label="e.g. Let families know we have two respite places opening in March"
             value={brief}
             onChange={(event) => setBrief(event.target.value)}
             rows={2}

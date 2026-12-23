@@ -122,7 +122,7 @@ export default function ExpenseReconciliation({ onChanged }) {
 
         <div className="mb-4 grid gap-1.5">
           <Label>Paste bank statement lines - money out (one per row: date,description,amount). Positive amounts are saved as outflows.</Label>
-          <Textarea rows={3} placeholder={'2026-10-20,Origin Energy,312.00\n2026-10-21,Coles Petrol,88.50'} value={csv} onChange={(e) => setCsv(e.target.value)} />
+          <Textarea aria-label="Paste bank statement lines - money out (one per row: date,description,amount). Positive amounts are saved as outflows." rows={3} placeholder={'2026-10-20,Origin Energy,312.00\n2026-10-21,Coles Petrol,88.50'} value={csv} onChange={(e) => setCsv(e.target.value)} />
           <div className="flex flex-wrap gap-2">
             <Button onClick={importLines} disabled={busy === 'import' || !csv.trim()}>
               {busy === 'import' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}Import outflows

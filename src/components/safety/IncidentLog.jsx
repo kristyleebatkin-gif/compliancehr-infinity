@@ -76,15 +76,15 @@ export default function IncidentLog() {
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <div>
           <label className="mb-1 block text-[11px] font-semibold text-foreground/60">From</label>
-          <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm" />
+          <input aria-label="From" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm" />
         </div>
         <div>
           <label className="mb-1 block text-[11px] font-semibold text-foreground/60">To</label>
-          <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm" />
+          <input aria-label="To" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm" />
         </div>
         <div>
           <label className="mb-1 block text-[11px] font-semibold text-foreground/60">Severity</label>
-          <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm">
+          <select aria-label="Severity" value={severity} onChange={(e) => setSeverity(e.target.value)} className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm">
             {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>

@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -102,7 +103,7 @@ export default function CommunicationDiary() {
               {[entry.entry_date, entry.entry_time, entry.sender_name].filter(Boolean).join(' · ')}
             </span>
             <Button variant="ghost" size="sm" onClick={() => setReplyTarget(entry)}><Reply className="h-3.5 w-3.5" />Reply</Button>
-            <Button aria-label="Delete diary entry" variant="ghost" size="icon" onClick={async () => { await base44.entities.CommunicationEntry.delete(entry.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+            <Button aria-label="Delete diary entry" variant="ghost" size="icon" onClick={async () => { if (!(await confirmDelete('this message'))) return; await base44.entities.CommunicationEntry.delete(entry.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
           </div>
         </div>
         {entry.attention && <p className="mt-1 text-xs text-muted-foreground">Attention: {entry.attention}</p>}
@@ -146,7 +147,7 @@ export default function CommunicationDiary() {
         </select>
         <Input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} className="w-auto" />
         <Input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} className="w-auto" />
-        <Input placeholder="Search..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} className="w-auto flex-1" />
+        <Input aria-label="Search" placeholder="Search..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} className="w-auto flex-1" />
         {!loading && filtered.length > 0 && (
           <Button variant="outline" size="sm" onClick={() => exportCsv('communication-diary.csv', filtered.map((n) => ({
             kind: n.entry_kind, type: n.note_type || n.log_type, person: n.person_name, subject: n.subject, date: n.entry_date, time: n.entry_time,

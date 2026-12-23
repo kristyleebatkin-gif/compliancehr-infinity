@@ -107,7 +107,7 @@ export default function MeetingMinutes({ meeting, onSaved }) {
           </Button>
         </div>
       </div>
-      <Textarea rows={4} value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="Discussion, decisions and outcomes..." />
+      <Textarea aria-label="Discussion, decisions and outcomes" rows={4} value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="Discussion, decisions and outcomes..." />
       <Button size="sm" className="h-8 text-xs" disabled={saving === 'minutes'} onClick={() => save('minutes', minutes)}>
         {saving === 'minutes' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}Save minutes
       </Button>
@@ -126,7 +126,7 @@ export default function MeetingMinutes({ meeting, onSaved }) {
 
       <div className="border-t border-border/60 pt-3">
         <Label className="text-xs font-semibold uppercase tracking-wide text-foreground/50">Meeting assessment</Label>
-        <Textarea rows={2} className="mt-1.5" value={assessment} onChange={(e) => setAssessment(e.target.value)} placeholder="What worked well, what to improve for next time..." />
+        <Textarea aria-label="Meeting assessment" rows={2} className="mt-1.5" value={assessment} onChange={(e) => setAssessment(e.target.value)} placeholder="What worked well, what to improve for next time..." />
         <Button size="sm" variant="outline" className="mt-2 h-8 text-xs" disabled={saving === 'assessment'} onClick={() => save('assessment', assessment)}>
           {saving === 'assessment' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}Save assessment
         </Button>

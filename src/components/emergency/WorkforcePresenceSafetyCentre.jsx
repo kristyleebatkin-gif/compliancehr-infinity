@@ -503,7 +503,7 @@ export default function WorkforcePresenceSafetyCentre() {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Attendance Category (9 Roles)</Label>
-                <select
+                <select aria-label="Attendance Category (9 Roles)"
                   value={form.attendance_type}
                   onChange={(e) => setForm({ ...form, attendance_type: e.target.value })}
                   className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
@@ -518,7 +518,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Full Name *</Label>
-                <Input
+                <Input aria-label="Full Name"
                   value={form.visitor_name}
                   onChange={(e) => setForm({ ...form, visitor_name: e.target.value })}
                   placeholder="e.g. Alex Taylor"
@@ -528,7 +528,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Site / Facility Location</Label>
-                <Input value={form.site} onChange={e => setForm({...form, site:e.target.value})} placeholder="Actual site or facility" className="mt-1" />
+                <Input aria-label="Site / Facility Location" value={form.site} onChange={e => setForm({...form, site:e.target.value})} placeholder="Actual site or facility" className="mt-1" />
               </div>
 
               <div>
@@ -543,7 +543,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Areas Accessed</Label>
-                <Input
+                <Input aria-label="Areas Accessed"
                   value={form.areas_accessed}
                   onChange={(e) => setForm({ ...form, areas_accessed: e.target.value })}
                   placeholder="e.g. Reception, Wing B, Clinical Room"
@@ -553,7 +553,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Host / Person Met With</Label>
-                <Input
+                <Input aria-label="Host / Person Met With"
                   value={form.host}
                   onChange={(e) => setForm({ ...form, host: e.target.value })}
                   placeholder="e.g. Sarah Jenkins"
@@ -563,7 +563,7 @@ export default function WorkforcePresenceSafetyCentre() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Purpose / Duties Performed</Label>
-                <Input
+                <Input aria-label="Purpose / Duties Performed"
                   value={form.purpose}
                   onChange={(e) => setForm({ ...form, purpose: e.target.value })}
                   placeholder="e.g. Shift Support / Electrical Maintenance"
@@ -587,7 +587,7 @@ export default function WorkforcePresenceSafetyCentre() {
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 rounded-lg border border-[#5A00D6] bg-white p-2.5">
                 <div>
                   <Label className="text-[10.5px] font-extrabold text-[#5A00D6]">Trade Details</Label>
-                  <Input
+                  <Input aria-label="Trade Details"
                     value={form.contractor_trade}
                     onChange={(e) => setForm({ ...form, contractor_trade: e.target.value })}
                     placeholder="e.g. Licensed Electrician / HVAC"
@@ -652,7 +652,7 @@ export default function WorkforcePresenceSafetyCentre() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Input
+                <Input aria-label="Digital Signature (Full Name)"
                   value={form.digital_signature}
                   onChange={(e) => setForm({ ...form, digital_signature: e.target.value })}
                   placeholder="Digital Signature (Full Name)"
@@ -674,7 +674,7 @@ export default function WorkforcePresenceSafetyCentre() {
           {/* Search & Site Filter + Active On-Site Table with Fast Sign-Out, Break & Site Transfer */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Input
+              <Input aria-label="Search attendee name, role, company, host, badge, vehicle rego"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search attendee name, role, company, host, badge, vehicle rego..."

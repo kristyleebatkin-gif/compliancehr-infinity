@@ -72,7 +72,7 @@ export default function MyAvailability() {
           <div>
             <Label className="text-[11px]">Type</Label>
             <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-              <SelectTrigger className="h-9 w-32"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Type" className="h-9 w-32"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Available">Available</SelectItem>
                 <SelectItem value="Unavailable">Unavailable</SelectItem>
@@ -81,17 +81,17 @@ export default function MyAvailability() {
           </div>
           <div>
             <Label className="text-[11px]">Date *</Label>
-            <Input type="date" className="w-40" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+            <Input aria-label="Date" type="date" className="w-40" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </div>
           {!form.all_day && (
             <>
               <div>
                 <Label className="text-[11px]">From</Label>
-                <Input type="time" className="w-28" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
+                <Input aria-label="From" type="time" className="w-28" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
               </div>
               <div>
                 <Label className="text-[11px]">To</Label>
-                <Input type="time" className="w-28" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} />
+                <Input aria-label="To" type="time" className="w-28" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} />
               </div>
             </>
           )}

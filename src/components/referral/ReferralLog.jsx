@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -79,7 +80,7 @@ export default function ReferralLog({ onEdit }) {
     }
   };
 
-  const remove = async (r) => {
+  const remove = async (r) => { if (!(await confirmDelete('this referral'))) return;
     await base44.entities.Referral.delete(r.id);
     await load();
     toast({ title: 'Referral deleted' });

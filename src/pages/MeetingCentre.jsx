@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { safeUrl } from '@/lib/safeUrl';
@@ -246,7 +247,7 @@ export default function MeetingCentre({ embedded = false } = {}) {
                         {m.status === 'Scheduled' && m.date && m.date < todayStr && <Badge className="bg-warning/10 text-warning text-[10px]">Minutes due</Badge>}
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(m)} title="Edit"><Pencil className="h-4 w-4" /></Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => duplicateMeeting(m)} title="Duplicate"><Copy className="h-4 w-4" /></Button>
-                        <Button aria-label="Delete meeting" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.Meeting.delete(m.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        <Button aria-label="Delete meeting" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { if (!(await confirmDelete('this meeting'))) return; await base44.entities.Meeting.delete(m.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                         <ChevronDown className={`h-4 w-4 text-foreground/40 transition-transform ${expanded[m.id] ? 'rotate-180' : ''}`} />
                       </div>
                     </div>
@@ -279,37 +280,37 @@ export default function MeetingCentre({ embedded = false } = {}) {
         <DialogContent className="max-h-[92vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editingId ? 'Edit meeting' : 'Schedule meeting'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Meeting type</Label>
                 <Select value={form.meeting_type} onValueChange={(v) => setForm({ ...form, meeting_type: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Meeting type"><SelectValue /></SelectTrigger>
                   <SelectContent>{TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5"><Label>Status</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                   <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Start time</Label><Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Expected duration</Label><Input placeholder="1 hour" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Start time</Label><Input aria-label="Start time" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Expected duration</Label><Input aria-label="Expected duration" placeholder="1 hour" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Location</Label><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Video / meeting link</Label><Input placeholder="https://meet..." value={form.meeting_link} onChange={(e) => setForm({ ...form, meeting_link: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Location</Label><Input aria-label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Video / meeting link</Label><Input aria-label="Video / meeting link" placeholder="https://meet..." value={form.meeting_link} onChange={(e) => setForm({ ...form, meeting_link: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Chairperson</Label><Input value={form.chair} onChange={(e) => setForm({ ...form, chair: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Minute taker</Label><Input value={form.minute_taker} onChange={(e) => setForm({ ...form, minute_taker: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Chairperson</Label><Input aria-label="Chairperson" value={form.chair} onChange={(e) => setForm({ ...form, chair: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Minute taker</Label><Input aria-label="Minute taker" value={form.minute_taker} onChange={(e) => setForm({ ...form, minute_taker: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Attendees</Label><Input value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} placeholder="Names of expected attendees" /></div>
-            <div className="grid gap-1.5"><Label>Attendee emails (for invites)</Label><Input value={form.attendee_emails} onChange={(e) => setForm({ ...form, attendee_emails: e.target.value })} placeholder="name@example.com, name2@example.com" /></div>
-            <div className="grid gap-1.5"><Label>Purpose</Label><Input value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Attendees</Label><Input aria-label="Attendees" value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} placeholder="Names of expected attendees" /></div>
+            <div className="grid gap-1.5"><Label>Attendee emails (for invites)</Label><Input aria-label="Attendee emails (for invites)" value={form.attendee_emails} onChange={(e) => setForm({ ...form, attendee_emails: e.target.value })} placeholder="name@example.com, name2@example.com" /></div>
+            <div className="grid gap-1.5"><Label>Purpose</Label><Input aria-label="Purpose" value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} /></div>
             <div className="rounded-xl border border-border/60 bg-muted/40 p-2.5">
               <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-foreground/50">Agenda assistant - insert a structured template</p>
               <div className="flex flex-wrap gap-1.5">
@@ -318,7 +319,7 @@ export default function MeetingCentre({ embedded = false } = {}) {
                 ))}
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>Agenda</Label><Textarea rows={5} value={form.agenda} onChange={(e) => setForm({ ...form, agenda: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Agenda</Label><Textarea aria-label="Agenda" rows={5} value={form.agenda} onChange={(e) => setForm({ ...form, agenda: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.title.trim()}>{editingId ? 'Save changes' : 'Schedule meeting'}</Button>
           </div>
         </DialogContent>

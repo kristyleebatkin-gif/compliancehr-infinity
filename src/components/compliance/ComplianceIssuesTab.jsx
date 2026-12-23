@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -228,7 +229,7 @@ export default function ComplianceIssuesTab() {
                             </>
                           )}
                           <Button aria-label="View issue history" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setHistoryIssue(issue)}><History className="h-4 w-4" /></Button>
-                          <Button aria-label="Delete compliance issue" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.ComplianceIssue.delete(issue.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                          <Button aria-label="Delete compliance issue" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (!(await confirmDelete('this compliance issue'))) return; await base44.entities.ComplianceIssue.delete(issue.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                         </div>
                       </td>
                     </tr>

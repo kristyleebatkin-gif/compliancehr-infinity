@@ -173,7 +173,7 @@ export default function MasterDocumentAndAlliedHealthCatalogueModal({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label className="text-xs font-bold text-[#0A2B6D]">Select 360° Profile to Auto-Fill</label>
-                <select
+                <select aria-label="Select 360° Profile to Auto-Fill"
                   value={selectedPersonId}
                   onChange={(e) => setSelectedPersonId(e.target.value)}
                   className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-[#0A2B6D]"
@@ -198,7 +198,7 @@ export default function MasterDocumentAndAlliedHealthCatalogueModal({
 
               <div>
                 <label className="text-xs font-bold text-[#0A2B6D]">Clinical / Responsible Owner</label>
-                <Input
+                <Input aria-label="Clinical / Responsible Owner"
                   className="mt-1"
                   value={clinicianName}
                   onChange={(e) => setClinicianName(e.target.value)}

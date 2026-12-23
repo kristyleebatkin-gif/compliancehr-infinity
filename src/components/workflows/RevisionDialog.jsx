@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -14,6 +15,7 @@ export default function RevisionDialog({ document, onClose, onSaved }) {
 
   const submit = async () => {
     setSaving(true);
+    try {
     setError('');
     const result = await runGateAction('start_revision', { document_id: document.document_id, change_summary: summary });
     setSaving(false);
@@ -22,6 +24,7 @@ export default function RevisionDialog({ document, onClose, onSaved }) {
       return;
     }
     onSaved(result.message);
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   return (

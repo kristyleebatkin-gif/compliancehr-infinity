@@ -188,19 +188,19 @@ export default function VisualRoutine() {
         <div className="ml-auto flex flex-wrap items-end gap-2">
           <div className="grid gap-1.5">
             <Label>Routine</Label>
-            <select value={activeId} onChange={(e) => setActiveId(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <select aria-label="Routine" value={activeId} onChange={(e) => setActiveId(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               {routines.map((r) => <option key={r.id} value={r.id}>{r.title}{r.participant_name ? ` (${r.participant_name})` : ''}</option>)}
               {routines.length === 0 && <option value="">No routines yet</option>}
             </select>
           </div>
           <div className="grid gap-1.5">
             <Label>New routine</Label>
-            <Input placeholder="e.g. Morning routine" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+            <Input aria-label="New routine" placeholder="e.g. Morning routine" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
             <Label>Participant</Label>
             <Select value={newParticipant || 'none'} onValueChange={(v) => setNewParticipant(v === 'none' ? '' : v)}>
-              <SelectTrigger className="h-9 w-[170px]"><SelectValue placeholder="Select participant" /></SelectTrigger>
+              <SelectTrigger aria-label="Participant" className="h-9 w-[170px]"><SelectValue placeholder="Select participant" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">None</SelectItem>
                 {participants.map((p) => <SelectItem key={p.id} value={p.full_name}>{p.full_name}</SelectItem>)}
@@ -223,7 +223,7 @@ export default function VisualRoutine() {
         <div className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border/60 bg-muted/30 p-3">
           <div className="grid gap-1.5">
             <Label>Email routine to</Label>
-            <Input type="email" placeholder="name@example.com" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} className="w-full sm:w-64" />
+            <Input aria-label="Email routine to" type="email" placeholder="name@example.com" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} className="w-full sm:w-64" />
           </div>
           <Button size="sm" onClick={sendRoutineEmail} disabled={emailSending || !emailTo.trim() || !active}>
             {emailSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}Send
@@ -240,7 +240,7 @@ export default function VisualRoutine() {
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <Input placeholder="Add a step..." value={newStep} onChange={(e) => setNewStep(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addStep()} className="max-w-xs" />
+            <Input aria-label="Add a step" placeholder="Add a step..." value={newStep} onChange={(e) => setNewStep(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addStep()} className="max-w-xs" />
             <Button onClick={addStep} disabled={!newStep.trim()}><Plus className="h-4 w-4" />Add step</Button>
             <span className="ml-auto text-xs text-muted-foreground">{active.participant_name ? `${active.participant_name} · ` : ''}{doneCount}/{steps.length} done</span>
           </div>

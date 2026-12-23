@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -83,7 +84,7 @@ export default function KeyContacts({ readOnly = false } = {}) {
       {c.phone && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { window.location.href = `tel:${c.phone}`; }}><Phone className="h-3 w-3" />Call</Button>}
       {c.after_hours_phone && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { window.location.href = `tel:${c.after_hours_phone}`; }}><Phone className="h-3 w-3" />After hours</Button>}
       {!readOnly && <Button variant="outline" size="sm" className="ml-auto h-7 text-xs" onClick={() => openEdit(c)}><Pencil className="h-3 w-3" />Edit</Button>}
-      {!readOnly && <Button aria-label="Delete contact" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Contact.delete(c.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
+      {!readOnly && <Button aria-label="Delete contact" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (!(await confirmDelete('this contact'))) return; await base44.entities.Contact.delete(c.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
     </div>
   );
 
@@ -152,27 +153,27 @@ export default function KeyContacts({ readOnly = false } = {}) {
           <DialogHeader><DialogTitle>{editing ? 'Edit contact' : 'New key personnel contact'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Name *</Label><Input aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label>Category</Label>
                 <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                   <SelectContent>{CATEGORIES.map((ct) => <SelectItem key={ct} value={ct}>{ct}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-1.5"><Label>Organisation</Label><Input value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Role / Position</Label><Input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Organisation</Label><Input aria-label="Organisation" value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Role / Position</Label><Input aria-label="Role / Position" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Mobile</Label><Input value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>After hours phone</Label><Input value={form.after_hours_phone} onChange={(e) => setForm({ ...form, after_hours_phone: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Phone</Label><Input aria-label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Mobile</Label><Input aria-label="Mobile" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Email</Label><Input aria-label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>After hours phone</Label><Input aria-label="After hours phone" value={form.after_hours_phone} onChange={(e) => setForm({ ...form, after_hours_phone: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Hours available</Label><Input placeholder="Mon-Fri 9am-5pm" value={form.hours_available} onChange={(e) => setForm({ ...form, hours_available: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Address</Label><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Hours available</Label><Input aria-label="Hours available" placeholder="Mon-Fri 9am-5pm" value={form.hours_available} onChange={(e) => setForm({ ...form, hours_available: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Address</Label><Input aria-label="Address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.name.trim()}>{editing ? 'Save changes' : 'Save contact'}</Button>
           </div>
         </DialogContent>

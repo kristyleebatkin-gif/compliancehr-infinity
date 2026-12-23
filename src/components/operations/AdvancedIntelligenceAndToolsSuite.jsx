@@ -306,7 +306,7 @@ export default function AdvancedIntelligenceAndToolsSuite() {
               <div className="mt-1 grid grid-cols-3 gap-1.5 text-[8px]">
                 <div>
                   <label className="font-bold text-purple-800">Active Participants</label>
-                  <Input
+                  <Input aria-label="Active Participants"
                     type="number"
                     value={simParticipants}
                     onChange={(e) => setSimParticipants(Number(e.target.value || 0))}
@@ -315,7 +315,7 @@ export default function AdvancedIntelligenceAndToolsSuite() {
                 </div>
                 <div>
                   <label className="font-bold text-purple-800">Avg Support Hrs/Wk</label>
-                  <Input
+                  <Input aria-label="Avg Support Hrs/Wk"
                     type="number"
                     value={simHoursPerWeek}
                     onChange={(e) => setSimHoursPerWeek(Number(e.target.value || 0))}
@@ -324,7 +324,7 @@ export default function AdvancedIntelligenceAndToolsSuite() {
                 </div>
                 <div>
                   <label className="font-bold text-purple-800">Avg NDIS Rate ($/hr)</label>
-                  <Input
+                  <Input aria-label="Avg NDIS Rate ($/hr)"
                     type="number"
                     value={simHourlyRate}
                     onChange={(e) => setSimHourlyRate(Number(e.target.value || 0))}

@@ -108,7 +108,7 @@ export default function NewLinkDialog({ open, onOpenChange, recordsByType, tenan
 
           <div className="space-y-1">
             <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Why this link exists</p>
-            <textarea
+            <textarea aria-label="e.g. Policy 4.2 is the procedure this control relies on."
               className="min-h-[64px] w-full rounded-md border border-slate-200 p-2 text-xs font-semibold text-[#0A2B6D]"
               value={form.reason}
               onChange={(event) => set({ reason: event.target.value })}

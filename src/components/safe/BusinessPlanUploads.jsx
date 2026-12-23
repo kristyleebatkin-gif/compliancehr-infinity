@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
@@ -103,7 +104,7 @@ export default function BusinessPlanUploads({ showTemplates = true }) {
                       <button onClick={() => view(d)} className="flex min-w-0 flex-1 items-center gap-1 truncate text-teal hover:underline">
                         <ExternalLink className="h-3 w-3 shrink-0" />{d.title}
                       </button>
-                      <button onClick={async () => { await base44.entities.FormsLibraryDocument.delete(d.id); await load(); }} aria-label={`Delete ${d.title}`}>
+                      <button onClick={async () => { if (!(await confirmDelete('this document'))) return; await base44.entities.FormsLibraryDocument.delete(d.id); await load(); }} aria-label={`Delete ${d.title}`}>
                         <Trash2 className="h-3 w-3 text-destructive/60 hover:text-destructive" />
                       </button>
                     </div>

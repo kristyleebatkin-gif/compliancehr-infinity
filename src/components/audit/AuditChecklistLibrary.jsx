@@ -119,14 +119,14 @@ export default function AuditChecklistLibrary() {
             <span className="text-xs text-muted-foreground">upload and store completed audit checklists</span>
           </div>
           <div className="mb-4 grid gap-3 rounded-lg border border-border/60 bg-muted/30 p-3 sm:grid-cols-4">
-            <div className="grid gap-1.5"><Label>Completed checklist file</Label><Input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
+            <div className="grid gap-1.5"><Label>Completed checklist file</Label><Input aria-label="Completed checklist file" type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} /></div>
             <div className="grid gap-1.5"><Label>Source checklist</Label>
               <Select value={source} onValueChange={setSource}>
-                <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                <SelectTrigger aria-label="Source checklist"><SelectValue placeholder="Optional" /></SelectTrigger>
                 <SelectContent>{checklists.map((c) => <SelectItem key={c.id} value={c.title}>{c.title}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
             <div className="flex items-end"><Button onClick={uploadCopy} disabled={!file || uploading}>
               {uploading ? <Upload className="mr-2 h-4 w-4 animate-pulse" /> : <Upload className="mr-2 h-4 w-4" />}{uploading ? 'Storing...' : 'Upload & store'}
             </Button></div>

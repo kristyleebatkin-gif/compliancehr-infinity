@@ -117,7 +117,7 @@ export default function StaffBadgeCreator() {
           <div className="grid max-w-sm gap-1.5">
             <Label>Staff member</Label>
             <Select value={staffId} onValueChange={setStaffId}>
-              <SelectTrigger className="h-7 text-xs"><SelectValue placeholder={staffList.length ? 'Select staff' : 'No staff yet'} /></SelectTrigger>
+              <SelectTrigger aria-label="Staff member" className="h-7 text-xs"><SelectValue placeholder={staffList.length ? 'Select staff' : 'No staff yet'} /></SelectTrigger>
               <SelectContent>
                 {staffList.map((s) => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
               </SelectContent>

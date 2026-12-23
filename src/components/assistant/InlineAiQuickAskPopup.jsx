@@ -248,7 +248,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
           }}
           className="flex items-center gap-1.5 border-t border-slate-200 bg-white p-2.5"
         >
-          <input
+          <input aria-label="Ask AI Copilot anything"
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}

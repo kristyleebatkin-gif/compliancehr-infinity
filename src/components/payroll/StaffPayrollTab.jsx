@@ -116,14 +116,14 @@ export default function StaffPayrollTab() {
         <Card><CardContent className="p-4">
           <form className="grid gap-3 md:grid-cols-3" onSubmit={addManual}>
             <div className="grid gap-1.5"><Label>Employee *</Label>
-              <select name="staff_profile_id" required className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+              <select aria-label="Employee" name="staff_profile_id" required className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                 <option value="">Select employee...</option>
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
               </select>
             </div>
-            <div className="grid gap-1.5"><Label>Hourly rate ($)</Label><Input name="hourly_rate" type="number" min="0" step="0.01" required /></div>
+            <div className="grid gap-1.5"><Label>Hourly rate ($)</Label><Input aria-label="Hourly rate ($)" name="hourly_rate" type="number" min="0" step="0.01" required /></div>
             <div className="grid gap-1.5"><Label>Pay cycle</Label>
-              <select name="pay_cycle" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+              <select aria-label="Pay cycle" name="pay_cycle" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                 {['Weekly', 'Fortnightly', 'Monthly'].map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
@@ -200,13 +200,13 @@ export default function StaffPayrollTab() {
             <div className="grid gap-1.5">
               <Label>Pay cycle</Label>
               <Select value={editForm.pay_cycle || 'Fortnightly'} onValueChange={(v) => setEditForm({ ...editForm, pay_cycle: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Pay cycle"><SelectValue /></SelectTrigger>
                 <SelectContent>{['Weekly', 'Fortnightly', 'Monthly'].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5">
               <Label>Super rate (%)</Label>
-              <Input type="number" step="0.1" value={editForm.super_rate ?? ''} onChange={(e) => setEditForm({ ...editForm, super_rate: e.target.value })} />
+              <Input aria-label="Super rate (%)" type="number" step="0.1" value={editForm.super_rate ?? ''} onChange={(e) => setEditForm({ ...editForm, super_rate: e.target.value })} />
             </div>
           </div>
           <p className="text-xs text-muted-foreground">All changes are logged with the date, time and your name, and administrators are alerted.</p>

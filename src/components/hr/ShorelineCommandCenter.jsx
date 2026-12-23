@@ -295,7 +295,7 @@ export default function ShorelineCommandCenter() {
 
             {editingReward && (
               <div className="mt-2 flex gap-1.5">
-                <Input
+                <Input aria-label="Enter example reward"
                   value={customRewardDraft}
                   onChange={(e) => setCustomRewardDraft(e.target.value)}
                   placeholder="Enter example reward…"

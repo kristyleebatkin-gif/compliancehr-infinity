@@ -82,9 +82,9 @@ export default function StaffAccessTab({ staff, onUpdated }) {
         {isAdmin ? (
           <>
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="grid gap-1.5"><Label>Username</Label><Input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. j.smith" /></div>
+              <div className="grid gap-1.5"><Label>Username</Label><Input aria-label="Username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. j.smith" /></div>
               <div className="grid gap-1.5"><Label>App role (permission level)</Label>
-                <select value={appRole} onChange={(e) => setAppRole(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                <select aria-label="App role (permission level)" value={appRole} onChange={(e) => setAppRole(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
                   {APP_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
               </div>

@@ -101,7 +101,7 @@ export default function TeamBanter() {
         )}
 
         <div className="flex items-center gap-1.5 pt-1">
-          <input
+          <input aria-label="Say something to the team"
             type="text"
             placeholder="Say something to the team…"
             value={text}

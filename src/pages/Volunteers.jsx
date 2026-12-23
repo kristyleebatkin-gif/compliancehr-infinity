@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -123,7 +124,7 @@ export default function Volunteers({ embedded = false } = {}) {
       ) : (
         <>
         <div className="grid gap-2 sm:grid-cols-2 lg:hidden">
-          {shown.map(v => <VolunteerRegisterCard key={v.id} volunteer={v} canManage={canManage} onView={() => setViewing(v)} onEdit={() => { setEditing(v); setFormOpen(true); }} onDelete={async () => { await base44.entities.Volunteer.delete(v.id); await load(); }} />)}
+          {shown.map(v => <VolunteerRegisterCard key={v.id} volunteer={v} canManage={canManage} onView={() => setViewing(v)} onEdit={() => { setEditing(v); setFormOpen(true); }} onDelete={async () => { if (!(await confirmDelete('this volunteer'))) return; await base44.entities.Volunteer.delete(v.id); await load(); }} />)}
         </div>
         <Card className="hidden lg:block">
           <CardContent className="overflow-x-auto p-0">
@@ -163,7 +164,7 @@ export default function Volunteers({ embedded = false } = {}) {
                       <div className="flex justify-end gap-1">
                         <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setViewing(v)}><Eye className="h-3 w-3" />Details</Button>
                         {canManage && <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => { setEditing(v); setFormOpen(true); }}><Pencil className="h-3 w-3" />Edit</Button>}
-                        {canManage && <Button aria-label="Delete volunteer" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Volunteer.delete(v.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
+                        {canManage && <Button aria-label="Delete volunteer" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (!(await confirmDelete('this volunteer'))) return; await base44.entities.Volunteer.delete(v.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>}
                       </div>
                     </td>
                   </tr>

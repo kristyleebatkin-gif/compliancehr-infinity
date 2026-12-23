@@ -31,7 +31,7 @@ export default function SpeechPad() {
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><MessageSquareText className="h-4 w-4 text-brand" />Speech pad</div>
       <div className="grid gap-2">
         <Label>Type what you want to say, then press speak</Label>
-        <textarea
+        <textarea aria-label="Type what you want to say, then press speak"
           rows={5}
           className="w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-lg focus:border-brand focus:ring-1 focus:ring-brand outline-none"
           placeholder="Type your message here..."

@@ -35,7 +35,7 @@ export default function ReceiptFilters({ filters, setFilters, count, total }) {
       <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search merchant, description, number, paid by…" value={filters.q} onChange={(e) => set('q', e.target.value)} />
+          <Input aria-label="Search merchant, description, number, paid by" className="pl-8" placeholder="Search merchant, description, number, paid by…" value={filters.q} onChange={(e) => set('q', e.target.value)} />
         </div>
         <Select value={filters.status} onValueChange={(v) => set('status', v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
@@ -46,9 +46,9 @@ export default function ReceiptFilters({ filters, setFilters, count, total }) {
           </SelectContent>
         </Select>
         <div className="flex items-center gap-1">
-          <Input type="number" step="0.01" placeholder="Min $" value={filters.minAmount} onChange={(e) => set('minAmount', e.target.value)} />
+          <Input aria-label="Min $" type="number" step="0.01" placeholder="Min $" value={filters.minAmount} onChange={(e) => set('minAmount', e.target.value)} />
           <span className="text-xs text-muted-foreground">–</span>
-          <Input type="number" step="0.01" placeholder="Max $" value={filters.maxAmount} onChange={(e) => set('maxAmount', e.target.value)} />
+          <Input aria-label="Max $" type="number" step="0.01" placeholder="Max $" value={filters.maxAmount} onChange={(e) => set('maxAmount', e.target.value)} />
         </div>
         <div className="flex items-center gap-1">
           <Input type="date" value={filters.dateFrom} onChange={(e) => set('dateFrom', e.target.value)} aria-label="From date" />

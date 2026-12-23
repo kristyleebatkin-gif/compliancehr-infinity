@@ -195,42 +195,42 @@ export default function ReceiptHub({ profile } = {}) {
           <DialogHeader><DialogTitle>Log receipt</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Description *</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Merchant / supplier</Label><Input value={form.merchant} onChange={(e) => setForm({ ...form, merchant: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Description *</Label><Input aria-label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Merchant / supplier</Label><Input aria-label="Merchant / supplier" value={form.merchant} onChange={(e) => setForm({ ...form, merchant: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Amount ($)</Label><Input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>GST ($)</Label><Input type="number" step="0.01" value={form.gst_amount} onChange={(e) => setForm({ ...form, gst_amount: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Amount ($)</Label><Input aria-label="Amount ($)" type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>GST ($)</Label><Input aria-label="GST ($)" type="number" step="0.01" value={form.gst_amount} onChange={(e) => setForm({ ...form, gst_amount: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Paid by</Label><Input value={form.paid_by} onChange={(e) => setForm({ ...form, paid_by: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Reimburse to</Label><Input value={form.reimburse_to} onChange={(e) => setForm({ ...form, reimburse_to: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Category</Label><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Paid by</Label><Input aria-label="Paid by" value={form.paid_by} onChange={(e) => setForm({ ...form, paid_by: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Reimburse to</Label><Input aria-label="Reimburse to" value={form.reimburse_to} onChange={(e) => setForm({ ...form, reimburse_to: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Category</Label><Input aria-label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="grid gap-1.5"><Label>Status</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                   <SelectContent>{['Unreconciled', 'Reconciled'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-1.5"><Label>Payment method</Label><Input value={form.payment_method} onChange={(e) => setForm({ ...form, payment_method: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Receipt link</Label><Input value={form.receipt_url} onChange={(e) => setForm({ ...form, receipt_url: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Payment method</Label><Input aria-label="Payment method" value={form.payment_method} onChange={(e) => setForm({ ...form, payment_method: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Receipt link</Label><Input aria-label="Receipt link" value={form.receipt_url} onChange={(e) => setForm({ ...form, receipt_url: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5"><Label>NDIS support category</Label>
                 <Select value={form.ndis_category || 'none'} onValueChange={(v) => setForm({ ...form, ndis_category: v === 'none' ? '' : v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="NDIS support category"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Not applicable</SelectItem>
                     {NDIS_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-1.5"><Label>NDIS support item number</Label><Input value={form.ndis_support_item_number} onChange={(e) => setForm({ ...form, ndis_support_item_number: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>NDIS support item number</Label><Input aria-label="NDIS support item number" value={form.ndis_support_item_number} onChange={(e) => setForm({ ...form, ndis_support_item_number: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.description.trim()}>Save receipt</Button>
           </div>
         </DialogContent>

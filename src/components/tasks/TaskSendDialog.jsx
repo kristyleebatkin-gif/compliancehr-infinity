@@ -65,8 +65,8 @@ export default function TaskSendDialog({ open, onOpenChange, task, onSaved }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>Send task — {task?.title}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
-          <div className="grid gap-1.5"><Label>Send to (email)</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></div>
-          <div className="grid gap-1.5"><Label>Message</Label><Textarea rows={6} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
+          <div className="grid gap-1.5"><Label>Send to (email)</Label><Input aria-label="Send to (email)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></div>
+          <div className="grid gap-1.5"><Label>Message</Label><Textarea aria-label="Message" rows={6} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
           <label className="flex items-center gap-2 text-sm">
             <Checkbox checked={alertInApp} onCheckedChange={(v) => setAlertInApp(Boolean(v))} />
             Also alert the assignee in-app

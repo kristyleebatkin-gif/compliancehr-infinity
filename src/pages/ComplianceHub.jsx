@@ -494,28 +494,28 @@ export default function ComplianceHub({ initialTab = 'standards-map' } = {}) {
               <DialogContent>
                 <DialogHeader><DialogTitle>New policy</DialogTitle></DialogHeader>
                 <div className="grid gap-3">
-                  <div className="grid gap-1.5"><Label>Document name *</Label><Input value={pForm.document_name} onChange={(e) => setPForm({ ...pForm, document_name: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Document name *</Label><Input aria-label="Document name" value={pForm.document_name} onChange={(e) => setPForm({ ...pForm, document_name: e.target.value })} /></div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="grid gap-1.5"><Label>Category</Label>
                       <Select value={pForm.category} onValueChange={(v) => setPForm({ ...pForm, category: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                         <SelectContent>{POLICY_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                     <div className="grid gap-1.5"><Label>Status</Label>
                       <Select value={pForm.status} onValueChange={(v) => setPForm({ ...pForm, status: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                         <SelectContent>{POLICY_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="grid gap-1.5"><Label>Version</Label><Input value={pForm.version} onChange={(e) => setPForm({ ...pForm, version: e.target.value })} /></div>
-                    <div className="grid gap-1.5"><Label>Review date</Label><Input type="date" value={pForm.review_date} onChange={(e) => setPForm({ ...pForm, review_date: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Version</Label><Input aria-label="Version" value={pForm.version} onChange={(e) => setPForm({ ...pForm, version: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Review date</Label><Input aria-label="Review date" type="date" value={pForm.review_date} onChange={(e) => setPForm({ ...pForm, review_date: e.target.value })} /></div>
                   </div>
-                  <div className="grid gap-1.5"><Label>Approved by</Label><Input value={pForm.approved_by} onChange={(e) => setPForm({ ...pForm, approved_by: e.target.value })} /></div>
-                  <div className="grid gap-1.5"><Label>Description</Label><Input value={pForm.description} onChange={(e) => setPForm({ ...pForm, description: e.target.value })} /></div>
-                  <div className="grid gap-1.5"><Label>Policy content</Label><Textarea rows={6} value={pForm.content} onChange={(e) => setPForm({ ...pForm, content: e.target.value })} placeholder="The full policy text — versions of this content are diffable later" /></div>
+                  <div className="grid gap-1.5"><Label>Approved by</Label><Input aria-label="Approved by" value={pForm.approved_by} onChange={(e) => setPForm({ ...pForm, approved_by: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Description</Label><Input aria-label="Description" value={pForm.description} onChange={(e) => setPForm({ ...pForm, description: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Policy content</Label><Textarea aria-label="Policy content" rows={6} value={pForm.content} onChange={(e) => setPForm({ ...pForm, content: e.target.value })} placeholder="The full policy text — versions of this content are diffable later" /></div>
                   <Button onClick={savePolicy} disabled={saving || !pForm.document_name.trim()}>Save policy</Button>
                 </div>
               </DialogContent>
@@ -596,24 +596,24 @@ export default function ComplianceHub({ initialTab = 'standards-map' } = {}) {
               <DialogContent>
                 <DialogHeader><DialogTitle>New legal requirement</DialogTitle></DialogHeader>
                 <div className="grid gap-3">
-                  <div className="grid gap-1.5"><Label>Title *</Label><Input value={rForm.title} onChange={(e) => setRForm({ ...rForm, title: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={rForm.title} onChange={(e) => setRForm({ ...rForm, title: e.target.value })} /></div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="grid gap-1.5"><Label>Category</Label><Input value={rForm.category} onChange={(e) => setRForm({ ...rForm, category: e.target.value })} /></div>
-                    <div className="grid gap-1.5"><Label>Jurisdiction</Label><Input value={rForm.jurisdiction} onChange={(e) => setRForm({ ...rForm, jurisdiction: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Category</Label><Input aria-label="Category" value={rForm.category} onChange={(e) => setRForm({ ...rForm, category: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Jurisdiction</Label><Input aria-label="Jurisdiction" value={rForm.jurisdiction} onChange={(e) => setRForm({ ...rForm, jurisdiction: e.target.value })} /></div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="grid gap-1.5"><Label>Authority</Label><Input value={rForm.authority} onChange={(e) => setRForm({ ...rForm, authority: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Authority</Label><Input aria-label="Authority" value={rForm.authority} onChange={(e) => setRForm({ ...rForm, authority: e.target.value })} /></div>
                     <div className="grid gap-1.5"><Label>Status</Label>
                       <Select value={rForm.status} onValueChange={(v) => setRForm({ ...rForm, status: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                         <SelectContent>{REQ_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                   </div>
-                  <div className="grid gap-1.5"><Label>Purpose / obligation</Label><Input value={rForm.purpose} onChange={(e) => setRForm({ ...rForm, purpose: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Purpose / obligation</Label><Input aria-label="Purpose / obligation" value={rForm.purpose} onChange={(e) => setRForm({ ...rForm, purpose: e.target.value })} /></div>
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="grid gap-1.5"><Label>Next review</Label><Input type="date" value={rForm.next_review} onChange={(e) => setRForm({ ...rForm, next_review: e.target.value })} /></div>
-                    <div className="grid gap-1.5"><Label>Official URL</Label><Input value={rForm.official_url} onChange={(e) => setRForm({ ...rForm, official_url: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Next review</Label><Input aria-label="Next review" type="date" value={rForm.next_review} onChange={(e) => setRForm({ ...rForm, next_review: e.target.value })} /></div>
+                    <div className="grid gap-1.5"><Label>Official URL</Label><Input aria-label="Official URL" value={rForm.official_url} onChange={(e) => setRForm({ ...rForm, official_url: e.target.value })} /></div>
                   </div>
                   <Button onClick={saveRequirement} disabled={saving || !rForm.title.trim()}>Save requirement</Button>
                 </div>

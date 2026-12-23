@@ -15,7 +15,7 @@ export default function FeedbackEntryDialog({ open, onOpenChange, form, setForm,
       <form onSubmit={(event) => { event.preventDefault(); onSave(); }} className="grid gap-3">
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
-          <div className="grid gap-1.5"><Label>Type</Label><Select value={form.type} onValueChange={(value) => field('type', value)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['Feedback', 'Complaint'].map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select></div>
+          <div className="grid gap-1.5"><Label>Type</Label><Select value={form.type} onValueChange={(value) => field('type', value)}><SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger><SelectContent>{['Feedback', 'Complaint'].map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select></div>
           <div className="grid gap-1.5"><Label htmlFor="feedback-rating">Rating (1-5)</Label><Input id="feedback-rating" type="number" min="1" max="5" value={form.rating} onChange={(event) => field('rating', event.target.value)} /></div>
         </div>
         <div className="grid gap-1.5"><Label htmlFor="feedback-subject">Subject *</Label><Input id="feedback-subject" required value={form.subject} onChange={(event) => field('subject', event.target.value)} /></div>

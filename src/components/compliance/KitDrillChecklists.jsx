@@ -383,8 +383,8 @@ export default function KitDrillChecklists() {
                 ))}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-1.5"><Label>Completed by *</Label><Input value={completedBy} onChange={(e) => setCompletedBy(e.target.value)} /></div>
-                <div className="grid gap-1.5"><Label>Issues or notes</Label><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Completed by *</Label><Input aria-label="Completed by" value={completedBy} onChange={(e) => setCompletedBy(e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Issues or notes</Label><Textarea aria-label="Issues or notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
               </div>
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setOnlineChecklist(null)}>Cancel</Button>
@@ -416,9 +416,9 @@ export default function KitDrillChecklists() {
         <DialogContent>
           <DialogHeader><DialogTitle>Edit checklist record</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Next due date</Label><Input type="date" value={editForm.next_due_date} onChange={(e) => setEditForm({ ...editForm, next_due_date: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Completed by</Label><Input value={editForm.completed_by} onChange={(e) => setEditForm({ ...editForm, completed_by: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={3} value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Next due date</Label><Input aria-label="Next due date" type="date" value={editForm.next_due_date} onChange={(e) => setEditForm({ ...editForm, next_due_date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Completed by</Label><Input aria-label="Completed by" value={editForm.completed_by} onChange={(e) => setEditForm({ ...editForm, completed_by: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={3} value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} /></div>
             <Button onClick={saveEdit}>Save changes</Button>
           </div>
         </DialogContent>

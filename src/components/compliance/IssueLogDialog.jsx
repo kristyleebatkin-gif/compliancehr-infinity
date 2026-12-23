@@ -61,18 +61,18 @@ export default function IssueLogDialog({ open, onOpenChange, nextId, onSaved }) 
       <DialogContent>
         <DialogHeader><DialogTitle>Log compliance issue</DialogTitle></DialogHeader>
         <div className="grid gap-3">
-          <div className="grid gap-1.5"><Label>Issue title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="What is the compliance issue?" /></div>
-          <div className="grid gap-1.5"><Label>Description</Label><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Details, evidence, standard or requirement affected" /></div>
+          <div className="grid gap-1.5"><Label>Issue title *</Label><Input aria-label="Issue title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="What is the compliance issue?" /></div>
+          <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Details, evidence, standard or requirement affected" /></div>
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label>Category</Label>
               <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                 <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5"><Label>Source</Label>
               <Select value={form.source} onValueChange={(v) => setForm({ ...form, source: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Source"><SelectValue /></SelectTrigger>
                 <SelectContent>{SOURCES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -80,13 +80,13 @@ export default function IssueLogDialog({ open, onOpenChange, nextId, onSaved }) 
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label>Priority</Label>
               <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                 <SelectContent>{['Low', 'Medium', 'High', 'Urgent'].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5"><Label>Responsible account</Label><select aria-label="Responsible account" className="min-h-10 w-full rounded-md border border-input bg-background px-2 text-sm" value={form.assigned_to} onChange={e=>setForm({...form,assigned_to:e.target.value})}><option value="">Unassigned — management review</option>{accounts.map(a=><option key={a.id} value={a.email}>{a.full_name||a.email} ({a.email})</option>)}</select>{accountError&&<p role="alert" className="text-xs text-muted-foreground">Accounts unavailable. Log unassigned and ask management to review.</p>}</div>
           </div>
-          <div className="grid gap-1.5"><Label>Target resolution date</Label><Input type="date" value={form.target_date} onChange={(e) => setForm({ ...form, target_date: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Target resolution date</Label><Input aria-label="Target resolution date" type="date" value={form.target_date} onChange={(e) => setForm({ ...form, target_date: e.target.value })} /></div>
           <Button onClick={save} disabled={saving || !form.title.trim()}>Log issue</Button>
         </div>
       </DialogContent>

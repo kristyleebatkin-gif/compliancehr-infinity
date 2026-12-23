@@ -56,7 +56,7 @@ export default function CommSharedTodo() {
       ) : (
         <div className="space-y-2">
           <div className="flex items-center gap-1.5">
-            <input
+            <input aria-label="Quick add a shared to-do"
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') add(); }}

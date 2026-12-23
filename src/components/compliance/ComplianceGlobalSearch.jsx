@@ -111,7 +111,7 @@ export default function ComplianceGlobalSearch() {
         <div className="module-filter-bar flex flex-wrap items-center gap-1.5">
           <div className="relative min-w-0 flex-1 basis-56">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6d28d9]" />
-            <Input
+            <Input aria-label="Search staff, documents, certificates or tasks"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="Search staff, documents, certificates or tasks…"

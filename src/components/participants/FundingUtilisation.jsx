@@ -127,14 +127,14 @@ export default function FundingUtilisation({ participant, onUpdated }) {
             <DialogHeader><DialogTitle>Plan budget</DialogTitle></DialogHeader>
             <div className="grid gap-3">
               <div className="grid gap-1.5"><Label>Plan budget total ($)</Label>
-                <Input type="number" value={form.plan_budget_total} onChange={(e) => setForm({ ...form, plan_budget_total: e.target.value })} />
+                <Input aria-label="Plan budget total ($)" type="number" value={form.plan_budget_total} onChange={(e) => setForm({ ...form, plan_budget_total: e.target.value })} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Plan start</Label>
-                  <Input type="date" value={form.plan_start_date} onChange={(e) => setForm({ ...form, plan_start_date: e.target.value })} />
+                  <Input aria-label="Plan start" type="date" value={form.plan_start_date} onChange={(e) => setForm({ ...form, plan_start_date: e.target.value })} />
                 </div>
                 <div className="grid gap-1.5"><Label>Plan end</Label>
-                  <Input type="date" value={form.plan_end_date} onChange={(e) => setForm({ ...form, plan_end_date: e.target.value })} />
+                  <Input aria-label="Plan end" type="date" value={form.plan_end_date} onChange={(e) => setForm({ ...form, plan_end_date: e.target.value })} />
                 </div>
               </div>
               <Button onClick={save} disabled={saving}>Save budget</Button>

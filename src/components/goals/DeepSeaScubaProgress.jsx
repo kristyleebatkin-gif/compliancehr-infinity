@@ -284,7 +284,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
 
                   {isEditingThis && (
                     <div className="mt-1 flex gap-1">
-                      <Input
+                      <Input aria-label="Custom prize"
                         value={customPrizeDraft}
                         onChange={(e) => setCustomPrizeDraft(e.target.value)}
                         placeholder="Custom prize…"

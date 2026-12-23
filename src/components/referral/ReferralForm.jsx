@@ -82,13 +82,13 @@ export default function ReferralForm({ editing, onSaved, onSend }) {
     <div className="space-y-4">
       <Section title="Person being referred">
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="grid gap-1.5"><Label>Full name *</Label><Input value={form.client_name} onChange={set('client_name')} /></div>
-          <div className="grid gap-1.5"><Label>Date of birth</Label><Input type="date" value={form.date_of_birth} onChange={set('date_of_birth')} /></div>
-          <div className="grid gap-1.5"><Label>Phone</Label><Input value={form.phone} onChange={set('phone')} /></div>
-          <div className="grid gap-1.5"><Label>Email</Label><Input type="email" value={form.email} onChange={set('email')} /></div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>Address</Label><Input value={form.address} onChange={set('address')} /></div>
+          <div className="grid gap-1.5"><Label>Full name *</Label><Input aria-label="Full name" value={form.client_name} onChange={set('client_name')} /></div>
+          <div className="grid gap-1.5"><Label>Date of birth</Label><Input aria-label="Date of birth" type="date" value={form.date_of_birth} onChange={set('date_of_birth')} /></div>
+          <div className="grid gap-1.5"><Label>Phone</Label><Input aria-label="Phone" value={form.phone} onChange={set('phone')} /></div>
+          <div className="grid gap-1.5"><Label>Email</Label><Input aria-label="Email" type="email" value={form.email} onChange={set('email')} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label>Address</Label><Input aria-label="Address" value={form.address} onChange={set('address')} /></div>
           <div className="grid gap-1.5"><Label>Postcode</Label>
-            <Input inputMode="numeric" maxLength={4} value={form.postcode} onChange={(e) => setForm((prev) => ({ ...prev, postcode: e.target.value.replace(/\D/g, '').slice(0, 4) }))} />
+            <Input aria-label="Postcode" inputMode="numeric" maxLength={4} value={form.postcode} onChange={(e) => setForm((prev) => ({ ...prev, postcode: e.target.value.replace(/\D/g, '').slice(0, 4) }))} />
           </div>
         </div>
       </Section>
@@ -97,42 +97,42 @@ export default function ReferralForm({ editing, onSaved, onSend }) {
         <div className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5"><Label>Service type</Label>
             <Select value={form.service_type} onValueChange={(v) => setForm((prev) => ({ ...prev, service_type: v }))}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Service type"><SelectValue /></SelectTrigger>
               <SelectContent>{SERVICE_TYPES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5"><Label>Urgency</Label>
             <Select value={form.urgency} onValueChange={(v) => setForm((prev) => ({ ...prev, urgency: v }))}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Urgency"><SelectValue /></SelectTrigger>
               <SelectContent>{URGENCIES.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5"><Label>Client consent</Label>
             <Select value={form.consent} onValueChange={(v) => setForm((prev) => ({ ...prev, consent: v }))}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Client consent"><SelectValue /></SelectTrigger>
               <SelectContent>{CONSENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>Reason for referral</Label><Textarea rows={3} value={form.reason} onChange={set('reason')} /></div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>Support needs</Label><Textarea rows={3} value={form.support_needs} onChange={set('support_needs')} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label>Reason for referral</Label><Textarea aria-label="Reason for referral" rows={3} value={form.reason} onChange={set('reason')} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label>Support needs</Label><Textarea aria-label="Support needs" rows={3} value={form.support_needs} onChange={set('support_needs')} /></div>
         </div>
       </Section>
 
       <Section title="Referrer">
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="grid gap-1.5"><Label>Name</Label><Input value={form.referrer_name} onChange={set('referrer_name')} /></div>
-          <div className="grid gap-1.5"><Label>Role / Position</Label><Input value={form.referrer_role} onChange={set('referrer_role')} /></div>
-          <div className="grid gap-1.5"><Label>Phone</Label><Input value={form.referrer_phone} onChange={set('referrer_phone')} /></div>
-          <div className="grid gap-1.5"><Label>Email</Label><Input type="email" value={form.referrer_email} onChange={set('referrer_email')} /></div>
+          <div className="grid gap-1.5"><Label>Name</Label><Input aria-label="Name" value={form.referrer_name} onChange={set('referrer_name')} /></div>
+          <div className="grid gap-1.5"><Label>Role / Position</Label><Input aria-label="Role / Position" value={form.referrer_role} onChange={set('referrer_role')} /></div>
+          <div className="grid gap-1.5"><Label>Phone</Label><Input aria-label="Phone" value={form.referrer_phone} onChange={set('referrer_phone')} /></div>
+          <div className="grid gap-1.5"><Label>Email</Label><Input aria-label="Email" type="email" value={form.referrer_email} onChange={set('referrer_email')} /></div>
         </div>
       </Section>
 
       <Section title="Receiving provider (optional)">
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="grid gap-1.5"><Label>Provider / service</Label><Input value={form.provider_name} onChange={set('provider_name')} /></div>
-          <div className="grid gap-1.5"><Label>Provider phone</Label><Input value={form.provider_phone} onChange={set('provider_phone')} /></div>
-          <div className="grid gap-1.5"><Label>Provider email</Label><Input type="email" value={form.provider_email} onChange={set('provider_email')} /></div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={set('notes')} /></div>
+          <div className="grid gap-1.5"><Label>Provider / service</Label><Input aria-label="Provider / service" value={form.provider_name} onChange={set('provider_name')} /></div>
+          <div className="grid gap-1.5"><Label>Provider phone</Label><Input aria-label="Provider phone" value={form.provider_phone} onChange={set('provider_phone')} /></div>
+          <div className="grid gap-1.5"><Label>Provider email</Label><Input aria-label="Provider email" type="email" value={form.provider_email} onChange={set('provider_email')} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes} onChange={set('notes')} /></div>
         </div>
       </Section>
 

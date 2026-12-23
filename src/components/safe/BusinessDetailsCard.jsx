@@ -431,7 +431,7 @@ export default function BusinessDetailsCard() {
           <div className="mb-2 text-xs font-extrabold text-sky-950">9. Invoice &amp; payment terms and conditions</div>
           <div className="grid gap-2 sm:grid-cols-3">
             <Field label="Payment terms (days)" type="number" value={form.payment_terms_days} onChange={set('payment_terms_days')} />
-            <div className="grid gap-1 sm:col-span-2"><Label className="text-[11px] font-bold">Payment terms</Label><Input className="h-8 text-xs" value={form.payment_terms_note} onChange={set('payment_terms_note')} /></div>
+            <div className="grid gap-1 sm:col-span-2"><Label className="text-[11px] font-bold">Payment terms</Label><Input aria-label="Payment terms" className="h-8 text-xs" value={form.payment_terms_note} onChange={set('payment_terms_note')} /></div>
             {INVOICE_TERMS.map(([key, label]) => (
               <Area key={key} label={label} value={form[key]} onChange={set(key)} />
             ))}
@@ -446,7 +446,7 @@ export default function BusinessDetailsCard() {
           <div className="mb-2 text-xs font-extrabold text-fuchsia-950">10. Quote terms &amp; conditions (Quote Centre)</div>
           <div className="grid gap-2 sm:grid-cols-3">
             <Field label="Quote validity (days)" type="number" value={form.quote_validity_days} onChange={set('quote_validity_days')} />
-            <div className="grid gap-1 sm:col-span-2"><Label className="text-[11px] font-bold">Quote terms and conditions</Label><Textarea rows={3} className="text-xs" value={form.quote_terms} onChange={set('quote_terms')} /></div>
+            <div className="grid gap-1 sm:col-span-2"><Label className="text-[11px] font-bold">Quote terms and conditions</Label><Textarea aria-label="Quote terms and conditions" rows={3} className="text-xs" value={form.quote_terms} onChange={set('quote_terms')} /></div>
           </div>
         </div>
       )}

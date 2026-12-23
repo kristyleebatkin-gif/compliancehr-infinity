@@ -137,7 +137,7 @@ export default function EquipmentManuals({ actionTargets }) {
         <EquipmentManualActions targets={actionTargets} onAdd={openNew} onExport={exportRegister} onAccess={exportAccess} canEdit={canEdit} exportDisabled={loading || loadError || manuals.length === 0} />
         <div className="relative min-w-52 flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search equipment, manufacturer or model..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search equipment, manufacturer or model" className="pl-8" placeholder="Search equipment, manufacturer or model..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
@@ -237,28 +237,28 @@ export default function EquipmentManuals({ actionTargets }) {
           <DialogHeader><DialogTitle>{editingId ? 'Edit equipment manual' : 'Add equipment manual'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Manual title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Equipment</Label><Input value={form.equipment_name} onChange={(e) => setForm({ ...form, equipment_name: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Manual title *</Label><Input aria-label="Manual title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Equipment</Label><Input aria-label="Equipment" value={form.equipment_name} onChange={(e) => setForm({ ...form, equipment_name: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Category</Label>
                 <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                   <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-1.5"><Label>Manufacturer</Label><Input value={form.manufacturer} onChange={(e) => setForm({ ...form, manufacturer: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Manufacturer</Label><Input aria-label="Manufacturer" value={form.manufacturer} onChange={(e) => setForm({ ...form, manufacturer: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Model</Label><Input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Version</Label><Input value={form.version} onChange={(e) => setForm({ ...form, version: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Next review</Label><Input type="date" value={form.review_date} onChange={(e) => setForm({ ...form, review_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Model</Label><Input aria-label="Model" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Version</Label><Input aria-label="Version" value={form.version} onChange={(e) => setForm({ ...form, version: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Next review</Label><Input aria-label="Next review" type="date" value={form.review_date} onChange={(e) => setForm({ ...form, review_date: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Manual link (online)</Label><Input value={form.manual_url} onChange={(e) => setForm({ ...form, manual_url: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Operating instructions</Label><Textarea rows={3} value={form.operating_instructions} onChange={(e) => setForm({ ...form, operating_instructions: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Maintenance schedule</Label><Input value={form.maintenance_schedule} onChange={(e) => setForm({ ...form, maintenance_schedule: e.target.value })} placeholder="e.g. Service every 6 months" /></div>
-            <div className="grid gap-1.5"><Label>Safety notes</Label><Textarea rows={2} value={form.safety_notes} onChange={(e) => setForm({ ...form, safety_notes: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Manual link (online)</Label><Input aria-label="Manual link (online)" value={form.manual_url} onChange={(e) => setForm({ ...form, manual_url: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Operating instructions</Label><Textarea aria-label="Operating instructions" rows={3} value={form.operating_instructions} onChange={(e) => setForm({ ...form, operating_instructions: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Maintenance schedule</Label><Input aria-label="Maintenance schedule" value={form.maintenance_schedule} onChange={(e) => setForm({ ...form, maintenance_schedule: e.target.value })} placeholder="e.g. Service every 6 months" /></div>
+            <div className="grid gap-1.5"><Label>Safety notes</Label><Textarea aria-label="Safety notes" rows={2} value={form.safety_notes} onChange={(e) => setForm({ ...form, safety_notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.title.trim()}>Save manual</Button>
           </div>
         </DialogContent>

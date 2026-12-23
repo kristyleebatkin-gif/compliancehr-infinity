@@ -641,7 +641,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Universal Record Type (28)</Label>
-                <select
+                <select aria-label="Universal Record Type (28)"
                   value={recordForm.record_type}
                   onChange={(e) => setRecordForm((p) => ({ ...p, record_type: e.target.value }))}
                   className="mt-1 flex h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs font-bold text-[#0A2B6D]"
@@ -655,7 +655,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Linked Participant</Label>
-                <Input
+                <Input aria-label="Linked Participant"
                   value={recordForm.participant_name}
                   onChange={(e) => setRecordForm((p) => ({ ...p, participant_name: e.target.value }))}
                   list="uri-participants-list"
@@ -669,7 +669,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Linked Employee / Author</Label>
-                <Input
+                <Input aria-label="Linked Employee / Author"
                   value={recordForm.employee_name}
                   onChange={(e) => setRecordForm((p) => ({ ...p, employee_name: e.target.value }))}
                   list="uri-staff-list"
@@ -686,7 +686,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Subject / Title</Label>
-                <Input
+                <Input aria-label="Subject / Title"
                   value={recordForm.subject}
                   onChange={(e) => setRecordForm((p) => ({ ...p, subject: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -694,7 +694,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Action Owner (If Extracted)</Label>
-                <Input
+                <Input aria-label="Action Owner (If Extracted)"
                   value={recordForm.owner}
                   onChange={(e) => setRecordForm((p) => ({ ...p, owner: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -702,7 +702,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Action / Review Due Date</Label>
-                <Input
+                <Input aria-label="Action / Review Due Date"
                   type="date"
                   value={recordForm.due_date}
                   onChange={(e) => setRecordForm((p) => ({ ...p, due_date: e.target.value }))}
@@ -715,7 +715,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               <Label className="text-[11px] font-bold text-[#0A2B6D]">
                 Record Content / Email Body / Assessment / Shift Note (Live 18-Signal Extraction)
               </Label>
-              <Textarea
+              <Textarea aria-label="Record Content / Email Body / Assessment / Shift Note (Live 18-Signal Extraction)"
                 rows={4}
                 value={recordForm.content}
                 onChange={(e) => setRecordForm((p) => ({ ...p, content: e.target.value }))}
@@ -832,7 +832,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Date</Label>
-                <Input
+                <Input aria-label="Date"
                   type="date"
                   value={callForm.date}
                   onChange={(e) => setCallForm((p) => ({ ...p, date: e.target.value }))}
@@ -841,7 +841,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Time</Label>
-                <Input
+                <Input aria-label="Time"
                   type="time"
                   value={callForm.time}
                   onChange={(e) => setCallForm((p) => ({ ...p, time: e.target.value }))}
@@ -850,7 +850,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Caller (Staff / External)</Label>
-                <Input
+                <Input aria-label="Caller (Staff / External)"
                   value={callForm.caller}
                   onChange={(e) => setCallForm((p) => ({ ...p, caller: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -858,7 +858,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Receiver (Family / SC / Allied Health)</Label>
-                <Input
+                <Input aria-label="Receiver (Family / SC / Allied Health)"
                   value={callForm.receiver}
                   onChange={(e) => setCallForm((p) => ({ ...p, receiver: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -869,7 +869,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Linked Participant</Label>
-                <Input
+                <Input aria-label="Linked Participant"
                   value={callForm.participant_name}
                   onChange={(e) => setCallForm((p) => ({ ...p, participant_name: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -877,7 +877,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Linked Service</Label>
-                <Input
+                <Input aria-label="Linked Service"
                   value={callForm.service_linked}
                   onChange={(e) => setCallForm((p) => ({ ...p, service_linked: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -885,7 +885,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Linked Review</Label>
-                <Input
+                <Input aria-label="Linked Review"
                   value={callForm.review_linked}
                   onChange={(e) => setCallForm((p) => ({ ...p, review_linked: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -893,7 +893,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Linked Risk</Label>
-                <Input
+                <Input aria-label="Linked Risk"
                   value={callForm.risk_linked}
                   onChange={(e) => setCallForm((p) => ({ ...p, risk_linked: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -904,7 +904,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Subject</Label>
-                <Input
+                <Input aria-label="Subject"
                   value={callForm.subject}
                   onChange={(e) => setCallForm((p) => ({ ...p, subject: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -912,7 +912,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Outcome</Label>
-                <Input
+                <Input aria-label="Outcome"
                   value={callForm.outcome}
                   onChange={(e) => setCallForm((p) => ({ ...p, outcome: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -920,7 +920,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               </div>
               <div>
                 <Label className="text-[11px] font-bold text-[#0A2B6D]">Follow-Up Actions</Label>
-                <Input
+                <Input aria-label="Follow-Up Actions"
                   value={callForm.actions}
                   onChange={(e) => setCallForm((p) => ({ ...p, actions: e.target.value }))}
                   className="mt-1 h-8 text-xs"
@@ -930,7 +930,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
 
             <div>
               <Label className="text-[11px] font-bold text-[#0A2B6D]">Call / Discussion Summary</Label>
-              <Textarea
+              <Textarea aria-label="Call / Discussion Summary"
                 rows={2}
                 value={callForm.summary}
                 onChange={(e) => setCallForm((p) => ({ ...p, summary: e.target.value }))}

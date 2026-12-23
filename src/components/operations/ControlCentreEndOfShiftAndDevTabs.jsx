@@ -46,7 +46,7 @@ export function EndOfShiftWorkflowTab({
           </div>
           <div>
             <label className="text-xs font-bold text-foreground">Support worker (exact profile name) *</label>
-            <Input
+            <Input aria-label="Support worker (exact profile name)"
               value={eosForm.workerName}
               onChange={(e) => setEosForm({ ...eosForm, workerName: e.target.value })}
               placeholder="e.g. Sarah Jenkins"
@@ -55,7 +55,7 @@ export function EndOfShiftWorkflowTab({
           </div>
           <div>
             <label className="text-xs font-bold text-foreground">Participant (exact profile name) *</label>
-            <Input
+            <Input aria-label="Participant (exact profile name)"
               value={eosForm.participantName}
               onChange={(e) => setEosForm({ ...eosForm, participantName: e.target.value })}
               placeholder="e.g. Liam O'Connor"
@@ -65,7 +65,7 @@ export function EndOfShiftWorkflowTab({
           <div className="grid grid-cols-2 gap-1.5">
             <div>
               <label className="text-xs font-bold text-foreground">Shift Date</label>
-              <Input
+              <Input aria-label="Shift Date"
                 type="date"
                 value={eosForm.shiftDate}
                 onChange={(e) => setEosForm({ ...eosForm, shiftDate: e.target.value })}
@@ -74,7 +74,7 @@ export function EndOfShiftWorkflowTab({
             </div>
             <div>
               <label className="text-xs font-bold text-foreground">Reported clock-out time *</label>
-              <Input
+              <Input aria-label="Reported clock-out time"
                 type="time"
                 value={eosForm.clockOutTime}
                 onChange={(e) => setEosForm({ ...eosForm, clockOutTime: e.target.value })}
@@ -85,7 +85,7 @@ export function EndOfShiftWorkflowTab({
           <div className="grid grid-cols-2 gap-1.5">
             <div>
               <label className="text-xs font-bold text-foreground">Vehicle Safety Check</label>
-              <select
+              <select aria-label="Vehicle Safety Check"
                 value={eosForm.vehicleSafetyChecked}
                 onChange={(e) => setEosForm({ ...eosForm, vehicleSafetyChecked: e.target.value })}
                 className="h-9 w-full rounded border border-input bg-card px-2 text-xs"
@@ -98,7 +98,7 @@ export function EndOfShiftWorkflowTab({
             </div>
             <div>
               <label className="text-xs font-bold text-foreground">Travel (km)</label>
-              <Input
+              <Input aria-label="Travel (km)"
                 type="number"
                 value={eosForm.travelKm}
                 onChange={(e) => setEosForm({ ...eosForm, travelKm: e.target.value })}
@@ -114,7 +114,7 @@ export function EndOfShiftWorkflowTab({
           </div>
           <div>
             <label className="text-xs font-bold text-foreground">Support Activities Completed *</label>
-            <textarea
+            <textarea aria-label="Support Activities Completed"
               rows={2}
               value={eosForm.activitiesCompleted}
               onChange={(e) => setEosForm({ ...eosForm, activitiesCompleted: e.target.value })}
@@ -124,7 +124,7 @@ export function EndOfShiftWorkflowTab({
           </div>
           <div>
             <label className="text-xs font-bold text-foreground">Goal observations (not linked) </label>
-            <Input
+            <Input aria-label="Goal observations (not linked)"
               value={eosForm.goalProgress}
               onChange={(e) => setEosForm({ ...eosForm, goalProgress: e.target.value })}
               placeholder="e.g. Goal 2: Independent shopping & budgeting practiced"
@@ -143,7 +143,7 @@ export function EndOfShiftWorkflowTab({
           <div className="grid grid-cols-2 gap-1.5">
             <div>
               <label className="text-xs font-bold text-foreground">Medication Supervised</label>
-              <select
+              <select aria-label="Medication Supervised"
                 value={eosForm.medicationSupervised}
                 onChange={(e) => setEosForm({ ...eosForm, medicationSupervised: e.target.value })}
                 className="h-9 w-full rounded border border-input bg-card px-2 text-xs"
@@ -155,7 +155,7 @@ export function EndOfShiftWorkflowTab({
             </div>
             <div>
               <label className="text-xs font-bold text-foreground">Incident / Hazard</label>
-              <select
+              <select aria-label="Incident / Hazard"
                 value={eosForm.incidentOrHazard}
                 onChange={(e) => setEosForm({ ...eosForm, incidentOrHazard: e.target.value })}
                 className="h-9 w-full rounded border border-input bg-card px-2 text-xs"
@@ -178,7 +178,7 @@ export function EndOfShiftWorkflowTab({
               <label className="text-xs font-bold text-foreground">
                 Handover notes (creates a pending review task)
               </label>
-              <textarea
+              <textarea aria-label="Handover notes (creates a pending review task)"
                 rows={3}
                 value={eosForm.handoverNotes}
                 onChange={(e) => setEosForm({ ...eosForm, handoverNotes: e.target.value })}
@@ -290,7 +290,7 @@ export function DevelopmentRegister31Tab({
           </span>
           <div className="relative w-64">
             <Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-purple-700" />
-            <Input
+            <Input aria-label="Search REQ-001 to REQ-031"
               value={devSearch}
               onChange={(e) => setDevSearch(e.target.value)}
               placeholder="Search REQ-001 to REQ-031..."

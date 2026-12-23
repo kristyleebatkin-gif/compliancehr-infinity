@@ -56,7 +56,7 @@ export default function AiItemSuggest({ mode, onAdd }) {
       </Button>
       {open && (
         <div className="mt-2 rounded-lg border border-border bg-muted/40 p-3">
-          <Textarea
+          <Textarea aria-label="Describe the supports, e.g. Weekend personal care for 2 participants, 4 hours each, plus transport"
             rows={2}
             className="text-xs"
             placeholder="Describe the supports, e.g. Weekend personal care for 2 participants, 4 hours each, plus transport"

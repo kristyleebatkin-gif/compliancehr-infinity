@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -171,7 +172,7 @@ export default function ShiftPatterns() {
     }
   };
 
-  const removeTemplate = async (tpl) => {
+  const removeTemplate = async (tpl) => { if (!(await confirmDelete('this shift pattern'))) return;
     await base44.entities.ShiftPatternTemplate.delete(tpl.id);
     await load(weekStart);
   };
@@ -228,8 +229,8 @@ export default function ShiftPatterns() {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Save week as pattern template</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <Input placeholder="Template name (e.g. Standard Mon–Fri roster)" value={saveName} onChange={(e) => setSaveName(e.target.value)} />
-            <Input placeholder="Description (optional)" value={saveDesc} onChange={(e) => setSaveDesc(e.target.value)} />
+            <Input aria-label="Template name (e.g. Standard Mon–Fri roster)" placeholder="Template name (e.g. Standard Mon–Fri roster)" value={saveName} onChange={(e) => setSaveName(e.target.value)} />
+            <Input aria-label="Description (optional)" placeholder="Description (optional)" value={saveDesc} onChange={(e) => setSaveDesc(e.target.value)} />
             <p className="text-xs text-muted-foreground">
               {weekShifts.filter((s) => s.status !== 'Cancelled').length} shifts from {format(weekStart, 'd MMM')} – {format(weekEnd, 'd MMM yyyy')} will be saved (cancelled shifts excluded). Staff, times, participants and locations are kept relative to the week.
             </p>

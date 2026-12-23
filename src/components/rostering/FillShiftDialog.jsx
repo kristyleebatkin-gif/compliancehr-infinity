@@ -5,31 +5,28 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { UserCheck } from 'lucide-react';
-import { availabilityForDate, approvedLeaveForShift, findShiftConflicts } from '@/lib/rostering';
+import { assignmentProblem } from '@/lib/rosterBulkSafety';
 
 // Suggests active staff for an unassigned shift, excluding staff marked
 // unavailable that day (or overlapping hours) and staff with a clashing shift.
-export default function FillShiftDialog({ open, onOpenChange, shift, shifts, staff, availability, leaves, recheck, onFilled }) {
+export default function FillShiftDialog({ open, onOpenChange, shift, shifts, staff, availability, leaves, screening, recheck, onFilled }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(null);
 
   useEffect(() => { if (!open) setSaving(null); }, [open]);
 
   const assess = (name, context) => {
-    const candidate = { ...shift, employee_name: name };
-    const unavailable = availabilityForDate(context.availability || [], name, shift.start_time, shift.end_time, shift.date) === 'unavailable';
-    const leave = approvedLeaveForShift(context.leaves || [], name, shift.date, shift.start_time, shift.end_time);
-    const clashing = findShiftConflicts([...(context.shifts || []).filter(s => s.id !== shift.id), candidate]).has(candidate.id);
-    return { name, unavailable, leave, clashing };
+    const problem = assignmentProblem({ ...shift, employee_name: name }, { shifts: context.shifts || [], availability: context.availability || [], leaves: context.leaves || [], screening: context.screening || [] });
+    return { name, problem };
   };
-  const suggestions = (staff || []).map(name => assess(name, { shifts, availability, leaves })).sort((a, b) => Number(a.unavailable || a.clashing || a.leave) - Number(b.unavailable || b.clashing || b.leave));
+  const suggestions = (staff || []).map(name => assess(name, { shifts, availability, leaves, screening })).sort((a, b) => Number(Boolean(a.problem)) - Number(Boolean(b.problem)));
 
   const assign = async (name) => {
     setSaving(name); setError('');
     try {
       const current = await recheck();
       const status = assess(name, current);
-      if (status.unavailable || status.clashing || status.leave) throw new Error('Assignment now conflicts with availability, approved leave or another shift.');
+      if (status.problem) throw new Error(`${status.problem}.`);
       const existing = current.shifts.find(s => s.id === shift.id);
       if (!existing || existing.employee_name || existing.status === 'Cancelled' || existing.start_time !== shift.start_time || existing.end_time !== shift.end_time) throw new Error('Shift has changed. Close and reopen to review.');
       const staff_profile_id=await resolveRosterRecipient(base44.entities.StaffProfile,name,getClientTenantContext().tenantId);

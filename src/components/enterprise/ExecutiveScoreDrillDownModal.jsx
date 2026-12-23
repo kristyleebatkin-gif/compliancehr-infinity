@@ -393,7 +393,7 @@ export default function ExecutiveScoreDrillDownModal({
                   <label className="text-xs font-extrabold text-[#0A2B6D]">
                     Warning Threshold (%)
                   </label>
-                  <Input
+                  <Input aria-label="Warning Threshold (%)"
                     type="number"
                     min={1}
                     max={99}
@@ -408,7 +408,7 @@ export default function ExecutiveScoreDrillDownModal({
                   <label className="text-xs font-extrabold text-[#0A2B6D]">
                     Critical Threshold (%)
                   </label>
-                  <Input
+                  <Input aria-label="Critical Threshold (%)"
                     type="number"
                     min={1}
                     max={98}
@@ -461,7 +461,7 @@ export default function ExecutiveScoreDrillDownModal({
                   <label className="text-xs font-extrabold text-[#0A2B6D]">
                     Audit Reason for Change
                   </label>
-                  <Input
+                  <Input aria-label="Audit Reason for Change"
                     placeholder="e.g., Adjusted weighting for annual NDIS mid-term audit focus"
                     value={changeReason}
                     onChange={(e) => setChangeReason(e.target.value)}

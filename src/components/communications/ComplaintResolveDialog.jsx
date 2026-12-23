@@ -46,13 +46,13 @@ export default function ComplaintResolveDialog({ complaint, open, onOpenChange, 
           <div className="grid gap-1.5">
             <Label>Status</Label>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
               <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5">
             <Label>Resolution / Notes</Label>
-            <Textarea value={resolution} onChange={(e) => setResolution(e.target.value)} rows={3} placeholder="How it was investigated and settled" />
+            <Textarea aria-label="Resolution / Notes" value={resolution} onChange={(e) => setResolution(e.target.value)} rows={3} placeholder="How it was investigated and settled" />
           </div>
         </div>
         <div className="mt-2 flex justify-end gap-2">

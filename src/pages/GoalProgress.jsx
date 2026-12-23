@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeGoals from '@/components/employee/EmployeeGoals';
@@ -113,7 +114,7 @@ function GoalProgress({ profile, profileKind, ourView = false, embedded = false 
     await base44.entities.Goal.update(g.id, { admin_approved: true });
     await load();
   };
-  const deleteGoal = async (g) => {
+  const deleteGoal = async (g) => { if (!(await confirmDelete('this goal'))) return;
     await base44.entities.Goal.delete(g.id);
     await load();
   };
@@ -145,20 +146,20 @@ function GoalProgress({ profile, profileKind, ourView = false, embedded = false 
                     <Input value={form.participant_name} readOnly={profileKind === 'participant'} onChange={(e) => setForm({ ...form, participant_name: e.target.value })} />
                   )}
                 </div>
-                <div className="grid gap-1.5"><Label>Category</Label><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Category</Label><Input aria-label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
               </div>
-              <div className="grid gap-1.5"><Label>Goal *</Label><Input value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Goal *</Label><Input aria-label="Goal" value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} /></div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="grid gap-1.5"><Label>Progress (%)</Label><Input type="number" min="0" max="100" value={form.progress} onChange={(e) => setForm({ ...form, progress: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Progress (%)</Label><Input aria-label="Progress (%)" type="number" min="0" max="100" value={form.progress} onChange={(e) => setForm({ ...form, progress: e.target.value })} /></div>
                 <div className="grid gap-1.5"><Label>Status</Label>
                   <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                     <SelectContent>{['In Progress', 'Achieved', 'On Hold'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-1.5"><Label>Target date</Label><Input type="date" value={form.target_date} onChange={(e) => setForm({ ...form, target_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Target date</Label><Input aria-label="Target date" type="date" value={form.target_date} onChange={(e) => setForm({ ...form, target_date: e.target.value })} /></div>
               </div>
-              <div className="grid gap-1.5"><Label>Support needed</Label><Input value={form.support_needed} onChange={(e) => setForm({ ...form, support_needed: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Support needed</Label><Input aria-label="Support needed" value={form.support_needed} onChange={(e) => setForm({ ...form, support_needed: e.target.value })} /></div>
               <Button onClick={save} disabled={saving}>Save goal</Button>
             </div>
           </DialogContent>

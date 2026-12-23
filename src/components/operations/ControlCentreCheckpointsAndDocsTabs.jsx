@@ -73,7 +73,7 @@ export function MasterAudit356Tab({
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-purple-700" />
-          <Input
+          <Input aria-label="Search 356 checkpoints by ID (e.g. CHK-001), subject, legislation, or required doc (DOC-001)"
             value={chkSearch}
             onChange={(e) => setChkSearch(e.target.value)}
             placeholder="Search 356 checkpoints by ID (e.g. CHK-001), subject, legislation, or required doc (DOC-001)..."
@@ -233,7 +233,7 @@ export function DocumentControl98Tab({
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-purple-700" />
-          <Input
+          <Input aria-label="Search 98 draft templates by code (DOC-001), number (CHR-2026-001), title, or type"
             value={docSearch}
             onChange={(e) => setDocSearch(e.target.value)}
             placeholder="Search 98 draft templates by code (DOC-001), number (CHR-2026-001), title, or type..."

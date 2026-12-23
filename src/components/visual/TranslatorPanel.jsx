@@ -61,7 +61,7 @@ export default function TranslatorPanel() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-2">
-          <textarea className="min-h-[140px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none" placeholder="Type what you want to say..." value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea aria-label="Type what you want to say" className="min-h-[140px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none" placeholder="Type what you want to say..." value={text} onChange={(e) => setText(e.target.value)} />
           <div className="flex items-center gap-2">
             <Select value={language || 'none'} onValueChange={(v) => setLanguage(v === 'none' ? '' : v)}>
               <SelectTrigger className="h-9 min-w-0 flex-1 sm:w-[200px] sm:flex-none"><SelectValue placeholder="Translate into..." /></SelectTrigger>

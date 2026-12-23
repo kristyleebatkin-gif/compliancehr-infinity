@@ -214,7 +214,7 @@ export default function AlliedHealthMasterCataloguePanel({ participants = [], st
 
         <div className="relative sm:col-span-7">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-          <Input
+          <Input aria-label="Filter by code (e.g. AH-OT-006, REG01-001), document title, clinical owner, NDIS or Aged Care standard"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter by code (e.g. AH-OT-006, REG01-001), document title, clinical owner, NDIS or Aged Care standard…"

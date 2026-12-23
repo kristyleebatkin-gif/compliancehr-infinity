@@ -359,20 +359,20 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
           </div>
 
           <form onSubmit={handleCreateClosedLoopCapa} className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-            <Input
+            <Input aria-label="Corrective Action Title"
               value={capaForm.title}
               onChange={(e) => setCapaForm({ ...capaForm, title: e.target.value })}
               placeholder="Corrective Action Title *"
               className="h-7 text-xs bg-white"
             />
-            <Input
+            <Input aria-label="Assigned Owner"
               value={capaForm.owner}
               onChange={(e) => setCapaForm({ ...capaForm, owner: e.target.value })}
               placeholder="Assigned Owner *"
               className="h-7 text-xs bg-white"
             />
             <div className="flex gap-1">
-              <Input
+              <Input aria-label="Evidence Doc Ref"
                 value={capaForm.evidenceRef}
                 onChange={(e) => setCapaForm({ ...capaForm, evidenceRef: e.target.value })}
                 placeholder="Evidence Doc Ref *"
@@ -430,7 +430,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[8px]">
             <div>
               <label className="font-bold text-blue-950">SCHADS Classification</label>
-              <select
+              <select aria-label="SCHADS Classification"
                 value={schadsLevel}
                 onChange={(e) => setSchadsLevel(e.target.value)}
                 className="h-7 w-full rounded border border-input bg-white px-1.5 text-xs"
@@ -444,7 +444,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
             </div>
             <div>
               <label className="font-bold text-blue-950">Shift Penalty Loading</label>
-              <select
+              <select aria-label="Shift Penalty Loading"
                 value={penaltyType}
                 onChange={(e) => setPenaltyType(e.target.value)}
                 className="h-7 w-full rounded border border-input bg-white px-1.5 text-xs"
@@ -458,7 +458,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
             </div>
             <div>
               <label className="font-bold text-blue-950">Shift Duration (Hrs)</label>
-              <Input
+              <Input aria-label="Shift Duration (Hrs)"
                 type="number"
                 value={shiftHours}
                 onChange={(e) => setShiftHours(e.target.value)}
@@ -467,7 +467,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
             </div>
             <div>
               <label className="font-bold text-blue-950">NDIS Claim Rate ($/hr)</label>
-              <Input
+              <Input aria-label="NDIS Claim Rate ($/hr)"
                 type="number"
                 step="0.01"
                 value={ndisBillRate}
@@ -527,14 +527,14 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               <option>Pre-Trip Vehicle Roadworthiness</option>
               <option>Home Environment Hazard Check</option>
             </select>
-            <Input
+            <Input aria-label="Worker Name"
               value={fieldEntry.worker}
               onChange={(e) => setFieldEntry({ ...fieldEntry, worker: e.target.value })}
               placeholder="Worker Name"
               className="h-7 text-xs bg-white"
             />
             <div className="flex gap-1">
-              <Input
+              <Input aria-label="Site / Vehicle Rego"
                 value={fieldEntry.location}
                 onChange={(e) => setFieldEntry({ ...fieldEntry, location: e.target.value })}
                 placeholder="Site / Vehicle Rego"
@@ -564,7 +564,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
           </div>
 
           <form onSubmit={handleAddCustomAiSkill} className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-            <Input
+            <Input aria-label="Skill Name (e.g. NDIS Plan Reviewer)"
               value={newSkill.name}
               onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
               placeholder="Skill Name (e.g. NDIS Plan Reviewer)"

@@ -91,9 +91,9 @@ export function NewVersionDialog({ policy, open, onOpenChange, onChanged }) {
         <DialogHeader><DialogTitle>New version — {policy.document_name}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
           <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Saving a new version keeps the current content as an immutable snapshot so any two versions can be compared later.</p>
-          <div className="grid gap-1.5"><Label>New version number</Label><Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder={policy.version ? `currently v${policy.version}` : 'e.g. 1'} /></div>
-          <div className="grid gap-1.5"><Label>What changed</Label><Input value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Short change summary" /></div>
-          <div className="grid gap-1.5"><Label>Updated policy content</Label><Textarea rows={10} value={content} onChange={(e) => setContent(e.target.value)} /></div>
+          <div className="grid gap-1.5"><Label>New version number</Label><Input aria-label="New version number" value={version} onChange={(e) => setVersion(e.target.value)} placeholder={policy.version ? `currently v${policy.version}` : 'e.g. 1'} /></div>
+          <div className="grid gap-1.5"><Label>What changed</Label><Input aria-label="What changed" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Short change summary" /></div>
+          <div className="grid gap-1.5"><Label>Updated policy content</Label><Textarea aria-label="Updated policy content" rows={10} value={content} onChange={(e) => setContent(e.target.value)} /></div>
           <Button onClick={save} disabled={saving || !content.trim()}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save new version
           </Button>
@@ -128,12 +128,12 @@ export function PolicyHistoryDialog({ policy, open, onOpenChange }) {
         <div className="grid gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label>Compare from</Label>
-              <select className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={Math.min(fromIdx, versions.length - 1)} onChange={(e) => setFromIdx(Number(e.target.value))}>
+              <select aria-label="Compare from" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={Math.min(fromIdx, versions.length - 1)} onChange={(e) => setFromIdx(Number(e.target.value))}>
                 {versions.map((v, i) => <option key={i} value={i}>{v.version ? `v${v.version}` : 'untitled'}{v.current ? ' (current)' : ''}{v.saved_at ? ` · ${format(new Date(v.saved_at), 'd MMM yyyy')}` : ''}</option>)}
               </select>
             </div>
             <div className="grid gap-1.5"><Label>Compare to</Label>
-              <select className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={Math.min(toIdx, versions.length - 1)} onChange={(e) => setToIdx(Number(e.target.value))}>
+              <select aria-label="Compare to" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" value={Math.min(toIdx, versions.length - 1)} onChange={(e) => setToIdx(Number(e.target.value))}>
                 {versions.map((v, i) => <option key={i} value={i}>{v.version ? `v${v.version}` : 'untitled'}{v.current ? ' (current)' : ''}{v.saved_at ? ` · ${format(new Date(v.saved_at), 'd MMM yyyy')}` : ''}</option>)}
               </select>
             </div>

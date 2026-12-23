@@ -363,7 +363,7 @@ export default function KidsZoneTreasurePath() {
 
             {editingCustomPrize && (
               <div className="mt-1.5 flex gap-1">
-                <Input
+                <Input aria-label="e.g. 15 mins iPad / Sensory Sand Play"
                   value={customPrizeDraft}
                   onChange={(e) => setCustomPrizeDraft(e.target.value)}
                   placeholder="e.g. 15 mins iPad / Sensory Sand Play"

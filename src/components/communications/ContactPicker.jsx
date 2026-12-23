@@ -11,7 +11,7 @@ export default function ContactPicker({ contacts = [], selected = [], onChange }
 
   return (
     <div className="rounded-lg border border-input p-2">
-      <Input placeholder="Search contacts..." value={search} onChange={(e) => setSearch(e.target.value)} className="mb-2 h-8" />
+      <Input aria-label="Search contacts" placeholder="Search contacts..." value={search} onChange={(e) => setSearch(e.target.value)} className="mb-2 h-8" />
       <div className="max-h-48 space-y-0.5 overflow-y-auto">
         {filtered.map((c) => (
           <label key={c.email} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-accent">

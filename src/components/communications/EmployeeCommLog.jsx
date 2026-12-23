@@ -132,30 +132,30 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
         <div className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label>Employee *</Label>
-            <select value={form.employee_name} onChange={(e) => set('employee_name', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <select aria-label="Employee" value={form.employee_name} onChange={(e) => set('employee_name', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select employee -</option>
               {staffList.map((s) => <option key={s.id} value={s.full_name}>{s.full_name}</option>)}
             </select>
           </div>
           <div className="grid gap-1.5">
             <Label>Communication log type</Label>
-            <select value={form.log_type} onChange={(e) => set('log_type', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <select aria-label="Communication log type" value={form.log_type} onChange={(e) => set('log_type', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               {EMPLOYEE_LOG_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div className="grid gap-1.5">
             <Label>Common subject</Label>
-            <select value={form.subject} onChange={(e) => set('subject', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <select aria-label="Common subject" value={form.subject} onChange={(e) => set('subject', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select subject -</option>
               {COMMON_SUBJECTS.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           {form.subject === 'Other' && (
-            <div className="grid gap-1.5"><Label>Custom subject *</Label><Input value={form.custom_subject} onChange={(e) => set('custom_subject', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Custom subject *</Label><Input aria-label="Custom subject" value={form.custom_subject} onChange={(e) => set('custom_subject', e.target.value)} /></div>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Date *</Label><Input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} /></div>
-            <div className="grid gap-1.5"><Label>Time</Label><Input type="time" value={form.time} onChange={(e) => set('time', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Date *</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => set('date', e.target.value)} /></div>
+            <div className="grid gap-1.5"><Label>Time</Label><Input aria-label="Time" type="time" value={form.time} onChange={(e) => set('time', e.target.value)} /></div>
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>Staff involved</Label>
@@ -168,10 +168,10 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
               ))}
             </div>
           </div>
-          <div className="grid gap-1.5 md:col-span-2"><Label>Communication *</Label><Textarea rows={4} value={form.body} onChange={(e) => set('body', e.target.value)} /></div>
+          <div className="grid gap-1.5 md:col-span-2"><Label>Communication *</Label><Textarea aria-label="Communication" rows={4} value={form.body} onChange={(e) => set('body', e.target.value)} /></div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>Attachments (stored privately)</Label>
-            <Input type="file" multiple onChange={addFiles} className="h-9" />
+            <Input aria-label="Attachments (stored privately)" type="file" multiple onChange={addFiles} className="h-9" />
             {files.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {files.map((f, i) => <span key={i} className="rounded-full border px-2 py-0.5 text-xs"><Paperclip className="mr-1 inline h-3 w-3" />{f.name}</span>)}

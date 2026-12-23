@@ -88,36 +88,36 @@ export default function StaffPerformanceTab({ staff }) {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5"><Label>Review type</Label>
                     <Select value={form.review_type} onValueChange={(v) => setForm({ ...form, review_type: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Review type"><SelectValue /></SelectTrigger>
                       <SelectContent>{REVIEW_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
-                  <div className="grid gap-1.5"><Label>Review date</Label><Input type="date" value={form.review_date} onChange={(e) => setForm({ ...form, review_date: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Review date</Label><Input aria-label="Review date" type="date" value={form.review_date} onChange={(e) => setForm({ ...form, review_date: e.target.value })} /></div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="grid gap-1.5"><Label>Reviewer</Label><Input value={form.reviewer} onChange={(e) => setForm({ ...form, reviewer: e.target.value })} /></div>
-                  <div className="grid gap-1.5"><Label>Rating (1-5)</Label><Input type="number" min="1" max="5" value={form.overall_rating} onChange={(e) => setForm({ ...form, overall_rating: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Reviewer</Label><Input aria-label="Reviewer" value={form.reviewer} onChange={(e) => setForm({ ...form, reviewer: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Rating (1-5)</Label><Input aria-label="Rating (1-5)" type="number" min="1" max="5" value={form.overall_rating} onChange={(e) => setForm({ ...form, overall_rating: e.target.value })} /></div>
                   <div className="grid gap-1.5"><Label>Outcome</Label>
                     <Select value={form.outcome} onValueChange={(v) => setForm({ ...form, outcome: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Outcome"><SelectValue /></SelectTrigger>
                       <SelectContent>{OUTCOMES.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>
-                <div className="grid gap-1.5"><Label>Strengths</Label><Textarea rows={2} value={form.strengths} onChange={(e) => setForm({ ...form, strengths: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Areas for improvement</Label><Textarea rows={2} value={form.improvements} onChange={(e) => setForm({ ...form, improvements: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Goals / development plan</Label><Textarea rows={2} value={form.goals} onChange={(e) => setForm({ ...form, goals: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Strengths</Label><Textarea aria-label="Strengths" rows={2} value={form.strengths} onChange={(e) => setForm({ ...form, strengths: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Areas for improvement</Label><Textarea aria-label="Areas for improvement" rows={2} value={form.improvements} onChange={(e) => setForm({ ...form, improvements: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Goals / development plan</Label><Textarea aria-label="Goals / development plan" rows={2} value={form.goals} onChange={(e) => setForm({ ...form, goals: e.target.value })} /></div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="grid gap-1.5"><Label>Status</Label>
                     <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                       <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
-                  <div className="grid gap-1.5"><Label>Next review</Label><Input type="date" value={form.next_review_date} onChange={(e) => setForm({ ...form, next_review_date: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Next review</Label><Input aria-label="Next review" type="date" value={form.next_review_date} onChange={(e) => setForm({ ...form, next_review_date: e.target.value })} /></div>
                   <div className="flex items-end"><Button onClick={save} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Save review</Button></div>
                 </div>
-                <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               </div>
             </DialogContent>
           </Dialog>

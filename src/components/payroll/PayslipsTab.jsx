@@ -35,7 +35,7 @@ export default function PayslipsTab() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
-        <div className="grid gap-1.5"><Label>Pay week starting</Label><Input type="date" value={weekStart} onChange={(e) => setWeekStart(e.target.value)} /></div>
+        <div className="grid gap-1.5"><Label>Pay week starting</Label><Input aria-label="Pay week starting" type="date" value={weekStart} onChange={(e) => setWeekStart(e.target.value)} /></div>
       </div>
       <Card className="border-warning/30"><CardContent className="p-4">
         <p className="font-semibold text-sm">Historical payroll records</p>

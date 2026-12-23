@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -150,7 +151,7 @@ export default function MeetingTasks({ meeting }) {
                     </Button>
                   )}
                 <Badge className={statusTone(task.status)}>{task.status}</Badge>
-                <Button aria-label="Delete meeting task" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.TodoTask.delete(task.id); await load(); }}>
+                <Button aria-label="Delete meeting task" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (!(await confirmDelete('this task'))) return; await base44.entities.TodoTask.delete(task.id); await load(); }}>
                   <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </Button>
               </div>
@@ -163,23 +164,23 @@ export default function MeetingTasks({ meeting }) {
         <DialogContent>
           <DialogHeader><DialogTitle>Assign follow-up task</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Task *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Task *</Label><Input aria-label="Task" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="grid gap-1.5"><Label>Assign to staff</Label>
                 <Select value={form.assigned_to} onValueChange={(v) => setForm({ ...form, assigned_to: v })}>
-                  <SelectTrigger><SelectValue placeholder="Select staff" /></SelectTrigger>
+                  <SelectTrigger aria-label="Assign to staff"><SelectValue placeholder="Select staff" /></SelectTrigger>
                   <SelectContent>{staff.map((s) => <SelectItem key={s.id} value={s.full_name}>{s.full_name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-1.5"><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Due date</Label><Input aria-label="Due date" type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label>Priority</Label>
                 <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                   <SelectContent>{['Low', 'Medium', 'High', 'Urgent'].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.title.trim()}>Create task</Button>
           </div>
         </DialogContent>

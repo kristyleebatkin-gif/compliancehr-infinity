@@ -96,7 +96,7 @@ export default function PublicComplaint() {
           <div>
             <Label>I am a</Label>
             <Select value={form.complainant_relationship} onValueChange={set('complainant_relationship')}>
-              <SelectTrigger className="mt-1.5 bg-white"><SelectValue placeholder="Select relationship" /></SelectTrigger>
+              <SelectTrigger aria-label="I am a" className="mt-1.5 bg-white"><SelectValue placeholder="Select relationship" /></SelectTrigger>
               <SelectContent>
                 {['Participant', 'Family Member', 'Staff', 'Advocate', 'Other'].map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
               </SelectContent>
@@ -105,7 +105,7 @@ export default function PublicComplaint() {
           <div>
             <Label>Category</Label>
             <Select value={form.category} onValueChange={set('category')}>
-              <SelectTrigger className="mt-1.5 bg-white"><SelectValue placeholder="Select category" /></SelectTrigger>
+              <SelectTrigger aria-label="Category" className="mt-1.5 bg-white"><SelectValue placeholder="Select category" /></SelectTrigger>
               <SelectContent>
                 {['Service Quality', 'Staff Conduct', 'Communication', 'Safety', 'Financial', 'Other'].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
               </SelectContent>

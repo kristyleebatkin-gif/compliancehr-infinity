@@ -55,10 +55,10 @@ export default function ReferralSendDialog({ referral, open, onClose, onSent }) 
         <DialogHeader><DialogTitle>Send referral by email</DialogTitle></DialogHeader>
         <div className="grid gap-3">
           <div className="grid gap-1.5"><Label>To *</Label>
-            <Input type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="receiving.provider@example.org" />
+            <Input aria-label="To" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="receiving.provider@example.org" />
           </div>
-          <div className="grid gap-1.5"><Label>Subject</Label><Input value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
-          <div className="grid gap-1.5"><Label>Message</Label><Textarea rows={9} value={body} onChange={(e) => setBody(e.target.value)} /></div>
+          <div className="grid gap-1.5"><Label>Subject</Label><Input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
+          <div className="grid gap-1.5"><Label>Message</Label><Textarea aria-label="Message" rows={9} value={body} onChange={(e) => setBody(e.target.value)} /></div>
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} className="h-4 w-4 rounded border-input" />
             Attach the referral PDF

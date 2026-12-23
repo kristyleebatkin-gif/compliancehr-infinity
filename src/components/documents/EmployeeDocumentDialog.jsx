@@ -103,12 +103,12 @@ export default function EmployeeDocumentDialog({ open, onOpenChange, staff, me, 
         <div className="grid gap-3.5 p-5 bg-white text-[#0A2B6D]">
           <div className="grid gap-1.5 rounded-xl border border-sky-200 bg-[#F0F7FF] p-3">
             <Label className="font-bold text-[#0A2B6D]">Title *</Label>
-            <Input className="bg-white border-sky-200" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <Input aria-label="Title" className="bg-white border-sky-200" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </div>
           <div className="grid gap-1.5">
             <Label className="font-bold text-[#0A2B6D]">Employee</Label>
             <Select value={form.employee_name} onValueChange={(v) => setForm({ ...form, employee_name: v })} disabled={!canPickEmployee}>
-              <SelectTrigger className="border-sky-200 bg-[#F8FAFC]"><SelectValue placeholder={canPickEmployee ? 'Select staff member' : me?.full_name || ''} /></SelectTrigger>
+              <SelectTrigger aria-label="Employee" className="border-sky-200 bg-[#F8FAFC]"><SelectValue placeholder={canPickEmployee ? 'Select staff member' : me?.full_name || ''} /></SelectTrigger>
               <SelectContent>{(canPickEmployee ? staff : [employeeName || me?.full_name].filter(Boolean)).map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -116,21 +116,21 @@ export default function EmployeeDocumentDialog({ open, onOpenChange, staff, me, 
             <div className="grid gap-1.5">
               <Label className="font-bold text-[#0A2B6D]">Document type</Label>
               <Select value={form.document_type} onValueChange={(v) => setForm({ ...form, document_type: v })}>
-                <SelectTrigger className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Document type" className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
                 <SelectContent>{DOC_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5">
               <Label className="font-bold text-[#0A2B6D]">Status</Label>
               <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                <SelectTrigger className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Status" className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
                 <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Issue date</Label><Input type="date" className="border-sky-200 bg-[#F8FAFC]" value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Expiry date</Label><Input type="date" className="border-sky-200 bg-[#F8FAFC]" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Issue date</Label><Input aria-label="Issue date" type="date" className="border-sky-200 bg-[#F8FAFC]" value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Expiry date</Label><Input aria-label="Expiry date" type="date" className="border-sky-200 bg-[#F8FAFC]" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
           </div>
           <div className="grid gap-1.5">
             <Label className="font-bold text-[#0A2B6D]">Document file</Label>
@@ -149,7 +149,7 @@ export default function EmployeeDocumentDialog({ open, onOpenChange, staff, me, 
             </label>
             {editing && initial?.file_uri && !form.file_uri && <p className="text-xs text-[#0A2B6D]/70">Keeping the existing file.</p>}
           </div>
-          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Notes</Label><Input className="border-sky-200 bg-[#F8FAFC]" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Notes</Label><Input aria-label="Notes" className="border-sky-200 bg-[#F8FAFC]" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           {error && <p role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
           <Button onClick={save} disabled={saving || uploading || !form.title.trim()} className="bg-[#0A2B6D] text-white hover:bg-[#0072FF]">
             {editing ? 'Save changes' : 'Save document'}

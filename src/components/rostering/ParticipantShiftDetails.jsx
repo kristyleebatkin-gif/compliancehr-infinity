@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -130,7 +131,7 @@ export default function ParticipantShiftDetails() {
     }
   };
 
-  const remove = async (d) => {
+  const remove = async (d) => { if (!(await confirmDelete('these shift details'))) return;
     await base44.entities.ParticipantShiftDetail.delete(d.id);
     await load();
   };
@@ -225,7 +226,7 @@ export default function ParticipantShiftDetails() {
             <div className="space-y-1.5">
               <Label>Participant *</Label>
               <Select value={form.participant_id || undefined} onValueChange={setParticipant}>
-                <SelectTrigger><SelectValue placeholder="Select participant" /></SelectTrigger>
+                <SelectTrigger aria-label="Participant"><SelectValue placeholder="Select participant" /></SelectTrigger>
                 <SelectContent>
                   {participants.map((p) => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}
                 </SelectContent>
@@ -234,28 +235,28 @@ export default function ParticipantShiftDetails() {
             <div className="space-y-1.5">
               <Label>Shift type</Label>
               <Select value={form.shift_type} onValueChange={(v) => setForm((f) => ({ ...f, shift_type: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Shift type"><SelectValue /></SelectTrigger>
                 <SelectContent>{SHIFT_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Date *</Label>
-              <Input type="date" value={form.shift_date} onChange={(e) => setForm((f) => ({ ...f, shift_date: e.target.value }))} />
+              <Input aria-label="Date" type="date" value={form.shift_date} onChange={(e) => setForm((f) => ({ ...f, shift_date: e.target.value }))} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5">
                 <Label>Start *</Label>
-                <Input type="time" value={form.start_time} onChange={(e) => setForm((f) => ({ ...f, start_time: e.target.value }))} />
+                <Input aria-label="Start" type="time" value={form.start_time} onChange={(e) => setForm((f) => ({ ...f, start_time: e.target.value }))} />
               </div>
               <div className="space-y-1.5">
                 <Label>End *</Label>
-                <Input type="time" value={form.end_time} onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))} />
+                <Input aria-label="End" type="time" value={form.end_time} onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))} />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label>Primary employee</Label>
               <Select value={form.staff_name || 'none'} onValueChange={(v) => setForm((f) => ({ ...f, staff_name: v === 'none' ? '' : v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Primary employee"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Not set</SelectItem>
                   {staff.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -264,23 +265,23 @@ export default function ParticipantShiftDetails() {
             </div>
             <div className="space-y-1.5">
               <Label>Location</Label>
-              <Input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} placeholder="e.g. Participant home" />
+              <Input aria-label="Location" value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} placeholder="e.g. Participant home" />
             </div>
             <div className="space-y-1.5">
               <Label>Planned mileage (km)</Label>
-              <Input type="number" min="0" value={form.planned_mileage_km} onChange={(e) => setForm((f) => ({ ...f, planned_mileage_km: e.target.value }))} />
+              <Input aria-label="Planned mileage (km)" type="number" min="0" value={form.planned_mileage_km} onChange={(e) => setForm((f) => ({ ...f, planned_mileage_km: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
               <Label>Status</Label>
               <Select value={form.status} onValueChange={(v) => setForm((f) => ({ ...f, status: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                 <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Participant response</Label>
               <Select value={form.participant_response} onValueChange={(v) => setForm((f) => ({ ...f, participant_response: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Participant response"><SelectValue /></SelectTrigger>
                 <SelectContent>{RESPONSES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -290,7 +291,7 @@ export default function ParticipantShiftDetails() {
                 value={form.shift_id || 'none'}
                 onValueChange={(v) => setForm((f) => ({ ...f, shift_id: v === 'none' ? '' : v }))}
               >
-                <SelectTrigger><SelectValue placeholder="No linked shift" /></SelectTrigger>
+                <SelectTrigger aria-label="Linked roster shift (next 60 days for this participant)"><SelectValue placeholder="No linked shift" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">No linked shift</SelectItem>
                   {shifts
@@ -305,15 +306,15 @@ export default function ParticipantShiftDetails() {
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label>Shift instructions</Label>
-              <Textarea rows={2} value={form.shift_instructions} onChange={(e) => setForm((f) => ({ ...f, shift_instructions: e.target.value }))} placeholder="What the team needs to do on this shift" />
+              <Textarea aria-label="Shift instructions" rows={2} value={form.shift_instructions} onChange={(e) => setForm((f) => ({ ...f, shift_instructions: e.target.value }))} placeholder="What the team needs to do on this shift" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label>Risks identified</Label>
-              <Textarea rows={2} value={form.risks_identified} onChange={(e) => setForm((f) => ({ ...f, risks_identified: e.target.value }))} placeholder="Known risks or hazards for this shift" />
+              <Textarea aria-label="Risks identified" rows={2} value={form.risks_identified} onChange={(e) => setForm((f) => ({ ...f, risks_identified: e.target.value }))} placeholder="Known risks or hazards for this shift" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label>Incident, issue or concern</Label>
-              <Textarea rows={2} value={form.incident_issue_concern} onChange={(e) => setForm((f) => ({ ...f, incident_issue_concern: e.target.value }))} placeholder="Anything noted on or before the shift" />
+              <Textarea aria-label="Incident, issue or concern" rows={2} value={form.incident_issue_concern} onChange={(e) => setForm((f) => ({ ...f, incident_issue_concern: e.target.value }))} placeholder="Anything noted on or before the shift" />
             </div>
           </div>
           <DialogFooter>

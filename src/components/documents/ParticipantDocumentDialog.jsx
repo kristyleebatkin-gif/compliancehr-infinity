@@ -116,12 +116,12 @@ export default function ParticipantDocumentDialog({ open, onOpenChange, me, prof
           <div className="grid gap-1.5 rounded-xl border border-sky-200 bg-[#F0F7FF] p-3">
             <Label className="font-bold text-[#0A2B6D]">Document type</Label>
             <Select value={form.document_type} onValueChange={(v) => setForm({ ...form, document_type: v })}>
-              <SelectTrigger className="border-sky-200 bg-white"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Document type" className="border-sky-200 bg-white"><SelectValue /></SelectTrigger>
               <SelectContent>{DOC_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Title (optional)</Label><Input className="border-sky-200 bg-[#F8FAFC]" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={form.document_type} /></div>
-          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Expiry date (optional)</Label><Input type="date" className="border-sky-200 bg-[#F8FAFC]" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Title (optional)</Label><Input aria-label="Title (optional)" className="border-sky-200 bg-[#F8FAFC]" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={form.document_type} /></div>
+          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Expiry date (optional)</Label><Input aria-label="Expiry date (optional)" type="date" className="border-sky-200 bg-[#F8FAFC]" value={form.expiry_date} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
           <div className="grid gap-1.5">
             <Label className="font-bold text-[#0A2B6D]">Document file</Label>
             <label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#0072FF] bg-[#F0F7FF] px-3 text-sm font-bold text-[#0A2B6D] hover:bg-[#E0F2FE]">
@@ -139,7 +139,7 @@ export default function ParticipantDocumentDialog({ open, onOpenChange, me, prof
             </label>
             {editing && initial?.file_uri && !form.file_uri && <p className="text-xs text-[#0A2B6D]/70">Keeping the existing file.</p>}
           </div>
-          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Notes</Label><Input className="border-sky-200 bg-[#F8FAFC]" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label className="font-bold text-[#0A2B6D]">Notes</Label><Input aria-label="Notes" className="border-sky-200 bg-[#F8FAFC]" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           <Button onClick={save} disabled={saving || uploading} className="bg-[#0A2B6D] text-white hover:bg-[#0072FF]">
             {editing ? 'Save changes' : 'Upload document'}
           </Button>

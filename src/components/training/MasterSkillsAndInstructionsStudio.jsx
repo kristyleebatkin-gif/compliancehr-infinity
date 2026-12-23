@@ -224,7 +224,7 @@ export default function MasterSkillsAndInstructionsStudio() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <Input
+            <Input aria-label="Configurable Business Name"
               value={businessName}
               onChange={(e) => handleSaveBusinessName(e.target.value)}
               placeholder="Configurable Business Name"
@@ -272,7 +272,7 @@ export default function MasterSkillsAndInstructionsStudio() {
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="relative flex-1 min-w-[180px]">
             <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-teal-700" />
-            <Input
+            <Input aria-label="Search skills by name, role, tools, or policy"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search skills by name, role, tools, or policy..."

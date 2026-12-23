@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import ModuleShell from '@/components/module/ModuleShell';
@@ -61,6 +62,7 @@ export default function CrmHub({ embedded = false } = {}) {
     e.preventDefault();
     const f = new FormData(e.target);
     setSaving(true);
+    try {
     await base44.entities.Lead.create({
       business_name: f.get('business_name'),
       contact_name: f.get('contact_name'),
@@ -77,6 +79,7 @@ export default function CrmHub({ embedded = false } = {}) {
     setSaving(false);
     setShowForm(false);
     load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   // Attach a follow-up to a lead: creates a task for the allocated person,
@@ -178,20 +181,20 @@ export default function CrmHub({ embedded = false } = {}) {
       {showForm && (
         <Card><CardContent className="p-4">
           <form className="grid gap-3 md:grid-cols-2" onSubmit={save}>
-            <div className="grid gap-1.5"><Label>Business / participant name *</Label><Input name="business_name" required /></div>
-            <div className="grid gap-1.5"><Label>Contact person</Label><Input name="contact_name" /></div>
-            <div className="grid gap-1.5"><Label>Email</Label><Input name="email" type="email" /></div>
-            <div className="grid gap-1.5"><Label>Phone</Label><Input name="phone" /></div>
+            <div className="grid gap-1.5"><Label>Business / participant name *</Label><Input aria-label="Business / participant name" name="business_name" required /></div>
+            <div className="grid gap-1.5"><Label>Contact person</Label><Input aria-label="Contact person" name="contact_name" /></div>
+            <div className="grid gap-1.5"><Label>Email</Label><Input aria-label="Email" name="email" type="email" /></div>
+            <div className="grid gap-1.5"><Label>Phone</Label><Input aria-label="Phone" name="phone" /></div>
             <div className="grid gap-1.5"><Label>Source</Label>
-              <select name="source" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+              <select aria-label="Source" name="source" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                 {['Website', 'Word of Mouth', 'Referral', 'NDIS Plan Manager', 'Google', 'Social Media', 'Event', 'Other'].map((s) => <option key={s}>{s}</option>)}
               </select>
             </div>
-            <div className="grid gap-1.5"><Label>Estimated value ($)</Label><Input name="value" type="number" min="0" step="0.01" /></div>
-            <div className="grid gap-1.5"><Label>Services interested in</Label><Input name="service_interest" /></div>
-            <div className="grid gap-1.5"><Label>Follow up date</Label><Input name="follow_up_date" type="date" /></div>
-            <div className="grid gap-1.5"><Label>Owner</Label><Input name="owner" /></div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Input name="notes" /></div>
+            <div className="grid gap-1.5"><Label>Estimated value ($)</Label><Input aria-label="Estimated value ($)" name="value" type="number" min="0" step="0.01" /></div>
+            <div className="grid gap-1.5"><Label>Services interested in</Label><Input aria-label="Services interested in" name="service_interest" /></div>
+            <div className="grid gap-1.5"><Label>Follow up date</Label><Input aria-label="Follow up date" name="follow_up_date" type="date" /></div>
+            <div className="grid gap-1.5"><Label>Owner</Label><Input aria-label="Owner" name="owner" /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" name="notes" /></div>
             <div className="flex gap-2 md:col-span-2">
               <Button size="sm" type="submit" disabled={saving}>Save lead</Button>
               <Button size="sm" variant="outline" type="button" onClick={() => setShowForm(false)}>Cancel</Button>

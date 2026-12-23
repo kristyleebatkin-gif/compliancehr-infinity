@@ -281,23 +281,23 @@ export default function Certificates() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-foreground/70 mb-1.5">Employee Profile *</label>
-              <select required value={form.staff_id || ''} onChange={e => selectStaff(e.target.value)} className={input}>
+              <select aria-label="Employee Profile" required value={form.staff_id || ''} onChange={e => selectStaff(e.target.value)} className={input}>
                 <option value="">Select employee</option>
                 {staffProfiles.map((staff) => <option key={staff.id} value={staff.id}>{staff.full_name}{staff.employee_id ? ` (${staff.employee_id})` : ''}</option>)}
               </select>
             </div>
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Module Title *</label><input required value={form.module_title} onChange={e => set('module_title', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Module Title *</label><input aria-label="Module Title" required value={form.module_title} onChange={e => set('module_title', e.target.value)} className={input} /></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Certificate Number</label><input value={form.certificate_number} onChange={e => set('certificate_number', e.target.value)} className={input} /></div>
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Actual certificate issuer</label><input value={form.issued_by} onChange={e => set('issued_by', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Certificate Number</label><input aria-label="Certificate Number" value={form.certificate_number} onChange={e => set('certificate_number', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Actual certificate issuer</label><input aria-label="Actual certificate issuer" value={form.issued_by} onChange={e => set('issued_by', e.target.value)} className={input} /></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Issue Date</label><input type="date" value={form.issue_date || ''} onChange={e => set('issue_date', e.target.value)} className={input} /></div>
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Expiry Date</label><input type="date" value={form.expiry_date || ''} onChange={e => set('expiry_date', e.target.value)} className={input} /></div>
-            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Score (%)</label><input type="number" value={form.score} min={0} max={100} onChange={e => set('score', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Issue Date</label><input aria-label="Issue Date" type="date" value={form.issue_date || ''} onChange={e => set('issue_date', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Expiry Date</label><input aria-label="Expiry Date" type="date" value={form.expiry_date || ''} onChange={e => set('expiry_date', e.target.value)} className={input} /></div>
+            <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Score (%)</label><input aria-label="Score (%)" type="number" value={form.score} min={0} max={100} onChange={e => set('score', e.target.value)} className={input} /></div>
           </div>
-          <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Status</label><select value={form.status} onChange={e => set('status', e.target.value)} className={input}>{['Pending Verification','Current','Expiring Soon','Expired','Revoked'].map(c => <option key={c}>{c}</option>)}</select></div>
+          <div><label className="block text-sm font-medium text-foreground/70 mb-1.5">Status</label><select aria-label="Status" value={form.status} onChange={e => set('status', e.target.value)} className={input}>{['Pending Verification','Current','Expiring Soon','Expired','Revoked'].map(c => <option key={c}>{c}</option>)}</select></div>
           {form.status !== 'Pending Verification' && <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
             <label className="block text-sm font-medium" htmlFor="certificate-evidence">Reviewed evidence reference / revocation reason *</label>
             <textarea id="certificate-evidence" required value={evidence} onChange={e => setEvidence(e.target.value)} className={input} rows={3} placeholder="Identify the source document or supervised assessment and the evidence reviewed." />

@@ -198,7 +198,7 @@ export default function QuoteCentre() {
       <div className="quote-filters module-filter-bar flex flex-wrap items-center">
         <div className="relative min-w-52 flex-1">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search quote number, client, participant or NDIS number..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label="Search quote number, client, participant or NDIS number" className="pl-8" placeholder="Search quote number, client, participant or NDIS number..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>

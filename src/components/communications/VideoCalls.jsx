@@ -84,7 +84,7 @@ export default function VideoCalls() {
             <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={createRoom}>
               <div className="grid flex-1 gap-1.5 min-w-[220px]">
                 <Label>Purpose (e.g. Care review with Smith family)</Label>
-                <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="Room purpose" />
+                <Input aria-label="Purpose (e.g. Care review with Smith family)" value={roomName} onChange={(e) => setRoomName(e.target.value)} placeholder="Room purpose" />
               </div>
               <Button size="sm" type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create room'}</Button>
             </form>

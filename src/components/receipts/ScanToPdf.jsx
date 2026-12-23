@@ -91,7 +91,7 @@ export default function ScanToPdf({ open, onOpenChange }) {
         <div className="space-y-4">
           <div>
             <Label>Document name</Label>
-            <Input value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder="Scanned Document" />
+            <Input aria-label="Document name" value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder="Scanned Document" />
           </div>
           <div className="flex flex-wrap gap-2">
             <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-input" onClick={() => document.getElementById('scan-pdf-camera')?.click()}>

@@ -88,7 +88,7 @@ export default function ShoutoutFeed() {
               ))}
             </SelectContent>
           </Select>
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="What are you celebrating?" onKeyDown={(e) => { if (e.key === 'Enter') post(); }} />
+          <Input aria-label="What are you celebrating?" value={text} onChange={(e) => setText(e.target.value)} placeholder="What are you celebrating?" onKeyDown={(e) => { if (e.key === 'Enter') post(); }} />
           <Button onClick={post} disabled={posting || !to || !text.trim()} className="shrink-0">
             {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>

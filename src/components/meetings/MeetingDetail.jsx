@@ -98,7 +98,7 @@ export default function MeetingDetail({ meeting, onSaved, onEdit }) {
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-56 flex-1">
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-foreground/40">Attendance (attended / apologies)</p>
-          <Input value={attendance} onChange={(e) => setAttendance(e.target.value)} placeholder="Present: ... Apologies: ..." className="h-8 text-sm" />
+          <Input aria-label="Present: ... Apologies:" value={attendance} onChange={(e) => setAttendance(e.target.value)} placeholder="Present: ... Apologies: ..." className="h-8 text-sm" />
         </div>
         <Button variant="outline" size="sm" className="h-8 text-xs" onClick={saveAttendance}>Save attendance</Button>
       </div>

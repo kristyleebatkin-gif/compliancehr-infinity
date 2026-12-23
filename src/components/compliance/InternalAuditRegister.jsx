@@ -104,50 +104,50 @@ export default function InternalAuditRegister() {
             <DialogHeader><DialogTitle>{editingId ? 'Edit internal audit' : 'New internal audit'}</DialogTitle></DialogHeader>
             <div className="grid gap-3">
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Audit ID *</Label><Input value={form.audit_id} onChange={(e) => set('audit_id', e.target.value)} placeholder="IA-2026-01" /></div>
-                <div className="grid gap-1.5"><Label>Category</Label><Input value={form.audit_category} onChange={(e) => set('audit_category', e.target.value)} placeholder="Governance, WHS, Files..." /></div>
+                <div className="grid gap-1.5"><Label>Audit ID *</Label><Input aria-label="Audit ID" value={form.audit_id} onChange={(e) => set('audit_id', e.target.value)} placeholder="IA-2026-01" /></div>
+                <div className="grid gap-1.5"><Label>Category</Label><Input aria-label="Category" value={form.audit_category} onChange={(e) => set('audit_category', e.target.value)} placeholder="Governance, WHS, Files..." /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Register / file audited</Label><Input value={form.register_audited} onChange={(e) => set('register_audited', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Register / file audited</Label><Input aria-label="Register / file audited" value={form.register_audited} onChange={(e) => set('register_audited', e.target.value)} /></div>
                 <div className="grid gap-1.5"><Label>Frequency</Label>
                   <Select value={form.audit_frequency} onValueChange={(v) => set('audit_frequency', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Frequency"><SelectValue /></SelectTrigger>
                     <SelectContent>{FREQUENCIES.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Audit date completed</Label><Input type="date" value={form.audit_date_completed} onChange={(e) => set('audit_date_completed', e.target.value)} /></div>
-                <div className="grid gap-1.5"><Label>Auditor</Label><Input value={form.auditor} onChange={(e) => set('auditor', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Audit date completed</Label><Input aria-label="Audit date completed" type="date" value={form.audit_date_completed} onChange={(e) => set('audit_date_completed', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Auditor</Label><Input aria-label="Auditor" value={form.auditor} onChange={(e) => set('auditor', e.target.value)} /></div>
               </div>
-              <div className="grid gap-1.5"><Label>Audit scope</Label><Textarea rows={2} value={form.audit_scope} onChange={(e) => set('audit_scope', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Audit scope</Label><Textarea aria-label="Audit scope" rows={2} value={form.audit_scope} onChange={(e) => set('audit_scope', e.target.value)} /></div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Framework / standard</Label><Input value={form.framework_standard} onChange={(e) => set('framework_standard', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Framework / standard</Label><Input aria-label="Framework / standard" value={form.framework_standard} onChange={(e) => set('framework_standard', e.target.value)} /></div>
                 <div className="grid gap-1.5"><Label>Risk rating</Label>
                   <Select value={form.risk_rating} onValueChange={(v) => set('risk_rating', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Risk rating"><SelectValue /></SelectTrigger>
                     <SelectContent>{RATINGS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
-              <div className="grid gap-1.5"><Label>Findings identified</Label><Textarea rows={3} value={form.findings_identified} onChange={(e) => set('findings_identified', e.target.value)} /></div>
-              <div className="grid gap-1.5"><Label>Corrective actions required</Label><Textarea rows={2} value={form.corrective_actions_required} onChange={(e) => set('corrective_actions_required', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Findings identified</Label><Textarea aria-label="Findings identified" rows={3} value={form.findings_identified} onChange={(e) => set('findings_identified', e.target.value)} /></div>
+              <div className="grid gap-1.5"><Label>Corrective actions required</Label><Textarea aria-label="Corrective actions required" rows={2} value={form.corrective_actions_required} onChange={(e) => set('corrective_actions_required', e.target.value)} /></div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Responsible person</Label><Input value={form.responsible_person} onChange={(e) => set('responsible_person', e.target.value)} /></div>
-                <div className="grid gap-1.5"><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => set('due_date', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Responsible person</Label><Input aria-label="Responsible person" value={form.responsible_person} onChange={(e) => set('responsible_person', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Due date</Label><Input aria-label="Due date" type="date" value={form.due_date} onChange={(e) => set('due_date', e.target.value)} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Status</Label>
                   <Select value={form.status} onValueChange={(v) => set('status', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                     <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-1.5"><Label>Outcome</Label><Input value={form.outcome} onChange={(e) => set('outcome', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Outcome</Label><Input aria-label="Outcome" value={form.outcome} onChange={(e) => set('outcome', e.target.value)} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Signed off by</Label><Input value={form.signoff_full_name} onChange={(e) => set('signoff_full_name', e.target.value)} /></div>
-                <div className="grid gap-1.5"><Label>Sign-off date</Label><Input type="date" value={form.signoff_date} onChange={(e) => set('signoff_date', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Signed off by</Label><Input aria-label="Signed off by" value={form.signoff_full_name} onChange={(e) => set('signoff_full_name', e.target.value)} /></div>
+                <div className="grid gap-1.5"><Label>Sign-off date</Label><Input aria-label="Sign-off date" type="date" value={form.signoff_date} onChange={(e) => set('signoff_date', e.target.value)} /></div>
               </div>
               <Button onClick={save} disabled={saving || !form.audit_id.trim()}>{editingId ? 'Save changes' : 'Save audit'}</Button>
             </div>

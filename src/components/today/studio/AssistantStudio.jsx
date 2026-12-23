@@ -172,7 +172,7 @@ export default function AssistantStudio({ context }) {
         }}
         className="flex items-end gap-2"
       >
-        <textarea
+        <textarea aria-label="Ask anything — or paste something to rewrite"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => {

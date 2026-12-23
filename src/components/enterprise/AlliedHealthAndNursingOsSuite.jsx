@@ -468,7 +468,7 @@ export default function AlliedHealthAndNursingOsSuite() {
                   <label className="text-xs font-bold text-[#0A2B6D]">
                     Assessment Template (17 Library Types)
                   </label>
-                  <select
+                  <select aria-label="Assessment Template (17 Library Types)"
                     value={selectedAssessment}
                     onChange={(e) => setSelectedAssessment(e.target.value)}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-[#0A2B6D]"
@@ -485,7 +485,7 @@ export default function AlliedHealthAndNursingOsSuite() {
                   <label className="text-xs font-bold text-[#0A2B6D]">
                     Auto-Fill from 360° Profile (Participant / Staff)
                   </label>
-                  <select
+                  <select aria-label="Auto-Fill from 360° Profile (Participant / Staff)"
                     value={selectedPersonId}
                     onChange={(e) => setSelectedPersonId(e.target.value)}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-[#0A2B6D]"
@@ -536,7 +536,7 @@ export default function AlliedHealthAndNursingOsSuite() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[#0A2B6D]">Assessing Clinician / Reviewer</label>
-                  <Input
+                  <Input aria-label="Assessing Clinician / Reviewer"
                     value={reviewerName}
                     onChange={(e) => setReviewerName(e.target.value)}
                     placeholder="Clinician or manager name"
@@ -544,7 +544,7 @@ export default function AlliedHealthAndNursingOsSuite() {
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[#0A2B6D]">Clinical / Assessment Recommendations</label>
-                  <Input
+                  <Input aria-label="Clinical / Assessment Recommendations"
                     value={clinicalNotes}
                     onChange={(e) => setClinicalNotes(e.target.value)}
                     placeholder="Key findings, interventions or follow-up actions"

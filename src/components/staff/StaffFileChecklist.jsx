@@ -183,7 +183,7 @@ export default function StaffFileChecklist({ staff }) {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input className="pl-8" placeholder="Search documents…" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input aria-label="Search documents" className="pl-8" placeholder="Search documents…" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Button onClick={save} disabled={saving}>
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save checklist
@@ -231,15 +231,15 @@ export default function StaffFileChecklist({ staff }) {
                           <div className="mt-2 grid gap-2 pl-0 sm:grid-cols-4">
                             <div className="grid gap-1">
                               <Label className="text-xs text-muted-foreground">Date sighted</Label>
-                              <Input type="date" value={record.date_sighted || ''} onChange={(e) => setDoc(docType, { date_sighted: e.target.value })} />
+                              <Input aria-label="Date sighted" type="date" value={record.date_sighted || ''} onChange={(e) => setDoc(docType, { date_sighted: e.target.value })} />
                             </div>
                             <div className="grid gap-1">
                               <Label className="text-xs text-muted-foreground">Expiry (if any)</Label>
-                              <Input type="date" value={record.expiry || ''} onChange={(e) => setDoc(docType, { expiry: e.target.value })} />
+                              <Input aria-label="Expiry (if any)" type="date" value={record.expiry || ''} onChange={(e) => setDoc(docType, { expiry: e.target.value })} />
                             </div>
                             <div className="grid gap-1">
                               <Label className="text-xs text-muted-foreground">Verified by</Label>
-                              <Input placeholder="Name" value={record.verified_by || ''} onChange={(e) => setDoc(docType, { verified_by: e.target.value })} />
+                              <Input aria-label="Verified by" placeholder="Name" value={record.verified_by || ''} onChange={(e) => setDoc(docType, { verified_by: e.target.value })} />
                             </div>
                             <div className="grid gap-1">
                               <Label className="text-xs text-muted-foreground">Attachment</Label>
@@ -261,7 +261,7 @@ export default function StaffFileChecklist({ staff }) {
           </div>
           <div className="mt-4 grid gap-1">
             <Label className="text-xs text-muted-foreground">Notes</Label>
-            <Textarea rows={2} placeholder="Anything outstanding or comments on this employee's file" value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <Textarea aria-label="Notes" rows={2} placeholder="Anything outstanding or comments on this employee's file" value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
         </div>
       </div>

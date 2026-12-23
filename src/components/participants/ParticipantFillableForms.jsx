@@ -133,7 +133,7 @@ export default function ParticipantFillableForms({ participant, formType, compac
         {!formType && <div className="w-full max-w-sm space-y-1.5">
           <Label>Form</Label>
           <Select value={formKey} onValueChange={chooseForm}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Form"><SelectValue /></SelectTrigger>
             <SelectContent>
               {PARTICIPANT_FILLABLE_FORMS.map((f) => (
                 <SelectItem key={f.key} value={f.key}>{f.code ? `${f.code} - ${f.key}` : f.key}</SelectItem>

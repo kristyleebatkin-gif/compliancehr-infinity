@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeRoster from '@/components/employee/EmployeeRoster';
@@ -199,7 +200,9 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     try {
       const scopedData = { ...data, ...scope };
       Object.assign(scopedData, await confirmedRosterRecipients(base44,scopedData,getClientTenantContext().tenantId));
-      if (scopedData.employee_name && scopedData.status !== 'Cancelled') {
+      // Correcting notes or status on an existing assignment is not a new assignment.
+      const sameAssignment = editingShift && ['employee_name', 'date', 'start_time', 'end_time'].every((k) => (editingShift[k] || '') === (scopedData[k] || ''));
+      if (scopedData.employee_name && scopedData.status !== 'Cancelled' && !sameAssignment) {
         const dates = editingShift ? [scopedData.date] : expandRecurrence(scopedData, scopedData.repeat_rule, scopedData.repeat_until);
         const context = await readAssignmentContext(dates[0], dates[dates.length - 1]);
         for (const date of dates) {
@@ -234,7 +237,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     }
   };
 
-  const deleteShift = async (shift) => {
+  const deleteShift = async (shift) => { if (!(await confirmDelete('this shift'))) return;
     await base44.entities.Shift.delete(shift.id);
     await refresh();
   };

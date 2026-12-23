@@ -53,14 +53,14 @@ export default function CompanyDocumentDialog({ open, onOpenChange, onSaved }) {
             <div className="grid gap-1.5">
               <Label className="font-bold text-[#0A2B6D]">Category</Label>
               <Select value={form.category} onValueChange={(category) => setForm({ ...form, category })}>
-                <SelectTrigger className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Category" className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
                 <SelectContent>{COMPANY_CATEGORIES.map((category) => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5">
               <Label className="font-bold text-[#0A2B6D]">Status</Label>
               <Select value={form.status} onValueChange={(status) => setForm({ ...form, status })}>
-                <SelectTrigger className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Status" className="border-sky-200 bg-[#F8FAFC]"><SelectValue /></SelectTrigger>
                 <SelectContent>{['Current', 'Review Required', 'Archived'].map((status) => <SelectItem key={status} value={status}>{status}</SelectItem>)}</SelectContent>
               </Select>
             </div>

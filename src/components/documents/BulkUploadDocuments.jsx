@@ -94,7 +94,7 @@ export default function BulkUploadDocuments({ staff, onDone }) {
         <div className="grid gap-3">
           <div className="grid gap-1.5"><Label>Staff member *</Label>
             <Select value={employee} onValueChange={setEmployee}>
-              <SelectTrigger><SelectValue placeholder="Select staff member" /></SelectTrigger>
+              <SelectTrigger aria-label="Staff member"><SelectValue placeholder="Select staff member" /></SelectTrigger>
               <SelectContent>{staff.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
             </Select>
           </div>

@@ -77,7 +77,7 @@ export default function AttachSignDialog({ sign, onClose }) {
             <div className="grid gap-1.5">
               <Label>Routine</Label>
               <Select value={routineId} onValueChange={setRoutineId}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Routine"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {routines.map((r) => <SelectItem key={r.id} value={r.id}>{r.title}{r.participant_name ? ` (${r.participant_name})` : ''}</SelectItem>)}
                 </SelectContent>
@@ -86,7 +86,7 @@ export default function AttachSignDialog({ sign, onClose }) {
             <div className="grid gap-1.5">
               <Label>Attach to</Label>
               <Select value={stepChoice} onValueChange={setStepChoice}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Attach to"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="new">New step</SelectItem>
                   {steps.map((s) => <SelectItem key={s.id} value={s.id}>Step: {s.text}</SelectItem>)}

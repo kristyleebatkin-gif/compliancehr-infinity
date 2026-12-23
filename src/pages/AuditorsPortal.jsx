@@ -200,7 +200,7 @@ export default function AuditorsPortal({ embedded = false } = {}) {
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <p className="text-sm font-bold">Submit an auditor observation</p>
-                  <Textarea
+                  <Textarea aria-label="What did you observe? (evidence seen, good practice, gap identified...)"
                     placeholder="What did you observe? (evidence seen, good practice, gap identified...)"
                     value={form.observation}
                     onChange={(e) => setForm({ ...form, observation: e.target.value })}

@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -97,7 +98,7 @@ export default function GovernanceObjectForm({ open, onOpenChange, record, onSav
     }
   };
 
-  const remove = async () => {
+  const remove = async () => { if (!(await confirmDelete('this record'))) return;
     if (!record?.id) return;
     setSaving(true);
     try {
@@ -154,13 +155,13 @@ export default function GovernanceObjectForm({ open, onOpenChange, record, onSav
           <Section title="Evidence">
             <div className="space-y-1 sm:col-span-2">
               <Label className="text-xs font-bold">Supporting Documents (one per line)</Label>
-              <Textarea rows={3} value={form.evidence_documents} onChange={(event) => set('evidence_documents')(event.target.value)} />
+              <Textarea aria-label="Supporting Documents (one per line)" rows={3} value={form.evidence_documents} onChange={(event) => set('evidence_documents')(event.target.value)} />
             </div>
             <TextField label="Signatures" value={form.signatures} onChange={set('signatures')} />
             <TextField label="Acknowledgements" value={form.acknowledgements} onChange={set('acknowledgements')} />
             <div className="space-y-1 sm:col-span-2">
               <Label className="text-xs font-bold">Evidence Notes</Label>
-              <Textarea rows={2} value={form.evidence_notes} onChange={(event) => set('evidence_notes')(event.target.value)} />
+              <Textarea aria-label="Evidence Notes" rows={2} value={form.evidence_notes} onChange={(event) => set('evidence_notes')(event.target.value)} />
             </div>
           </Section>
 
@@ -170,7 +171,7 @@ export default function GovernanceObjectForm({ open, onOpenChange, record, onSav
             <TextField label="Destruction Date" type="date" value={form.destruction_date} onChange={set('destruction_date')} />
             <div className="space-y-1 sm:col-span-2">
               <Label className="text-xs font-bold">Notes</Label>
-              <Textarea rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
+              <Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
             </div>
           </Section>
 

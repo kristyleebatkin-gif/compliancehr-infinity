@@ -131,7 +131,7 @@ export default function BankReconciliation({ invoices, onChanged }) {
         {loadError && <p role="alert" className="mb-3 text-sm text-destructive">Statement records could not be loaded. <Button variant="outline" onClick={load}>Retry</Button></p>}
         <div className="grid gap-1.5">
           <Label>Paste bank statement lines (one per row: date,description,amount)</Label>
-          <Textarea rows={4} placeholder={'2026-10-20,Direct deposit INV-0001,1250.00\n2026-10-21,Card fee,15.00'} value={csv} onChange={(e) => setCsv(e.target.value)} />
+          <Textarea aria-label="Paste bank statement lines (one per row: date,description,amount)" rows={4} placeholder={'2026-10-20,Direct deposit INV-0001,1250.00\n2026-10-21,Card fee,15.00'} value={csv} onChange={(e) => setCsv(e.target.value)} />
           <div className="flex flex-wrap gap-2">
             <Button onClick={importLines} disabled={busy === 'import' || !csv.trim()}>
               {busy === 'import' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}Import lines

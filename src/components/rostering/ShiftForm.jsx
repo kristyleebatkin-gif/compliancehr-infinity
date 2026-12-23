@@ -190,7 +190,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                   setForm({ ...form, employee_name: chosen });
                 }}
               >
-                <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
+                <SelectTrigger aria-label="Employee"><SelectValue placeholder="Unassigned" /></SelectTrigger>
                 <SelectContent className="min-w-[15rem]">
                   <SelectItem value="__none__">Unassigned</SelectItem>
                   {[...new Set([form.employee_name, ...staff].filter(Boolean))].map((n) => {
@@ -247,7 +247,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
             </div>
             <div className="grid gap-1.5"><Label>Participant</Label>
               <Select disabled={Boolean(scope?.participant_name)} value={form.participant_name || '__none__'} onValueChange={(v) => setForm({ ...form, participant_name: v === '__none__' ? '' : v, participant_goal: '' })}>
-                <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                <SelectTrigger aria-label="Participant"><SelectValue placeholder="Optional" /></SelectTrigger>
                 <SelectContent><SelectItem value="__none__">None</SelectItem>{[...new Set([form.participant_name, ...participants].filter(Boolean))].map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -270,45 +270,45 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
             </div>
           )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="grid gap-1.5"><Label>Date *</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Start</Label><Input type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>End</Label><Input type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Date *</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Start</Label><Input aria-label="Start" type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>End</Label><Input aria-label="End" type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} /></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label>Service type</Label>
               <Select value={form.service_type || '__none__'} onValueChange={(v) => setForm({ ...form, service_type: v === '__none__' ? '' : v })}>
-                <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                <SelectTrigger aria-label="Service type"><SelectValue placeholder="Optional" /></SelectTrigger>
                 <SelectContent><SelectItem value="__none__">None</SelectItem>{SERVICE_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5"><Label>Funding</Label>
               <Select value={form.funding_source || '__none__'} onValueChange={(v) => setForm({ ...form, funding_source: v === '__none__' ? '' : v })}>
-                <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                <SelectTrigger aria-label="Funding"><SelectValue placeholder="Optional" /></SelectTrigger>
                 <SelectContent><SelectItem value="__none__">None</SelectItem>{FUNDING_SOURCES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Location</Label><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Location</Label><Input aria-label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
             <div className="grid gap-1.5"><Label>Status</Label>
               <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                 <SelectContent>{SHIFT_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Location pin (lat)</Label><Input type="number" step="any" placeholder="Optional — enables geofence check" value={form.location_lat} onChange={(e) => setForm({ ...form, location_lat: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Location pin (lng)</Label><Input type="number" step="any" placeholder="e.g. 151.2093" value={form.location_lng} onChange={(e) => setForm({ ...form, location_lng: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Location pin (lat)</Label><Input aria-label="Location pin (lat)" type="number" step="any" placeholder="Optional — enables geofence check" value={form.location_lat} onChange={(e) => setForm({ ...form, location_lat: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Location pin (lng)</Label><Input aria-label="Location pin (lng)" type="number" step="any" placeholder="e.g. 151.2093" value={form.location_lng} onChange={(e) => setForm({ ...form, location_lng: e.target.value })} /></div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="grid gap-1.5"><Label>Break (min)</Label><Input type="number" min="0" value={form.break_minutes} onChange={(e) => setForm({ ...form, break_minutes: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Travel (km)</Label><Input type="number" min="0" value={form.travel_km} onChange={(e) => setForm({ ...form, travel_km: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Billable rate ($/hr)</Label><Input type="number" min="0" step="0.01" value={form.billable_rate} onChange={(e) => setForm({ ...form, billable_rate: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Break (min)</Label><Input aria-label="Break (min)" type="number" min="0" value={form.break_minutes} onChange={(e) => setForm({ ...form, break_minutes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Travel (km)</Label><Input aria-label="Travel (km)" type="number" min="0" value={form.travel_km} onChange={(e) => setForm({ ...form, travel_km: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Billable rate ($/hr)</Label><Input aria-label="Billable rate ($/hr)" type="number" min="0" step="0.01" value={form.billable_rate} onChange={(e) => setForm({ ...form, billable_rate: e.target.value })} /></div>
           </div>
           <div className="grid gap-1.5">
             <Label>NDIS support item number</Label>
-            <Input
+            <Input aria-label="NDIS support item number"
               placeholder="e.g. 01_011_0107_1_1"
               value={form.support_item_number}
               onChange={(e) => setForm({ ...form, support_item_number: e.target.value })}
@@ -330,7 +330,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Pattern</Label>
                   <Select value={form.repeat_rule} onValueChange={(v) => setForm({ ...form, repeat_rule: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Pattern"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Does not repeat</SelectItem>
                       <SelectItem value="daily">Daily</SelectItem>
@@ -340,12 +340,12 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                   </Select>
                 </div>
                 {showRepeat && (
-                  <div className="grid gap-1.5"><Label>Until</Label><Input type="date" value={form.repeat_until} onChange={(e) => setForm({ ...form, repeat_until: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Until</Label><Input aria-label="Until" type="date" value={form.repeat_until} onChange={(e) => setForm({ ...form, repeat_until: e.target.value })} /></div>
                 )}
               </div>
             </div>
           )}
-          <div className="grid gap-1.5"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Notes</Label><Input aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
         </div>
         {(() => {
           const hasExpiredForSelected = Boolean(

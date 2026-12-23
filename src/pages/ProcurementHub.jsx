@@ -1,3 +1,5 @@
+import { confirmDelete } from '@/lib/confirmDelete';
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import ModuleShell from '@/components/module/ModuleShell';
@@ -50,6 +52,7 @@ export default function ProcurementHub() {
     e.preventDefault();
     const f = new FormData(e.target);
     setSaving(true);
+    try {
     await base44.entities.PurchaseOrder.create({
       po_number: f.get('po_number'),
       supplier_name: f.get('supplier_name'),
@@ -62,12 +65,14 @@ export default function ProcurementHub() {
     setSaving(false);
     setShowPoForm(false);
     load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const saveSupplier = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     setSaving(true);
+    try {
     await base44.entities.Supplier.create({
       name: f.get('name'),
       contact_name: f.get('contact_name'),
@@ -81,6 +86,7 @@ export default function ProcurementHub() {
     setSaving(false);
     setShowSupplierForm(false);
     load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const advance = async (po) => {
@@ -145,17 +151,17 @@ export default function ProcurementHub() {
           {showPoForm && (
             <Card><CardContent className="p-4">
               <form className="grid gap-3 md:grid-cols-2" onSubmit={savePo}>
-                <div className="grid gap-1.5"><Label>PO number *</Label><Input name="po_number" required placeholder="PO-2026-001" /></div>
+                <div className="grid gap-1.5"><Label>PO number *</Label><Input aria-label="PO number" name="po_number" required placeholder="PO-2026-001" /></div>
                 <div className="grid gap-1.5"><Label>Supplier *</Label>
-                  <select name="supplier_name" required className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                  <select aria-label="Supplier" name="supplier_name" required className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                     <option value="">Select supplier...</option>
                     {suppliers.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
                   </select>
                 </div>
-                <div className="grid gap-1.5 md:col-span-2"><Label>Items ordered</Label><Input name="items" /></div>
-                <div className="grid gap-1.5"><Label>Total ($)</Label><Input name="total" type="number" min="0" step="0.01" /></div>
-                <div className="grid gap-1.5"><Label>Order date</Label><Input name="order_date" type="date" defaultValue={today()} /></div>
-                <div className="grid gap-1.5"><Label>Required by</Label><Input name="required_by_date" type="date" /></div>
+                <div className="grid gap-1.5 md:col-span-2"><Label>Items ordered</Label><Input aria-label="Items ordered" name="items" /></div>
+                <div className="grid gap-1.5"><Label>Total ($)</Label><Input aria-label="Total ($)" name="total" type="number" min="0" step="0.01" /></div>
+                <div className="grid gap-1.5"><Label>Order date</Label><Input aria-label="Order date" name="order_date" type="date" defaultValue={today()} /></div>
+                <div className="grid gap-1.5"><Label>Required by</Label><Input aria-label="Required by" name="required_by_date" type="date" /></div>
                 <div className="flex gap-2 md:col-span-2">
                   <Button size="sm" type="submit" disabled={saving}>Create order</Button>
                   <Button size="sm" variant="outline" type="button" onClick={() => setShowPoForm(false)}>Cancel</Button>
@@ -187,7 +193,7 @@ export default function ProcurementHub() {
                         {o.status === 'Approved' && <><PackageCheck className="mr-1 h-3.5 w-3.5" />Mark received</>}
                       </Button>
                     )}
-                    <Button aria-label="Delete purchase order" size="sm" variant="ghost" className="text-danger" onClick={async () => { await base44.entities.PurchaseOrder.delete(o.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
+                    <Button aria-label="Delete purchase order" size="sm" variant="ghost" className="text-danger" onClick={async () => { if (!(await confirmDelete('this purchase order'))) return; await base44.entities.PurchaseOrder.delete(o.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </CardContent></Card>
               ))}
@@ -206,17 +212,17 @@ export default function ProcurementHub() {
           {showSupplierForm && (
             <Card><CardContent className="p-4">
               <form className="grid gap-3 md:grid-cols-2" onSubmit={saveSupplier}>
-                <div className="grid gap-1.5"><Label>Supplier name *</Label><Input name="name" required /></div>
-                <div className="grid gap-1.5"><Label>Contact person</Label><Input name="contact_name" /></div>
-                <div className="grid gap-1.5"><Label>Email</Label><Input name="email" type="email" /></div>
-                <div className="grid gap-1.5"><Label>Phone</Label><Input name="phone" /></div>
-                <div className="grid gap-1.5"><Label>ABN</Label><Input name="abn" /></div>
+                <div className="grid gap-1.5"><Label>Supplier name *</Label><Input aria-label="Supplier name" name="name" required /></div>
+                <div className="grid gap-1.5"><Label>Contact person</Label><Input aria-label="Contact person" name="contact_name" /></div>
+                <div className="grid gap-1.5"><Label>Email</Label><Input aria-label="Email" name="email" type="email" /></div>
+                <div className="grid gap-1.5"><Label>Phone</Label><Input aria-label="Phone" name="phone" /></div>
+                <div className="grid gap-1.5"><Label>ABN</Label><Input aria-label="ABN" name="abn" /></div>
                 <div className="grid gap-1.5"><Label>Category</Label>
-                  <select name="category" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                  <select aria-label="Category" name="category" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
                     {['Equipment', 'Consumables', 'Training', 'IT & Software', 'Vehicles', 'Cleaning', 'Professional Services', 'Other'].map((c) => <option key={c}>{c}</option>)}
                   </select>
                 </div>
-                <div className="grid gap-1.5 md:col-span-2"><Label>Website</Label><Input name="website" /></div>
+                <div className="grid gap-1.5 md:col-span-2"><Label>Website</Label><Input aria-label="Website" name="website" /></div>
                 <div className="flex gap-2 md:col-span-2">
                   <Button size="sm" type="submit" disabled={saving}>Save supplier</Button>
                   <Button size="sm" variant="outline" type="button" onClick={() => setShowSupplierForm(false)}>Cancel</Button>
@@ -242,7 +248,7 @@ export default function ProcurementHub() {
                       <Button size="sm" variant="outline" onClick={async () => { await base44.entities.Supplier.update(s.id, { status: s.status === 'Active' ? 'Inactive' : 'Active' }); load(); }}>
                         {s.status === 'Active' ? 'Set inactive' : 'Reactivate'}
                       </Button>
-                      <Button aria-label="Delete supplier" size="sm" variant="ghost" className="text-danger" onClick={async () => { await base44.entities.Supplier.delete(s.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
+                      <Button aria-label="Delete supplier" size="sm" variant="ghost" className="text-danger" onClick={async () => { if (!(await confirmDelete('this supplier'))) return; await base44.entities.Supplier.delete(s.id); load(); }}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </CardContent></Card>
                 );

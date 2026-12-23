@@ -451,7 +451,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                 <Label className="text-[10.5px] font-extrabold text-[#0A2B6D]">
                   Worker Digital Sign-Off
                 </Label>
-                <Input
+                <Input aria-label="Worker Digital Sign-Off"
                   value={digitalSignature}
                   onChange={(e) => setDigitalSignature(e.target.value)}
                   className="mt-1 h-7 border-[#0A2B6D] bg-white text-xs"
@@ -510,7 +510,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">
                   Participant or asset reference (draft)
                 </Label>
-                <Input
+                <Input aria-label="Participant or asset reference (draft)"
                   value={quickNote.participant}
                   onChange={(e) => setQuickNote({ ...quickNote, participant: e.target.value })}
                   className="mt-1 border-[#0A2B6D]"
@@ -520,7 +520,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">
                   Goal Selection
                 </Label>
-                <Input
+                <Input aria-label="Goal Selection"
                   value={quickNote.goal}
                   onChange={(e) => setQuickNote({ ...quickNote, goal: e.target.value })}
                   className="mt-1 border-[#0A2B6D]"
@@ -530,7 +530,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">
                   Outcome Selection
                 </Label>
-                <select
+                <select aria-label="Outcome Selection"
                   value={quickNote.outcome}
                   onChange={(e) => setQuickNote({ ...quickNote, outcome: e.target.value })}
                   className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
@@ -664,7 +664,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               {SMART_6_CHECKLISTS[selectedChecklistKey].title} — Rapid ✓ Yes / ✗ No / Comments
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-2"><div><Label>Actual site *</Label><Input value={quickNote.site} onChange={e=>setQuickNote({...quickNote,site:e.target.value})}/></div><div><Label>Typed acknowledgement *</Label><Input value={digitalSignature} onChange={e=>setDigitalSignature(e.target.value)}/></div></div>
+            <div className="grid gap-2 sm:grid-cols-2"><div><Label>Actual site *</Label><Input aria-label="Actual site" value={quickNote.site} onChange={e=>setQuickNote({...quickNote,site:e.target.value})}/></div><div><Label>Typed acknowledgement *</Label><Input aria-label="Typed acknowledgement" value={digitalSignature} onChange={e=>setDigitalSignature(e.target.value)}/></div></div>
             {SMART_6_CHECKLISTS[selectedChecklistKey].items.map((itemText, idx) => {
               const ans = checklistAnswers[idx] || { status: '', comment: '' };
               return (
@@ -699,7 +699,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                     ))}
                   </div>
                   <div className="sm:col-span-4">
-                    <Input
+                    <Input aria-label="Optional comment / action"
                       value={ans.comment}
                       onChange={(e) =>
                         setChecklistAnswers({

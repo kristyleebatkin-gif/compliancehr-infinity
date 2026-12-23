@@ -90,7 +90,7 @@ export default function AutomatedLogs() {
       <div className="mt-2 space-y-1.5">
         <form onSubmit={submitSearch} className="relative">
           <Search className="absolute left-2 top-1.5 h-3 w-3 text-slate-400" />
-          <Input
+          <Input aria-label="Search alerts"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search alerts…"

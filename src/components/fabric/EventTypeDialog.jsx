@@ -116,7 +116,7 @@ export default function EventTypeDialog({ open, onOpenChange, eventType, catalog
           <div className="mt-1 space-y-2">
             {form.fields.map((field, index) => (
               <div key={index} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_140px_auto_auto]">
-                <Input
+                <Input aria-label="lower_snake_case"
                   value={field.name}
                   placeholder="lower_snake_case"
                   onChange={(event) => updateField(index, { name: event.target.value })}

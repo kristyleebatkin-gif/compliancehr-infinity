@@ -635,7 +635,7 @@ export function SingleMasterComplianceAuditForm({
                         );
                       })}
                       <td className="border-r border-purple-200/70 px-1 py-0.5">
-                        <input
+                        <input aria-label="Evidence"
                           type="text"
                           value={st.evidence || ''}
                           onChange={(e) => updateCell(r.no, 'evidence', e.target.value)}
@@ -644,7 +644,7 @@ export function SingleMasterComplianceAuditForm({
                         />
                       </td>
                       <td className="border-r border-purple-200/70 px-1 py-0.5">
-                        <input
+                        <input aria-label="Action"
                           type="text"
                           value={st.action || ''}
                           onChange={(e) => updateCell(r.no, 'action', e.target.value)}
@@ -655,7 +655,7 @@ export function SingleMasterComplianceAuditForm({
                       {!compact && (
                         <>
                           <td className="border-r border-purple-200/70 px-1 py-0.5">
-                            <input
+                            <input aria-label="Owner"
                               type="text"
                               value={st.person || ''}
                               onChange={(e) => updateCell(r.no, 'person', e.target.value)}
@@ -664,7 +664,7 @@ export function SingleMasterComplianceAuditForm({
                             />
                           </td>
                           <td className="border-r border-purple-200/70 px-1 py-0.5">
-                            <input
+                            <input aria-label="dd/mm/yy"
                               type="text"
                               value={st.targetDate || ''}
                               onChange={(e) => updateCell(r.no, 'targetDate', e.target.value)}
@@ -673,7 +673,7 @@ export function SingleMasterComplianceAuditForm({
                             />
                           </td>
                           <td className="px-1 py-0.5">
-                            <input
+                            <input aria-label="dd/mm/yy"
                               type="text"
                               value={st.completedDate || ''}
                               onChange={(e) => updateCell(r.no, 'completedDate', e.target.value)}

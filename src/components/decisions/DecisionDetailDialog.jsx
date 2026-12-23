@@ -94,7 +94,7 @@ export default function DecisionDetailDialog({
           )}
           {canWrite && !decided && (
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-              <Input value={evidenceTitle} onChange={(e) => setEvidenceTitle(e.target.value)} placeholder="Evidence you are attaching" />
+              <Input aria-label="Evidence you are attaching" value={evidenceTitle} onChange={(e) => setEvidenceTitle(e.target.value)} placeholder="Evidence you are attaching" />
               <Button
                 variant="secondary"
                 disabled={busy || evidenceTitle.trim().length < 3}
@@ -122,9 +122,9 @@ export default function DecisionDetailDialog({
           )}
           {canWrite && (
             <div className="mt-2 grid gap-2 sm:grid-cols-4">
-              <Input value={measure.metric_name} onChange={(e) => setMeasure({ ...measure, metric_name: e.target.value })} placeholder="Measure" />
-              <Input type="number" value={measure.target_value} onChange={(e) => setMeasure({ ...measure, target_value: e.target.value })} placeholder="Target" />
-              <Input type="number" value={measure.actual_value} onChange={(e) => setMeasure({ ...measure, actual_value: e.target.value })} placeholder="Actual" />
+              <Input aria-label="Measure" value={measure.metric_name} onChange={(e) => setMeasure({ ...measure, metric_name: e.target.value })} placeholder="Measure" />
+              <Input aria-label="Target" type="number" value={measure.target_value} onChange={(e) => setMeasure({ ...measure, target_value: e.target.value })} placeholder="Target" />
+              <Input aria-label="Actual" type="number" value={measure.actual_value} onChange={(e) => setMeasure({ ...measure, actual_value: e.target.value })} placeholder="Actual" />
               <Button
                 variant="secondary"
                 disabled={busy || measure.metric_name.trim().length < 3}

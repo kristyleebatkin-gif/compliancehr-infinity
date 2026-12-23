@@ -160,11 +160,11 @@ export default function GoalNotes({ goal, participantName, readOnly = false, api
           <div className="grid gap-3">
             <div className="grid gap-1.5"><Label>Entry type</Label>
               <Select value={form.entry_type} onValueChange={(v) => setForm({ ...form, entry_type: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Entry type"><SelectValue /></SelectTrigger>
                 <SelectContent>{TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Progress observed, barriers, next steps..." /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Progress observed, barriers, next steps..." /></div>
             <div className="grid gap-1.5">
               <Label>Attach report or note (optional, stored privately)</Label>
               <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-2.5 text-sm font-medium text-foreground/70 hover:bg-muted">

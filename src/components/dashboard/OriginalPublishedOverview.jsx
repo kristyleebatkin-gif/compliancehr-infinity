@@ -169,13 +169,13 @@ export default function OriginalPublishedOverview() {
                 Post New Announcement
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Input
+                <Input aria-label="Announcement title"
                   placeholder="Announcement title"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="border-2 border-[#0A2B6D] bg-white font-bold text-[#0A2B6D]"
                 />
-                <Input
+                <Input aria-label="Details (optional)"
                   placeholder="Details (optional)"
                   value={newBody}
                   onChange={(e) => setNewBody(e.target.value)}

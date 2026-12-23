@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useMemo, useState } from 'react';
 import { Loader2, Receipt, RefreshCw, CalendarRange } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export default function BillingExceptionBoard({ canBill }) {
 
   const prepare = async () => {
     setBusy(true);
+    try {
     const result = await runGateAction('bill_shifts', { shift_ids: selected, confirm: true });
     setBusy(false);
     if (!result.ok) {
@@ -41,6 +43,7 @@ export default function BillingExceptionBoard({ canBill }) {
     });
     setSelected([]);
     reload();
+  } catch (error) { notifySaveError(error); } finally { setBusy(false); }
   };
 
   return (

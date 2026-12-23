@@ -164,17 +164,17 @@ export default function VisitorSignInOut() {
         <DialogContent>
           <DialogHeader><DialogTitle>Record visitor</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Visitor name *</Label><Input value={form.visitor_name} onChange={(e) => setForm({ ...form, visitor_name: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Actual site *</Label><Input value={form.site} onChange={e=>setForm({...form,site:e.target.value})} /></div>
+            <div className="grid gap-1.5"><Label>Visitor name *</Label><Input aria-label="Visitor name" value={form.visitor_name} onChange={(e) => setForm({ ...form, visitor_name: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Actual site *</Label><Input aria-label="Actual site" value={form.site} onChange={e=>setForm({...form,site:e.target.value})} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Organisation</Label><Input value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Host / visiting</Label><Input value={form.host} onChange={(e) => setForm({ ...form, host: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Organisation</Label><Input aria-label="Organisation" value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Host / visiting</Label><Input aria-label="Host / visiting" value={form.host} onChange={(e) => setForm({ ...form, host: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Purpose of visit</Label><Input value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Purpose of visit</Label><Input aria-label="Purpose of visit" value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} /></div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Time in</Label><Input type="time" value={form.time_in} onChange={(e) => setForm({ ...form, time_in: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Time out</Label><Input type="time" value={form.time_out} onChange={(e) => setForm({ ...form, time_out: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Time in</Label><Input aria-label="Time in" type="time" value={form.time_in} onChange={(e) => setForm({ ...form, time_in: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Time out</Label><Input aria-label="Time out" type="time" value={form.time_out} onChange={(e) => setForm({ ...form, time_out: e.target.value })} /></div>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>

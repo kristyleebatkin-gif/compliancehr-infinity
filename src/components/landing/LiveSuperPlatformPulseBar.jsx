@@ -112,7 +112,7 @@ export default function LiveSuperPlatformPulseBar() {
           <div className="md:col-span-5 rounded-lg border border-[#0A2B6D]/30 bg-white">
             <div className="relative flex h-full items-center rounded-[6px] bg-white px-2 py-0.5">
               <Search className="h-3 w-3 shrink-0 text-[#0A2B6D]" />
-              <input
+              <input aria-label="Search available modules"
                 type="search"
                 value={quickFilter}
                 onChange={(e) => setQuickFilter(e.target.value)}

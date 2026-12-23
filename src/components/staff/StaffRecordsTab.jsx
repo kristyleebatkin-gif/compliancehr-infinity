@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
@@ -62,12 +63,12 @@ export default function StaffRecordsTab({ staff }) {
         <div className="p-5">
         <div className="mb-4 grid gap-2 sm:grid-cols-4">
           <Input type="date" value={newShift.date} onChange={(e) => setNewShift({ ...newShift, date: e.target.value })} />
-          <Input placeholder="Shift" value={newShift.shift} onChange={(e) => setNewShift({ ...newShift, shift: e.target.value })} />
-          <Input placeholder="Buddy / supervisor" value={newShift.buddy_supervisor} onChange={(e) => setNewShift({ ...newShift, buddy_supervisor: e.target.value })} />
+          <Input aria-label="Shift" placeholder="Shift" value={newShift.shift} onChange={(e) => setNewShift({ ...newShift, shift: e.target.value })} />
+          <Input aria-label="Buddy / supervisor" placeholder="Buddy / supervisor" value={newShift.buddy_supervisor} onChange={(e) => setNewShift({ ...newShift, buddy_supervisor: e.target.value })} />
           <Button onClick={addShift} disabled={savingShift || !newShift.date || !newShift.shift.trim()}>
             {savingShift ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Record shift
           </Button>
-          <Textarea className="sm:col-span-4" rows={2} placeholder="Comments (what was observed, competencies practised)" value={newShift.comments} onChange={(e) => setNewShift({ ...newShift, comments: e.target.value })} />
+          <Textarea aria-label="Comments (what was observed, competencies practised)" className="sm:col-span-4" rows={2} placeholder="Comments (what was observed, competencies practised)" value={newShift.comments} onChange={(e) => setNewShift({ ...newShift, comments: e.target.value })} />
         </div>
         {shifts.length === 0 ? (
           <p className="text-sm text-muted-foreground">No buddy shifts recorded yet.</p>
@@ -79,7 +80,7 @@ export default function StaffRecordsTab({ staff }) {
                   <p className="text-sm font-medium">{s.date} · {s.shift}</p>
                   <p className="text-xs text-muted-foreground">Buddy: {s.buddy_supervisor || 'Not recorded'}{s.comments ? ` · ${s.comments}` : ''}</p>
                 </div>
-                <Button aria-label="Delete buddy shift" variant="ghost" size="icon" onClick={async () => { await base44.entities.BuddyShift.delete(s.id); await load(); }}>
+                <Button aria-label="Delete buddy shift" variant="ghost" size="icon" onClick={async () => { if (!(await confirmDelete('this buddy shift'))) return; await base44.entities.BuddyShift.delete(s.id); await load(); }}>
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               </div>

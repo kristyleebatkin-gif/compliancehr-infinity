@@ -75,11 +75,11 @@ export default function SupportTickets() {
           </div>
           <p className="mt-1 text-xs text-muted-foreground">Tell us what you need help with. Urgent issues affecting participants should use the escalation paths (000 / 13HEALTH) first.</p>
           <div className="mt-4 grid gap-3">
-            <div className="grid gap-1.5"><Label>Subject *</Label><Input value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Cannot export the risk register" /></div>
+            <div className="grid gap-1.5"><Label>Subject *</Label><Input aria-label="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Cannot export the risk register" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Module</Label>
                 <Select value={form.module} onValueChange={(v) => setForm({ ...form, module: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Module"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="General">General / not module specific</SelectItem>
                     {MODULES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}
@@ -88,12 +88,12 @@ export default function SupportTickets() {
               </div>
               <div className="grid gap-1.5"><Label>Priority</Label>
                 <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                   <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>Description</Label><Textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What were you doing, and what happened?" /></div>
+            <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What were you doing, and what happened?" /></div>
             <Button onClick={submit} disabled={saving || !form.subject.trim()}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Submit request</Button>
           </div>
         </CardContent>

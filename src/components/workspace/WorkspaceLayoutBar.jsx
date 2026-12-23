@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useEffect, useState } from 'react';
 import { Save, RotateCcw, History, PanelRight, ChevronUp, ChevronDown, Loader2, AlertTriangle, LayoutGrid } from 'lucide-react';
 import { WORKSPACE_VIEW_STATES, defaultWorkspaceLayout, moveSection, sectionLabel, setSectionVisible, isBuiltViewState } from '@/lib/workspaceLayout';
@@ -27,6 +28,7 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
 
   const save = async () => {
     setSaving(true);
+    try {
     const result = await workspace.save(working, workspace.version || 0, 'Layout saved');
     setSaving(false);
     if (result.ok) {
@@ -37,10 +39,12 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
     } else {
       setFeedback({ tone: 'error', text: result.message });
     }
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const reset = async () => {
     setSaving(true);
+    try {
     const result = await workspace.reset(workspace.version || 0);
     setSaving(false);
     if (result.ok) {
@@ -50,6 +54,7 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
     } else {
       setFeedback({ tone: 'error', text: result.message });
     }
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const move = (key, direction) => update(moveSection(working, key, direction));

@@ -67,14 +67,14 @@ export default function IssueResolveDialog({ issue, open, onOpenChange, onSaved,
         <DialogHeader><DialogTitle>{quick ? 'Quick resolve' : 'Record resolution'} — {issue?.title}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
           <div className="grid gap-1.5"><Label>Resolution action taken *</Label>
-            <Textarea rows={3} value={form.resolution_action} onChange={(e) => setForm({ ...form, resolution_action: e.target.value })} placeholder="What was done to fix this issue?" />
+            <Textarea aria-label="Resolution action taken" rows={3} value={form.resolution_action} onChange={(e) => setForm({ ...form, resolution_action: e.target.value })} placeholder="What was done to fix this issue?" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Resolved by</Label><Input value={form.resolved_by} onChange={(e) => setForm({ ...form, resolved_by: e.target.value })} placeholder="Who resolved it" /></div>
-            <div className="grid gap-1.5"><Label>Resolved on</Label><Input type="date" value={form.resolved_date} onChange={(e) => setForm({ ...form, resolved_date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Resolved by</Label><Input aria-label="Resolved by" value={form.resolved_by} onChange={(e) => setForm({ ...form, resolved_by: e.target.value })} placeholder="Who resolved it" /></div>
+            <div className="grid gap-1.5"><Label>Resolved on</Label><Input aria-label="Resolved on" type="date" value={form.resolved_date} onChange={(e) => setForm({ ...form, resolved_date: e.target.value })} /></div>
           </div>
-          {!quick && <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={2} value={form.resolution_notes} onChange={(e) => setForm({ ...form, resolution_notes: e.target.value })} placeholder="Outcome, evidence or follow-up checks" /></div>}
-          {!quick && <div className="grid gap-1.5"><Label>Verified by (optional)</Label><Input value={form.verified_by} onChange={(e) => setForm({ ...form, verified_by: e.target.value })} placeholder="Manager who checked the fix" /></div>}
+          {!quick && <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.resolution_notes} onChange={(e) => setForm({ ...form, resolution_notes: e.target.value })} placeholder="Outcome, evidence or follow-up checks" /></div>}
+          {!quick && <div className="grid gap-1.5"><Label>Verified by (optional)</Label><Input aria-label="Verified by (optional)" value={form.verified_by} onChange={(e) => setForm({ ...form, verified_by: e.target.value })} placeholder="Manager who checked the fix" /></div>}
           <Button onClick={save} disabled={saving || !form.resolution_action.trim()}>Save resolution</Button>
         </div>
       </DialogContent>

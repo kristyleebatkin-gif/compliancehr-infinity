@@ -53,7 +53,7 @@ export default function GraphExplorerPanel({ graph }) {
         </div>
         <div className="space-y-1">
           <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Find a record</p>
-          <Input className="h-9 w-[210px] text-xs" placeholder="Search this type" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <Input aria-label="Search this type" className="h-9 w-[210px] text-xs" placeholder="Search this type" value={search} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <div className="min-w-[240px] flex-1 space-y-1">
           <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Start from</p>

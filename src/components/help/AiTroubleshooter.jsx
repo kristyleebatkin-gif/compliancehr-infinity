@@ -69,17 +69,17 @@ export default function AiTroubleshooter({ onAskSupport }) {
           <p className="mb-3 text-xs text-muted-foreground">Tell the troubleshooter what went wrong, where it happened and any error text. It diagnoses the likely cause and gives you ordered steps to fix it yourself - and tells you when to escalate instead.</p>
           <div className="grid gap-3">
             <div className="grid gap-1.5"><Label>What went wrong? *</Label>
-              <Input value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="e.g. The quote PDF downloads but it is missing the participant address" />
+              <Input aria-label="What went wrong?" value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="e.g. The quote PDF downloads but it is missing the participant address" />
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="grid gap-1.5"><Label>Where in the app</Label>
                 <Select value={module_} onValueChange={setModule}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Where in the app"><SelectValue /></SelectTrigger>
                   <SelectContent>{MODULES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5"><Label>Exact error message (if any)</Label>
-                <Input value={errorMessage} onChange={(e) => setErrorMessage(e.target.value)} placeholder="e.g. Failed to save - try again" />
+                <Input aria-label="Exact error message (if any)" value={errorMessage} onChange={(e) => setErrorMessage(e.target.value)} placeholder="e.g. Failed to save - try again" />
               </div>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -109,13 +109,13 @@ export default function BulkMessage() {
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <div className="grid gap-1.5"><Label>Subject *</Label><Input value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Subject *</Label><Input aria-label="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Time</Label><Input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Time</Label><Input aria-label="Time" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></div>
           </div>
         </div>
-        <div className="grid gap-1.5"><Label>Message *</Label><Textarea rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
+        <div className="grid gap-1.5"><Label>Message *</Label><Textarea aria-label="Message" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={emailCopies} onCheckedChange={(v) => setEmailCopies(Boolean(v))} />
           Also email professional copies of this message to all recipients

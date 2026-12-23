@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -56,7 +57,7 @@ export default function DocumentControlForm({ open, onOpenChange, record, onSave
     }
   };
 
-  const remove = async () => {
+  const remove = async () => { if (!(await confirmDelete('this controlled document'))) return;
     if (!record?.id) return;
     setSaving(true);
     try {
@@ -109,11 +110,11 @@ export default function DocumentControlForm({ open, onOpenChange, record, onSave
           {field('Document Link', 'file_url')}
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Change Summary</Label>
-            <Textarea rows={2} value={form.change_summary} onChange={(event) => set('change_summary')(event.target.value)} />
+            <Textarea aria-label="Change Summary" rows={2} value={form.change_summary} onChange={(event) => set('change_summary')(event.target.value)} />
           </div>
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Notes</Label>
-            <Textarea rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
+            <Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
           </div>
         </div>
 

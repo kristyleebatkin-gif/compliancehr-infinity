@@ -405,21 +405,21 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
                   </div>
                   <div>
                     <div className={labelCls}>Name</div>
-                    <input disabled={!canReview} defaultValue={inc.reported_by || ''} key={`${inc.id}-name`} onBlur={(e) => commitInc(inc, 'reported_by', e.target.value)} className={fieldBase} placeholder="—" />
+                    <input aria-label="—" disabled={!canReview} defaultValue={inc.reported_by || ''} key={`${inc.id}-name`} onBlur={(e) => commitInc(inc, 'reported_by', e.target.value)} className={fieldBase} placeholder="—" />
                   </div>
                   <div>
                     <div className={labelCls}>Person received</div>
-                    <input disabled={!canReview} defaultValue={inc.received_by || ''} key={`${inc.id}-recv`} onBlur={(e) => commitInc(inc, 'received_by', e.target.value)} className={fieldBase} placeholder="—" />
+                    <input aria-label="—" disabled={!canReview} defaultValue={inc.received_by || ''} key={`${inc.id}-recv`} onBlur={(e) => commitInc(inc, 'received_by', e.target.value)} className={fieldBase} placeholder="—" />
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <div className={labelCls}>What happened</div>
-                    <textarea disabled={!canReview} defaultValue={inc.description || ''} key={`${inc.id}-desc`} onBlur={(e) => commitInc(inc, 'description', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
+                    <textarea aria-label="—" disabled={!canReview} defaultValue={inc.description || ''} key={`${inc.id}-desc`} onBlur={(e) => commitInc(inc, 'description', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
                   </div>
                   <div>
                     <div className={labelCls}>Follow-up</div>
-                    <textarea disabled={!canReview} defaultValue={inc.immediate_actions || ''} key={`${inc.id}-fu`} onBlur={(e) => commitInc(inc, 'immediate_actions', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
+                    <textarea aria-label="—" disabled={!canReview} defaultValue={inc.immediate_actions || ''} key={`${inc.id}-fu`} onBlur={(e) => commitInc(inc, 'immediate_actions', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
                   </div>
                 </div>
               </div>
@@ -443,7 +443,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
         <div className="mb-4 max-w-sm">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
+            <input aria-label="Search investigations"
               value={invSearch}
               onChange={(e) => setInvSearch(e.target.value)}
               placeholder="Search investigations..."
@@ -485,21 +485,21 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
                   </div>
                   <div>
                     <div className={labelCls}>Name</div>
-                    <input defaultValue={inv.investigator || ''} key={`${inv.id}-name`} onBlur={(e) => commitInv(inv, 'investigator', e.target.value)} className={fieldBase} placeholder="—" />
+                    <input aria-label="—" defaultValue={inv.investigator || ''} key={`${inv.id}-name`} onBlur={(e) => commitInv(inv, 'investigator', e.target.value)} className={fieldBase} placeholder="—" />
                   </div>
                   <div>
                     <div className={labelCls}>Person received</div>
-                    <input defaultValue={inv.received_by || ''} key={`${inv.id}-recv`} onBlur={(e) => commitInv(inv, 'received_by', e.target.value)} className={fieldBase} placeholder="—" />
+                    <input aria-label="—" defaultValue={inv.received_by || ''} key={`${inv.id}-recv`} onBlur={(e) => commitInv(inv, 'received_by', e.target.value)} className={fieldBase} placeholder="—" />
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <div className={labelCls}>What happened</div>
-                    <textarea defaultValue={inv.findings || ''} key={`${inv.id}-desc`} onBlur={(e) => commitInv(inv, 'findings', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
+                    <textarea aria-label="—" defaultValue={inv.findings || ''} key={`${inv.id}-desc`} onBlur={(e) => commitInv(inv, 'findings', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
                   </div>
                   <div>
                     <div className={labelCls}>Follow-up</div>
-                    <textarea defaultValue={inv.recommendations || ''} key={`${inv.id}-fu`} onBlur={(e) => commitInv(inv, 'recommendations', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
+                    <textarea aria-label="—" defaultValue={inv.recommendations || ''} key={`${inv.id}-fu`} onBlur={(e) => commitInv(inv, 'recommendations', e.target.value)} rows={2} className={`${fieldBase} min-h-[60px] resize-y`} placeholder="—" />
                   </div>
                 </div>
               </div>

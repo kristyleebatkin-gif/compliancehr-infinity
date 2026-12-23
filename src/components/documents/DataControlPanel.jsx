@@ -108,7 +108,7 @@ export default function DataControlPanel() {
                 <div className="grid gap-1.5">
                   <Label>Module</Label>
                   <Select value={selected} onValueChange={(v) => { setSelected(v); runCount(v); }}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Module"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {MODULES.map(([id, label]) => <SelectItem key={id} value={id}>{label}</SelectItem>)}
                     </SelectContent>

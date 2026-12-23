@@ -67,16 +67,16 @@ export default function EmergencyResources() {
             <DialogContent>
               <DialogHeader><DialogTitle>Add emergency resource link</DialogTitle></DialogHeader>
               <div className="grid gap-3">
-                <div className="grid gap-1.5"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Local council disaster dashboard" /></div>
-                <div className="grid gap-1.5"><Label>URL *</Label><Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." /></div>
+                <div className="grid gap-1.5"><Label>Name *</Label><Input aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Local council disaster dashboard" /></div>
+                <div className="grid gap-1.5"><Label>URL *</Label><Input aria-label="URL" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." /></div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5"><Label>Type</Label>
                     <Select value={form.resource_type} onValueChange={(v) => setForm({ ...form, resource_type: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                       <SelectContent>{RESOURCE_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
-                  <div className="grid gap-1.5"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Description</Label><Input aria-label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
                 </div>
                 <Button onClick={save} disabled={saving || !form.name.trim() || !form.url.trim()}>Save link</Button>
               </div>

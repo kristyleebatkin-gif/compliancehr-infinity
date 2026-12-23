@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { openDocumentInViewer } from '@/lib/openDocument';
@@ -119,7 +120,7 @@ export default function VaultUploads() {
                 <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => view(d)}>
                   <Eye className="mr-1 h-3.5 w-3.5" /> Open
                 </Button>
-                {isVaultProvider(user?.role) && <Button aria-label="Delete document vault entry" variant="ghost" size="icon" onClick={async () => { await base44.entities.FormsLibraryDocument.delete(d.id); await load(); }}>
+                {isVaultProvider(user?.role) && <Button aria-label="Delete document vault entry" variant="ghost" size="icon" onClick={async () => { if (!(await confirmDelete('this document'))) return; await base44.entities.FormsLibraryDocument.delete(d.id); await load(); }}>
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>}
               </div>

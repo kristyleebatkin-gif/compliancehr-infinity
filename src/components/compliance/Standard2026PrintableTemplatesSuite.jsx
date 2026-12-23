@@ -219,7 +219,7 @@ export default function Standard2026PrintableTemplatesSuite() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded-xl border border-sky-200 bg-[#F0F7FF] p-3 text-xs">
         <div>
           <label className="font-extrabold uppercase text-[#0A2B6D]">Organisation / Provider Name</label>
-          <input
+          <input aria-label="Organisation / Provider Name"
             type="text"
             value={orgInfo.businessName}
             onChange={(e) => setOrgInfo({ ...orgInfo, businessName: e.target.value })}
@@ -228,7 +228,7 @@ export default function Standard2026PrintableTemplatesSuite() {
         </div>
         <div>
           <label className="font-extrabold uppercase text-[#0A2B6D]">ABN (Printed on Header)</label>
-          <input
+          <input aria-label="ABN (Printed on Header)"
             type="text"
             value={orgInfo.abn}
             onChange={(e) => setOrgInfo({ ...orgInfo, abn: e.target.value })}
@@ -237,7 +237,7 @@ export default function Standard2026PrintableTemplatesSuite() {
         </div>
         <div>
           <label className="font-extrabold uppercase text-[#0A2B6D]">NDIS Provider Reg #</label>
-          <input
+          <input aria-label="NDIS Provider Reg #"
             type="text"
             value={orgInfo.ndisReg}
             onChange={(e) => setOrgInfo({ ...orgInfo, ndisReg: e.target.value })}
@@ -246,7 +246,7 @@ export default function Standard2026PrintableTemplatesSuite() {
         </div>
         <div>
           <label className="font-extrabold uppercase text-[#0A2B6D]">Site / Branch Location</label>
-          <input
+          <input aria-label="Site / Branch Location"
             type="text"
             value={orgInfo.siteName}
             onChange={(e) => setOrgInfo({ ...orgInfo, siteName: e.target.value })}
@@ -255,7 +255,7 @@ export default function Standard2026PrintableTemplatesSuite() {
         </div>
         <div>
           <label className="font-extrabold uppercase text-[#0A2B6D]">Audit Consent Stamp</label>
-          <select
+          <select aria-label="Audit Consent Stamp"
             value={orgInfo.auditConsent}
             onChange={(e) => setOrgInfo({ ...orgInfo, auditConsent: e.target.value })}
             className="mt-1 w-full rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 font-bold text-[#0A2B6D]"

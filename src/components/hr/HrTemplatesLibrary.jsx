@@ -156,7 +156,7 @@ export default function HrTemplatesLibrary() {
             <div className="grid gap-1.5">
               <Label>Populate with staff member</Label>
               <Select value={staffId} onValueChange={setStaffId}>
-                <SelectTrigger><SelectValue placeholder="Choose a staff member..." /></SelectTrigger>
+                <SelectTrigger aria-label="Populate with staff member"><SelectValue placeholder="Choose a staff member..." /></SelectTrigger>
                 <SelectContent>
                   {staff.map((s) => (
                     <SelectItem key={s.id} value={s.id}>{s.full_name}{s.position ? ` — ${s.position}` : ''}</SelectItem>

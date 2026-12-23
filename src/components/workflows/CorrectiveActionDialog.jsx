@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -16,6 +17,7 @@ export default function CorrectiveActionDialog({ incident, onClose, onSaved }) {
 
   const submit = async () => {
     setSaving(true);
+    try {
     setError('');
     const result = await runGateAction('create_corrective_action', { incident_id: incident.incident_id, ...form });
     setSaving(false);
@@ -24,6 +26,7 @@ export default function CorrectiveActionDialog({ incident, onClose, onSaved }) {
       return;
     }
     onSaved(result.message);
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   return (

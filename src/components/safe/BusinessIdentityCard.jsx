@@ -101,11 +101,11 @@ export default function BusinessIdentityCard({ actions = null }) {
           <div className="grid flex-1 gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label className="font-extrabold text-violet-950">Business name</Label>
-              <Input className="bg-white font-bold" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+              <Input aria-label="Business name" className="bg-white font-bold" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
             </div>
             <div className="grid gap-1.5">
               <Label className="font-extrabold text-violet-950">Slogan</Label>
-              <Input className="bg-white font-bold" value={slogan} onChange={(e) => setSlogan(e.target.value)} />
+              <Input aria-label="Slogan" className="bg-white font-bold" value={slogan} onChange={(e) => setSlogan(e.target.value)} />
             </div>
           </div>
         </div>

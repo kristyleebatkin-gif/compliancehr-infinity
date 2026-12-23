@@ -96,7 +96,7 @@ export default function IntakeBulkImport({ intakeType, onImported }) {
             </Button>
             <div className="space-y-2">
               <label className="text-sm font-semibold">Spreadsheet (CSV or Excel)</label>
-              <input
+              <input aria-label="Spreadsheet (CSV or Excel)"
                 ref={fileInputRef}
                 type="file"
                 accept=".csv,.xlsx,.xls"

@@ -171,34 +171,34 @@ export default function AuditsTab() {
             <DialogContent>
               <DialogHeader><DialogTitle>{editing ? 'Edit audit' : 'New audit'}</DialogTitle></DialogHeader>
               <div className="grid gap-3">
-                <div className="grid gap-1.5"><Label>Title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5"><Label>Audit area</Label>
                     <Select value={form.audit_area} onValueChange={(v) => setForm({ ...form, audit_area: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Audit area"><SelectValue /></SelectTrigger>
                       <SelectContent>{AUDIT_AREA_OPTIONS.map((area) => <SelectItem key={area} value={area}>{area}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="grid gap-1.5"><Label>Audit type</Label>
                     <Select value={form.audit_type} onValueChange={(v) => setForm({ ...form, audit_type: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Audit type"><SelectValue /></SelectTrigger>
                       <SelectContent>{AUDIT_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-                  <div className="grid gap-1.5"><Label>Auditor</Label><Input value={form.auditor} onChange={(e) => setForm({ ...form, auditor: e.target.value })} /></div>
-                  <div className="grid gap-1.5"><Label>Score (%)</Label><Input type="number" value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Auditor</Label><Input aria-label="Auditor" value={form.auditor} onChange={(e) => setForm({ ...form, auditor: e.target.value })} /></div>
+                  <div className="grid gap-1.5"><Label>Score (%)</Label><Input aria-label="Score (%)" type="number" value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} /></div>
                 </div>
                 <div className="grid gap-1.5"><Label>Status</Label>
                   <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                     <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-1.5"><Label>Findings</Label><Textarea value={form.findings} onChange={(e) => setForm({ ...form, findings: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Corrective actions</Label><Textarea value={form.actions} onChange={(e) => setForm({ ...form, actions: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Findings</Label><Textarea aria-label="Findings" value={form.findings} onChange={(e) => setForm({ ...form, findings: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Corrective actions</Label><Textarea aria-label="Corrective actions" value={form.actions} onChange={(e) => setForm({ ...form, actions: e.target.value })} /></div>
                 <Button onClick={save} disabled={saving || !form.title.trim()}>Save audit</Button>
               </div>
             </DialogContent>

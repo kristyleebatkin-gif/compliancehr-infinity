@@ -62,7 +62,7 @@ export default function ReplyDialog({ entry, open, onOpenChange, onSaved }) {
         </DialogHeader>
         <p className="text-xs text-muted-foreground">Replying to {entry.sender_name || entry.sender_email || 'sender'} regarding &quot;{entry.subject || entry.note_type || entry.entry_kind}&quot;. The reply appears in the communication diary and in the sender&apos;s inbox.</p>
         <div className="grid gap-2">
-          <div className="grid gap-1.5"><Label>Reply *</Label><Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></div>
+          <div className="grid gap-1.5"><Label>Reply *</Label><Textarea aria-label="Reply" rows={4} value={text} onChange={(e) => setText(e.target.value)} /></div>
           <label className="flex items-center gap-2 text-sm">
             <Checkbox checked={emailCopy} onCheckedChange={(v) => setEmailCopy(Boolean(v))} />
             Also email a copy to {entry.sender_name || 'the sender'}

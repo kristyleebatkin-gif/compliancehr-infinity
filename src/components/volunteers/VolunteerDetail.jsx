@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -183,16 +184,16 @@ export default function VolunteerDetail({ open, onOpenChange, volunteer, onSaved
             <TabsContent value="training" className="mt-3 grid gap-3">
               <div className="grid gap-2 rounded-xl border border-border/60 p-3 sm:grid-cols-3">
                 <div className="grid gap-1.5 sm:col-span-3"><Label>Training module</Label>
-                  <select className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm" value={trainingForm.module_title} onChange={(e) => setTrainingForm({ ...trainingForm, module_title: e.target.value })}>
+                  <select aria-label="Training module" className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm" value={trainingForm.module_title} onChange={(e) => setTrainingForm({ ...trainingForm, module_title: e.target.value })}>
                     <option value="">Select training...</option>
                     {VOLUNTEER_TRAINING_MODULES.map((m) => <option key={m} value={m}>{m}</option>)}
                   </select>
                 </div>
-                <div className="grid gap-1.5"><Label>Provider</Label><Input value={trainingForm.training_provider} onChange={(e) => setTrainingForm({ ...trainingForm, training_provider: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Completed</Label><Input type="date" value={trainingForm.completed_date} onChange={(e) => setTrainingForm({ ...trainingForm, completed_date: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Expiry</Label><Input type="date" value={trainingForm.expiry_date} onChange={(e) => setTrainingForm({ ...trainingForm, expiry_date: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Score (%)</Label><Input type="number" value={trainingForm.score} onChange={(e) => setTrainingForm({ ...trainingForm, score: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Certificate number</Label><Input value={trainingForm.certificate_number} onChange={(e) => setTrainingForm({ ...trainingForm, certificate_number: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Provider</Label><Input aria-label="Provider" value={trainingForm.training_provider} onChange={(e) => setTrainingForm({ ...trainingForm, training_provider: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Completed</Label><Input aria-label="Completed" type="date" value={trainingForm.completed_date} onChange={(e) => setTrainingForm({ ...trainingForm, completed_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Expiry</Label><Input aria-label="Expiry" type="date" value={trainingForm.expiry_date} onChange={(e) => setTrainingForm({ ...trainingForm, expiry_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Score (%)</Label><Input aria-label="Score (%)" type="number" value={trainingForm.score} onChange={(e) => setTrainingForm({ ...trainingForm, score: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Certificate number</Label><Input aria-label="Certificate number" value={trainingForm.certificate_number} onChange={(e) => setTrainingForm({ ...trainingForm, certificate_number: e.target.value })} /></div>
                 <Button className="self-end" size="sm" onClick={addTraining} disabled={addingTraining || !trainingForm.module_title}><Plus className="mr-1 h-3 w-3" />Record training</Button>
               </div>
               {loadingLists ? <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /> : training.length === 0 ? (
@@ -205,7 +206,7 @@ export default function VolunteerDetail({ open, onOpenChange, volunteer, onSaved
                         <p className="truncate text-sm font-medium">{t.module_title}</p>
                         <p className="text-xs text-muted-foreground">{[t.completed_date ? `Completed ${format(new Date(t.completed_date), 'd MMM yyyy')}` : '', t.expiry_date ? `Expires ${format(new Date(t.expiry_date), 'd MMM yyyy')}` : '', t.training_provider, t.score != null ? `${t.score}%` : ''].filter(Boolean).join(' · ')}</p>
                       </div>
-                      <Button aria-label="Delete volunteer training record" variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { await base44.entities.VolunteerTraining.delete(t.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      <Button aria-label="Delete volunteer training record" variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={async () => { if (!(await confirmDelete('this training record'))) return; await base44.entities.VolunteerTraining.delete(t.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                     </div>
                   ))}
                 </div>
@@ -215,7 +216,7 @@ export default function VolunteerDetail({ open, onOpenChange, volunteer, onSaved
             <TabsContent value="documents" className="mt-3 grid gap-3">
               <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border/60 p-3">
                 <div className="grid min-w-48 gap-1.5"><Label>Document type</Label>
-                  <select className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm" value={docType} onChange={(e) => setDocType(e.target.value)}>
+                  <select aria-label="Document type" className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm" value={docType} onChange={(e) => setDocType(e.target.value)}>
                     {VOLUNTEER_DOC_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
@@ -236,7 +237,7 @@ export default function VolunteerDetail({ open, onOpenChange, volunteer, onSaved
                       </div>
                       <div className="ml-auto flex">
                         {d.file_uri && <Button aria-label="Download volunteer document" variant="ghost" size="icon" className="h-7 w-7" onClick={() => downloadStored(d.file_uri, d.file_name)}><Download className="h-3.5 w-3.5" /></Button>}
-                        <Button aria-label="Delete volunteer document" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.VolunteerDocument.delete(d.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                        <Button aria-label="Delete volunteer document" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (!(await confirmDelete('this document'))) return; await base44.entities.VolunteerDocument.delete(d.id); await loadLists(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                       </div>
                     </div>
                   ))}

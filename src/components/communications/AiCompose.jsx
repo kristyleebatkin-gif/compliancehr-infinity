@@ -103,10 +103,10 @@ export default function AiCompose({ employeeMode = false }) {
             <div className="grid gap-1.5"><Label>Tone</Label>{chips(TONES, tone, setTone)}</div>
             <div className="grid gap-1.5"><Label>Length</Label>{chips(LENGTHS, length, setLength)}</div>
             <div className="grid gap-1.5"><Label>Recipient context (optional)</Label>
-              <Input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="e.g. Mrs Tran, participant's mother, prefers formal address" />
+              <Input aria-label="Recipient context (optional)" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="e.g. Mrs Tran, participant's mother, prefers formal address" />
             </div>
             <div className="grid gap-1.5"><Label>Key points *</Label>
-              <Textarea rows={4} value={keyPoints} onChange={(e) => setKeyPoints(e.target.value)} placeholder="One per line, e.g. next care review moved to Friday 2pm; new support worker Sam starting Monday; please confirm transport needs" />
+              <Textarea aria-label="Key points" rows={4} value={keyPoints} onChange={(e) => setKeyPoints(e.target.value)} placeholder="One per line, e.g. next care review moved to Friday 2pm; new support worker Sam starting Monday; please confirm transport needs" />
             </div>
             <Button onClick={generate} disabled={running}>
               {running ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
@@ -125,7 +125,7 @@ export default function AiCompose({ employeeMode = false }) {
               <Button size="sm" variant="outline" onClick={copyDraft}><Copy className="mr-2 h-4 w-4" />Copy draft</Button>
               {!employeeMode && <><div className="grid gap-1.5">
                 <Label className="text-xs">Send as email to</Label>
-                <Input className="w-full sm:w-64" value={sendTo} onChange={(e) => setSendTo(e.target.value)} placeholder="recipient@email.com" />
+                <Input aria-label="Send as email to" className="w-full sm:w-64" value={sendTo} onChange={(e) => setSendTo(e.target.value)} placeholder="recipient@email.com" />
               </div>
               <Button size="sm" onClick={sendDraft} disabled={sending}>
                 {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}

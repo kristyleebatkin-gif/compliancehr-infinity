@@ -738,7 +738,7 @@ export default function EnterpriseWorkspaceBar({
             {drawerMode === 'activity' ? (
               <div className="flex min-h-0 flex-1 flex-col p-4 space-y-3">
                 {/* Search + Filter Tabs */}
-                <input
+                <input aria-label="Filter audit trail by record, user, or module"
                   type="search"
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
@@ -993,7 +993,7 @@ export default function EnterpriseWorkspaceBar({
                     }}
                     className="flex items-center gap-2"
                   >
-                    <input
+                    <input aria-label="Ask Infinity AI anything"
                       type="text"
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}

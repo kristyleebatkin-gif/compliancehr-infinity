@@ -87,22 +87,22 @@ export default function HrTemplateEditor({ open, template, staff, me, branding, 
           <div className="space-y-3">
             <div className="grid gap-1.5">
               <Label>Title</Label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Contract Variation Letter" />
+              <Input aria-label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Contract Variation Letter" />
             </div>
             <div className="grid gap-1.5">
               <Label>Category</Label>
               <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                 <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5">
               <Label>Description (shown on the library card)</Label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What is this template for?" />
+              <Input aria-label="Description (shown on the library card)" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What is this template for?" />
             </div>
             <div className="grid gap-1.5">
               <Label>Template content</Label>
-              <Textarea ref={textareaRef} value={content} onChange={(e) => setContent(e.target.value)} rows={12} className="font-elegant" placeholder="Dear {{staff_name}}, ... blank lines start a new paragraph" />
+              <Textarea aria-label="Template content" ref={textareaRef} value={content} onChange={(e) => setContent(e.target.value)} rows={12} className="font-elegant" placeholder="Dear {{staff_name}}, ... blank lines start a new paragraph" />
             </div>
             <div className="grid gap-1.5">
               <Label>Placeholders — click to insert at the cursor</Label>
@@ -120,7 +120,7 @@ export default function HrTemplateEditor({ open, template, staff, me, branding, 
             <div className="grid gap-1.5">
               <Label>Preview with staff member</Label>
               <Select value={previewId} onValueChange={setPreviewId}>
-                <SelectTrigger><SelectValue placeholder="None — tokens stay as-is" /></SelectTrigger>
+                <SelectTrigger aria-label="Preview with staff member"><SelectValue placeholder="None — tokens stay as-is" /></SelectTrigger>
                 <SelectContent>
                   {staff.map((s) => <SelectItem key={s.id} value={s.id}>{s.full_name}</SelectItem>)}
                 </SelectContent>

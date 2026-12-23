@@ -171,7 +171,7 @@ export default function Frontline60SecondFieldBar() {
             <label className="block text-[11px] font-extrabold text-[#0A2B6D] mb-1">
               Participant
             </label>
-            <input
+            <input aria-label="Participant"
               type="text"
               list="rapid-participants-list"
               value={form.participant_name}
@@ -190,7 +190,7 @@ export default function Frontline60SecondFieldBar() {
             <label className="block text-[11px] font-extrabold text-[#0A2B6D] mb-1">
               Linked NDIS / Care Goal
             </label>
-            <input
+            <input aria-label="Linked NDIS / Care Goal"
               type="text"
               list="rapid-goals-list"
               value={form.goal}
@@ -209,7 +209,7 @@ export default function Frontline60SecondFieldBar() {
             <label className="block text-[11px] font-extrabold text-[#0A2B6D] mb-1">
               60-Second Shift Outcome Note
             </label>
-            <input
+            <input aria-label="60-Second Shift Outcome Note"
               type="text"
               required
               value={form.note_summary}

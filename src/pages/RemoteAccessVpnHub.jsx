@@ -1,3 +1,5 @@
+import { confirmDelete } from '@/lib/confirmDelete';
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import {
@@ -149,6 +151,7 @@ export default function RemoteAccessVpnHub() {
     e.preventDefault();
     if (!form.title.trim()) return;
     setSaving(true);
+    try {
     if (editingItem?.id) {
       await base44.entities.RemoteAccessSession.update(editingItem.id, form);
       toast({
@@ -165,6 +168,7 @@ export default function RemoteAccessVpnHub() {
     setSaving(false);
     setDialogOpen(false);
     loadData();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const handleToggleStatus = async (item) => {
@@ -177,7 +181,7 @@ export default function RemoteAccessVpnHub() {
     loadData();
   };
 
-  const handleDelete = async (item) => {
+  const handleDelete = async (item) => { if (!(await confirmDelete('this access record'))) return;
     await base44.entities.RemoteAccessSession.delete(item.id);
     toast({
       title: 'Policy record removed',
@@ -308,7 +312,7 @@ export default function RemoteAccessVpnHub() {
       <div className="flex flex-col gap-2.5 rounded-xl border border-[#00C6FF]/40 bg-workspace-navy p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#00C6FF]" />
-          <Input
+          <Input aria-label="Search endpoints, staff, regions, or VPN gateway rules"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search endpoints, staff, regions, or VPN gateway rules..."
@@ -530,7 +534,7 @@ export default function RemoteAccessVpnHub() {
               <label className="mb-1 block font-extrabold text-[#00C6FF]">
                 Endpoint or Policy Name *
               </label>
-              <Input
+              <Input aria-label="Endpoint or Policy Name"
                 required
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -544,7 +548,7 @@ export default function RemoteAccessVpnHub() {
                 <label className="mb-1 block font-extrabold text-[#00C6FF]">
                   Access Mode
                 </label>
-                <select
+                <select aria-label="Access Mode"
                   value={form.access_mode}
                   onChange={(e) => setForm({ ...form, access_mode: e.target.value })}
                   className="h-9 w-full rounded-md border border-[#0072FF] bg-workspace-navy px-2.5 font-bold text-white"
@@ -561,7 +565,7 @@ export default function RemoteAccessVpnHub() {
                 <label className="mb-1 block font-extrabold text-[#00C6FF]">
                   Status
                 </label>
-                <select
+                <select aria-label="Status"
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
                   className="h-9 w-full rounded-md border border-[#0072FF] bg-workspace-navy px-2.5 font-bold text-white"
@@ -580,7 +584,7 @@ export default function RemoteAccessVpnHub() {
                 <label className="mb-1 block font-extrabold text-[#00C6FF]">
                   Assigned User / Group
                 </label>
-                <Input
+                <Input aria-label="Assigned User / Group"
                   value={form.user_name}
                   onChange={(e) => setForm({ ...form, user_name: e.target.value })}
                   placeholder="e.g., Community Support Team"
@@ -592,7 +596,7 @@ export default function RemoteAccessVpnHub() {
                 <label className="mb-1 block font-extrabold text-[#00C6FF]">
                   Device Type
                 </label>
-                <select
+                <select aria-label="Device Type"
                   value={form.device_type}
                   onChange={(e) => setForm({ ...form, device_type: e.target.value })}
                   className="h-9 w-full rounded-md border border-[#0072FF] bg-workspace-navy px-2.5 font-bold text-white"
@@ -611,7 +615,7 @@ export default function RemoteAccessVpnHub() {
                 <label className="mb-1 block font-extrabold text-[#00C6FF]">
                   Location / Region
                 </label>
-                <Input
+                <Input aria-label="Location / Region"
                   value={form.location_region}
                   onChange={(e) => setForm({ ...form, location_region: e.target.value })}
                   placeholder="e.g., Brisbane & Regional QLD"
@@ -623,7 +627,7 @@ export default function RemoteAccessVpnHub() {
                 <label className="mb-1 block font-extrabold text-[#00C6FF]">
                   Gateway / IP Allowlist Rule
                 </label>
-                <Input
+                <Input aria-label="Gateway / IP Allowlist Rule"
                   value={form.ip_allowlist_rule}
                   onChange={(e) => setForm({ ...form, ip_allowlist_rule: e.target.value })}
                   placeholder="Dynamic Identity-Verified (No VPN Required)"

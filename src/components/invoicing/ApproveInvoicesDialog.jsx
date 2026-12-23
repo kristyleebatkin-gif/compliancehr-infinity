@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -55,6 +56,7 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
   const approve = async () => {
     if (!chosen.length) return;
     setSaving(true);
+    try {
     const approvedBy = user?.full_name || user?.email || 'Unknown user';
     const patch = approvalPatch(approvedBy);
     let done = 0;
@@ -95,6 +97,7 @@ export default function ApproveInvoicesDialog({ open, onOpenChange, onApproved }
         setSelected(new Set());
       }).catch(() => {});
     }
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const row = (inv, problems) => (

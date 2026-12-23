@@ -133,30 +133,30 @@ export default function AuditActions({ audits }) {
             <DialogContent>
               <DialogHeader><DialogTitle>Allocate an action</DialogTitle></DialogHeader>
               <div className="grid gap-3">
-                <div className="grid gap-1.5"><Label>Action title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Action title *</Label><Input aria-label="Action title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
                 <div className="grid gap-1.5"><Label>Linked audit</Label>
                   <Select value={form.audit_title} onValueChange={(v) => setForm({ ...form, audit_title: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select audit (optional)" /></SelectTrigger>
+                    <SelectTrigger aria-label="Linked audit"><SelectValue placeholder="Select audit (optional)" /></SelectTrigger>
                     <SelectContent>{audits.map((a) => <SelectItem key={a.id} value={a.title}>{a.title}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-1.5"><Label>Finding / description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Finding / description</Label><Textarea aria-label="Finding / description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5"><Label>Allocate to</Label>
                     <Select value={form.allocated_to} onValueChange={(v) => setForm({ ...form, allocated_to: v })}>
-                      <SelectTrigger><SelectValue placeholder="Select person" /></SelectTrigger>
+                      <SelectTrigger aria-label="Allocate to"><SelectValue placeholder="Select person" /></SelectTrigger>
                       <SelectContent>{users.map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name || u.email}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="grid gap-1.5"><Label>Priority</Label>
                     <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                       <SelectContent>{['Low', 'Medium', 'High'].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 </div>
-                <div className="grid gap-1.5"><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Due date</Label><Input aria-label="Due date" type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
                 <Button onClick={save} disabled={saving || !form.title.trim()}>Save action</Button>
               </div>
             </DialogContent>
@@ -212,12 +212,12 @@ export default function AuditActions({ audits }) {
           <div className="grid gap-3">
             <div className="grid gap-1.5"><Label>Owner *</Label>
               <Select value={closeOwner} onValueChange={setCloseOwner}>
-                <SelectTrigger><SelectValue placeholder="Select owner" /></SelectTrigger>
+                <SelectTrigger aria-label="Owner"><SelectValue placeholder="Select owner" /></SelectTrigger>
                 <SelectContent>{users.map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name || u.email}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid gap-1.5"><Label>Closure evidence *</Label>
-              <Textarea value={closure} onChange={(e) => setClosure(e.target.value)} placeholder="What was done to fix it? Describe or summarise the evidence." />
+              <Textarea aria-label="Closure evidence" value={closure} onChange={(e) => setClosure(e.target.value)} placeholder="What was done to fix it? Describe or summarise the evidence." />
             </div>
             <Button onClick={confirmClose} disabled={closingSave || !closure.trim() || !closeOwner}>Close action with evidence</Button>
           </div>

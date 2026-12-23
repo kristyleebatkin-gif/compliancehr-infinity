@@ -271,21 +271,21 @@ export default function TodoBoard({ compact = false, presentation = 'default' })
         <DialogContent className={`max-h-[85vh] overflow-y-auto${presentation === 'review' ? ' review-todo-dialog' : ''}`}>
           <DialogHeader><DialogTitle>New shared to-do</DialogTitle></DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Task / subject *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Task / subject *</Label><Input aria-label="Task / subject" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
                 <Label>Module (location)</Label>
-                <select value={form.module} onChange={(e) => setForm({ ...form, module: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+                <select aria-label="Module (location)" value={form.module} onChange={(e) => setForm({ ...form, module: e.target.value })} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
                   {APP_MODULES.map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
-              <div className="grid gap-1.5"><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.task_date} onChange={(e) => setForm({ ...form, task_date: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Time</Label><Input type="time" value={form.task_time} onChange={(e) => setForm({ ...form, task_time: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Due date</Label><Input aria-label="Due date" type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.task_date} onChange={(e) => setForm({ ...form, task_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Time</Label><Input aria-label="Time" type="time" value={form.task_time} onChange={(e) => setForm({ ...form, task_time: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>How to complete</Label><Textarea rows={2} value={form.how_to_complete} onChange={(e) => setForm({ ...form, how_to_complete: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Resources needed</Label><Input value={form.resources_needed} onChange={(e) => setForm({ ...form, resources_needed: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Important info</Label><Textarea rows={2} value={form.important_info} onChange={(e) => setForm({ ...form, important_info: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>How to complete</Label><Textarea aria-label="How to complete" rows={2} value={form.how_to_complete} onChange={(e) => setForm({ ...form, how_to_complete: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Resources needed</Label><Input aria-label="Resources needed" value={form.resources_needed} onChange={(e) => setForm({ ...form, resources_needed: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Important info</Label><Textarea aria-label="Important info" rows={2} value={form.important_info} onChange={(e) => setForm({ ...form, important_info: e.target.value })} /></div>
             <div className="grid gap-1.5">
               <Label>Responsible (share with one or many)</Label>
               <div className="max-h-44 space-y-0.5 overflow-y-auto rounded-lg border border-input p-2">
@@ -312,8 +312,8 @@ export default function TodoBoard({ compact = false, presentation = 'default' })
           <DialogHeader><DialogTitle>Finalise task</DialogTitle></DialogHeader>
           <p className="text-xs text-muted-foreground">{finaliseTarget?.title}</p>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Completed by</Label><Input placeholder="Your name" value={finaliseForm.completed_by} onChange={(e) => setFinaliseForm({ ...finaliseForm, completed_by: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>How long did it take? (minutes)</Label><Input type="number" value={finaliseForm.time_taken_minutes} onChange={(e) => setFinaliseForm({ ...finaliseForm, time_taken_minutes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Completed by</Label><Input aria-label="Completed by" placeholder="Your name" value={finaliseForm.completed_by} onChange={(e) => setFinaliseForm({ ...finaliseForm, completed_by: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>How long did it take? (minutes)</Label><Input aria-label="How long did it take? (minutes)" type="number" value={finaliseForm.time_taken_minutes} onChange={(e) => setFinaliseForm({ ...finaliseForm, time_taken_minutes: e.target.value })} /></div>
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setFinaliseTarget(null)}>Cancel</Button>
@@ -335,7 +335,7 @@ export default function TodoBoard({ compact = false, presentation = 'default' })
           <div className="grid gap-3">
             <div className="grid gap-1.5">
               <Label>Digital signature — type your full name to sign</Label>
-              <Input placeholder="Your full name" value={signForm.signature} onChange={(e) => setSignForm({ ...signForm, signature: e.target.value })} />
+              <Input aria-label="Digital signature — type your full name to sign" placeholder="Your full name" value={signForm.signature} onChange={(e) => setSignForm({ ...signForm, signature: e.target.value })} />
               {signForm.signature.trim() && (
                 <p className="font-editorial-italic text-xl text-brand">{signForm.signature}</p>
               )}

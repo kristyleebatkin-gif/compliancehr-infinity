@@ -1,3 +1,5 @@
+import { confirmDelete } from '@/lib/confirmDelete';
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -130,6 +132,7 @@ export default function EvidenceOS() {
 
   const saveEvidence = async (values) => {
     setSaving(true);
+    try {
     const control = controlsById.get(values.control_id);
     const payload = {
       ...values,
@@ -146,15 +149,18 @@ export default function EvidenceOS() {
     setFormOpen(false);
     setEditing(null);
     await load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
-  const deleteEvidence = async (record) => {
+  const deleteEvidence = async (record) => { if (!(await confirmDelete('this evidence'))) return;
     setSaving(true);
+    try {
     await base44.entities.AssuranceEvidence.delete(record.id);
     setSaving(false);
     setFormOpen(false);
     setEditing(null);
     await load();
+  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const verifyEvidence = async (record) => {

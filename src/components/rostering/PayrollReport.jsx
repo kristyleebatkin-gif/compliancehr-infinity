@@ -295,7 +295,7 @@ export default function PayrollReport() {
                     <td className="py-2 pr-4">{r.travel_km}</td>
                     <td className="py-2 pr-4">{r.travel_allowance}</td>
                     <td className="py-2 pr-4">
-                      <Input
+                      <Input aria-label="0"
                         type="number"
                         min="0"
                         step="0.01"

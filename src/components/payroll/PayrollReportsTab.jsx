@@ -48,8 +48,8 @@ export default function PayrollReportsTab() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
-        <div className="grid gap-1.5"><Label>From</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-        <div className="grid gap-1.5"><Label>To</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+        <div className="grid gap-1.5"><Label>From</Label><Input aria-label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+        <div className="grid gap-1.5"><Label>To</Label><Input aria-label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
       </div>
 
       <Card className="border-warning/30"><CardContent className="p-4 text-sm"><p className="font-semibold">Historical payroll records — not regulator lodgement files</p><p className="text-muted-foreground">These totals reflect saved records across statuses, not confirmed payments. Official certificates and regulator exports require verified identity, award, payment and file-format reconciliation; use the authorised payroll system.</p></CardContent></Card>

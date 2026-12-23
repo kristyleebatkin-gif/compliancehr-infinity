@@ -270,7 +270,7 @@ export default function CrmStudio() {
 
             <div className="t-card space-y-1.5 p-3">
               <span className="studio-label">Your notes on this enquiry</span>
-              <textarea
+              <textarea aria-label="What was said, what they need, what you promised"
                 value={notes[selected.id] || ''}
                 onChange={(event) => changeNote(selected.id, selected.business_name, event.target.value)}
                 rows={4}

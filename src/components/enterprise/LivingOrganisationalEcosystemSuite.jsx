@@ -705,7 +705,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#5A00D6]">
                     Training Builder Program
                   </label>
-                  <select
+                  <select aria-label="Training Builder Program"
                     value={trainingForm.programType}
                     onChange={(e) => setTrainingForm({ ...trainingForm, programType: e.target.value })}
                     className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-[#0A2B6D]"
@@ -720,7 +720,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0072FF]">
                     Induction Builder Track
                   </label>
-                  <select
+                  <select aria-label="Induction Builder Track"
                     value={trainingForm.inductionType}
                     onChange={(e) => setTrainingForm({ ...trainingForm, inductionType: e.target.value })}
                     className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-[#0A2B6D]"
@@ -735,7 +735,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#FF2E9A]">
                     Competency Verification Method
                   </label>
-                  <select
+                  <select aria-label="Competency Verification Method"
                     value={trainingForm.competencyType}
                     onChange={(e) => setTrainingForm({ ...trainingForm, competencyType: e.target.value })}
                     className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-[#0A2B6D]"
@@ -949,7 +949,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div>
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Organisation Name</label>
-                  <input
+                  <input aria-label="Organisation Name"
                     type="text"
                     value={whiteLabel.organisationName}
                     onChange={(e) => setWhiteLabel({ ...whiteLabel, organisationName: e.target.value })}
@@ -958,7 +958,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
                 <div>
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Trading Name</label>
-                  <input
+                  <input aria-label="Trading Name"
                     type="text"
                     value={whiteLabel.tradingName}
                     onChange={(e) => setWhiteLabel({ ...whiteLabel, tradingName: e.target.value })}
@@ -967,7 +967,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
                 <div>
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Platform Slogan</label>
-                  <input
+                  <input aria-label="Platform Slogan"
                     type="text"
                     value={whiteLabel.slogan}
                     onChange={(e) => setWhiteLabel({ ...whiteLabel, slogan: e.target.value })}
@@ -976,7 +976,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
                 <div>
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Mission</label>
-                  <input
+                  <input aria-label="Mission"
                     type="text"
                     value={whiteLabel.mission}
                     onChange={(e) => setWhiteLabel({ ...whiteLabel, mission: e.target.value })}
@@ -985,7 +985,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
                 <div>
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Vision</label>
-                  <input
+                  <input aria-label="Vision"
                     type="text"
                     value={whiteLabel.vision}
                     onChange={(e) => setWhiteLabel({ ...whiteLabel, vision: e.target.value })}
@@ -994,7 +994,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
                 <div>
                   <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Core Values</label>
-                  <input
+                  <input aria-label="Core Values"
                     type="text"
                     value={whiteLabel.values}
                     onChange={(e) => setWhiteLabel({ ...whiteLabel, values: e.target.value })}

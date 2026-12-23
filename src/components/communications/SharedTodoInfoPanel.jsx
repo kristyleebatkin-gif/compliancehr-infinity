@@ -150,11 +150,11 @@ export default function SharedTodoInfoPanel({ tasks = [], onCreated }) {
           <div className="grid gap-2.5 sm:grid-cols-2">
             <div className="grid gap-1 sm:col-span-2">
               <Label className="text-xs font-bold">Task / Subject *</Label>
-              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Enter task title or subject…" />
+              <Input aria-label="Task / Subject" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Enter task title or subject…" />
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-bold">Module (Location)</Label>
-              <select
+              <select aria-label="Module (Location)"
                 value={form.module}
                 onChange={(e) => setForm({ ...form, module: e.target.value })}
                 className="h-9 rounded-md border border-input bg-background px-3 text-xs font-semibold"
@@ -164,27 +164,27 @@ export default function SharedTodoInfoPanel({ tasks = [], onCreated }) {
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-bold">Due Date</Label>
-              <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+              <Input aria-label="Due Date" type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-bold">Date</Label>
-              <Input type="date" value={form.task_date} onChange={(e) => setForm({ ...form, task_date: e.target.value })} />
+              <Input aria-label="Date" type="date" value={form.task_date} onChange={(e) => setForm({ ...form, task_date: e.target.value })} />
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-bold">Time</Label>
-              <Input type="time" value={form.task_time} onChange={(e) => setForm({ ...form, task_time: e.target.value })} />
+              <Input aria-label="Time" type="time" value={form.task_time} onChange={(e) => setForm({ ...form, task_time: e.target.value })} />
             </div>
             <div className="grid gap-1 sm:col-span-2">
               <Label className="text-xs font-bold">How to Complete</Label>
-              <Textarea rows={2} value={form.how_to_complete} onChange={(e) => setForm({ ...form, how_to_complete: e.target.value })} placeholder="Step-by-step instructions…" />
+              <Textarea aria-label="How to Complete" rows={2} value={form.how_to_complete} onChange={(e) => setForm({ ...form, how_to_complete: e.target.value })} placeholder="Step-by-step instructions…" />
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-bold">Resources Needed</Label>
-              <Input value={form.resources_needed} onChange={(e) => setForm({ ...form, resources_needed: e.target.value })} placeholder="Templates, forms, tools…" />
+              <Input aria-label="Resources Needed" value={form.resources_needed} onChange={(e) => setForm({ ...form, resources_needed: e.target.value })} placeholder="Templates, forms, tools…" />
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-bold">Important Info</Label>
-              <Input value={form.important_info} onChange={(e) => setForm({ ...form, important_info: e.target.value })} placeholder="Key compliance notes…" />
+              <Input aria-label="Important Info" value={form.important_info} onChange={(e) => setForm({ ...form, important_info: e.target.value })} placeholder="Key compliance notes…" />
             </div>
             <div className="grid gap-1 sm:col-span-2">
               <Label className="text-xs font-bold">Responsible (Share with one or many staff)</Label>

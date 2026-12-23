@@ -229,7 +229,7 @@ export default function SmartMailroomHub({ onFiled }) {
               <label className="text-[8px] font-bold text-blue-950">
                 Attach Incoming File (Private Encrypted Vault Storage)
               </label>
-              <input
+              <input aria-label="Attach Incoming File (Private Encrypted Vault Storage)"
                 type="file"
                 onChange={handleFileChange}
                 className="mt-0.5 block w-full text-[9px] text-blue-950"
@@ -242,7 +242,7 @@ export default function SmartMailroomHub({ onFiled }) {
             </div>
             <div>
               <label className="text-[8px] font-bold text-blue-950">Document Title *</label>
-              <Input
+              <Input aria-label="Document Title"
                 value={mailItem.title}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -261,7 +261,7 @@ export default function SmartMailroomHub({ onFiled }) {
             <div className="grid grid-cols-2 gap-1.5">
               <div>
                 <label className="text-[8px] font-bold text-blue-950">Suggested Classification</label>
-                <Input
+                <Input aria-label="Suggested Classification"
                   value={mailItem.docType}
                   onChange={(e) => setMailItem({ ...mailItem, docType: e.target.value })}
                   className="h-7 text-xs bg-white"
@@ -269,7 +269,7 @@ export default function SmartMailroomHub({ onFiled }) {
               </div>
               <div>
                 <label className="text-[8px] font-bold text-blue-950">Target Register</label>
-                <select
+                <select aria-label="Target Register"
                   value={mailItem.targetRegister}
                   onChange={(e) => setMailItem({ ...mailItem, targetRegister: e.target.value })}
                   className="h-7 w-full rounded border border-input bg-white px-1.5 text-xs"
@@ -290,7 +290,7 @@ export default function SmartMailroomHub({ onFiled }) {
             <div className="grid grid-cols-2 gap-1.5">
               <div>
                 <label className="text-[8px] font-bold text-blue-950">Subject Type</label>
-                <select
+                <select aria-label="Subject Type"
                   value={mailItem.personType}
                   onChange={(e) => setMailItem({ ...mailItem, personType: e.target.value, personName: '' })}
                   className="h-7 w-full rounded border border-input bg-white px-1.5 text-xs"
@@ -301,7 +301,7 @@ export default function SmartMailroomHub({ onFiled }) {
               </div>
               <div>
                 <label className="text-[8px] font-bold text-blue-950">Matched Person</label>
-                <input
+                <input aria-label="Matched Person"
                   list="smart-mailroom-people"
                   value={mailItem.personName}
                   onChange={(e) => setMailItem({ ...mailItem, personName: e.target.value })}
@@ -319,7 +319,7 @@ export default function SmartMailroomHub({ onFiled }) {
             <div className="grid grid-cols-2 gap-1.5">
               <div>
                 <label className="text-[8px] font-bold text-blue-950">Document Owner</label>
-                <Input
+                <Input aria-label="Document Owner"
                   value={mailItem.assignedOwner}
                   onChange={(e) => setMailItem({ ...mailItem, assignedOwner: e.target.value })}
                   className="h-7 text-xs bg-white"
@@ -327,7 +327,7 @@ export default function SmartMailroomHub({ onFiled }) {
               </div>
               <div>
                 <label className="text-[8px] font-bold text-blue-950">Expiry / Review Date</label>
-                <Input
+                <Input aria-label="Expiry / Review Date"
                   type="date"
                   value={mailItem.expiryDate}
                   onChange={(e) => setMailItem({ ...mailItem, expiryDate: e.target.value })}
@@ -360,7 +360,7 @@ export default function SmartMailroomHub({ onFiled }) {
               <label className="mt-1 block text-[8px] font-bold text-blue-950">
                 Verification Notes
               </label>
-              <Input
+              <Input aria-label="Verification Notes"
                 value={mailItem.notes}
                 onChange={(e) => setMailItem({ ...mailItem, notes: e.target.value })}
                 placeholder="Verified original sighting / reference number..."

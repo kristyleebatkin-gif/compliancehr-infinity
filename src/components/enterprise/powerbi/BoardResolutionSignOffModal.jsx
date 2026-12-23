@@ -241,7 +241,7 @@ export default function BoardResolutionSignOffModal({
               <label className="mb-1 block text-[11px] font-bold text-slate-200">
                 Signing Director / Officer Name *
               </label>
-              <input
+              <input aria-label="Signing Director / Officer Name"
                 type="text"
                 required
                 value={signerName}
@@ -256,7 +256,7 @@ export default function BoardResolutionSignOffModal({
               <label className="mb-1 block text-[11px] font-bold text-slate-200">
                 Board / Constitutional Role *
               </label>
-              <select
+              <select aria-label="Board / Constitutional Role"
                 value={signerRole}
                 onChange={(e) => setSignerRole(e.target.value)}
                 className="w-full rounded-lg border px-3 py-2 text-xs font-bold text-white focus:outline-none"
@@ -275,7 +275,7 @@ export default function BoardResolutionSignOffModal({
               <label className="mb-1 block text-[11px] font-bold text-slate-200">
                 Counter-Signing Witness
               </label>
-              <input
+              <input aria-label="Counter-Signing Witness"
                 type="text"
                 value={witnessName}
                 onChange={(e) => setWitnessName(e.target.value)}

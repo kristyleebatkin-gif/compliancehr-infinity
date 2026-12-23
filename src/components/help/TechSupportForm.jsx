@@ -67,43 +67,43 @@ export default function TechSupportForm() {
           <div className="grid gap-1.5">
             <Label>What do you need help with? *</Label>
             <Select value={form.topic || undefined} onValueChange={(v) => setForm({ ...form, topic: v })}>
-              <SelectTrigger><SelectValue placeholder="Choose the topic" /></SelectTrigger>
+              <SelectTrigger aria-label="What do you need help with?"><SelectValue placeholder="Choose the topic" /></SelectTrigger>
               <SelectContent>{TECH_TOPICS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5">
             <Label>Which module or page? *</Label>
             <Select value={form.module || undefined} onValueChange={(v) => setForm({ ...form, module: v })}>
-              <SelectTrigger><SelectValue placeholder="Choose the module" /></SelectTrigger>
+              <SelectTrigger aria-label="Which module or page?"><SelectValue placeholder="Choose the module" /></SelectTrigger>
               <SelectContent className="max-h-64">{SUPPORT_MODULES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>What happened? *</Label>
-            <Textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Describe exactly what you were doing and what went wrong." />
+            <Textarea aria-label="What happened?" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Describe exactly what you were doing and what went wrong." />
           </div>
           <div className="grid gap-1.5">
             <Label>When did it start / how often?</Label>
-            <Input value={form.timing} onChange={(e) => setForm({ ...form, timing: e.target.value })} placeholder="e.g. since Monday, every time I open it" />
+            <Input aria-label="When did it start / how often?" value={form.timing} onChange={(e) => setForm({ ...form, timing: e.target.value })} placeholder="e.g. since Monday, every time I open it" />
           </div>
           <div className="grid gap-1.5">
             <Label>Exact error message (if any)</Label>
-            <Input value={form.error_message} onChange={(e) => setForm({ ...form, error_message: e.target.value })} placeholder="Copy the message exactly, or leave blank" />
+            <Input aria-label="Exact error message (if any)" value={form.error_message} onChange={(e) => setForm({ ...form, error_message: e.target.value })} placeholder="Copy the message exactly, or leave blank" />
           </div>
           <div className="grid gap-1.5">
             <Label>What have you already tried?</Label>
-            <Input value={form.tried} onChange={(e) => setForm({ ...form, tried: e.target.value })} placeholder="e.g. refreshed, different browser, checked System Health" />
+            <Input aria-label="What have you already tried?" value={form.tried} onChange={(e) => setForm({ ...form, tried: e.target.value })} placeholder="e.g. refreshed, different browser, checked System Health" />
           </div>
           <div className="grid gap-1.5">
             <Label>How urgent is it? *</Label>
             <Select value={form.urgency} onValueChange={(v) => setForm({ ...form, urgency: v })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="How urgent is it?"><SelectValue /></SelectTrigger>
               <SelectContent>{URGENCIES.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>Contact for follow-up</Label>
-            <Input value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="Email or phone for the reply" />
+            <Input aria-label="Contact for follow-up" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="Email or phone for the reply" />
           </div>
           <div className="md:col-span-2">
             <Button onClick={submit} disabled={saving || !ready} className="bg-sky-600 text-white hover:bg-sky-700">

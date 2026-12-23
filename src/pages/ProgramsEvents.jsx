@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -127,7 +128,7 @@ export default function ProgramsEvents({ embedded = false } = {}) {
                 <SelectTrigger className="ml-auto h-7 w-[110px] text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
-              <Button aria-label="Delete event" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { await base44.entities.Event.delete(item.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+              <Button aria-label="Delete event" variant="ghost" size="icon" className="h-7 w-7" onClick={async () => { if (!(await confirmDelete('this event'))) return; await base44.entities.Event.delete(item.id); await load(); }}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
             </div>
           </div>
         </CardContent>
@@ -235,38 +236,38 @@ export default function ProgramsEvents({ embedded = false } = {}) {
           <DialogHeader><DialogTitle>{editing ? 'Edit program/event' : 'New program or event'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label>Type</Label>
                 <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                   <SelectContent>{['Program', 'Event'].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Start date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>End date (multi-day)</Label><Input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Start date</Label><Input aria-label="Start date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>End date (multi-day)</Label><Input aria-label="End date (multi-day)" type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Start time</Label><Input placeholder="9:00 am" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>End time</Label><Input placeholder="3:00 pm" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Start time</Label><Input aria-label="Start time" placeholder="9:00 am" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>End time</Label><Input aria-label="End time" placeholder="3:00 pm" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label>Status</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                   <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Location</Label><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Cost</Label><Input placeholder="Free or $20 per person" value={form.cost_text} onChange={(e) => setForm({ ...form, cost_text: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Location</Label><Input aria-label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Cost</Label><Input aria-label="Cost" placeholder="Free or $20 per person" value={form.cost_text} onChange={(e) => setForm({ ...form, cost_text: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Organiser</Label><Input value={form.organiser} onChange={(e) => setForm({ ...form, organiser: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Contact email</Label><Input type="email" value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Organiser</Label><Input aria-label="Organiser" value={form.organiser} onChange={(e) => setForm({ ...form, organiser: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Contact email</Label><Input aria-label="Contact email" type="email" value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Description</Label><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Attendees</Label><Input value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Attendees</Label><Input aria-label="Attendees" value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.title.trim()}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{editing ? 'Save changes' : 'Create'}</Button>
           </div>
         </DialogContent>

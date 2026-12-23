@@ -166,7 +166,7 @@ export default function IncidentFollowUp({ incident }) {
           <form onSubmit={startInvestigation} className="mt-3 space-y-3 rounded-lg border border-brand/30 bg-brand/5 p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Investigator Name">
-                <input value={invForm.investigator} onChange={(e) => setInvForm({ ...invForm, investigator: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="Assign an investigator" />
+                <input aria-label="Assign an investigator" value={invForm.investigator} onChange={(e) => setInvForm({ ...invForm, investigator: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="Assign an investigator" />
               </Field>
               <Field label="Target Completion">
                 <input type="date" value={invForm.target_completion} onChange={(e) => setInvForm({ ...invForm, target_completion: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
@@ -242,11 +242,11 @@ export default function IncidentFollowUp({ incident }) {
         {actForm && (
           <form onSubmit={addAction} className="mt-3 space-y-3 rounded-lg border border-brand/30 bg-brand/5 p-4">
             <Field label="Action Title">
-              <input required value={actForm.title} onChange={(e) => setActForm({ ...actForm, title: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="e.g. Update support plan, staff retraining" />
+              <input aria-label="e.g. Update support plan, staff retraining" required value={actForm.title} onChange={(e) => setActForm({ ...actForm, title: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="e.g. Update support plan, staff retraining" />
             </Field>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="Assigned To">
-                <input value={actForm.assigned_to} onChange={(e) => setActForm({ ...actForm, assigned_to: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="Staff name" />
+                <input aria-label="Staff name" value={actForm.assigned_to} onChange={(e) => setActForm({ ...actForm, assigned_to: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="Staff name" />
               </Field>
               <Field label="Due Date">
                 <input type="date" value={actForm.due_date} onChange={(e) => setActForm({ ...actForm, due_date: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" />
@@ -258,7 +258,7 @@ export default function IncidentFollowUp({ incident }) {
               </Field>
             </div>
             <Field label="Notes">
-              <textarea value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} rows={2} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="Additional context" />
+              <textarea aria-label="Additional context" value={actForm.notes} onChange={(e) => setActForm({ ...actForm, notes: e.target.value })} rows={2} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none" placeholder="Additional context" />
             </Field>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setActForm(null)} className="flex items-center gap-1 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"><X className="h-4 w-4" />Cancel</button>

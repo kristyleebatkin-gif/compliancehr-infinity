@@ -58,7 +58,7 @@ export default function LiveAlerts() {
               <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
               <SelectContent>{STATES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
             </Select>
-            <Input
+            <Input aria-label="Postcode"
               className="w-32"
               inputMode="numeric"
               maxLength={4}

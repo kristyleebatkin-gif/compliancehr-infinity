@@ -90,8 +90,8 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
         <DialogHeader><DialogTitle>Bulk edit shifts</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div className="flex flex-wrap items-end gap-2">
-            <div className="grid gap-1.5"><Label>From</Label><Input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} className="w-36" /></div>
-            <div className="grid gap-1.5"><Label>To</Label><Input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} className="w-36" /></div>
+            <div className="grid gap-1.5"><Label>From</Label><Input aria-label="From" type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} className="w-36" /></div>
+            <div className="grid gap-1.5"><Label>To</Label><Input aria-label="To" type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} className="w-36" /></div>
             <Button variant="outline" onClick={load} disabled={loading}>{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Load shifts'}</Button>
           </div>
 
@@ -112,7 +112,7 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label>Assign employee</Label>
                   <Select value={employee} onValueChange={setEmployee}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Assign employee"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value={UNCHANGED}>Leave unchanged</SelectItem>
                       <SelectItem value={CLEAR}>Clear assignment</SelectItem>
@@ -122,7 +122,7 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
                 </div>
                 <div className="grid gap-1.5"><Label>Set status</Label>
                   <Select value={status} onValueChange={setStatus}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Set status"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value={UNCHANGED}>Leave unchanged</SelectItem>
                       {['Scheduled', 'In Progress', 'Completed', 'Missed', 'Cancelled'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}

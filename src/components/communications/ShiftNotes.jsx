@@ -350,7 +350,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>Upload a copy (stored privately)</Label>
-            <Input type="file" multiple onChange={addFiles} className="h-9" />
+            <Input aria-label="Upload a copy (stored privately)" type="file" multiple onChange={addFiles} className="h-9" />
             {files.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {files.map((f, i) => (

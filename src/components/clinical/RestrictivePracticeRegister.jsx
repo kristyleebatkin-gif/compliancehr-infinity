@@ -149,33 +149,33 @@ export default function RestrictivePracticeRegister() {
             <DialogDescription>Record every use, authorised or not.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-1.5"><Label>Participant</Label><Input value={form.participant_name} onChange={set('participant_name')} /></div>
+            <div className="grid gap-1.5"><Label>Participant</Label><Input aria-label="Participant" value={form.participant_name} onChange={set('participant_name')} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Date</Label><Input type="date" value={form.record_date} onChange={set('record_date')} /></div>
-              <div className="grid gap-1.5"><Label>Duration (min)</Label><Input type="number" min="0" value={form.practice_duration_minutes} onChange={set('practice_duration_minutes')} /></div>
+              <div className="grid gap-1.5"><Label>Date</Label><Input aria-label="Date" type="date" value={form.record_date} onChange={set('record_date')} /></div>
+              <div className="grid gap-1.5"><Label>Duration (min)</Label><Input aria-label="Duration (min)" type="number" min="0" value={form.practice_duration_minutes} onChange={set('practice_duration_minutes')} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Sector</Label>
-                <Select value={form.sector} onValueChange={set('sector')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="NDIS">NDIS</SelectItem><SelectItem value="Aged Care">Aged Care</SelectItem></SelectContent></Select>
+                <Select value={form.sector} onValueChange={set('sector')}><SelectTrigger aria-label="Sector"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="NDIS">NDIS</SelectItem><SelectItem value="Aged Care">Aged Care</SelectItem></SelectContent></Select>
               </div>
               <div className="grid gap-1.5"><Label>Category</Label>
-                <Select value={form.restrictive_practice_category} onValueChange={set('restrictive_practice_category')}><SelectTrigger><SelectValue placeholder="Choose" /></SelectTrigger><SelectContent>{RP_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.restrictive_practice_category} onValueChange={set('restrictive_practice_category')}><SelectTrigger aria-label="Category"><SelectValue placeholder="Choose" /></SelectTrigger><SelectContent>{RP_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>What was used</Label><Input value={form.restrictive_practice_type} onChange={set('restrictive_practice_type')} placeholder="e.g. PRN medication for behaviour, locked kitchen" /></div>
+            <div className="grid gap-1.5"><Label>What was used</Label><Input aria-label="What was used" value={form.restrictive_practice_type} onChange={set('restrictive_practice_type')} placeholder="e.g. PRN medication for behaviour, locked kitchen" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Authorisation</Label>
-                <Select value={form.authorisation_status} onValueChange={set('authorisation_status')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['Authorised', 'Pending', 'Unauthorised'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+                <Select value={form.authorisation_status} onValueChange={set('authorisation_status')}><SelectTrigger aria-label="Authorisation"><SelectValue /></SelectTrigger><SelectContent>{['Authorised', 'Pending', 'Unauthorised'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
               </div>
-              <div className="grid gap-1.5"><Label>Authorisation expires</Label><Input type="date" value={form.authorisation_expiry} onChange={set('authorisation_expiry')} /></div>
+              <div className="grid gap-1.5"><Label>Authorisation expires</Label><Input aria-label="Authorisation expires" type="date" value={form.authorisation_expiry} onChange={set('authorisation_expiry')} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Authorisation reference</Label><Input value={form.authorisation_reference} onChange={set('authorisation_reference')} /></div>
-              <div className="grid gap-1.5"><Label>Behaviour support plan ref</Label><Input value={form.behaviour_support_plan_reference} onChange={set('behaviour_support_plan_reference')} /></div>
+              <div className="grid gap-1.5"><Label>Authorisation reference</Label><Input aria-label="Authorisation reference" value={form.authorisation_reference} onChange={set('authorisation_reference')} /></div>
+              <div className="grid gap-1.5"><Label>Behaviour support plan ref</Label><Input aria-label="Behaviour support plan ref" value={form.behaviour_support_plan_reference} onChange={set('behaviour_support_plan_reference')} /></div>
             </div>
-            <div className="grid gap-1.5"><Label>Reduction and elimination actions</Label><Textarea rows={2} value={form.reduction_actions} onChange={set('reduction_actions')} /></div>
+            <div className="grid gap-1.5"><Label>Reduction and elimination actions</Label><Textarea aria-label="Reduction and elimination actions" rows={2} value={form.reduction_actions} onChange={set('reduction_actions')} /></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.reported_to_regulator} onChange={(e) => setForm({ ...form, reported_to_regulator: e.target.checked })} />Already reported to the NDIS Commission / aged care regulator</label>
-            <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={set('notes')} /></div>
+            <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes} onChange={set('notes')} /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>

@@ -445,7 +445,7 @@ export default function ModularScreenDataSelector({
 
         <div className="relative flex-1 min-w-[110px] max-w-[170px]">
           <Search className="pointer-events-none absolute left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-purple-600" />
-          <input
+          <input aria-label="Filter modulars"
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

@@ -92,26 +92,26 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
         ) : (
         <div className="grid gap-3">
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Quote for (client) *</Label><Input value={form.client_name || ''} onChange={(e) => setForm({ ...form, client_name: e.target.value })} placeholder="Participant, plan manager or NDIA" /></div>
+            <div className="grid gap-1.5"><Label>Quote for (client) *</Label><Input aria-label="Quote for (client)" value={form.client_name || ''} onChange={(e) => setForm({ ...form, client_name: e.target.value })} placeholder="Participant, plan manager or NDIA" /></div>
             <div className="grid gap-1.5"><Label>Biller type</Label>
               <Select value={form.biller_type} onValueChange={(v) => setForm({ ...form, biller_type: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Biller type"><SelectValue /></SelectTrigger>
                 <SelectContent>{['Participant', 'Plan Manager', 'NDIA', 'Other'].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>Client email (for sending)</Label><Input type="email" value={form.client_email || ''} onChange={(e) => setForm({ ...form, client_email: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Client address</Label><Input value={form.client_address || ''} onChange={(e) => setForm({ ...form, client_address: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Client email (for sending)</Label><Input aria-label="Client email (for sending)" type="email" value={form.client_email || ''} onChange={(e) => setForm({ ...form, client_email: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Client address</Label><Input aria-label="Client address" value={form.client_address || ''} onChange={(e) => setForm({ ...form, client_address: e.target.value })} /></div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="grid gap-1.5"><Label>Participant</Label><Input value={form.participant_name || ''} onChange={(e) => setForm({ ...form, participant_name: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>NDIS number</Label><Input value={form.ndis_number || ''} onChange={(e) => setForm({ ...form, ndis_number: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Participant address</Label><Input value={form.participant_address || ''} onChange={(e) => setForm({ ...form, participant_address: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Participant</Label><Input aria-label="Participant" value={form.participant_name || ''} onChange={(e) => setForm({ ...form, participant_name: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>NDIS number</Label><Input aria-label="NDIS number" value={form.ndis_number || ''} onChange={(e) => setForm({ ...form, ndis_number: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Participant address</Label><Input aria-label="Participant address" value={form.participant_address || ''} onChange={(e) => setForm({ ...form, participant_address: e.target.value })} /></div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="grid gap-1.5"><Label>Quote date</Label><Input type="date" value={form.issue_date || ''} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Valid until</Label><Input type="date" value={form.expiry_date || ''} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Quote date</Label><Input aria-label="Quote date" type="date" value={form.issue_date || ''} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Valid until</Label><Input aria-label="Valid until" type="date" value={form.expiry_date || ''} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} /></div>
             <div className="grid gap-1.5"><Label>Status</Label><p className="text-sm font-semibold">Draft</p></div>
           </div>
 
@@ -142,15 +142,15 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
                     </Select>
                     <Button aria-label="Remove quote line" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setLines(lines.filter((_, i) => i !== index))}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                   </div>
-                  <Input className="h-8 text-xs" placeholder="Description" value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} />
+                  <Input aria-label="Description" className="h-8 text-xs" placeholder="Description" value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} />
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <Input className="h-8 text-xs" placeholder="Code" value={line.code} onChange={(e) => setLine(index, { code: e.target.value })} />
-                    <Input className="h-8 text-xs" placeholder="Unit" value={line.unit} onChange={(e) => setLine(index, { unit: e.target.value })} />
-                    <Input className="h-8 text-xs" type="number" step="0.01" placeholder="Qty" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} />
-                    <Input className="h-8 text-xs" type="number" step="0.01" placeholder="Rate" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} />
+                    <Input aria-label="Code" className="h-8 text-xs" placeholder="Code" value={line.code} onChange={(e) => setLine(index, { code: e.target.value })} />
+                    <Input aria-label="Unit" className="h-8 text-xs" placeholder="Unit" value={line.unit} onChange={(e) => setLine(index, { unit: e.target.value })} />
+                    <Input aria-label="Qty" className="h-8 text-xs" type="number" step="0.01" placeholder="Qty" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} />
+                    <Input aria-label="Rate" className="h-8 text-xs" type="number" step="0.01" placeholder="Rate" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} />
                   </div>
                   <SupportLineFields line={line} onChange={(patch) => setLine(index, patch)} />
-                  <Label>Rate source / agreement reference *</Label><Input value={line.evidence_reference || ""} onChange={e => setLine(index, { evidence_reference: e.target.value })} />
+                  <Label>Rate source / agreement reference *</Label><Input aria-label="Rate source / agreement reference" value={line.evidence_reference || ""} onChange={e => setLine(index, { evidence_reference: e.target.value })} />
                   <p className="text-right text-xs font-medium">Amount: ${lineAmount(line).toFixed(2)}</p>
                 </div>
               ))}
@@ -158,8 +158,8 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
             <div className="mt-2 flex justify-end border-t border-border/60 pt-2 text-sm font-bold">Quote total: ${subtotal.toFixed(2)} <span className="ml-2 text-xs font-normal text-muted-foreground">(tax treatment requires review)</span></div>
           </div>
 
-          <div className="grid gap-1.5"><Label>Quote terms and conditions</Label><Textarea rows={3} value={form.terms_conditions || ''} onChange={(e) => setForm({ ...form, terms_conditions: e.target.value })} /></div>
-          <div className="grid gap-1.5"><Label>Notes</Label><Textarea rows={2} value={form.notes || ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Quote terms and conditions</Label><Textarea aria-label="Quote terms and conditions" rows={3} value={form.terms_conditions || ''} onChange={(e) => setForm({ ...form, terms_conditions: e.target.value })} /></div>
+          <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes || ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           <Button onClick={save} disabled={saving || !form.client_name?.trim()}>{editing ? 'Save changes' : 'Create quote'}</Button>
         </div>
         )}

@@ -50,7 +50,7 @@ export default function DecisionFormDialog({ open, onOpenChange, onCreate, savin
           <div className="space-y-1.5">
             <Label>Decision type</Label>
             <Select value={form.decision_type} onValueChange={set('decision_type')}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Decision type"><SelectValue /></SelectTrigger>
               <SelectContent>{TYPES.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -58,7 +58,7 @@ export default function DecisionFormDialog({ open, onOpenChange, onCreate, savin
           <div className="space-y-1.5">
             <Label>Priority</Label>
             <Select value={form.priority} onValueChange={set('priority')}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
               <SelectContent>{LEVELS.map((level) => <SelectItem key={level} value={level}>{level}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -66,7 +66,7 @@ export default function DecisionFormDialog({ open, onOpenChange, onCreate, savin
           <div className="space-y-1.5">
             <Label>Risk if wrong</Label>
             <Select value={form.risk_level} onValueChange={set('risk_level')}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Risk if wrong"><SelectValue /></SelectTrigger>
               <SelectContent>{LEVELS.map((level) => <SelectItem key={level} value={level}>{level}</SelectItem>)}</SelectContent>
             </Select>
           </div>

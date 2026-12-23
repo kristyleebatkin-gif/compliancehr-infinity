@@ -160,30 +160,30 @@ export default function SurveyRegister() {
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-4 text-lg font-semibold">{editingId ? 'Edit survey' : 'New survey'}</h3>
             <div className="grid gap-3">
-              <div className="grid gap-1.5"><Label>Title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5"><Label>Type</Label>
                   <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                     <SelectContent>{['Satisfaction', 'Feedback', 'Census', 'Other'].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="grid gap-1.5"><Label>Status</Label>
                   <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                     <SelectContent>{FLOW.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
-              <div className="grid gap-1.5"><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Questions (one per line)</Label><Textarea rows={5} value={form.questions} onChange={(e) => setForm({ ...form, questions: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Questions (one per line)</Label><Textarea aria-label="Questions (one per line)" rows={5} value={form.questions} onChange={(e) => setForm({ ...form, questions: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Opens</Label><Input type="date" value={form.open_date} onChange={(e) => setForm({ ...form, open_date: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Closes</Label><Input type="date" value={form.close_date} onChange={(e) => setForm({ ...form, close_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Opens</Label><Input aria-label="Opens" type="date" value={form.open_date} onChange={(e) => setForm({ ...form, open_date: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Closes</Label><Input aria-label="Closes" type="date" value={form.close_date} onChange={(e) => setForm({ ...form, close_date: e.target.value })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5"><Label>Responses</Label><Input type="number" value={form.responses} onChange={(e) => setForm({ ...form, responses: e.target.value })} /></div>
-                <div className="grid gap-1.5"><Label>Avg rating</Label><Input type="number" step="0.1" max="5" value={form.avg_rating} onChange={(e) => setForm({ ...form, avg_rating: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Responses</Label><Input aria-label="Responses" type="number" value={form.responses} onChange={(e) => setForm({ ...form, responses: e.target.value })} /></div>
+                <div className="grid gap-1.5"><Label>Avg rating</Label><Input aria-label="Avg rating" type="number" step="0.1" max="5" value={form.avg_rating} onChange={(e) => setForm({ ...form, avg_rating: e.target.value })} /></div>
               </div>
               <div className="flex justify-end gap-2 pt-1">
                 <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>

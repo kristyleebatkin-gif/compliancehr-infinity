@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useState } from 'react';
 import { Loader2, RefreshCw, FileCheck2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ export default function DocumentReleaseGate({ canGovern }) {
 
   const acknowledge = async (row) => {
     setBusy(true);
+    try {
     const result = await runGateAction('record_acknowledgement', { document_id: row.document_id });
     setBusy(false);
     toast({
@@ -24,6 +26,7 @@ export default function DocumentReleaseGate({ canGovern }) {
       variant: result.ok ? undefined : 'destructive',
     });
     if (result.ok) reload();
+  } catch (error) { notifySaveError(error); } finally { setBusy(false); }
   };
 
   return (

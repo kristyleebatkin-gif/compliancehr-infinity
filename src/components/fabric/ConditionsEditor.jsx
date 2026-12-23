@@ -13,7 +13,7 @@ export default function ConditionsEditor({ value = [], onChange } = {}) {
     <div className="space-y-2">
       {value.map((condition, index) => (
         <div key={index} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr_auto]">
-          <Input
+          <Input aria-label="payload field, e.g. severity"
             value={condition.field || ''}
             placeholder="payload field, e.g. severity"
             onChange={(event) => update(index, { field: event.target.value })}

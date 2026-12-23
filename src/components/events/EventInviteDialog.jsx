@@ -88,7 +88,7 @@ export default function EventInviteDialog({ open, onOpenChange, event, business,
           )}
           <div className="grid gap-1.5">
             <Label>Additional email addresses</Label>
-            <Textarea rows={2} placeholder="name@example.com, another@example.com" value={extraEmails} onChange={(e) => setExtraEmails(e.target.value)} />
+            <Textarea aria-label="Additional email addresses" rows={2} placeholder="name@example.com, another@example.com" value={extraEmails} onChange={(e) => setExtraEmails(e.target.value)} />
           </div>
           <p className="text-xs text-muted-foreground">Each invitee receives the event details and the advertisement PDF as an attachment.</p>
           <Button onClick={send} disabled={sending}>{sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}Send invitations</Button>

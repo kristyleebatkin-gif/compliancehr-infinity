@@ -56,7 +56,7 @@ export default function RecordLinkExplorer({ recordsByType, index }) {
         </div>
         <div className="space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Find a record</p>
-          <Input className="h-8 w-[210px] text-xs" placeholder="Search this type" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <Input aria-label="Search this type" className="h-8 w-[210px] text-xs" placeholder="Search this type" value={search} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <div className="min-w-[240px] flex-1 space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Record</p>

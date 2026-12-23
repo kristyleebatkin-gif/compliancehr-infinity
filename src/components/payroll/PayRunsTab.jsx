@@ -57,7 +57,7 @@ export default function PayRunsTab() {
           <div className="grid gap-1.5">
             <Label>Bank portal</Label>
             <Select value={bank} onValueChange={setBank}>
-              <SelectTrigger className="w-56"><SelectValue placeholder="Select your bank" /></SelectTrigger>
+              <SelectTrigger aria-label="Bank portal" className="w-56"><SelectValue placeholder="Select your bank" /></SelectTrigger>
               <SelectContent>
                 {BANKS.map((b) => <SelectItem key={b.name} value={b.name}>{b.name}</SelectItem>)}
               </SelectContent>

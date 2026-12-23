@@ -428,7 +428,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
                   <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Employee</Label>
-                  <Input
+                  <Input aria-label="Employee"
                     value={shiftForm.employee_name}
                     onChange={(e) => setShiftForm({ ...shiftForm, employee_name: e.target.value })}
                     className="mt-1 border-[#0A2B6D]"
@@ -436,7 +436,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                 </div>
                 <div>
                   <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Authorised Participant Shift</Label>
-                  <Input
+                  <Input aria-label="Authorised Participant Shift"
                     value={shiftForm.participant_name}
                     onChange={(e) => setShiftForm({ ...shiftForm, participant_name: e.target.value })}
                     className="mt-1 border-[#0A2B6D]"
@@ -484,13 +484,13 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                   Manager Approval Rule — Required for Any Increase or Reduction to Rostered Hours
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <Input
+                  <Input aria-label="Mandatory Variance Reason"
                     value={shiftForm.variance_reason}
                     onChange={(e) => setShiftForm({ ...shiftForm, variance_reason: e.target.value })}
                     placeholder="Mandatory Variance Reason"
                     className="border-[#0A2B6D] bg-white text-xs"
                   />
-                  <Input
+                  <Input aria-label="Approving Manager Name"
                     value={shiftForm.manager_approved_by}
                     onChange={(e) => setShiftForm({ ...shiftForm, manager_approved_by: e.target.value })}
                     placeholder="Approving Manager Name"
@@ -534,7 +534,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
 
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Select SCHADS Pay Category</Label>
-                <select
+                <select aria-label="Select SCHADS Pay Category"
                   value={shiftForm.schads_category}
                   onChange={(e) => setShiftForm({ ...shiftForm, schads_category: e.target.value })}
                   className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
@@ -623,7 +623,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Compliance Domain</Label>
-                <select
+                <select aria-label="Compliance Domain"
                   value={specialistForm.domain}
                   onChange={(e) => setSpecialistForm({ ...specialistForm, domain: e.target.value })}
                   className="mt-1 h-9 w-full rounded-md border border-[#0A2B6D] bg-white px-2.5 text-xs font-bold text-[#0A2B6D]"
@@ -644,7 +644,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               </div>
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Subject / Staff / Site / Vehicle</Label>
-                <Input
+                <Input aria-label="Subject / Staff / Site / Vehicle"
                   value={specialistForm.subject_name}
                   onChange={(e) => setSpecialistForm({ ...specialistForm, subject_name: e.target.value })}
                   className="mt-1 border-[#0A2B6D]"
@@ -662,7 +662,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Recommendations</Label>
-                <Input
+                <Input aria-label="Recommendations"
                   value={specialistForm.recommendations}
                   onChange={(e) => setSpecialistForm({ ...specialistForm, recommendations: e.target.value })}
                   className="mt-1 border-[#0A2B6D]"
@@ -670,7 +670,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               </div>
               <div>
                 <Label className="text-[11px] font-extrabold text-[#0A2B6D]">Corrective Actions</Label>
-                <Input
+                <Input aria-label="Corrective Actions"
                   value={specialistForm.corrective_actions}
                   onChange={(e) => setSpecialistForm({ ...specialistForm, corrective_actions: e.target.value })}
                   className="mt-1 border-[#0A2B6D]"

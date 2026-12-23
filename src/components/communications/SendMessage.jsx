@@ -60,14 +60,14 @@ export default function SendMessage() {
       <div className="grid gap-3">
         <div className="grid gap-1.5">
           <Label>Recipient</Label>
-          <select value={to} onChange={(e) => setTo(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+          <select aria-label="Recipient" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
             <option value="">— Select a contact —</option>
             {contacts.map((c) => <option key={c.email} value={c.email}>{c.label}</option>)}
           </select>
-          <Input placeholder="...or type an email address" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input aria-label="...or type an email address" placeholder="...or type an email address" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
-        <div className="grid gap-1.5"><Label>Subject</Label><Input value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
-        <div className="grid gap-1.5"><Label>Message</Label><Textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} /></div>
+        <div className="grid gap-1.5"><Label>Subject</Label><Input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
+        <div className="grid gap-1.5"><Label>Message</Label><Textarea aria-label="Message" rows={5} value={body} onChange={(e) => setBody(e.target.value)} /></div>
         <div className="flex justify-end">
           <Button onClick={send} disabled={sending}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}Send email</Button>
         </div>

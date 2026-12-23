@@ -73,7 +73,7 @@ export default function EvidenceFormDialog({ open, onClose, onSave, onDelete, co
           </Field>
 
           <Field label="Evidence title" wide>
-            <input value={form.title || ''} onChange={set('title')} className={inputClass} required placeholder="e.g. Medication competency assessments — Q3" />
+            <input aria-label="e.g. Medication competency assessments — Q3" value={form.title || ''} onChange={set('title')} className={inputClass} required placeholder="e.g. Medication competency assessments — Q3" />
           </Field>
 
           <Field label="Evidence type">
@@ -85,7 +85,7 @@ export default function EvidenceFormDialog({ open, onClose, onSave, onDelete, co
           </Field>
 
           <Field label="Owner">
-            <input value={form.owner || ''} onChange={set('owner')} className={inputClass} placeholder="Who is accountable for this evidence" />
+            <input aria-label="Who is accountable for this evidence" value={form.owner || ''} onChange={set('owner')} className={inputClass} placeholder="Who is accountable for this evidence" />
           </Field>
 
           <Field label="Source system / location">
@@ -93,7 +93,7 @@ export default function EvidenceFormDialog({ open, onClose, onSave, onDelete, co
           </Field>
 
           <Field label="Evidence link">
-            <input value={form.file_url || ''} onChange={set('file_url')} className={inputClass} placeholder="https://…" />
+            <input aria-label="https://" value={form.file_url || ''} onChange={set('file_url')} className={inputClass} placeholder="https://…" />
           </Field>
 
           <Field label="Valid from">
@@ -116,7 +116,7 @@ export default function EvidenceFormDialog({ open, onClose, onSave, onDelete, co
           </Field>
 
           <Field label="Notes" wide>
-            <textarea
+            <textarea aria-label="What an auditor would check, and where it lives"
               value={form.notes || ''}
               onChange={set('notes')}
               rows={3}

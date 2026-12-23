@@ -38,7 +38,7 @@ export default function ShiftList({ shifts, onEdit, onDelete, onAdvance }) {
     <Card>
       <CardContent className="p-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Input placeholder="Search staff, participant, location…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
+          <Input aria-label="Search staff, participant, location" placeholder="Search staff, participant, location…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>

@@ -168,7 +168,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="grid gap-1">
               <Label className="text-xs font-extrabold text-violet-900">Business Name</Label>
-              <Input
+              <Input aria-label="Business Name"
                 value={branding.companyName}
                 onChange={(e) => setBranding((prev) => ({ ...prev, companyName: e.target.value }))}
                 className="bg-white font-bold h-8 text-xs"
@@ -176,7 +176,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
             </div>
             <div className="grid gap-1">
               <Label className="text-xs font-extrabold text-violet-900">Slogan</Label>
-              <Input
+              <Input aria-label="Slogan"
                 value={branding.slogan}
                 onChange={(e) => setBranding((prev) => ({ ...prev, slogan: e.target.value }))}
                 className="bg-white font-bold h-8 text-xs"
@@ -185,7 +185,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
             <div className="grid gap-1">
               <Label className="text-xs font-extrabold text-violet-900">Logo URL or Upload</Label>
               <div className="flex items-center gap-1.5">
-                <Input
+                <Input aria-label="https://"
                   value={branding.logoUrl}
                   onChange={(e) => setBranding((prev) => ({ ...prev, logoUrl: e.target.value }))}
                   placeholder="https://..."

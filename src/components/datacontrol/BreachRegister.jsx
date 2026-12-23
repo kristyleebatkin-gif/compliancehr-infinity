@@ -1,3 +1,4 @@
+import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -143,7 +144,7 @@ export default function BreachRegister() {
                   <Badge className={statusTone(b.status)}>{b.status}</Badge>
                   {b.is_notifiable && <Badge variant="destructive">Notifiable</Badge>}
                   <Button aria-label="Edit breach record" variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(b)}><Pencil className="h-4 w-4" /></Button>
-                  <Button aria-label="Delete breach record" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { await base44.entities.DataBreach.delete(b.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <Button aria-label="Delete breach record" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { if (!(await confirmDelete('this data breach record'))) return; await base44.entities.DataBreach.delete(b.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
               </div>
               {b.description && <p className="mt-1.5 text-sm text-muted-foreground">{b.description}</p>}
@@ -167,38 +168,38 @@ export default function BreachRegister() {
           <DialogHeader><DialogTitle>{editingId ? 'Edit breach record' : 'Log a data breach'}</DialogTitle></DialogHeader>
           <div className="grid gap-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Breach ID</Label><Input value={form.breach_id} onChange={(e) => setForm({ ...form, breach_id: e.target.value })} placeholder="DB-2026-001" /></div>
+              <div className="grid gap-1.5"><Label>Title *</Label><Input aria-label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Breach ID</Label><Input aria-label="Breach ID" value={form.breach_id} onChange={(e) => setForm({ ...form, breach_id: e.target.value })} placeholder="DB-2026-001" /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Date detected</Label><Input type="date" value={form.detected_date} onChange={(e) => setForm({ ...form, detected_date: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Detected / reported by</Label><Input value={form.detected_by} onChange={(e) => setForm({ ...form, detected_by: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Individuals affected</Label><Input type="number" min="0" value={form.individuals_affected} onChange={(e) => setForm({ ...form, individuals_affected: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Date detected</Label><Input aria-label="Date detected" type="date" value={form.detected_date} onChange={(e) => setForm({ ...form, detected_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Detected / reported by</Label><Input aria-label="Detected / reported by" value={form.detected_by} onChange={(e) => setForm({ ...form, detected_by: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Individuals affected</Label><Input aria-label="Individuals affected" type="number" min="0" value={form.individuals_affected} onChange={(e) => setForm({ ...form, individuals_affected: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Severity</Label>
                 <Select value={form.severity} onValueChange={(v) => setForm({ ...form, severity: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Severity"><SelectValue /></SelectTrigger>
                   <SelectContent>{['Low', 'Medium', 'High', 'Critical'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5"><Label>Status</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
                   <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>Description of breach</Label><Textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Types of data involved</Label><Input value={form.data_types} onChange={(e) => setForm({ ...form, data_types: e.target.value })} placeholder="e.g. contact details, NDIS numbers, health records" /></div>
+            <div className="grid gap-1.5"><Label>Description of breach</Label><Textarea aria-label="Description of breach" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Types of data involved</Label><Input aria-label="Types of data involved" value={form.data_types} onChange={(e) => setForm({ ...form, data_types: e.target.value })} placeholder="e.g. contact details, NDIS numbers, health records" /></div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={Boolean(form.is_notifiable)} onChange={(e) => setForm({ ...form, is_notifiable: e.target.checked })} />
               Assessed as notifiable under the Notifiable Data Breaches scheme
             </label>
-            <div className="grid gap-1.5"><Label>Notifiability assessment notes</Label><Textarea rows={2} value={form.assessment_notes} onChange={(e) => setForm({ ...form, assessment_notes: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Containment actions</Label><Textarea rows={2} value={form.containment_actions} onChange={(e) => setForm({ ...form, containment_actions: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Remediation actions</Label><Textarea rows={2} value={form.remediation_actions} onChange={(e) => setForm({ ...form, remediation_actions: e.target.value })} /></div>
-            <div className="grid gap-1.5"><Label>Lessons learned / prevention</Label><Textarea rows={2} value={form.lessons_learned} onChange={(e) => setForm({ ...form, lessons_learned: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Notifiability assessment notes</Label><Textarea aria-label="Notifiability assessment notes" rows={2} value={form.assessment_notes} onChange={(e) => setForm({ ...form, assessment_notes: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Containment actions</Label><Textarea aria-label="Containment actions" rows={2} value={form.containment_actions} onChange={(e) => setForm({ ...form, containment_actions: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Remediation actions</Label><Textarea aria-label="Remediation actions" rows={2} value={form.remediation_actions} onChange={(e) => setForm({ ...form, remediation_actions: e.target.value })} /></div>
+            <div className="grid gap-1.5"><Label>Lessons learned / prevention</Label><Textarea aria-label="Lessons learned / prevention" rows={2} value={form.lessons_learned} onChange={(e) => setForm({ ...form, lessons_learned: e.target.value })} /></div>
             <Button onClick={save} disabled={saving || !form.title.trim()}>{editingId ? 'Save changes' : 'Log breach'}</Button>
           </div>
         </DialogContent>

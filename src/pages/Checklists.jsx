@@ -251,7 +251,7 @@ export default function Checklists() {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <Label>Title *</Label>
-                      <Input
+                      <Input aria-label="Title"
                         value={form.title}
                         onChange={(e) => setForm({ ...form, title: e.target.value })}
                         placeholder="e.g. Home Safety & Evacuation Assessment"
@@ -259,7 +259,7 @@ export default function Checklists() {
                     </div>
                     <div>
                       <Label>Assessment / Checklist Category (14 Types) *</Label>
-                      <select
+                      <select aria-label="Assessment / Checklist Category (14 Types)"
                         value={form.category}
                         onChange={(e) => setForm({ ...form, category: e.target.value })}
                         className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-xs font-bold text-[#0A2B6D]"
@@ -276,7 +276,7 @@ export default function Checklists() {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
                       <Label>Status</Label>
-                      <select
+                      <select aria-label="Status"
                         value={form.status}
                         onChange={(e) => setForm({ ...form, status: e.target.value })}
                         className="mt-1 w-full rounded-md border border-input bg-white px-3 py-2 text-xs font-bold text-[#0A2B6D]"
@@ -291,7 +291,7 @@ export default function Checklists() {
                     </div>
                     <div>
                       <Label>Assessment Outcome</Label>
-                      <Input
+                      <Input aria-label="Assessment Outcome"
                         value={form.outcome}
                         onChange={(e) => setForm({ ...form, outcome: e.target.value })}
                         placeholder="Record observations, not a compliance declaration"
@@ -299,7 +299,7 @@ export default function Checklists() {
                     </div>
                     <div>
                       <Label>Next Review / Due Date</Label>
-                      <Input
+                      <Input aria-label="Next Review / Due Date"
                         type="date"
                         value={form.due_date}
                         onChange={(e) => setForm({ ...form, due_date: e.target.value })}
@@ -310,7 +310,7 @@ export default function Checklists() {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <Label>Link to Participant Profile</Label>
-                      <select
+                      <select aria-label="Link to Participant Profile"
                         value={form.participant_id}
                         onChange={(e) => {
                           const p = participants.find((x) => x.id === e.target.value);
@@ -332,7 +332,7 @@ export default function Checklists() {
                     </div>
                     <div>
                       <Label>Link to Employee Profile</Label>
-                      <select
+                      <select aria-label="Link to Employee Profile"
                         value={form.employee_id}
                         onChange={(e) => {
                           const emp = employees.find((x) => x.id === e.target.value);
@@ -357,7 +357,7 @@ export default function Checklists() {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <Label>Recommendations</Label>
-                      <Textarea
+                      <Textarea aria-label="Recommendations"
                         rows={2}
                         value={form.recommendations}
                         onChange={(e) => setForm({ ...form, recommendations: e.target.value })}
@@ -366,7 +366,7 @@ export default function Checklists() {
                     </div>
                     <div>
                       <Label>Required Actions</Label>
-                      <Textarea
+                      <Textarea aria-label="Required Actions"
                         rows={2}
                         value={form.actions}
                         onChange={(e) => setForm({ ...form, actions: e.target.value })}
@@ -563,7 +563,7 @@ const AddItemRow = ({ onAdd }) => {
   const [text, setText] = useState('');
   return (
     <div className="mt-2 flex gap-2">
-      <Input
+      <Input aria-label="Add checklist / assessment item"
         placeholder="Add checklist / assessment item..."
         value={text}
         onChange={(e) => setText(e.target.value)}

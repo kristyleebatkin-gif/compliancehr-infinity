@@ -1,3 +1,4 @@
+import { notifySaveError } from '@/lib/appFeedback';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -30,6 +31,7 @@ export default function AuditorLinkGeneratorCard({ onCreated }) {
 
   const handleGenerateOneClick = async () => {
     setGenerating(true);
+    try {
     const label = auditorName.trim() || 'NDIS Quality & Safeguards Commission Auditor';
     const expiryDate = computeExpiryDate(expiryDays);
     const token = `aud_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -67,6 +69,7 @@ export default function AuditorLinkGeneratorCard({ onCreated }) {
     });
 
     if (onCreated) onCreated();
+  } catch (error) { notifySaveError(error); } finally { setGenerating(false); }
   };
 
   const handleCopy = () => {
@@ -105,7 +108,7 @@ export default function AuditorLinkGeneratorCard({ onCreated }) {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Input
+            <Input aria-label="Auditor / Agency (optional)"
               value={auditorName}
               onChange={(e) => setAuditorName(e.target.value)}
               placeholder="Auditor / Agency (optional)"

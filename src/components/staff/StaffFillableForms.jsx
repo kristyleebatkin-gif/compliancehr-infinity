@@ -120,7 +120,7 @@ export default function StaffFillableForms({ staff }) {
         <div className="w-full max-w-sm space-y-1.5">
           <Label>Form</Label>
           <Select value={formKey} onValueChange={setFormKey}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Form"><SelectValue /></SelectTrigger>
             <SelectContent>
               {STAFF_FILLABLE_FORMS.map((f) => (
                 <SelectItem key={f.key} value={f.key}>{f.code} - {f.key}</SelectItem>

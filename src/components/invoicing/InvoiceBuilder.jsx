@@ -143,7 +143,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
               <div className="grid gap-1.5 sm:col-span-2">
                 <Label>Participant</Label>
                 <Select value={form.participant_id} onValueChange={chooseParticipant}>
-                  <SelectTrigger><SelectValue placeholder="Select a participant" /></SelectTrigger>
+                  <SelectTrigger aria-label="Participant"><SelectValue placeholder="Select a participant" /></SelectTrigger>
                   <SelectContent>
                     {participants.map((p) => <SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>)}
                   </SelectContent>
@@ -151,30 +151,30 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
               </div>
               <div className="grid gap-1.5">
                 <Label>NDIS number</Label>
-                <Input value={form.ndis_number} onChange={(e) => setF({ ndis_number: e.target.value })} />
+                <Input aria-label="NDIS number" value={form.ndis_number} onChange={(e) => setF({ ndis_number: e.target.value })} />
               </div>
               <div className="grid gap-1.5">
                 <Label>Biller type</Label>
                 <Select value={form.biller_type} onValueChange={(v) => setF({ biller_type: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Biller type"><SelectValue /></SelectTrigger>
                   <SelectContent>{['Participant', 'Plan Manager', 'NDIA'].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
                 <Label>Billed to</Label>
-                <Input value={form.client_name} onChange={(e) => setF({ client_name: e.target.value })} />
+                <Input aria-label="Billed to" value={form.client_name} onChange={(e) => setF({ client_name: e.target.value })} />
               </div>
               <div className="grid gap-1.5">
                 <Label>Billed to email</Label>
-                <Input value={form.client_email} onChange={(e) => setF({ client_email: e.target.value })} />
+                <Input aria-label="Billed to email" value={form.client_email} onChange={(e) => setF({ client_email: e.target.value })} />
               </div>
               <div className="grid gap-1.5 sm:col-span-3">
                 <Label>Billed to address</Label>
-                <Input value={form.client_address} onChange={(e) => setF({ client_address: e.target.value })} />
+                <Input aria-label="Billed to address" value={form.client_address} onChange={(e) => setF({ client_address: e.target.value })} />
               </div>
               <div className="grid gap-1.5 sm:col-span-3">
                 <Label>Participant address</Label>
-                <Input value={form.participant_address} onChange={(e) => setF({ participant_address: e.target.value })} />
+                <Input aria-label="Participant address" value={form.participant_address} onChange={(e) => setF({ participant_address: e.target.value })} />
               </div>
             </div>
           </section>
@@ -198,7 +198,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
             {showGuide && (
               <div className="mb-3 rounded-lg border border-border bg-muted/40 p-3">
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-foreground/50">{PRICE_GUIDE_VERSION}</div>
-                <Input placeholder="Search supports by code, name or category" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-2" />
+                <Input aria-label="Search supports by code, name or category" placeholder="Search supports by code, name or category" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-2" />
                 <div className="max-h-48 space-y-1 overflow-y-auto">
                   {filteredItems.map((item, i) => (
                     <button key={i} onClick={() => addGuideItem(item)} className="flex w-full items-center justify-between gap-3 rounded-md border border-border/60 bg-card px-2.5 py-1.5 text-left text-xs hover:bg-accent">
@@ -213,15 +213,15 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
             <div className="space-y-2">
               {form.lines.map((line, index) => (
                 <div key={index} className="grid items-end gap-2 rounded-lg border border-border/60 p-2 sm:grid-cols-12">
-                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Item number</Label><Input className="font-mono text-xs" value={line.code} onChange={(e) => setLine(index, { code: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-4"><Label className="text-[10px]">Description</Label><Input value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Unit</Label><Input value={line.unit} onChange={(e) => setLine(index, { unit: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Qty</Label><Input type="number" step="0.25" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Unit price ($)</Label><Input type="number" step="0.01" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Item number</Label><Input aria-label="Item number" className="font-mono text-xs" value={line.code} onChange={(e) => setLine(index, { code: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-4"><Label className="text-[10px]">Description</Label><Input aria-label="Description" value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Unit</Label><Input aria-label="Unit" value={line.unit} onChange={(e) => setLine(index, { unit: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Qty</Label><Input aria-label="Qty" type="number" step="0.25" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Unit price ($)</Label><Input aria-label="Unit price ($)" type="number" step="0.01" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} /></div>
                   <div className="sm:col-span-1 text-right text-sm font-semibold">${lineAmount(line).toFixed(2)}</div>
                   <div className="sm:col-span-1 flex justify-end"><Button aria-label="Remove invoice line" variant="ghost" size="icon" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
                   <SupportLineFields line={line} onChange={(patch) => setLine(index, patch)} />
-                  <div className="grid gap-1 sm:col-span-12"><Label>Service and agreed-rate evidence reference *</Label><Input value={line.evidence_reference || ""} onChange={e => setLine(index, { evidence_reference: e.target.value })} placeholder="Approved timesheet / service agreement / rate reference" /></div>
+                  <div className="grid gap-1 sm:col-span-12"><Label>Service and agreed-rate evidence reference *</Label><Input aria-label="Service and agreed-rate evidence reference" value={line.evidence_reference || ""} onChange={e => setLine(index, { evidence_reference: e.target.value })} placeholder="Approved timesheet / service agreement / rate reference" /></div>
                 </div>
               ))}
             </div>
@@ -231,19 +231,19 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
           <section className="rounded-xl border border-border/60 p-4">
             <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/50">Invoice details, payment terms &amp; payment details</div>
             <div className="grid gap-2 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label>Invoice number *</Label><Input value={form.invoice_number} onChange={(e) => setF({ invoice_number: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label>Issue date</Label><Input type="date" value={form.issue_date} onChange={(e) => setF({ issue_date: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Invoice number *</Label><Input aria-label="Invoice number" value={form.invoice_number} onChange={(e) => setF({ invoice_number: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Issue date</Label><Input aria-label="Issue date" type="date" value={form.issue_date} onChange={(e) => setF({ issue_date: e.target.value })} /></div>
               <div className="grid gap-1.5">
                 <Label>Payment terms (days)</Label>
                 <Select value={String(form.payment_terms_days)} onValueChange={setTermsDays}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Payment terms (days)"><SelectValue /></SelectTrigger>
                   <SelectContent>{[7, 14, 28, 30].map((d) => <SelectItem key={d} value={String(d)}>{d} days</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-1.5"><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => setF({ due_date: e.target.value })} /></div>
-              <div className="grid gap-1.5 sm:col-span-2"><Label>Payment terms and conditions</Label><Textarea rows={5} value={form.payment_terms} onChange={(e) => setF({ payment_terms: e.target.value })} /></div>
-              <div className="grid gap-1.5 sm:col-span-3"><Label>Payment details (banking for invoice payment)</Label><Textarea rows={3} value={form.payment_details} onChange={(e) => setF({ payment_details: e.target.value })} /></div>
-              <div className="grid gap-1.5 sm:col-span-3"><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={(e) => setF({ notes: e.target.value })} /></div>
+              <div className="grid gap-1.5"><Label>Due date</Label><Input aria-label="Due date" type="date" value={form.due_date} onChange={(e) => setF({ due_date: e.target.value })} /></div>
+              <div className="grid gap-1.5 sm:col-span-2"><Label>Payment terms and conditions</Label><Textarea aria-label="Payment terms and conditions" rows={5} value={form.payment_terms} onChange={(e) => setF({ payment_terms: e.target.value })} /></div>
+              <div className="grid gap-1.5 sm:col-span-3"><Label>Payment details (banking for invoice payment)</Label><Textarea aria-label="Payment details (banking for invoice payment)" rows={3} value={form.payment_details} onChange={(e) => setF({ payment_details: e.target.value })} /></div>
+              <div className="grid gap-1.5 sm:col-span-3"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(e) => setF({ notes: e.target.value })} /></div>
             </div>
           </section>
 

@@ -169,7 +169,7 @@ export default function StaffBulkActions() {
                     <div className="grid gap-1.5">
                       <Label>Document type</Label>
                       <Select value={docType} onValueChange={setDocType}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Document type"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="All documents">All documents</SelectItem>
                           {DOC_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
@@ -179,13 +179,13 @@ export default function StaffBulkActions() {
                     <div className="grid gap-1.5">
                       <Label>New status</Label>
                       <Select value={newStatus} onValueChange={setNewStatus}>
-                        <SelectTrigger><SelectValue placeholder="Choose status..." /></SelectTrigger>
+                        <SelectTrigger aria-label="New status"><SelectValue placeholder="Choose status..." /></SelectTrigger>
                         <SelectContent>{DOC_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                     <div className="grid gap-1.5">
                       <Label>New expiry date (optional)</Label>
-                      <Input type="date" value={newExpiry} onChange={(e) => setNewExpiry(e.target.value)} />
+                      <Input aria-label="New expiry date (optional)" type="date" value={newExpiry} onChange={(e) => setNewExpiry(e.target.value)} />
                     </div>
                     <div className="flex items-end">
                       <Button className="w-full" disabled={busy || selected.length === 0} onClick={applyRenewal}>
@@ -201,24 +201,24 @@ export default function StaffBulkActions() {
                   <div className="mt-3 grid gap-3">
                     <div className="grid gap-1.5">
                       <Label>Task title</Label>
-                      <Input value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="e.g. Renew First Aid Certificate" />
+                      <Input aria-label="Task title" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="e.g. Renew First Aid Certificate" />
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="grid gap-1.5">
                         <Label>Due date</Label>
-                        <Input type="date" value={taskDue} onChange={(e) => setTaskDue(e.target.value)} />
+                        <Input aria-label="Due date" type="date" value={taskDue} onChange={(e) => setTaskDue(e.target.value)} />
                       </div>
                       <div className="grid gap-1.5">
                         <Label>Priority</Label>
                         <Select value={taskPriority} onValueChange={setTaskPriority}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
                           <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
                         </Select>
                       </div>
                     </div>
                     <div className="grid gap-1.5">
                       <Label>Instructions (optional)</Label>
-                      <Textarea value={taskNotes} onChange={(e) => setTaskNotes(e.target.value)} rows={2} placeholder="What exactly needs to happen?" />
+                      <Textarea aria-label="Instructions (optional)" value={taskNotes} onChange={(e) => setTaskNotes(e.target.value)} rows={2} placeholder="What exactly needs to happen?" />
                     </div>
                     <Button className="bg-emerald-600 text-white hover:bg-emerald-700" disabled={busy || selected.length === 0} onClick={assignTask}>
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Assign to {selected.length || ''} staff
