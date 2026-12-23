@@ -1,0 +1,3473 @@
+{
+  "policy": "POL-2026-12-23-OPT-A",
+  "scope": "static source inventory, no native authorization claim",
+  "functions": [
+    {
+      "name": "acceptProfileInvitation",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "accessReview",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "actionBatchReport",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "agentRuntime",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "aiCopilot",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "aiCourseAuthor",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "aiLineItems",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "aiWorkforce",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "aiWorkspace",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "appraisalReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "approvalChain",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "approvals",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "auditActionEscalation",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "autoNextReview",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "autoRouteEntry",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "automationFabric",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "autonomousCompliance",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "carSafetyCheckAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "certificationIntakeReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "commDailyInsight",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceCalendarSync",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceDeadlineReminderScan",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceExpiryScan",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceIssueDigest",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceIssueReminders",
+      "serviceRole": false,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceKitReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "compliancePushAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceScore",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "complianceTaskExpiryAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "composeAssist",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "connectedJourneyGate",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "consentDocumentExtract",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": true,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "contractVolunteerExpiryReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "councilLookup",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "dailyBrief",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "decisionRegister",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "departmentCompliance",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "detailsCheckReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "digitalTwin",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "documentAcknowledgements",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "documentAudit",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "emailPayslip",
+      "serviceRole": false,
+      "perBusiness": true,
+      "scopedClient": false,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "emergencyAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "employeeCommunications",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "employeeGoals",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "employeePersonalRecords",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "employeeRecordBridge",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "employeeRoster",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "enterpriseStrategy",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "eventAttendeeReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "generateEventAdImage",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "generateTrainingQuiz",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "gmailInbox",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "goalCoach",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "helpDiagnose",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "hrPaperwork",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "importPayrollFromIntake",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "incidentTriage",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "intakeBulkImport",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "integrationStatus",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "keyAuthorityReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "knowledgeGraphRegistry",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "kpiAutoCalc",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "leaveRequestAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "liveModuleOverview",
+      "serviceRole": true,
+      "perBusiness": false,
+      "scopedClient": false,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "logUserAction",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "manageAppAccess",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "meetingReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "moduleReview",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "myPayrollOverview",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "myStaffIntakeDocuments",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "ndisNewsFetch",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "ndisNewsSync",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "overdueTaskAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "pageActivity",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "participantAuditConsent",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "participantJourney",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "personalProfileAccess",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "personalReminderOverview",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "pmmFactory",
+      "serviceRole": false,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "priceGuide",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "procurementAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "procurementAutomation",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "profileAcknowledgements",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "profileIdentityExpiryReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "publicSubmissions",
+      "serviceRole": true,
+      "perBusiness": false,
+      "scopedClient": false,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "referralIntakeHandover",
+      "serviceRole": false,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "registerInsights",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "registerReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "regulatorNewsFeed",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "reviewAgingAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "rosterIcsFeed",
+      "serviceRole": true,
+      "perBusiness": false,
+      "scopedClient": false,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "rosterSuggest",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "runAutomations",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "runFollowUps",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "safetyEvent",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "safetyRegisters",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "scanReceipt",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": true,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "screeningExpiryAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "sendAppEmail",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "sendNameTagEmail",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "sendProfessionalEmail",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": true,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "shiftNoteReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "shiftReminderAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "shiftServiceEvidence",
+      "serviceRole": false,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffActivityLog",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffAuditConsent",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffComplianceFlagScan",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffComplianceFlags",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffDocExpiryReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffDocTwoWeekAlerts",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffFileCompleteness",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffPack",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "staffRiskThresholdAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "studioAi",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "studioTranscribe",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": true,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "suggestionsDigest",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "supportServicesLookup",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "taskCompletionReports",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "taskDueReminders",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "taskEscalationSweep",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "taskWorkflowAlerts",
+      "serviceRole": false,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "teamLeaderHandover",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "techSupportRequest",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "tenantMigration",
+      "serviceRole": true,
+      "perBusiness": false,
+      "scopedClient": false,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "todoSignoffAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": true,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "trainingAuditReportEmail",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "trainingExpiryAlert",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "translateText",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "troubleshooterAction",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "updateCompanyBranding",
+      "serviceRole": true,
+      "perBusiness": false,
+      "scopedClient": false,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "updatePayrollDetail",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "vehicleSafetySelfService",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "weeklyAuditReport",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "workerJourney",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "workflowRuntime",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "workforceRecords",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "workspacePin",
+      "serviceRole": true,
+      "perBusiness": false,
+      "scopedClient": false,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    },
+    {
+      "name": "workspacePreferences",
+      "serviceRole": true,
+      "perBusiness": true,
+      "scopedClient": true,
+      "globalAdminComparison": false,
+      "fileSigning": false,
+      "nativeTest": "NOT RUN",
+      "review": "OPEN"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "14 Day Compliance Deadline Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "complianceDeadlineReminderScan"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "30 Action Reports",
+      "trigger": "entity",
+      "functionTargets": [
+        "actionBatchReport"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "30 Completed Task Reports",
+      "trigger": "entity",
+      "functionTargets": [
+        "taskCompletionReports"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Appraisal Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "appraisalReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Audit Action Escalation",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "auditActionEscalation"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Next Review",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoNextReview"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Communications",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Data Breaches",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Emergency Drills",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Feedback",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Goal Progress",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Incidents",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Internal Audits",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Investigations",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Meetings",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Risk Reports",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Shift Notes",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Take Fives",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Auto Route: Training",
+      "trigger": "entity",
+      "functionTargets": [
+        "autoRouteEntry"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Autonomous Agent Pass",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "agentRuntime"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Car Safety Check Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "carSafetyCheckAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Certification & Intake Expiry Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "certificationIntakeReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Calendar Sync",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "complianceCalendarSync"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Deadline Reminder Email",
+      "trigger": "entity",
+      "functionTargets": [],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Issue Overdue Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "complianceIssueReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Issues Weekly Digest",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "complianceIssueDigest"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Kit Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "complianceKitReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Push Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "compliancePushAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Compliance Task Expiry Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "complianceTaskExpiryAlerts",
+        "screeningExpiryAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Contract & Volunteer Expiry Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "contractVolunteerExpiryReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Daily Brief",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "dailyBrief"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Details Check Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "detailsCheckReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Document Audit: Employee",
+      "trigger": "entity",
+      "functionTargets": [
+        "documentAudit"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Document Audit: Participant",
+      "trigger": "entity",
+      "functionTargets": [
+        "documentAudit"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Event Attendee Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "eventAttendeeReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Follow-up Automations",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "runFollowUps"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "High Severity Incident Alert",
+      "trigger": "entity",
+      "functionTargets": [],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Import Payroll From Intake",
+      "trigger": "entity",
+      "functionTargets": [
+        "importPayrollFromIntake"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "KPI Auto Calculate",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "kpiAutoCalc"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Key Authority Expiry Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "keyAuthorityReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Leave Request Alerts",
+      "trigger": "entity",
+      "functionTargets": [
+        "leaveRequestAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Meeting Reminder Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "meetingReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Module Daily Status Snapshot",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "liveModuleOverview"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Monthly Training Audit Report",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "trainingAuditReportEmail"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "NDIS News Updates",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "ndisNewsSync"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Offboarding Task Pack",
+      "trigger": "entity",
+      "functionTargets": [
+        "staffPack"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Onboarding Task Pack",
+      "trigger": "entity",
+      "functionTargets": [
+        "staffPack"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Overdue Task Instant Alert",
+      "trigger": "entity",
+      "functionTargets": [
+        "overdueTaskAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Overdue Task Sweep",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "overdueTaskAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Procurement Automation Sweep",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "procurementAutomation"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Procurement Order Alerts",
+      "trigger": "entity",
+      "functionTargets": [
+        "procurementAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Profile Identity Expiry Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "profileIdentityExpiryReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Register Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "registerReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Review Aging Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "reviewAgingAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Shift Note Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "shiftNoteReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Shift Reminder Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "shiftReminderAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Staff Compliance Flag Scan",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "staffComplianceFlagScan"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Staff Doc Two-Week Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "staffDocTwoWeekAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Staff Document Expiry Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "staffDocExpiryReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Staff Risk Alert Certificate Change",
+      "trigger": "entity",
+      "functionTargets": [
+        "staffRiskThresholdAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Staff Risk Alert Document Change",
+      "trigger": "entity",
+      "functionTargets": [
+        "staffRiskThresholdAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Staff Risk Alert Task Change",
+      "trigger": "entity",
+      "functionTargets": [
+        "staffRiskThresholdAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Suggestions Digest Email",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "suggestionsDigest"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Task Due Reminders",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "taskDueReminders"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Task Lifecycle Alerts",
+      "trigger": "entity",
+      "functionTargets": [
+        "taskWorkflowAlerts"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Todo Sign-off Requests",
+      "trigger": "entity",
+      "functionTargets": [
+        "todoSignoffAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Training Expiry Alerts",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "trainingExpiryAlert"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
+      "name": "Weekly Compliance Audit Report",
+      "trigger": "scheduled",
+      "functionTargets": [
+        "weeklyAuditReport"
+      ],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    }
+  ],
+  "entities": [
+    {
+      "entity": "AccessReview",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AccountInvitation",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ActionReport",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiAgent",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiAgentToolAssignment",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiAuditRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiDecisionRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiDecisionReview",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiGovernanceRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiInteraction",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiModel",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiPrompt",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiPromptVersion",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiRecommendation",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiReviewDecision",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiTool",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiWorkforceAgent",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AiWorkforceModel",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AlliedHealthReferral",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Announcement",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ApprovalChain",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ApprovalRequest",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ArchivedUser",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Asset",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AssetComplianceReview",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AssetDisposal",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AssetMaintenance",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AssuranceEvidence",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AssuranceFinding",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Audit",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuditAction",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuditChecklistFile",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuditEvidenceFile",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuditLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuditReport",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuditorObservation",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AuthorityDeclaration",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AutomationEventType",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AutomationFlow",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AutomationSubscription",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "AutonomousAssessment",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BankRule",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BankStatementLine",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BirthdayShoutoutLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BoardResolution",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BuddyShift",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BusinessDetails",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BusinessDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "BusinessProject",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CalendarFeed",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CapabilityMaturityAssessment",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CarePlan",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Certificate",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Checklist",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ChecklistDocument",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Chemical",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CommunicationEntry",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CommunicationLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CommunityEvent",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CommunityProgram",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CommunityReferralService",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CompanyDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "CompanySafeDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Complaint",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ComplianceChecklistEntry",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ComplianceControl",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ComplianceDeadlineReminder",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ComplianceGapAnalysis",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ComplianceIssue",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Contact",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ControlTestingResult",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DataBreach",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DecisionEvidence",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DecisionOutcome",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DecisionRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DigitalTwinModel",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DigitalTwinScenario",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DocumentAcknowledgement",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "DocumentControl",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmergencyDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmergencyDrill",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmergencyResource",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeeConsent",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeeDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeeEmploymentContract",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeeLeaderboardSettings",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeeMilestone",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeePerformanceAppraisal",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EmployeePositionDescription",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EnterpriseCapability",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EnterprisePortfolio",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EquipmentManual",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Event",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "EventDeliveryAttempt",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ExecutiveScoreConfig",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ExecutiveScoreSnapshot",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Feedback",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "FinanceRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "FormSubmission",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "FormTemplate",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "FormsLibraryDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Goal",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GoalProgressNote",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GovernanceControlRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GovernanceObject",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GraphEntity",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GraphOntology",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GraphRelationship",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "GraphTaxonomy",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "HRDocumentTemplate",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "HelpDeskTicket",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "HrTemplate",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ImprovementAction",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ImprovementReview",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ImprovementSource",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Incident",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "InformationSharingConsent",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "InsurancePolicy",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Intake",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "IntakeCase",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "IntakeDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "IntegrationConnector",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "IntegrationMessage",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "InternalAudit",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Investigation",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Invoice",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "InvoiceTemplateSettings",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "IssueConcernBarrier",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "KPI",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "KeyBusinessContact",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "KnowledgeLink",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Lead",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "LeaseRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "LeaveRequest",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "LegalRequirement",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "MSDSRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Meeting",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "MeetingActionRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "MeetingAttendanceRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "MeetingRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ModuleDailyStatus",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISAuditRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISAuditReminderLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISComplianceDeadline",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISPriceGuideItem",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISPriceGuideRelease",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISRegistrationGroup",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NDISRegistrationProfile",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "NdisUpdate",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Notification",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "OrchestrationRule",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantFolderAudit",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantFolderChecklist",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantFormEntry",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantGoalProgress",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantProfile",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantReview",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantSafeguardRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ParticipantShiftDetail",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "PayRun",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "PayrollChangeLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Payslip",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "PerformanceReview",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Policy",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "PolicyAcknowledgement",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ProfilePortalInvitation",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ProgressSnapshot",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Provider",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ProviderInvoice",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "PurchaseOrder",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "PushLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "QualityItem",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Quote",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Receipt",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Referral",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ReferralIntakeLink",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Register",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RegisterNote",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RegulatoryStandard",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RemediationPlan",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RemoteAccessSession",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Risk",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RosterPublicHoliday",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RosterSignOff",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RosterTeam",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "RosterValidationRule",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SafetyCheck",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SafetyDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SafetyGuidance",
+      "ownerRawMode": "verified shared publication only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SatisfactionSurvey",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ServiceEvidenceLink",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Shift",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ShiftNote",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "ShiftPatternTemplate",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SimulationRun",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffAvailability",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffFormEntry",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffGoal",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffLetter",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffMedicalProfile",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffPayrollDetail",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffProfile",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StaffTrainingAudit",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StatusLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StrategyAuditRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StrategyBenefit",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StrategyObjective",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "StudioItem",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SuggestedAction",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Supplier",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "SupportLetter",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Survey",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TakeFive",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TaskCompetitionSettings",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TaskCompletionRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TaskCompletionReport",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TeamLeaderHandover",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Tenant",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TenantMembership",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TodoTask",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TrainingCompletion",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TrainingModule",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TrainingTemplate",
+      "ownerRawMode": "verified master only",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TransformationProgram",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "TransformationRoadmap",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "User",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VehicleSafetyCheck",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VisitorLog",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VisualBoard",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VisualRoutine",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "Volunteer",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VolunteerDocument",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VolunteerInterest",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VolunteerPlacement",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "VolunteerTraining",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkflowDefinition",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkflowEvent",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkflowInstance",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkflowVersion",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkforceAssuranceRecord",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "explicit read",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkspacePreference",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkspacePreferenceVersion",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    },
+    {
+      "entity": "WorkspaceSecurityPin",
+      "ownerRawMode": "deny raw",
+      "mcpRead": "not explicit: verify default",
+      "nativeTest": "NOT RUN"
+    }
+  ]
+}
