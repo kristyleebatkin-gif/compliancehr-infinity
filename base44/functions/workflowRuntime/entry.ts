@@ -523,7 +523,7 @@ export default perBusiness(async function (req: Request) {
       }
       if(instance.state!=='Running')fail('Escalation is only available once per open step. Review the existing escalation.',409);
       if(typeof body.expected_node_id!=='string'||!body.expected_node_id||body.expected_node_id!==instance.current_node_id)fail('This run has moved to another step. Refresh before escalating.',409);
-      
+
       const at = new Date().toISOString();
       const escalated = await verifiedRunUpdate(read,write,instance, {
         state: 'Escalated',
