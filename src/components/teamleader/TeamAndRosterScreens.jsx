@@ -17,12 +17,12 @@ export function TeamScreen({ team, derived, onBack }) {
             const status = derived.statusFor(member);
             return (
               <div key={member.id} className="flex items-center gap-2 py-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0A2B6D]/8 text-[10px] font-extrabold text-[#0A2B6D]">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0A2B6D]/8 text-[11px] font-extrabold text-[#0A2B6D]">
                   {(member.full_name || '?').slice(0, 1)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="tl-text truncate text-[12px] font-bold">{member.full_name}</p>
-                  <p className="tl-muted truncate text-[9.5px]">{member.position || member.role || 'Team member'}</p>
+                  <p className="tl-muted truncate text-[11px]">{member.position || member.role || 'Team member'}</p>
                 </div>
                 <span className={`tl-pill tl-${status.tone}`}>{status.label}</span>
               </div>
@@ -52,7 +52,7 @@ export function RosterScreen({ shifts, onBack }) {
               <div key={shift.id} className="flex items-center gap-2 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="tl-text truncate text-[12px] font-bold">{shift.participant_name || 'No participant'}</p>
-                  <p className="tl-muted truncate text-[9.5px]">
+                  <p className="tl-muted truncate text-[11px]">
                     {shift.start_time || '—'}–{shift.end_time || '—'} · {shift.employee_name || 'Unfilled'}
                   </p>
                 </div>

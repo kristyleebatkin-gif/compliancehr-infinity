@@ -252,7 +252,7 @@ export default function FiveLayerEnterpriseAcceptanceSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Layers className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Five-Layer Enterprise Build, Testing, Validation &amp; Acceptance Framework</span>
             </div>
@@ -310,8 +310,8 @@ export default function FiveLayerEnterpriseAcceptanceSuite() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-1">
-                    <Badge className="bg-[#0072FF] text-white text-[9.5px]">{item.count}</Badge>
-                    <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">PASSED</Badge>
+                    <Badge className="bg-[#0072FF] text-white text-[11px]">{item.count}</Badge>
+                    <Badge className="bg-[#0A2B6D] text-white text-[11px]">PASSED</Badge>
                   </div>
                   <h4 className="mt-2 font-editorial text-xs font-extrabold text-[#0A2B6D]">
                     {item.layer}
@@ -320,7 +320,7 @@ export default function FiveLayerEnterpriseAcceptanceSuite() {
                 </div>
                 <ul className="mt-2 space-y-1 border-t border-slate-100 pt-2">
                   {item.checks.map((c) => (
-                    <li key={c} className="flex items-start gap-1 text-[10.5px] font-bold text-[#5A00D6]">
+                    <li key={c} className="flex items-start gap-1 text-[11px] font-bold text-[#5A00D6]">
                       <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#0072FF]" />
                       <span>{c}</span>
                     </li>
@@ -392,7 +392,7 @@ export default function FiveLayerEnterpriseAcceptanceSuite() {
                   className="flex items-center justify-between rounded-lg border border-slate-200 bg-[#F5F0FF]/60 px-3 py-2"
                 >
                   <span className="text-xs font-extrabold text-[#0A2B6D]">{stream}</span>
-                  <Badge className="bg-[#0072FF] text-white text-[9.5px]">Tracked</Badge>
+                  <Badge className="bg-[#0072FF] text-white text-[11px]">Tracked</Badge>
                 </div>
               ))}
             </div>
@@ -422,7 +422,7 @@ export default function FiveLayerEnterpriseAcceptanceSuite() {
                   className="rounded-lg border-2 border-[#0A2B6D] bg-[#F5F0FF] p-2.5 hover:bg-[#EDE9FE]"
                 >
                   <div className="text-xs font-extrabold text-[#0A2B6D]">{d.dest}</div>
-                  <div className="text-[10.5px] font-semibold text-[#5A00D6]">{d.desc}</div>
+                  <div className="text-[11px] font-semibold text-[#5A00D6]">{d.desc}</div>
                 </Link>
               ))}
             </div>
@@ -441,7 +441,7 @@ export default function FiveLayerEnterpriseAcceptanceSuite() {
                 >
                   <div>
                     <div className="text-[11px] font-extrabold text-[#0A2B6D]">{c.area}</div>
-                    <div className="text-[10px] font-bold text-[#5A00D6]">{c.cadence}</div>
+                    <div className="text-[11px] font-bold text-[#5A00D6]">{c.cadence}</div>
                   </div>
                   <ArrowUpRight className="h-3.5 w-3.5 text-[#0072FF] shrink-0" />
                 </Link>

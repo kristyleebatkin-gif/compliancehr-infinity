@@ -56,7 +56,7 @@ export default function ArtefactPreview({ registers = [], entityKey = '', onEnti
           </TabsList>
           {reference.artefacts.map((artefact) => (
             <TabsContent key={artefact.kind} value={artefact.kind} className="mt-2">
-              <p className="mb-1 break-all font-mono text-[10px] text-[#0A2B6D]/60">{artefact.title}</p>
+              <p className="mb-1 break-all font-mono text-[11px] text-[#0A2B6D]/60">{artefact.title}</p>
               <CodeBlock text={artefact.body} language={artefact.language} height="max-h-96" />
             </TabsContent>
           ))}

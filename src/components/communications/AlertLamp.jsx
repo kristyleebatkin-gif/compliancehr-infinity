@@ -93,11 +93,11 @@ export default function AlertLamp({ kind, className = undefined }) {
       </span>
       <span className="relative min-w-0 flex-1 leading-tight break-words">
         <span className="text-xs font-extrabold text-white">{label}</span>
-        <span className="ml-1.5 text-[10px] font-bold text-white/90">
+        <span className="ml-1.5 text-[11px] font-bold text-white/90">
           ({count === null ? '…' : lit ? `${count} active` : 'All clear'})
         </span>
       </span>
-      <span className="rounded-full bg-white/25 px-2 py-0.5 text-[9px] font-extrabold text-white">
+      <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-extrabold text-white">
         Open
       </span>
     </TabsTrigger>

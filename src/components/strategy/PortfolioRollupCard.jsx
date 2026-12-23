@@ -22,27 +22,27 @@ export default function PortfolioRollupCard({ portfolio } = {}) {
         </div>
         <div className="grid grid-cols-2 gap-3 text-right sm:grid-cols-3">
           <div>
-            <div className="text-[10px] font-bold uppercase text-[#0A2B6D]/60">Progress</div>
+            <div className="text-[11px] font-bold uppercase text-[#0A2B6D]/60">Progress</div>
             <ProgressBar value={portfolio.progress} />
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase text-[#0A2B6D]/60">Objectives</div>
+            <div className="text-[11px] font-bold uppercase text-[#0A2B6D]/60">Objectives</div>
             <div className="text-sm font-bold text-[#0A2B6D]">{portfolio.objectiveCount}</div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase text-[#0A2B6D]/60">Validated benefit</div>
+            <div className="text-[11px] font-bold uppercase text-[#0A2B6D]/60">Validated benefit</div>
             <div className="text-sm font-bold text-[#0A2B6D]">{money(portfolio.benefitValue)}</div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase text-[#0A2B6D]/60">Overdue</div>
+            <div className="text-[11px] font-bold uppercase text-[#0A2B6D]/60">Overdue</div>
             <div className={`text-sm font-bold ${dueTone(portfolio.overdueObjectives ? 'Overdue' : 'On track')}`}>{portfolio.overdueObjectives}</div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase text-[#0A2B6D]/60">Achieved</div>
+            <div className="text-[11px] font-bold uppercase text-[#0A2B6D]/60">Achieved</div>
             <div className="text-sm font-bold text-[#0A2B6D]">{portfolio.achievedObjectives}</div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase text-[#0A2B6D]/60">Review due</div>
+            <div className="text-[11px] font-bold uppercase text-[#0A2B6D]/60">Review due</div>
             <div className="text-sm font-bold text-[#0A2B6D]">{portfolio.review_due || '—'}</div>
           </div>
         </div>

@@ -39,7 +39,7 @@ export default function LifecycleChain({ onOpenObjects }) {
           </div>
           <div className="rounded-xl border-2 border-[#0A2B6D] bg-white px-4 py-2 text-center">
             <p className="text-2xl font-extrabold tabular-nums text-[#0A2B6D]">{counts === null ? '—' : total}</p>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Governance objects</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A00D6]">Governance objects</p>
           </div>
         </div>
       </div>

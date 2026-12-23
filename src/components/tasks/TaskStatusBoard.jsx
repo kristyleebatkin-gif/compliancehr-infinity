@@ -57,7 +57,7 @@ export default function TaskStatusBoard({ tasks, onOpen, setStatus }) {
             <button
               key={val}
               onClick={() => setGroupBy(val)}
-              className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${groupBy === val ? 'bg-primary/10 text-primary shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
+              className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${groupBy === val ? 'bg-primary/10 text-primary shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
             >
               <Icon className="h-3.5 w-3.5" />
               {label}
@@ -81,7 +81,7 @@ export default function TaskStatusBoard({ tasks, onOpen, setStatus }) {
                 const colTasks = g.rows.filter((t) => boardStatus(t) === col);
                 return (
                   <div key={col} className="min-w-0">
-                    <div className={`mb-1 flex items-center justify-between gap-1 rounded-md border px-1.5 py-1 text-[9px] font-bold uppercase tracking-wide ${COL_TONE[col]}`}>
+                    <div className={`mb-1 flex items-center justify-between gap-1 rounded-md border px-1.5 py-1 text-[11px] font-bold uppercase tracking-wide ${COL_TONE[col]}`}>
                       <span className="flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${DOT[col]}`} />{col}</span>
                       <span>{colTasks.length}</span>
                     </div>
@@ -90,7 +90,7 @@ export default function TaskStatusBoard({ tasks, onOpen, setStatus }) {
                         <TaskBoardCard key={t.id} task={t} overdue={boardStatus(t) === 'Overdue'} onOpen={onOpen} onComplete={(task) => setStatus(task, 'Completed')} />
                       ))}
                       {colTasks.length === 0 && (
-                        <div className="flex h-6 items-center justify-center rounded-md border border-dashed border-border/60 text-[10px] text-foreground/30">
+                        <div className="flex h-6 items-center justify-center rounded-md border border-dashed border-border/60 text-[11px] text-foreground/30">
                           <Circle className="h-2 w-2" />
                         </div>
                       )}

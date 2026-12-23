@@ -41,7 +41,7 @@ export default function DashboardPersonaliser({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Quick Productivity Actions */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F0FF] px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F0FF] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
             <Sparkles className="h-3 w-3 text-[#FF2E9A]" />
             Quick Launch
           </span>
@@ -69,7 +69,7 @@ export default function DashboardPersonaliser({
           <SlidersHorizontal className="h-3.5 w-3.5 text-[#5A00D6]" />
           <span>Personalise Dashboard</span>
           {hiddenSuites.length > 0 && (
-            <span className="rounded-full bg-[#5A00D6] px-1.5 py-0.2 text-[10px] font-black text-white">
+            <span className="rounded-full bg-[#5A00D6] px-1.5 py-0.2 text-[11px] font-black text-white">
               {configurableSuites.length - hiddenSuites.length}/{configurableSuites.length}
             </span>
           )}
@@ -144,7 +144,7 @@ export default function DashboardPersonaliser({
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-extrabold leading-tight">{suite.label}</div>
-                      <div className="mt-0.5 text-[10px] font-medium leading-tight text-slate-500">
+                      <div className="mt-0.5 text-[11px] font-medium leading-tight text-slate-500">
                         {suite.sub}
                       </div>
                     </div>

@@ -153,14 +153,14 @@ export default function CareSphereSmeGarmSuite() {
               {currentRoleSpec.permissions.map((perm) => (
                 <span
                   key={perm}
-                  className="whitespace-nowrap rounded px-2 py-0.5 text-[10px] font-bold text-white"
+                  className="whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-bold text-white"
                   style={{ backgroundColor: '#1E293B', border: '1px solid rgba(57,230,255,0.3)' }}
                 >
                   ✓ {perm}
                 </span>
               ))}
             </div>
-            <span className="whitespace-nowrap text-[10px] font-black uppercase tracking-wider text-[#39E6FF]">
+            <span className="whitespace-nowrap text-[11px] font-black uppercase tracking-wider text-[#39E6FF]">
               Board &amp; Audit Export Formats
             </span>
           </div>
@@ -237,7 +237,7 @@ export default function CareSphereSmeGarmSuite() {
           style={{ backgroundColor: '#162235', borderColor: 'rgba(57,230,255,0.24)' }}
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-white">
+            <span className="text-[11px] font-black uppercase tracking-wider text-white">
               9-Step Constitutional Governance Chain · Purpose → Ownership → Evidence → Controls → Measurement → Assurance → Benefits → Readiness → Value
             </span>
           </div>
@@ -253,7 +253,7 @@ export default function CareSphereSmeGarmSuite() {
                 <div className="text-[11px] font-black leading-snug text-white break-words">
                   {node.step}. {node.label}
                 </div>
-                <div className="mt-1 text-[10px] font-bold leading-snug text-slate-300 break-words">
+                <div className="mt-1 text-[11px] font-bold leading-snug text-slate-300 break-words">
                   {node.metric}
                 </div>
               </Link>
@@ -267,7 +267,7 @@ export default function CareSphereSmeGarmSuite() {
           style={{ backgroundColor: '#162235', borderColor: 'rgba(57,230,255,0.24)' }}
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-white">
+            <span className="text-[11px] font-black uppercase tracking-wider text-white">
               Mandatory Executive KPI Framework (9 Constitutional KPIs)
             </span>
             <div className="flex gap-1.5">
@@ -305,7 +305,7 @@ export default function CareSphereSmeGarmSuite() {
                   {kpi.value}
                   {kpi.unit === '%' ? '%' : ''}
                 </div>
-                <div className="mt-1 text-[10.5px] font-bold leading-snug text-white break-words">
+                <div className="mt-1 text-[11px] font-bold leading-snug text-white break-words">
                   {kpi.label}
                 </div>
               </div>

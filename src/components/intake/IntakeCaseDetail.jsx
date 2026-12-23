@@ -22,26 +22,26 @@ export default function IntakeCaseDetail({ activeCase, intakeType, readiness, bu
       {underHeader}
 
       <div className="grid gap-x-3 gap-y-2.5 rounded-xl border border-border/60 bg-card p-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">DOB</span><div className="font-medium">{activeCase.date_of_birth ? format(new Date(activeCase.date_of_birth), 'd MMM yyyy') : 'Not provided'}</div></div>
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Email</span><div className="font-medium">{activeCase.email || 'Not provided'}</div></div>
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Phone</span><div className="font-medium">{activeCase.phone || 'Not provided'}</div></div>
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Address</span><div className="font-medium">{activeCase.address || 'Not provided'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">DOB</span><div className="font-medium">{activeCase.date_of_birth ? format(new Date(activeCase.date_of_birth), 'd MMM yyyy') : 'Not provided'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Email</span><div className="font-medium">{activeCase.email || 'Not provided'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Phone</span><div className="font-medium">{activeCase.phone || 'Not provided'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Address</span><div className="font-medium">{activeCase.address || 'Not provided'}</div></div>
         {intakeType === 'Participant' ? (
           <>
-            <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">NDIS number</span><div className="font-medium">{activeCase.ndis_number || 'Not provided'}</div></div>
-            <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Plan type</span><div className="font-medium">{activeCase.plan_type || 'Not set'}</div></div>
+            <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">NDIS number</span><div className="font-medium">{activeCase.ndis_number || 'Not provided'}</div></div>
+            <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Plan type</span><div className="font-medium">{activeCase.plan_type || 'Not set'}</div></div>
           </>
         ) : (
           <>
-            <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Role</span><div className="font-medium">{activeCase.employee_role || 'Not set'}</div></div>
-            <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Preferred name</span><div className="font-medium">{activeCase.preferred_name || 'Not provided'}</div></div>
-            <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Proposed start date</span><div className="font-medium">{activeCase.target_start_date ? format(new Date(activeCase.target_start_date), 'd MMM yyyy') : 'Not set'}</div></div>
+            <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Role</span><div className="font-medium">{activeCase.employee_role || 'Not set'}</div></div>
+            <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Preferred name</span><div className="font-medium">{activeCase.preferred_name || 'Not provided'}</div></div>
+            <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Proposed start date</span><div className="font-medium">{activeCase.target_start_date ? format(new Date(activeCase.target_start_date), 'd MMM yyyy') : 'Not set'}</div></div>
           </>
         )}
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Eligibility / service fit</span><div className="font-medium">{activeCase.service_fit || 'Pending'}</div></div>
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Referral source</span><div className="font-medium">{activeCase.referral_source || 'Not provided'}</div></div>
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Intake owner</span><div className="font-medium">{activeCase.assigned_to || 'Unassigned'}</div></div>
-        <div><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Date completed</span><div className="font-medium">{activeCase.date_completed ? format(new Date(activeCase.date_completed), 'd MMM yyyy') : 'Not recorded'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Eligibility / service fit</span><div className="font-medium">{activeCase.service_fit || 'Pending'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Referral source</span><div className="font-medium">{activeCase.referral_source || 'Not provided'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Intake owner</span><div className="font-medium">{activeCase.assigned_to || 'Unassigned'}</div></div>
+        <div><span className="text-[11px] font-bold uppercase tracking-wide text-indigo-500 dark:text-indigo-300">Date completed</span><div className="font-medium">{activeCase.date_completed ? format(new Date(activeCase.date_completed), 'd MMM yyyy') : 'Not recorded'}</div></div>
         <details className="rounded-lg border border-border p-3 sm:col-span-2 lg:col-span-3">
           <summary className="cursor-pointer text-sm font-semibold text-foreground">Consent and acknowledgement log</summary>
           <div className="font-medium">

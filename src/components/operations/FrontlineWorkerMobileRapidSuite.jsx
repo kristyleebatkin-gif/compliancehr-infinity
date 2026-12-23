@@ -278,7 +278,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Smartphone className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Frontline Worker, Mobile-First &amp; Rapid Completion Standard</span>
             </div>
@@ -332,7 +332,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
             Workflow shortcuts (open source registers)
           </span>
-          <Badge className="bg-[#0A2B6D] text-white text-[10px]">
+          <Badge className="bg-[#0A2B6D] text-white text-[11px]">
             Mobile &amp; Tablet Optimised
           </Badge>
         </div>
@@ -438,7 +438,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
                       <Button
                         size="sm"
                         onClick={() => setActiveTab(item.targetTab)}
-                        className="h-6 bg-[#FF2E9A] px-2 text-[10px] font-extrabold text-white"
+                        className="h-6 bg-[#FF2E9A] px-2 text-[11px] font-extrabold text-white"
                       >
                         Go Now
                       </Button>
@@ -448,7 +448,7 @@ export default function FrontlineWorkerMobileRapidSuite() {
               })}
 
               <div className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/50 p-2.5">
-                <Label className="text-[10.5px] font-extrabold text-[#0A2B6D]">
+                <Label className="text-[11px] font-extrabold text-[#0A2B6D]">
                   Worker Digital Sign-Off
                 </Label>
                 <Input aria-label="Worker Digital Sign-Off"

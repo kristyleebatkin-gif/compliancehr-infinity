@@ -119,7 +119,7 @@ export default function ThreeWayMatch() {
                     </div>
                     <div className="flex items-center gap-3">
                       <p className="text-sm font-bold tabular-nums">{money(r.total)}</p>
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${TONE[r.status]}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TONE[r.status]}`}>
                         <Icon className="h-3 w-3" />{r.status}
                       </span>
                     </div>

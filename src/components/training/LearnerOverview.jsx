@@ -12,7 +12,7 @@ export default function LearnerOverview({ module, onStart }) {
       <p className="text-sm leading-relaxed text-foreground">{module.description}</p>
     </div>
     <div className="grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card text-center">
-      {[[BookOpen, `${module.duration_hours}h`, 'Duration'], [Award, `${module.validity_months} months`, 'Certificate validity'], [ClipboardCheck, `${module.pass_mark || 80}%`, 'Pass mark']].map(([Icon, value, label]) => <div key={label} className="min-w-0 px-2 py-3"><Icon className="mx-auto mb-1 h-4 w-4 text-primary" /><p className="text-sm font-bold">{value}</p><p className="mt-1 text-[10px] text-muted-foreground">{label}</p></div>)}
+      {[[BookOpen, `${module.duration_hours}h`, 'Duration'], [Award, `${module.validity_months} months`, 'Certificate validity'], [ClipboardCheck, `${module.pass_mark || 80}%`, 'Pass mark']].map(([Icon, value, label]) => <div key={label} className="min-w-0 px-2 py-3"><Icon className="mx-auto mb-1 h-4 w-4 text-primary" /><p className="text-sm font-bold">{value}</p><p className="mt-1 text-[11px] text-muted-foreground">{label}</p></div>)}
     </div>
     <div className="grid gap-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className="rounded-xl border border-border p-4">

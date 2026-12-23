@@ -25,10 +25,10 @@ export default function NdisUpdateList({ items, loading, emptyText }) {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge className={`text-[10px] ${sourceTone(item.source)}`}>{item.source || 'NDIS'}</Badge>
-                    <Badge variant="secondary" className="text-[10px]">{item.news_type || 'News'}</Badge>
-                    {item.category && <Badge variant="outline" className="text-[10px]">{item.category}</Badge>}
-                    {isNew && <Badge className="bg-safe/10 text-safe text-[10px]">New</Badge>}
+                    <Badge className={`text-[11px] ${sourceTone(item.source)}`}>{item.source || 'NDIS'}</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{item.news_type || 'News'}</Badge>
+                    {item.category && <Badge variant="outline" className="text-[11px]">{item.category}</Badge>}
+                    {isNew && <Badge className="bg-safe/10 text-safe text-[11px]">New</Badge>}
                   </div>
                   <p className="mt-2 font-semibold leading-snug">
                     {safeUrl ? <a href={safeUrl} target="_blank" rel="noreferrer" className="hover:text-brand hover:underline">{item.title}</a> : item.title}

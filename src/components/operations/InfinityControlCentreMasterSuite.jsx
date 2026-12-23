@@ -445,7 +445,7 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                   type="button"
                   onClick={loadLiveTelemetry}
                   disabled={loading}
-                  className="gradient-brand flex h-[20px] w-full items-center justify-center gap-1 rounded-full px-2 text-[8.5px] sm:text-[9px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
+                  className="gradient-brand flex h-[20px] w-full items-center justify-center gap-1 rounded-full px-2 text-[11px] sm:text-[11px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
                   style={{ background: getHeaderView(2), color: '#FFFFFF' }}
                 >
                   <RefreshCw className={`h-2.5 w-2.5 shrink-0 text-white ${loading ? 'animate-spin' : ''}`} style={{ color: '#FFFFFF' }} />
@@ -483,7 +483,7 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                       all356Checkpoints
                     )
                   }
-                  className="gradient-brand flex h-[20px] w-full items-center justify-center gap-1 rounded-full px-2 text-[8.5px] sm:text-[9px] font-extrabold text-white transition-all hover:opacity-95 whitespace-nowrap"
+                  className="gradient-brand flex h-[20px] w-full items-center justify-center gap-1 rounded-full px-2 text-[11px] sm:text-[11px] font-extrabold text-white transition-all hover:opacity-95 whitespace-nowrap"
                   style={{ background: getHeaderView(4), color: '#FFFFFF' }}
                 >
                   <Download className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -501,7 +501,7 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
               }}
             >
               <div
-                className="gradient-brand flex h-[20px] w-full items-center justify-center gap-1.5 rounded-full px-2.5 text-[8.5px] sm:text-[9px] font-extrabold tracking-wide text-white whitespace-nowrap"
+                className="gradient-brand flex h-[20px] w-full items-center justify-center gap-1.5 rounded-full px-2.5 text-[11px] sm:text-[11px] font-extrabold tracking-wide text-white whitespace-nowrap"
                 style={{ background: getHeaderView(6), color: '#FFFFFF' }}
               >
                 <ShieldCheck className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -548,7 +548,7 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                       <div className="flex min-w-0 items-center gap-1">
                         <Icon className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
                         <span
-                          className="min-w-0 text-[9.5px] font-extrabold leading-[11px] tracking-tight text-white"
+                          className="min-w-0 text-[11px] font-extrabold leading-[11px] tracking-tight text-white"
                           style={{ color: '#FFFFFF', wordBreak: 'normal', overflowWrap: 'normal' }}
                         >
                           {tab.label}
@@ -562,7 +562,7 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                     </div>
 
                     <div className="flex min-h-[38px] w-full flex-1 items-center justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1">
-                      <span className="line-clamp-2 min-w-0 flex-1 break-words text-[10px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
+                      <span className="line-clamp-2 min-w-0 flex-1 break-words text-[11px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
                         {tab.sub}
                       </span>
                       <ArrowRight className="h-2.5 w-2.5 shrink-0 text-[#0072FF] transition group-hover:translate-x-0.5 group-hover:text-[#FF2E9A]" />
@@ -618,16 +618,16 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                     >
                       <div className="flex min-w-0 items-center gap-1">
                         <TileIcon className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                        <span className="min-w-0 text-[9.5px] font-extrabold leading-[11px] tracking-tight text-white">
+                        <span className="min-w-0 text-[11px] font-extrabold leading-[11px] tracking-tight text-white">
                           {m.label}
                         </span>
                       </div>
-                      <span className="rounded-full bg-white px-1.5 py-0.2 text-[9.5px] font-black text-[#0A2B6D]">
+                      <span className="rounded-full bg-white px-1.5 py-0.2 text-[11px] font-black text-[#0A2B6D]">
                         {loading ? '…' : m.value ?? '—'}
                       </span>
                     </div>
                     <div className="flex min-h-[38px] flex-1 items-center justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1">
-                      <span className="line-clamp-2 min-w-0 flex-1 break-words text-[10px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
+                      <span className="line-clamp-2 min-w-0 flex-1 break-words text-[11px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
                         {m.sub}
                       </span>
                       <ArrowRight className="h-2.5 w-2.5 shrink-0 text-[#0072FF] transition group-hover:translate-x-0.5 group-hover:text-[#FF2E9A]" />
@@ -657,13 +657,13 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                     className="h-2 w-2 shrink-0 rounded-full border border-white bg-white"
                     style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                   />
-                  <h3 className="text-[9px] font-extrabold uppercase tracking-wider text-white" style={{ color: '#FFFFFF' }}>
+                  <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-white" style={{ color: '#FFFFFF' }}>
                     Management review preview ({queueUnavailable || loading ? '—' : pendingApprovals.length + ' shown'})
                   </h3>
                 </div>
 
                 {loading || queueUnavailable || pendingApprovals.length === 0 ? (
-                  <div className="flex flex-1 items-center justify-center rounded-lg border border-[#0A2B6D]/20 bg-white px-2 py-1 text-center text-[10px] font-extrabold text-[#0A2B6D]">
+                  <div className="flex flex-1 items-center justify-center rounded-lg border border-[#0A2B6D]/20 bg-white px-2 py-1 text-center text-[11px] font-extrabold text-[#0A2B6D]">
                     {loading ? 'Loading review records…' : queueUnavailable ? 'Review queue unavailable. Refresh or open Approval Inbox.' : 'No matching records returned in this preview.'}
                   </div>
                 ) : (
@@ -673,13 +673,13 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                         key={`${item.entity}-${item.id}`}
                         className="flex items-center justify-between gap-1.5 rounded-lg border border-[#0A2B6D]/25 bg-white px-2 py-1 text-center"
                       >
-                        <div className="min-w-0 flex-1 text-center text-[9.5px] font-extrabold text-[#0A2B6D] truncate">
+                        <div className="min-w-0 flex-1 text-center text-[11px] font-extrabold text-[#0A2B6D] truncate">
                           {item.kind} · {item.title}
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <Link
                             to={item.route}
-                            className="inline-flex h-5 items-center rounded-full border border-[#0A2B6D] bg-white px-2 text-[8.5px] font-extrabold text-[#0A2B6D]"
+                            className="inline-flex h-5 items-center rounded-full border border-[#0A2B6D] bg-white px-2 text-[11px] font-extrabold text-[#0A2B6D]"
                           >
                             Review
                           </Link>
@@ -705,14 +705,14 @@ function ScopedMasterSuite({ initialTab = 'control-centre', tenantId, allowed, c
                     className="h-2 w-2 shrink-0 rounded-full border border-white bg-white"
                     style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                   />
-                  <div className="text-[9px] font-extrabold uppercase tracking-wider text-white" style={{ color: '#FFFFFF' }}>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-white" style={{ color: '#FFFFFF' }}>
                     Master Audit Catalogue · 356 checkpoints require review
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('master-audit-356')}
-                  className="gradient-brand rounded-full px-3 py-0.5 text-[9.5px] font-extrabold text-white"
+                  className="gradient-brand rounded-full px-3 py-0.5 text-[11px] font-extrabold text-white"
                   style={{ background: getHeaderView(5), color: '#FFFFFF' }}
                 >
                   <span style={{ color: '#FFFFFF' }}>Open 356-Checkpoint Report →</span>

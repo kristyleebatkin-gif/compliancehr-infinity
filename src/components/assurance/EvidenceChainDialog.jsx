@@ -73,7 +73,7 @@ export default function EvidenceChainDialog({ open, onClose, standard, control, 
                     const tone = EVIDENCE_STATES[evidenceState(item)];
                     return (
                       <li key={item.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-2.5 py-1.5">
-                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${tone.chip}`}>{tone.label}</span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${tone.chip}`}>{tone.label}</span>
                         <span className="min-w-0 flex-1 truncate text-xs font-bold">{item.title}</span>
                         <span className="text-[11px] font-medium text-muted-foreground">
                           {item.evidence_type} · valid to {DATE(item.valid_to)}
@@ -93,7 +93,7 @@ export default function EvidenceChainDialog({ open, onClose, standard, control, 
                   {findings.map((finding) => (
                     <li key={finding.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-2.5 py-1.5">
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
                           FINDING_TONES[finding.rating] || 'border-border bg-muted text-foreground'
                         }`}
                       >

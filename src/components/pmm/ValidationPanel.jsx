@@ -36,7 +36,7 @@ export default function ValidationPanel({ validation = null, compiled = null } =
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(loaded.counts || {}).map(([key, value]) => (
           <div key={key} className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{key.replace(/([A-Z])/g, ' $1')}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{key.replace(/([A-Z])/g, ' $1')}</p>
             <p className="mt-1 text-xl font-black leading-none text-[#0A2B6D]">{value}</p>
           </div>
         ))}
@@ -56,7 +56,7 @@ export default function ValidationPanel({ validation = null, compiled = null } =
           <p className="mt-2 text-[11px] font-bold text-[#0A2B6D]">Dependency order</p>
           <ol className="mt-1 flex flex-wrap gap-1.5">
             {(compiled.domainOrder || []).map((domain, index) => (
-              <li key={domain} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]">
+              <li key={domain} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                 {index + 1}. {domain}
               </li>
             ))}

@@ -47,7 +47,7 @@ export default function MigrationMap({ platform = {} } = {}) {
                 <TableCell className="min-w-[200px] text-[11px] leading-5 text-[#0A2B6D]/80">{entry.target}</TableCell>
                 <TableCell className="min-w-[220px] text-[11px] leading-5 text-[#0A2B6D]/80">{entry.approach}</TableCell>
                 <TableCell>
-                  <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${TONE[entry.status] || TONE.reference}`}>
+                  <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase ${TONE[entry.status] || TONE.reference}`}>
                     {entry.status}
                   </span>
                 </TableCell>

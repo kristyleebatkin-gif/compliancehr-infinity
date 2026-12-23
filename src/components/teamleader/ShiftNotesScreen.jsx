@@ -28,7 +28,7 @@ export default function ShiftNotesScreen({ shifts, notes, evidence = [], onRefre
         </button>
         <div className="min-w-0">
           <h1 className="tl-text truncate text-[16px] font-extrabold">Shift notes</h1>
-          <p className="tl-muted text-[10.5px] font-semibold">{shifts.length} roster records, including overnight carry-over · {day}</p>
+          <p className="tl-muted text-[11px] font-semibold">{shifts.length} roster records, including overnight carry-over · {day}</p>
         </div>
       </header>
 
@@ -54,7 +54,7 @@ export default function ShiftNotesScreen({ shifts, notes, evidence = [], onRefre
                     {review.state !== 'missing' ? (
                       <span className={`tl-pill tl-${review.tone}`}>{review.label}</span>
                     ) : (
-                      <button type="button" onClick={() => chase(shift)} className="tl-btn tl-primary !px-1.5 !py-1 !text-[9.5px]">
+                      <button type="button" onClick={() => chase(shift)} className="tl-btn tl-primary !px-1.5 !py-1 !text-[11px]">
                         <Send className="h-2.5 w-2.5" /> Chase
                       </button>
                     )}
@@ -73,7 +73,7 @@ export default function ShiftNotesScreen({ shifts, notes, evidence = [], onRefre
         </table>
       </section>
       <div className="mt-3"><ServiceEvidenceLinker shifts={shifts} onChanged={onRefresh} /></div>
-      <p className="tl-muted mt-2 px-1 text-[9.5px]">Notes matched by participant and service date need review. A name match does not verify completion for an individual shift.</p>
+      <p className="tl-muted mt-2 px-1 text-[11px]">Notes matched by participant and service date need review. A name match does not verify completion for an individual shift.</p>
     </div>
   );
 }

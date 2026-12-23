@@ -157,12 +157,12 @@ export default function DocumentRenewalCalendar() {
                 className="flex w-14 shrink-0 flex-col items-center gap-1 rounded-lg p-1 transition-colors hover:bg-muted/50"
                 title={`${m.count} renewal${m.count === 1 ? '' : 's'} in ${m.label}`}
               >
-                <span className="text-[10px] font-semibold tabular-nums text-foreground/60">{m.count || ''}</span>
+                <span className="text-[11px] font-semibold tabular-nums text-foreground/60">{m.count || ''}</span>
                 <div
                   className={`w-6 rounded-t ${m.count ? (m.count >= maxDensity ? 'bg-danger' : 'bg-brand/70') : 'bg-muted'}`}
                   style={{ height: `${6 + (m.count / maxDensity) * 48}px` }}
                 />
-                <span className={`text-[10px] font-medium tabular-nums ${m.count === maxDensity && m.count > 0 ? 'font-bold text-danger' : 'text-foreground/50'}`}>{m.label}</span>
+                <span className={`text-[11px] font-medium tabular-nums ${m.count === maxDensity && m.count > 0 ? 'font-bold text-danger' : 'text-foreground/50'}`}>{m.label}</span>
               </button>
             ))}
           </div>
@@ -205,12 +205,12 @@ export default function DocumentRenewalCalendar() {
                       const src = sourceBy(e.kind);
                       const overdue = new Date(e.date) < new Date();
                       return (
-                        <div key={e.id} className={`truncate rounded border px-1 py-0.5 text-[10px] font-medium ${overdue ? 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300 border-red-300 dark:border-red-800' : src.chip}`} title={`${e.kind}: ${e.person ? `${e.person} — ` : ''}${e.title}`}>
+                        <div key={e.id} className={`truncate rounded border px-1 py-0.5 text-[11px] font-medium ${overdue ? 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300 border-red-300 dark:border-red-800' : src.chip}`} title={`${e.kind}: ${e.person ? `${e.person} — ` : ''}${e.title}`}>
                           {e.person ? e.person : e.title}
                         </div>
                       );
                     })}
-                    {dayEvents.length > 2 && <div className="px-1 text-[10px] font-semibold text-foreground/50">+{dayEvents.length - 2} more</div>}
+                    {dayEvents.length > 2 && <div className="px-1 text-[11px] font-semibold text-foreground/50">+{dayEvents.length - 2} more</div>}
                   </div>
                 </button>
               );

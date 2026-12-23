@@ -14,7 +14,7 @@ export default function MetadataGraphPanel({ graph = null, loading = false } = {
       <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {KIND_ORDER.filter((kind) => stats[kind]).map((kind) => (
           <div key={kind} className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{kind}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{kind}</p>
             <p className="mt-1 text-xl font-black leading-none text-[#0A2B6D]">{stats[kind]}</p>
           </div>
         ))}
@@ -52,7 +52,7 @@ export default function MetadataGraphPanel({ graph = null, loading = false } = {
           {(graph.nodes || []).map((node) => (
             <li key={node.id} className="flex items-center justify-between gap-3 px-3 py-1.5">
               <span className="min-w-0 truncate text-[11px] font-bold text-[#0A2B6D]">{node.name}</span>
-              <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-[#0A2B6D]/70">{node.kind}</span>
+              <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-[#0A2B6D]/70">{node.kind}</span>
             </li>
           ))}
         </ul>

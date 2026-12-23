@@ -144,7 +144,7 @@ export default function MeetingTasks({ meeting }) {
                   <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
                 {sentIds.includes(task.id)
-                  ? <Badge variant="outline" className="text-[10px]"><TrendingUp className="mr-1 h-3 w-3" />In improvement register</Badge>
+                  ? <Badge variant="outline" className="text-[11px]"><TrendingUp className="mr-1 h-3 w-3" />In improvement register</Badge>
                   : (
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => sendToImprovement(task)} disabled={improving === task.id}>
                       <TrendingUp className="mr-1 h-3 w-3" />{improving === task.id ? 'Sending...' : 'Send to improvement'}

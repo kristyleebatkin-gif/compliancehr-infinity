@@ -25,7 +25,7 @@ export default function PermissionMatrix() {
         Module visibility for the {ALL_ROLES.length} roles defined in the app. Other job roles count as one of these: see the Access explorer below.
       </p>
       <div className="matrix-viewport overflow-auto">
-        <table className="permission-matrix w-full text-left text-[10px]">
+        <table className="permission-matrix w-full text-left text-[11px]">
           <thead>
             <tr className="border-b border-border/60">
               <th className="matrix-module py-1.5 pr-2 font-semibold">Module</th>

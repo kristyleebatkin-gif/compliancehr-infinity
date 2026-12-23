@@ -176,9 +176,9 @@ export default function CrmStudio() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {pipeline.map((row) => (
             <div key={row.stage} className="t-card p-3">
-              <p className="t-muted text-[10px] font-extrabold uppercase tracking-[0.12em]">{row.stage}</p>
+              <p className="t-muted text-[11px] font-extrabold uppercase tracking-[0.12em]">{row.stage}</p>
               <p className="t-title mt-1 text-[19px] font-extrabold" style={{ color: STAGE_COLOUR[row.stage] }}>{row.count}</p>
-              <p className="t-muted text-[10.5px] font-semibold">{money(row.value)}</p>
+              <p className="t-muted text-[11px] font-semibold">{money(row.value)}</p>
             </div>
           ))}
         </div>
@@ -207,11 +207,11 @@ export default function CrmStudio() {
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: STAGE_COLOUR[lead.stage] || '#4b6392' }} />
                   <span className="min-w-0 flex-1">
                     <span className="t-title block truncate text-[12.5px] font-bold">{lead.business_name}</span>
-                    <span className="t-muted block truncate text-[10.5px]">
+                    <span className="t-muted block truncate text-[11px]">
                       {lead.contact_name || 'No contact'} · due {formatWhen(lead.follow_up_date)}
                     </span>
                   </span>
-                  <span className="t-muted shrink-0 text-[10.5px] font-bold">{money(lead.value)}</span>
+                  <span className="t-muted shrink-0 text-[11px] font-bold">{money(lead.value)}</span>
                 </button>
               ))}
             </div>
@@ -244,7 +244,7 @@ export default function CrmStudio() {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="t-title block truncate text-[12px] font-bold">{lead.business_name}</span>
-                    <span className="t-muted block truncate text-[10px]">{lead.service_interest || lead.source || 'Enquiry'}</span>
+                    <span className="t-muted block truncate text-[11px]">{lead.service_interest || lead.source || 'Enquiry'}</span>
                   </span>
                   <span className="t-pill t-pill-gray" style={{ color: STAGE_COLOUR[lead.stage] }}>{lead.stage || 'New'}</span>
                 </button>

@@ -110,7 +110,7 @@ export default function Volunteers({ embedded = false } = {}) {
           ['Intake form pending', volunteers.filter((v) => !v.intake_form_uri).length],
         ].map(([label, value]) => (
           <div key={label}>
-            <p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : value}</p>
           </div>
         ))}
@@ -158,7 +158,7 @@ export default function Volunteers({ embedded = false } = {}) {
                     </td>
                     <td className="px-2 py-1.5 text-xs">{v.availability || (v.weekly_hours != null ? `${v.weekly_hours} hrs/week` : '—')}</td>
                     <td className="px-2 py-1.5">
-                      {v.intake_form_uri ? <Badge variant="secondary" className="text-[10px]"><FileCheck2 className="mr-1 h-3 w-3" />Stored</Badge> : <span className="text-xs text-muted-foreground">Pending</span>}
+                      {v.intake_form_uri ? <Badge variant="secondary" className="text-[11px]"><FileCheck2 className="mr-1 h-3 w-3" />Stored</Badge> : <span className="text-xs text-muted-foreground">Pending</span>}
                     </td>
                     <td className="px-2 py-1.5">
                       <div className="flex justify-end gap-1">

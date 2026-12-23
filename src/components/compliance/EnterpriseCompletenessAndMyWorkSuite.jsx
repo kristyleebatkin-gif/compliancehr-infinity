@@ -271,10 +271,10 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <span className="rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               Enterprise Completeness &amp; Business Process Standard
             </span>
-            <span className="rounded-full bg-[#F5F0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5A00D6]">
+            <span className="rounded-full bg-[#F5F0FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#5A00D6]">
               10-Stage Process Lifecycle · 15 Compliance KPIs · Auto-Vault Reports · 4-Stage Audit Verified
             </span>
           </div>
@@ -316,7 +316,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
       <div className="rounded-xl border-2 border-[#0072FF]/30 bg-[#F5F0FF]/40 p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
               Multi-Dimensional Report Scope &amp; Auto-Vault Filing
             </span>
             <h4 className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">
@@ -341,7 +341,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
           <div>
-            <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">1. Department</label>
+            <label className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">1. Department</label>
             <Input aria-label="1. Department"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
@@ -349,7 +349,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
             />
           </div>
           <div>
-            <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">2. Site / Residence</label>
+            <label className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">2. Site / Residence</label>
             <Input aria-label="2. Site / Residence"
               value={site}
               onChange={(e) => setSite(e.target.value)}
@@ -357,7 +357,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
             />
           </div>
           <div>
-            <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">3. Program (NDIS / Aged Care)</label>
+            <label className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">3. Program (NDIS / Aged Care)</label>
             <Input aria-label="3. Program (NDIS / Aged Care)"
               value={program}
               onChange={(e) => setProgram(e.target.value)}
@@ -365,7 +365,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
             />
           </div>
           <div>
-            <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">4. Participant Scope</label>
+            <label className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">4. Participant Scope</label>
             <Input aria-label="4. Participant Scope"
               value={participantFilter}
               onChange={(e) => setParticipantFilter(e.target.value)}
@@ -373,7 +373,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
             />
           </div>
           <div>
-            <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">5. Employee Scope</label>
+            <label className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">5. Employee Scope</label>
             <Input aria-label="5. Employee Scope"
               value={employeeFilter}
               onChange={(e) => setEmployeeFilter(e.target.value)}
@@ -381,7 +381,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
             />
           </div>
           <div>
-            <label className="text-[10px] font-extrabold uppercase text-[#0A2B6D]">6. Date Range</label>
+            <label className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">6. Date Range</label>
             <Input aria-label="6. Date Range"
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
@@ -398,7 +398,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
             <Layers className="h-3.5 w-3.5 text-[#0072FF]" />
             17-Stage Master Business Process Lifecycle (Creation → Classification → Validation → Archiving)
           </span>
-          <span className="text-[10px] font-extrabold text-emerald-700">
+          <span className="text-[11px] font-extrabold text-emerald-700">
             Single Source of Truth · Auto-Tasks · Auto-Reminders · Auto-Reviews · Auto-Approvals · Auto-Escalations
           </span>
         </div>
@@ -409,10 +409,10 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
               className="rounded-lg border border-slate-200 bg-white p-2 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold text-[#0072FF]">{item.label}</span>
+                <span className="text-[11px] font-extrabold text-[#0072FF]">{item.label}</span>
                 <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />
               </div>
-              <p className="mt-1 text-[9.5px] font-semibold text-slate-600 leading-tight">{item.detail}</p>
+              <p className="mt-1 text-[11px] font-semibold text-slate-600 leading-tight">{item.detail}</p>
             </div>
           ))}
         </div>
@@ -428,7 +428,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
               <Sliders className="h-3.5 w-3.5 text-[#5A00D6]" />
               Provider Administration — {PROVIDER_14_ADMIN_CONTROLS.length} Self-Service Controls
             </span>
-            <span className="text-[10px] font-bold text-[#5A00D6]">Zero Redevelopment Required</span>
+            <span className="text-[11px] font-bold text-[#5A00D6]">Zero Redevelopment Required</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {PROVIDER_14_ADMIN_CONTROLS.map((ctrl) => (
@@ -461,7 +461,7 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
                     description: `Provider Administrator configuration persisted to database & Global Activity Log.`,
                   });
                 }}
-                className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
                   activeControl === ctrl
                     ? 'bg-[#0A2B6D] text-white'
                     : 'border border-slate-200 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
@@ -479,17 +479,17 @@ export default function EnterpriseCompletenessAndMyWorkSuite() {
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               4-Stage Final Production Readiness Verification
             </span>
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
               All 4 Stages Verified
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {FOUR_STAGE_READINESS_AUDIT.map((st) => (
               <div key={st.stage} className="rounded-lg border border-slate-200 bg-white p-2">
-                <div className="text-[10.5px] font-extrabold text-[#0A2B6D]">{st.stage}</div>
+                <div className="text-[11px] font-extrabold text-[#0A2B6D]">{st.stage}</div>
                 <ul className="mt-1 space-y-0.5">
                   {st.items.map((line) => (
-                    <li key={line} className="text-[9.5px] font-semibold text-slate-600 flex items-center gap-1">
+                    <li key={line} className="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
                       <CheckCircle2 className="h-2.5 w-2.5 text-emerald-600 shrink-0" />
                       <span>{line}</span>
                     </li>

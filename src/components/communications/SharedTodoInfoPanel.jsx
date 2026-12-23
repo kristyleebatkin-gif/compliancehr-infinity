@@ -228,7 +228,7 @@ export default function SharedTodoInfoPanel({ tasks = [], onCreated }) {
               <div key={sec.title} className="rounded-xl border border-pink-100 bg-pink-50/30 p-2.5">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <p className="text-xs font-extrabold text-pink-800">{sec.title}</p>
-                  <Badge variant="outline" className="text-[10px] font-bold">{sec.module}</Badge>
+                  <Badge variant="outline" className="text-[11px] font-bold">{sec.module}</Badge>
                 </div>
                 <ul className="space-y-1">
                   {sec.items.map((item) => {
@@ -240,7 +240,7 @@ export default function SharedTodoInfoPanel({ tasks = [], onCreated }) {
                           type="button"
                           disabled={added || addingItem === item}
                           onClick={() => quickAddChecklistItem(sec, item)}
-                          className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold text-white transition ${
+                          className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold text-white transition ${
                             added ? 'bg-emerald-600 opacity-80' : 'bg-pink-600 hover:bg-pink-700'
                           }`}
                         >

@@ -294,7 +294,7 @@ export function DevelopmentRegister31Tab({
               value={devSearch}
               onChange={(e) => setDevSearch(e.target.value)}
               placeholder="Search REQ-001 to REQ-031..."
-              className="h-8 pl-7 text-[10px]"
+              className="h-8 pl-7 text-[11px]"
             />
           </div>
         </div>

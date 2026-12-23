@@ -57,7 +57,7 @@ export default function SmeGarmBoardPackStudioModal({
           style={{ backgroundColor: '#162235', borderColor: 'rgba(57,230,255,0.28)' }}
         >
           <div>
-            <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+            <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
               CareSphere SME-GARM Board Pack Studio · Microsoft Entra ID Role: {activeRole}
             </div>
             <h2 className="text-sm font-black text-white sm:text-base">
@@ -116,7 +116,7 @@ export default function SmeGarmBoardPackStudioModal({
             className="max-h-52 overflow-y-auto border-b p-2.5 lg:col-span-4 lg:max-h-none lg:border-b-0 lg:border-r"
             style={{ backgroundColor: '#162235', borderColor: 'rgba(57,230,255,0.2)' }}
           >
-            <div className="mb-2 text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+            <div className="mb-2 text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
               25 Mandatory Board Pack Sections
             </div>
             <div className="space-y-1">
@@ -137,7 +137,7 @@ export default function SmeGarmBoardPackStudioModal({
                       {s.slide}. {s.title}
                     </span>
                     <span
-                      className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-black uppercase"
+                      className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-black uppercase"
                       style={{
                         backgroundColor: selected ? '#081018' : 'rgba(57,230,255,0.15)',
                         color: selected ? '#39E6FF' : '#39E6FF',
@@ -164,7 +164,7 @@ export default function SmeGarmBoardPackStudioModal({
                     {slide.committee} · Slide {slide.slide} of 25
                   </span>
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase"
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase"
                     style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}
                   >
                     OHI {orgHealthIndex} · Ω∞ {omegaReadinessIndex} · LQI {lqiScore}%
@@ -182,7 +182,7 @@ export default function SmeGarmBoardPackStudioModal({
                   className="rounded-xl border-l-4 p-3.5"
                   style={{ backgroundColor: '#1E293B', borderColor: '#39E6FF' }}
                 >
-                  <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+                  <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                     Speaker Note 1 — What the Board Needs to Know (Executive Summary)
                   </div>
                   <p className="mt-1 text-sm font-bold text-white">{slide.whatBoardNeedsToKnow}</p>
@@ -192,7 +192,7 @@ export default function SmeGarmBoardPackStudioModal({
                   className="rounded-xl border-l-4 p-3.5"
                   style={{ backgroundColor: '#1E293B', borderColor: '#22C55E' }}
                 >
-                  <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#22C55E' }}>
+                  <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#22C55E' }}>
                     Speaker Note 2 — Why It Matters (Strategic &amp; Constitutional Implications)
                   </div>
                   <p className="mt-1 text-sm font-bold text-white">{slide.whyItMatters}</p>
@@ -203,7 +203,7 @@ export default function SmeGarmBoardPackStudioModal({
                   style={{ backgroundColor: '#1E293B', borderColor: '#FBBF24' }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#FBBF24' }}>
+                    <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#FBBF24' }}>
                       Speaker Note 3 — Decision Required (Board Voting &amp; Resolution Determination)
                     </div>
                     <span className="text-xs font-black text-white">
@@ -256,7 +256,7 @@ export default function SmeGarmBoardPackStudioModal({
                   Next Slide <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <div className="rounded-lg p-2 text-[10px] text-slate-300" style={{ backgroundColor: '#162235' }}>
+              <div className="rounded-lg p-2 text-[11px] text-slate-300" style={{ backgroundColor: '#162235' }}>
                 <strong style={{ color: '#39E6FF' }}>{CONSTITUTIONAL_PRINCIPLE}</strong> {MANDATORY_CLOSING_STATEMENT}
               </div>
             </div>

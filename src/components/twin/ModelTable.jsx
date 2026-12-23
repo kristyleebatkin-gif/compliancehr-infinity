@@ -49,7 +49,7 @@ export default function ModelTable({ models = [], canApprove = false, onEdit, on
                 <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[row.status] || STATUS_TONE.Draft}`}>
                   {row.status}
                 </span>
-                {row.self_approved && <div className="mt-1 text-[10px] font-bold text-amber-700">Administrator override</div>}
+                {row.self_approved && <div className="mt-1 text-[11px] font-bold text-amber-700">Administrator override</div>}
               </TableCell>
               <TableCell className="text-right text-xs text-[#0A2B6D]">{row.metric_count ?? 0}</TableCell>
               <TableCell className="min-w-[120px] text-xs text-[#0A2B6D]/70">{row.author || '—'}</TableCell>

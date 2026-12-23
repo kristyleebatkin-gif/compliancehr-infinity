@@ -48,13 +48,13 @@ export default function InvoicePreview({ invoice, business = {} }) {
       {/* Parties */}
       <div className="grid grid-cols-2 gap-6 border-b border-slate-200 p-5 text-xs">
         <div>
-          <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Billed to</div>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Billed to</div>
           <div className="font-semibold">{invoice.client_name || '-'}</div>
           {invoice.client_email && <div>{invoice.client_email}</div>}
           {invoice.client_address && <div className="whitespace-pre-line">{invoice.client_address}</div>}
         </div>
         <div>
-          <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Participant</div>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Participant</div>
           <div className="font-semibold">{invoice.participant_name || '-'}</div>
           {invoice.ndis_number && <div>NDIS: {invoice.ndis_number}</div>}
           {invoice.participant_address && <div className="whitespace-pre-line">{invoice.participant_address}</div>}
@@ -79,7 +79,7 @@ export default function InvoicePreview({ invoice, business = {} }) {
           )}
           {lines.map((line, i) => (
             <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
-              <td className="border-b border-slate-100 px-3 py-2 align-top font-mono text-[10px]">{line.code || '-'}</td>
+              <td className="border-b border-slate-100 px-3 py-2 align-top font-mono text-[11px]">{line.code || '-'}</td>
               <td className="border-b border-slate-100 px-3 py-2 align-top">{line.description}<SupportLineDetails line={line} /></td>
               <td className="border-b border-slate-100 px-3 py-2 align-top">{line.unit}</td>
               <td className="border-b border-slate-100 px-3 py-2 text-right align-top">{line.qty}</td>
@@ -102,13 +102,13 @@ export default function InvoicePreview({ invoice, business = {} }) {
       {/* Payment block */}
       <div className="space-y-3 bg-slate-50 p-5 text-xs">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Payment details</div>
+          <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Payment details</div>
           <Multiline text={invoice.payment_details ?? financeDocumentDefaults(business).payment_details} />
         </div>
-        <div><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Payment terms</div><Multiline text={invoice.payment_terms ?? financeDocumentDefaults(business).payment_terms} /></div>
-        <div><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Notes</div><Multiline text={invoice.notes} /></div>
+        <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Payment terms</div><Multiline text={invoice.payment_terms ?? financeDocumentDefaults(business).payment_terms} /></div>
+        <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Notes</div><Multiline text={invoice.notes} /></div>
       </div>
-      <div className="border-t border-slate-200 p-3 text-center text-[10px] text-slate-400">
+      <div className="border-t border-slate-200 p-3 text-center text-[11px] text-slate-400">
         {business.business_name ? `${business.business_name} | Invoice ${invoice.invoice_number || ''}` : `Invoice ${invoice.invoice_number || ''}`}
       </div>
     </div>

@@ -18,7 +18,7 @@ function ShiftChip({ s, onEdit, compact, conflict }) {
     <button
       type="button"
       onClick={() => onEdit(s)}
-      className={`block w-full truncate rounded px-1 py-0.5 text-left leading-tight hover:opacity-80 ${statusTone(s.status)} ${compact ? 'text-[10px]' : 'text-xs'} ${conflict ? 'ring-2 ring-destructive' : ''}`}
+      className={`block w-full truncate rounded px-1 py-0.5 text-left leading-tight hover:opacity-80 ${statusTone(s.status)} ${compact ? 'text-[11px]' : 'text-xs'} ${conflict ? 'ring-2 ring-destructive' : ''}`}
       title={`${s.employee_name || 'Unassigned'}${s.participant_name ? ` → ${s.participant_name}` : ''}${s.start_time ? ` · ${s.start_time}${s.end_time ? `–${s.end_time}` : ''}` : ''}${s.employee_name ? ' · ' + (s.staff_confirmation || 'Confirmation not recorded') : ''}${conflict ? ' · ⚠ Overlapping shift' : ''}`}
     >
       {conflict && <AlertTriangle className="mr-0.5 inline h-2.5 w-2.5" />}
@@ -48,7 +48,7 @@ function DayCell({ day, shifts, onAdd, onEdit, onConfirm, myName, outside, confl
         )}
       </div>
       {shifts.length > 0 && (
-        <div className="hidden flex-wrap items-center gap-x-2 px-0.5 text-[9px] font-semibold leading-none sm:flex">
+        <div className="hidden flex-wrap items-center gap-x-2 px-0.5 text-[11px] font-semibold leading-none sm:flex">
           {confirmedCount > 0 && <span className="text-safe">{confirmedCount} confirmed</span>}
           {pendingCount > 0 && <span className="text-warning">{pendingCount} pending</span>}
           {counts.declined > 0 && <span className="text-destructive">{counts.declined} declined</span>}
@@ -62,7 +62,7 @@ function DayCell({ day, shifts, onAdd, onEdit, onConfirm, myName, outside, confl
           <div key={s.id} className="flex items-start gap-0.5">
             <ShiftChip s={s} onEdit={onEdit} compact conflict={conflicts.has(s.id)} />
             {isMine(s, myName) && needsConfirm(s) && (
-              <button type="button" onClick={() => onConfirm(s)} title="Confirm this shift" className="shrink-0 rounded bg-safe/15 px-1 text-[10px] font-bold leading-tight text-safe hover:bg-safe/25">✓</button>
+              <button type="button" onClick={() => onConfirm(s)} title="Confirm this shift" className="shrink-0 rounded bg-safe/15 px-1 text-[11px] font-bold leading-tight text-safe hover:bg-safe/25">✓</button>
             )}
           </div>
         ))}

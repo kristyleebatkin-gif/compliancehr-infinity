@@ -68,7 +68,7 @@ export default function DashboardGrandCelebrationBar() {
           </span>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="rounded-full bg-[#5A00D6] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+              <span className="rounded-full bg-[#5A00D6] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                 Main Dashboard Celebration
               </span>
               <h2 className="text-sm font-extrabold text-[#0A2B6D]">

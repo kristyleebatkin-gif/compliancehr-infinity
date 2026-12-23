@@ -283,7 +283,7 @@ export default function Wave2CommunityPlatformSuite() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-right">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-200">Active Tier &amp; Reputation</div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-200">Active Tier &amp; Reputation</div>
               <div className="text-xs font-extrabold text-white">
                 {MEMBERSHIP_TIERS.find((t) => t.id === activeTier)?.name} · {reputation.total} pts ({reputation.level})
               </div>
@@ -397,7 +397,7 @@ export default function Wave2CommunityPlatformSuite() {
                     (grp.requiredTier === 'guild' && activeTier === 'guild');
                   return (
                     <div key={grp.id} className="rounded-xl border border-slate-200 p-3 space-y-2">
-                      <Badge variant="outline" className="text-[10px] font-bold">{grp.visibility}</Badge>
+                      <Badge variant="outline" className="text-[11px] font-bold">{grp.visibility}</Badge>
                       <p className="text-xs font-extrabold text-[#0A2B6D]">{grp.name}</p>
                       <p className="text-[11px] text-slate-600">{grp.memberCount} members · {grp.cadence}</p>
                       <Button
@@ -651,7 +651,7 @@ export default function Wave2CommunityPlatformSuite() {
                   <div key={r.id} className="rounded-lg border border-slate-200 p-2 text-xs">
                     <div className="flex justify-between font-bold text-[#0A2B6D]">
                       <span>{r.rating} ★ Verified Client</span>
-                      <Badge className="bg-emerald-50 text-emerald-700 text-[10px]">Verified Booking</Badge>
+                      <Badge className="bg-emerald-50 text-emerald-700 text-[11px]">Verified Booking</Badge>
                     </div>
                     <p className="mt-1 text-slate-600">{r.comment}</p>
                   </div>
@@ -861,7 +861,7 @@ export default function Wave2CommunityPlatformSuite() {
                     <p className="mt-1 text-[11px] text-slate-600">
                       P25: {stat.p25}% · P75: {stat.p75}% · Top Decile (P90): {stat.p90}%
                     </p>
-                    <Badge className="mt-2 bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]">
+                    <Badge className="mt-2 bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px]">
                       Cohort n={benchmarkResult.cohortSize} (k≥{MINIMUM_BENCHMARK_COHORT_SIZE} Verified)
                     </Badge>
                   </div>
@@ -970,7 +970,7 @@ export default function Wave2CommunityPlatformSuite() {
                         <td className="p-2 font-mono font-bold text-[#0A2B6D] whitespace-nowrap">{row.id}</td>
                         <td className="p-2 font-bold text-[#0A2B6D]">
                           <div>{row.test}</div>
-                          <div className="text-[10px] font-semibold text-[#0072FF]">{row.category}</div>
+                          <div className="text-[11px] font-semibold text-[#0072FF]">{row.category}</div>
                         </td>
                         <td className="p-2 text-slate-600">{row.steps}</td>
                         <td className="p-2 text-slate-700">{row.expected}</td>

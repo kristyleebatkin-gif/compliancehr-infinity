@@ -91,7 +91,7 @@ function ScopedStudioLauncher({
                   {name}
                   <ArrowUpRight className="h-3 w-3 opacity-0 transition group-hover:opacity-70" />
                 </span>
-                <span className="t-muted mt-0.5 block text-[10.5px] leading-snug">{blurb}</span>
+                <span className="t-muted mt-0.5 block text-[11px] leading-snug">{blurb}</span>
               </span>
             </button>
           ))}

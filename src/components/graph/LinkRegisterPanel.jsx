@@ -59,7 +59,7 @@ export default function LinkRegisterPanel({ links, recordsByType, tenantId, onCh
                 <tr key={row.id} className="border-t border-slate-100">
                   <td className="px-2.5 py-1.5 font-bold text-[#0A2B6D]">{row.from_label || `${row.from_type} record`}</td>
                   <td className="px-2.5 py-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#C084FC] px-1.5 py-0.5 text-[10px] font-bold text-[#5A00D6]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#C084FC] px-1.5 py-0.5 text-[11px] font-bold text-[#5A00D6]">
                       <Link2 className="h-2.5 w-2.5" />{row.relationship}
                     </span>
                   </td>

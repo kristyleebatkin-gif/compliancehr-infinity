@@ -35,7 +35,7 @@ export default function CapabilityMatrix({ rows = [], summary = null } = {}) {
                 <TableCell className="whitespace-nowrap text-xs font-bold text-[#0A2B6D]">{row.phase}</TableCell>
                 <TableCell className="min-w-[180px]">
                   <p className="text-xs font-bold text-[#0A2B6D]">{row.name}</p>
-                  {row.gate ? <span className="mt-1 inline-flex rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700">Release gate</span> : null}
+                  {row.gate ? <span className="mt-1 inline-flex rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[11px] font-bold text-purple-700">Release gate</span> : null}
                 </TableCell>
                 <TableCell><StatusPill status={row.status} /></TableCell>
                 <TableCell><FactoryPill state={row.factory} /></TableCell>
@@ -43,7 +43,7 @@ export default function CapabilityMatrix({ rows = [], summary = null } = {}) {
                   {row.evidence?.length ? (
                     <ul className="space-y-0.5">
                       {row.evidence.map((path) => (
-                        <li key={path} className="break-all font-mono text-[10px] text-[#0A2B6D]/75">{path}</li>
+                        <li key={path} className="break-all font-mono text-[11px] text-[#0A2B6D]/75">{path}</li>
                       ))}
                     </ul>
                   ) : <span className="text-[11px] text-[#0A2B6D]/60">No delivered evidence</span>}

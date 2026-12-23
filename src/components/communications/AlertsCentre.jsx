@@ -87,7 +87,7 @@ export default function AlertsCentre({ selfOnly = false } = {}) {
           </span>
           <h3 className="text-xs font-extrabold text-white">Live Alerts &amp; Flagged Communications</h3>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={loading} className="h-6 border-white/40 bg-white/15 px-2 text-[10px] font-bold text-white hover:bg-white/25">
+        <Button variant="outline" size="sm" onClick={load} disabled={loading} className="h-6 border-white/40 bg-white/15 px-2 text-[11px] font-bold text-white hover:bg-white/25">
           <RefreshCw className={cn('h-3 w-3', loading && 'animate-spin')} />Refresh
         </Button>
       </div>

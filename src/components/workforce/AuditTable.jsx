@@ -43,7 +43,7 @@ export default function AuditTable({ records = [] } = {}) {
                 {row.detail}
                 {row.redacted_count > 0 && <div className="text-[#0A2B6D]/50">{row.redacted_count} value(s) redacted</div>}
               </td>
-              <td className="px-3 py-2 text-[10px] text-[#0A2B6D]/50">{(row.chain_hash || '').slice(0, 14) || '—'}</td>
+              <td className="px-3 py-2 text-[11px] text-[#0A2B6D]/50">{(row.chain_hash || '').slice(0, 14) || '—'}</td>
             </tr>
           ))}
         </tbody>

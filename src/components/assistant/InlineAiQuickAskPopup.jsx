@@ -134,7 +134,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
               <div className="text-xs font-extrabold tracking-tight text-white">
                 AI Copilot Quick-Ask
               </div>
-              <div className="text-[10px] font-semibold text-[#00C6FF]">
+              <div className="text-[11px] font-semibold text-[#00C6FF]">
                 Live Register Telemetry &amp; NDIS/SIRS Rules
               </div>
             </div>
@@ -143,7 +143,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
           <div className="flex items-center gap-1">
             <Link
               to="/assistant"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-[10px] font-bold text-white hover:bg-white/20"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-[11px] font-bold text-white hover:bg-white/20"
             >
               <span>Full Hub</span>
               <ArrowUpRight className="h-3 w-3 text-[#00C6FF]" />
@@ -169,7 +169,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
                 key={ag.id}
                 type="button"
                 onClick={() => setSelectedAgent(ag.id)}
-                className={`inline-flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1 text-[10px] font-extrabold transition ${
+                className={`inline-flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
                   active
                     ? 'bg-[#0A2B6D] text-white shadow-2xs'
                     : 'text-[#0A2B6D]/75 hover:bg-white hover:text-[#0072FF]'
@@ -209,7 +209,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
                   <Link
                     to={msg.actionPath}
                     onClick={onClose}
-                    className="inline-flex items-center gap-1 rounded-md bg-[#0072FF] px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-[#0A2B6D]"
+                    className="inline-flex items-center gap-1 rounded-md bg-[#0072FF] px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-[#0A2B6D]"
                   >
                     <span>{msg.actionLabel || 'Open Workspace'}</span>
                     <ArrowUpRight className="h-3 w-3" />
@@ -233,7 +233,7 @@ export default function InlineAiQuickAskPopup({ onClose }) {
               key={prompt}
               type="button"
               onClick={() => askQuestion(prompt)}
-              className="rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#0A2B6D] transition hover:border-[#0072FF] hover:bg-[#F0F7FF]"
+              className="rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0A2B6D] transition hover:border-[#0072FF] hover:bg-[#F0F7FF]"
             >
               {prompt}
             </button>

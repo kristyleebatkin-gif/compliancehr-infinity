@@ -144,7 +144,7 @@ export default function HelpCentre() {
                       <ol className="mt-3 space-y-2 border-t border-border/60 pt-3">
                         {g.steps.map((s, i) => (
                           <li key={i} className="flex items-start gap-2.5">
-                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">{i + 1}</span>
+                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">{i + 1}</span>
                             <p className="text-sm text-foreground/80">{s}</p>
                           </li>
                         ))}
@@ -180,7 +180,7 @@ export default function HelpCentre() {
                     <button className="flex w-full items-center justify-between gap-3 text-left" onClick={() => setOpenArticle(openArticle === a.title ? null : a.title)}>
                       <div className="min-w-0">
                         <p className="font-semibold">{a.title}</p>
-                        <Badge variant="secondary" className="mt-1 text-[10px]">{a.category}</Badge>
+                        <Badge variant="secondary" className="mt-1 text-[11px]">{a.category}</Badge>
                       </div>
                       <ChevronDown className={`h-4 w-4 shrink-0 text-foreground/40 transition-transform ${openArticle === a.title ? 'rotate-180' : ''}`} />
                     </button>
@@ -206,7 +206,7 @@ export default function HelpCentre() {
             <div className="mt-3 grid gap-2 md:grid-cols-2">
               {SELF_CHECKS.map((c, i) => (
                 <div key={i} className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-card p-2.5 text-sm">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">{i + 1}</span>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">{i + 1}</span>
                   <p className="text-foreground/80">{c}</p>
                 </div>
               ))}

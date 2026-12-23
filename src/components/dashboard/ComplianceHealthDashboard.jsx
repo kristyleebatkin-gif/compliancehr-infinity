@@ -26,7 +26,7 @@ function Ring({ percent }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-display text-3xl font-extrabold leading-none">{percent}%</span>
-        <span className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-foreground/50">healthy</span>
+        <span className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-foreground/50">healthy</span>
       </div>
     </div>
   );

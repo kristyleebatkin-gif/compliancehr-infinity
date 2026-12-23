@@ -223,8 +223,8 @@ export default function IncidentFollowUp({ incident }) {
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground/50">
                       {a.assigned_to && <span>👤 {a.assigned_to}</span>}
                       {a.due_date && <span className={overdue && !done ? 'text-danger font-medium' : ''}>📅 {a.due_date}</span>}
-                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${a.priority === 'Urgent' ? 'bg-danger/10 text-danger' : a.priority === 'High' ? 'bg-warning/10 text-warning' : 'bg-muted text-foreground/60'}`}>{a.priority}</span>
-                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${done ? 'bg-safe/10 text-safe' : a.status === 'In Progress' ? 'bg-brand/10 text-brand' : 'bg-muted text-foreground/60'}`}>{a.status}</span>
+                      <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium ${a.priority === 'Urgent' ? 'bg-danger/10 text-danger' : a.priority === 'High' ? 'bg-warning/10 text-warning' : 'bg-muted text-foreground/60'}`}>{a.priority}</span>
+                      <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium ${done ? 'bg-safe/10 text-safe' : a.status === 'In Progress' ? 'bg-brand/10 text-brand' : 'bg-muted text-foreground/60'}`}>{a.status}</span>
                     </div>
                     {a.notes && <div className="mt-1 whitespace-pre-wrap text-xs text-foreground/70">{a.notes}</div>}
                     <IncidentActionEditor action={a} onSaved={load} />

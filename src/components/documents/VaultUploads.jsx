@@ -91,9 +91,9 @@ export default function VaultUploads() {
       <p className="mb-4 text-xs text-muted-foreground">Every file uploaded across participants, staff, intake and the company safe, all in one place, with a downloadable export of the complete vault.</p>
       <div className="vault-upload-counts mb-1 flex flex-wrap gap-1">
         {Object.entries(counts).map(([library, count]) => (
-          <Badge key={library} variant="outline" className="text-[10px]">{library}: {count}</Badge>
+          <Badge key={library} variant="outline" className="text-[11px]">{library}: {count}</Badge>
         ))}
-        {extraDocs.length > 0 && <Badge variant="outline" className="text-[10px]">employee register: {extraDocs.length}</Badge>}
+        {extraDocs.length > 0 && <Badge variant="outline" className="text-[11px]">employee register: {extraDocs.length}</Badge>}
       </div>
       {loading ? (
         <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
@@ -104,7 +104,7 @@ export default function VaultUploads() {
           {docs.map((d) => (
             <div key={d.id} className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2">
-                <Badge variant="outline" className="shrink-0 text-[10px]">{d.library}</Badge>
+                <Badge variant="outline" className="shrink-0 text-[11px]">{d.library}</Badge>
                 <div className="min-w-0">
                   <button
                     type="button"

@@ -258,12 +258,12 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
           <h3 className="text-xs font-black uppercase tracking-wider text-rose-900">
             Incident reporting &amp; follow-up
           </h3>
-          <p className="text-[10px] font-semibold text-rose-800">
+          <p className="text-[11px] font-semibold text-rose-800">
             Notification timeframes depend on the incident type, harm and provider awareness. Review the <a className="underline" href="https://www.ndiscommission.gov.au/reportable-incidents" target="_blank" rel="noreferrer">NDIS Commission guidance</a>. Preparing follow-up does not lodge a notification.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-[#dc2626] px-2.5 py-0.5 text-[10px] font-black text-white">
+          <span className="rounded-full bg-[#dc2626] px-2.5 py-0.5 text-[11px] font-black text-white">
             {items.filter((i) => i.requires_ndis_report || i.severity === 'Critical' || i.severity === 'High').length} High/Reportable
           </span>
           {canReview && <span className="text-xs text-rose-900">Select an incident below to prepare follow-up.</span>}
@@ -274,7 +274,7 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
       {lastEscalatedSummary && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50/90 px-3 py-2 text-xs font-bold text-[#0A2B6D]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase text-white">
+            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-black uppercase text-white">
               Escalated
             </span>
             <span>

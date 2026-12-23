@@ -32,7 +32,7 @@ export default function AssuranceRegisters() {
         </div>
         <div className="rounded-xl border-2 border-[#0A2B6D] bg-white px-4 py-2 text-center">
           <p className="text-2xl font-extrabold tabular-nums text-[#0A2B6D]">{counts === null ? '—' : `${covered}/${ASSURANCE_AREAS.length}`}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Areas with records</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A00D6]">Areas with records</p>
         </div>
       </div>
 
@@ -48,7 +48,7 @@ export default function AssuranceRegisters() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-extrabold text-[#0A2B6D]">{area.key}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#5A00D6]">{area.standard}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A00D6]">{area.standard}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-white ${gap ? 'bg-[#FF2E9A]' : 'bg-[#0A2B6D]'}`}>
                     {value === null || value === undefined ? '—' : value}

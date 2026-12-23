@@ -16,7 +16,7 @@ export default function FactoryKpiStrip({ counts = {}, byStatus = {}, graphHash 
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
       {tiles.map((tile) => (
         <div key={tile.label} className={TILE}>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{tile.label}</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{tile.label}</p>
           <p className="mt-1 text-2xl font-black leading-none text-[#0A2B6D]">{tile.value}</p>
           <p className="mt-1 text-[11px] leading-4 text-[#0A2B6D]/70">{tile.note}</p>
         </div>

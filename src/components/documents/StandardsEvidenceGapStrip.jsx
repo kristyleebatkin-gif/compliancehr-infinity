@@ -183,11 +183,11 @@ export default function StandardsEvidenceGapStrip({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                     {std.code}
                   </span>
                   {std.hasGap ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-amber-800">
                       <AlertTriangle className="h-3 w-3 text-amber-600" />
                       {std.expiredOrReviewCount > 0 ? `${std.expiredOrReviewCount} Review/Expired` : 'Evidence Needed'}
                     </span>

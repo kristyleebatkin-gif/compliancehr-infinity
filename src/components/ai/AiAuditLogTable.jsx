@@ -71,7 +71,7 @@ export default function AiAuditLogTable({ interactions, onFlag }) {
                     {entry.flagged ? 'Flagged' : 'Flag'}
                   </Button>
                   {entry.override ? (
-                    <div className="mt-1 text-[10px] font-bold text-warning">Overridden</div>
+                    <div className="mt-1 text-[11px] font-bold text-warning">Overridden</div>
                   ) : null}
                 </td>
               </tr>

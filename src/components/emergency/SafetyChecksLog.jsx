@@ -169,7 +169,7 @@ export default function SafetyChecksLog({ scope = ALL_CHECKS }) {
                 </div>
                 <div className="flex items-center gap-2">
                   {state && <Badge className={state.cls}>{state.label} {c.next_due_date ? format(new Date(c.next_due_date), 'd MMM yyyy') : ''}</Badge>}
-                  <Badge variant="outline" className="text-[10px]">{c.result}</Badge>
+                  <Badge variant="outline" className="text-[11px]">{c.result}</Badge>
                   {c.file_uri && <Button variant="ghost" size="icon" className="h-8 w-8" title="Download record" onClick={() => downloadRecord(c)}><Download className="h-4 w-4" /></Button>}
                 </div>
               </div>

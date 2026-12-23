@@ -73,7 +73,7 @@ export default function TeamBanter() {
           </span>
           <h3 className="text-xs font-extrabold text-white">Team Banter</h3>
         </div>
-        <span className="rounded bg-[#162235] border border-white/15 px-1.5 py-0.5 text-[9px] font-bold text-white">
+        <span className="rounded bg-[#162235] border border-white/15 px-1.5 py-0.5 text-[11px] font-bold text-white">
           Team Chat
         </span>
       </div>
@@ -113,7 +113,7 @@ export default function TeamBanter() {
             type="button"
             onClick={post}
             disabled={posting || !text.trim()}
-            className="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#FF2E9A] px-2.5 text-[10px] font-extrabold text-white disabled:opacity-50"
+            className="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#FF2E9A] px-2.5 text-[11px] font-extrabold text-white disabled:opacity-50"
           >
             {posting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
             Post

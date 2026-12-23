@@ -74,7 +74,7 @@ export default function RosterSuggestions({ onReview }) {
                     {s.date ? format(new Date(`${s.date}T00:00:00`), 'EEE d MMM') : ''}
                     {s.start_time ? ` · ${s.start_time}${s.end_time ? `–${s.end_time}` : ''}` : ''}
                     {s.participant && <span className="font-normal text-muted-foreground">{s.participant}</span>}
-                    {s.service_type && <Badge variant="outline" className="text-[10px]">{s.service_type}</Badge>}
+                    {s.service_type && <Badge variant="outline" className="text-[11px]">{s.service_type}</Badge>}
                   </div>
                   <div className="mt-0.5 text-xs text-muted-foreground">{s.reason}</div>
                   {s.alternative_worker && s.alternative_worker !== s.suggested_worker && (

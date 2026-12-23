@@ -35,7 +35,7 @@ function WallHangingPictureFrame({ title, children, className = '', frameAccent 
         style={{ background: frameAccent }}
       >
         {title && (
-          <div className="flex shrink-0 items-center justify-center gap-1.5 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          <div className="flex shrink-0 items-center justify-center gap-1.5 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
             <span className="text-center">{title}</span>
           </div>
         )}
@@ -94,7 +94,7 @@ export function ComplianceHrPhotoFrame() {
         </div>
 
         {/* 3. BOTTOM: SLOGAN (Centred, inside the same single border) */}
-        <div className="px-2 py-0.5 text-[7.5px] font-extrabold">
+        <div className="px-2 py-0.5 text-[11px] font-extrabold">
           <span style={{ color: '#0072FF' }}>Complete Control.</span>{' '}
           <span style={{ color: '#5A00D6' }}>Greater Confidence.</span>{' '}
           <span style={{ color: '#FF2E9A' }}>Brighter Success.</span>
@@ -110,19 +110,19 @@ export function SmallSafeVaultBar() {
       className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-pink-400 px-2.5 py-1.5 text-white shadow-sm"
       style={{ background: SQUISHED_GRADIENT }}
     >
-      <div className="text-[9.5px] font-extrabold text-white">
+      <div className="text-[11px] font-extrabold text-white">
         ComplianceHR Infinity Smart Vault · {FULL_SLOGAN}
       </div>
       <div className="flex items-center gap-1.5">
         <Link
           to="/company-safe"
-          className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[9px] font-extrabold text-[#0A2B6D]"
+          className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
         >
           <Lock className="h-2.5 w-2.5 text-[#FF2E9A]" /> Safe
         </Link>
         <Link
           to="/documents"
-          className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[9px] font-extrabold text-[#5A00D6]"
+          className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#5A00D6]"
         >
           <FolderLock className="h-2.5 w-2.5 text-[#5A00D6]" /> Vault
         </Link>
@@ -189,13 +189,13 @@ function TodaysRosterPictureCard() {
         >
           {/* Top Flat Screen Bezel Bar */}
           <div className="mb-1 flex items-center justify-between px-1.5">
-            <span className="inline-flex items-center gap-1 text-[8px] font-extrabold uppercase tracking-wider text-white">
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Monitor className="h-2.5 w-2.5 text-[#00C6FF]" />
               FLAT SCREEN 02 · LIVE ROSTER BOARD · SPOTLIGHTS ON ✦
             </span>
             <Link
               to="/roster"
-              className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[8px] font-extrabold text-[#0A2B6D]"
+              className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
               style={{ color: '#0A2B6D' }}
             >
               <span style={{ color: '#0A2B6D' }}>Open Roster</span>
@@ -208,14 +208,14 @@ function TodaysRosterPictureCard() {
             <div className="flex h-full flex-col justify-between gap-1 rounded-[8px] bg-white">
               <div className="flex items-center justify-between gap-1 rounded-md border border-[#0A2B6D]/25 bg-white px-2 py-0.5">
                 <span
-                  className="flex items-center gap-1 text-[8px] font-extrabold text-[#0A2B6D]"
+                  className="flex items-center gap-1 text-[11px] font-extrabold text-[#0A2B6D]"
                   style={{ color: '#0A2B6D' }}
                 >
                   <CalendarClock className="h-2.5 w-2.5 text-[#0A2B6D]" style={{ color: '#0A2B6D' }} />
                   Visual Daily Shift Roster
                 </span>
                 <span
-                  className="rounded-full border border-[#0A2B6D]/30 bg-white px-1.5 py-0 text-[7px] font-extrabold text-[#0A2B6D]"
+                  className="rounded-full border border-[#0A2B6D]/30 bg-white px-1.5 py-0 text-[11px] font-extrabold text-[#0A2B6D]"
                   style={{ color: '#0A2B6D' }}
                 >
                   100% Screened
@@ -230,7 +230,7 @@ function TodaysRosterPictureCard() {
                   >
                     <div className="min-w-0 truncate">
                       <span
-                        className="text-[7.5px] font-extrabold text-[#0A2B6D]"
+                        className="text-[11px] font-extrabold text-[#0A2B6D]"
                         style={{ color: '#0A2B6D' }}
                       >
                         {s.start_time || 'Scheduled'} – {s.end_time || ''} · {s.employee_name || 'Unassigned'} → {s.participant_name || 'Participant'}
@@ -246,7 +246,7 @@ function TodaysRosterPictureCard() {
                   </div>
                 )) : (
                   <div className="flex items-center justify-between gap-1 rounded border border-[#0A2B6D]/20 bg-white px-1.5 py-1 text-left">
-                    <span className="text-[7.5px] font-extrabold text-[#0A2B6D]" style={{ color: '#0A2B6D' }}>
+                    <span className="text-[11px] font-extrabold text-[#0A2B6D]" style={{ color: '#0A2B6D' }}>
                       No shifts rostered for today yet — live roster updates in real time as shifts are scheduled
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#0A2B6D]/25 bg-white px-1.5 py-0 text-[6.5px] font-extrabold text-[#0A2B6D]" style={{ color: '#0A2B6D' }}>
@@ -329,7 +329,7 @@ export function CommunicationAndMailboxTabs({ onSelectTab, activeTab, tabs } = {
             }}
           >
             <div className="flex flex-col items-center justify-between gap-1 rounded-[8px] bg-[#16468A]/80 p-1.5 text-center text-white">
-              <div className="flex w-full items-center justify-between gap-1 rounded-md border border-white/15 bg-[#0A2B6D]/95 backdrop-blur-sm px-2 py-0.5 text-[8.5px] font-extrabold text-white">
+              <div className="flex w-full items-center justify-between gap-1 rounded-md border border-white/15 bg-[#0A2B6D]/95 backdrop-blur-sm px-2 py-0.5 text-[11px] font-extrabold text-white">
                 <div className="flex items-center gap-1">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full border border-white"
@@ -346,7 +346,7 @@ export function CommunicationAndMailboxTabs({ onSelectTab, activeTab, tabs } = {
                 <button
                   type="button"
                   onClick={() => setHasAlertMail((prev) => !prev)}
-                  className="rounded-full px-1.5 py-0 text-[7px] font-extrabold text-white"
+                  className="rounded-full px-1.5 py-0 text-[11px] font-extrabold text-white"
                   style={{ background: hasAlertMail ? '#EF4444' : '#0A2B6D' }}
                 >
                   {hasAlertMail ? 'RED MAIL LIT ✦' : 'Test Mail'}
@@ -400,7 +400,7 @@ export function CommunicationAndMailboxTabs({ onSelectTab, activeTab, tabs } = {
                     <rect x="114" y="14" width="6" height="30" rx="2" fill="#FFFFFF" stroke="#0A2B6D" strokeWidth="1.5" />
                   )}
                 </svg>
-                <div className="text-[8px] font-extrabold text-[#EF4444]">
+                <div className="text-[11px] font-extrabold text-[#EF4444]">
                   {hasAlertMail
                     ? `Letterbox Lit Red (${mailAlertCount} Letters Out)`
                     : 'Letterbox Closed'}
@@ -461,7 +461,7 @@ function OfficeEquipmentWithInteractiveScreen({
                 key={feed.id}
                 type="button"
                 onClick={() => onSelectMonitorFeed(feed.id)}
-                className={`rounded-full border-2 px-3 py-1 text-[10px] font-extrabold transition-all ${
+                className={`rounded-full border-2 px-3 py-1 text-[11px] font-extrabold transition-all ${
                   selectedMonitorFeed === feed.id
                     ? 'border-[#0A2B6D] text-white shadow-sm'
                     : 'border-[#0A2B6D]/30 bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'
@@ -682,7 +682,7 @@ export default function ExecutiveWallScene({
               style={{ background: TOP_BORDER_GRADIENT }}
             >
               <div
-                className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-0.5 text-[9.5px] sm:text-[11px] font-extrabold tracking-wide text-white"
+                className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] sm:text-[11px] font-extrabold tracking-wide text-white"
                 style={{ background: getHeaderView(7), color: '#FFFFFF' }}
               >
                 <span
@@ -738,7 +738,7 @@ export default function ExecutiveWallScene({
               >
                 <Link
                   to="/login"
-                  className="gradient-brand flex min-h-[22px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white transition-all hover:opacity-95"
+                  className="gradient-brand flex min-h-[22px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white transition-all hover:opacity-95"
                   style={{ background: getHeaderView(3), color: '#FFFFFF' }}
                 >
                   <span

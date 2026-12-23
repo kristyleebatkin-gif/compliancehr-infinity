@@ -126,7 +126,7 @@ export default function VideoCalls() {
             <Card key={c.id}><CardContent className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold">{c.subject}</p>
-                <Badge variant="secondary" className="shrink-0 text-[10px]">{String(c.created_date || '').slice(0, 10)}</Badge>
+                <Badge variant="secondary" className="shrink-0 text-[11px]">{String(c.created_date || '').slice(0, 10)}</Badge>
               </div>
               <p className="mt-1 break-all text-xs text-muted-foreground">{c.body}</p>
               <div className="mt-3 flex gap-2">

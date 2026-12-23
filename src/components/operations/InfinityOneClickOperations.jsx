@@ -598,7 +598,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
             </span>
           </h2>
 
-          <p className="mx-auto max-w-4xl text-center text-[10px] sm:text-xs font-extrabold leading-tight bg-gradient-to-r from-[#0072FF] via-[#5A00D6] to-[#FF2E9A] bg-clip-text text-transparent">
+          <p className="mx-auto max-w-4xl text-center text-[11px] sm:text-xs font-extrabold leading-tight bg-gradient-to-r from-[#0072FF] via-[#5A00D6] to-[#FF2E9A] bg-clip-text text-transparent">
             Audit Packs, Smart-Fill Docs, Roster &amp; Task Dispatch, and Incident &amp; Risk Sweeps.
           </p>
         </div>
@@ -617,7 +617,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
             boxShadow: '0 0 12px 2px rgba(255, 255, 255, 0.92)',
           }}
         >
-          <div className="flex min-w-0 items-center gap-1 text-[9.5px] sm:text-xs font-extrabold tracking-wide text-white truncate">
+          <div className="flex min-w-0 items-center gap-1 text-[11px] sm:text-xs font-extrabold tracking-wide text-white truncate">
             <span
               className="h-2 w-2 shrink-0 rounded-full border border-white bg-white"
               style={{ boxShadow: '0 0 8px 2px #FFFFFF, 0 0 12px 2px #00C6FF' }}
@@ -631,7 +631,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
           <button
             type="button"
             onClick={() => setCircleStep((prev) => prev + 1)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white bg-white/20 px-2 py-0 text-[7.5px] sm:text-[8px] font-extrabold uppercase tracking-wider text-white hover:bg-white/30 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white bg-white/20 px-2 py-0 text-[11px] sm:text-[11px] font-extrabold uppercase tracking-wider text-white hover:bg-white/30 whitespace-nowrap"
             style={{ color: '#FFFFFF' }}
           >
             <span
@@ -660,7 +660,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
                 type="button"
                 onClick={handleRunMasterAllOperations}
                 disabled={runningMaster}
-                className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60"
+                className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60"
                 style={{ background: getHeaderView(0), color: '#FFFFFF' }}
               >
                 <RefreshCw className={`h-2.5 w-2.5 shrink-0 text-white ${runningMaster ? 'animate-spin' : ''}`} style={{ color: '#FFFFFF' }} />
@@ -676,7 +676,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
             >
               <Link
                 to="/operations-centre"
-                className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white transition-all hover:opacity-95"
+                className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white transition-all hover:opacity-95"
                 style={{ background: getHeaderView(1), color: '#FFFFFF' }}
               >
                 <Building2 className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -697,7 +697,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
                   <button
                     type="button"
                     onClick={() => setActiveCategory(tab.id)}
-                    className={`gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white transition-all ${
+                    className={`gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white transition-all ${
                       active ? 'ring-2 ring-[#0A2B6D]' : 'opacity-95 hover:opacity-100'
                     }`}
                     style={{
@@ -709,7 +709,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
                       {tab.label}
                     </span>
                     <span
-                      className="shrink-0 rounded-full border border-white bg-white/20 px-1.5 py-0 text-[8px] font-extrabold text-white"
+                      className="shrink-0 rounded-full border border-white bg-white/20 px-1.5 py-0 text-[11px] font-extrabold text-white"
                       style={{ color: '#FFFFFF' }}
                     >
                       {tab.count}
@@ -747,7 +747,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
                   <div className="flex min-w-0 items-center gap-1">
                     <Icon className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
                     <span
-                      className="min-w-0 text-[9.5px] font-extrabold leading-[11px] tracking-tight text-white"
+                      className="min-w-0 text-[11px] font-extrabold leading-[11px] tracking-tight text-white"
                       style={{ color: '#FFFFFF', wordBreak: 'normal', overflowWrap: 'normal' }}
                     >
                       {op.title}
@@ -762,7 +762,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
 
                 {/* White Writing Area With Supporting Detail */}
                 <div className="flex min-h-[42px] flex-1 flex-col justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1.5">
-                  <span className="line-clamp-2 text-[10px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
+                  <span className="line-clamp-2 text-[11px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
                     {op.subtitle}
                   </span>
 
@@ -771,7 +771,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
                       type="button"
                       onClick={() => runOperation(op)}
                       disabled={isRunning}
-                      className="inline-flex h-6 flex-1 items-center justify-center gap-1 rounded-md px-1.5 text-[9px] font-extrabold text-white shadow-2xs transition hover:opacity-95 disabled:opacity-60"
+                      className="inline-flex h-6 flex-1 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-extrabold text-white shadow-2xs transition hover:opacity-95 disabled:opacity-60"
                       style={{ background: headerBg, color: '#FFFFFF' }}
                     >
                       <Play className={`h-2.5 w-2.5 shrink-0 fill-current text-white ${isRunning ? 'animate-pulse' : ''}`} />
@@ -780,7 +780,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
 
                     <Link
                       to={op.link}
-                      className="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded-md border border-[#0A2B6D]/25 bg-white px-1.5 text-[9px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
+                      className="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded-md border border-[#0A2B6D]/25 bg-white px-1.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
                     >
                       <span>Open</span>
                       <ArrowRight className="h-2.5 w-2.5 text-[#0072FF]" />
@@ -825,7 +825,7 @@ export default function InfinityOneClickOperations({ compact = false }) {
               />
               <CheckCircle2 className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
               <span
-                className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wide text-white"
+                className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-white"
                 style={{ color: '#FFFFFF' }}
               >
                 LIVE EXECUTIVE 1-CLICK EXECUTION AUDIT TRAIL ({executionLog.length} EVENTS) · SYS READY
@@ -856,24 +856,24 @@ export default function InfinityOneClickOperations({ compact = false }) {
                     className="gradient-brand flex items-center justify-between gap-1 rounded-full px-2 py-0.5 text-white"
                     style={{ background: getHeaderView(eIdx), color: '#FFFFFF' }}
                   >
-                    <span className="inline-flex items-center gap-1 text-[7.5px] font-extrabold text-white" style={{ color: '#FFFFFF' }}>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-white" style={{ color: '#FFFFFF' }}>
                       <span
                         className="h-1.5 w-1.5 shrink-0 rounded-full bg-white"
                         style={{ boxShadow: '0 0 6px 2px #FFFFFF' }}
                       />
                       <span>{entry.code} · SYS READY</span>
                     </span>
-                    <span className="font-mono text-[7px] font-extrabold text-white" style={{ color: '#FFFFFF' }}>
+                    <span className="font-mono text-[11px] font-extrabold text-white" style={{ color: '#FFFFFF' }}>
                       {entry.time}
                     </span>
                   </div>
 
                   {/* Pure White Writing Box */}
                   <div className="rounded border border-[#0A2B6D]/20 bg-white px-2 py-0.5 text-center">
-                    <div className="text-[8px] font-extrabold text-[#0A2B6D]">
+                    <div className="text-[11px] font-extrabold text-[#0A2B6D]">
                       {entry.pillar} · {entry.title}
                     </div>
-                    <p className="text-center text-[7.5px] font-bold leading-tight text-[#0A2B6D]">
+                    <p className="text-center text-[11px] font-bold leading-tight text-[#0A2B6D]">
                       {entry.detail}
                     </p>
                   </div>

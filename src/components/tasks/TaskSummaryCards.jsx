@@ -13,7 +13,7 @@ export default function TaskSummaryCards({ totals, metrics, loading }) {
   ];
   return <div className="task-summary-grid grid grid-cols-3 gap-3 xl:grid-cols-6" aria-label="Task summaries">
     {cards.map(([label, count, Icon, tone]) => <div key={label} className={`task-summary-card min-w-0 rounded-xl border px-3 py-3 shadow-sm ${tone}`}>
-      <div className="flex items-center gap-1.5 text-[10px] font-semibold"><Icon className="h-3 w-3 shrink-0" />{label}</div>
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold"><Icon className="h-3 w-3 shrink-0" />{label}</div>
       <p className="task-summary-value mt-2 text-2xl font-bold leading-none">{loading ? '…' : count}</p>
     </div>)}
   </div>;

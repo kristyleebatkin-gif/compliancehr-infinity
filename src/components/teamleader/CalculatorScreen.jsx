@@ -147,7 +147,7 @@ export default function CalculatorScreen({ onBack, draftScope }) {
             key={item.key}
             type="button"
             onClick={() => setTab(item.key)}
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
               tab === item.key ? 'bg-[#0A2B6D] text-white' : 'tl-card tl-muted'
             }`}
           >
@@ -179,15 +179,15 @@ export default function CalculatorScreen({ onBack, draftScope }) {
 
         {tab === 'shift' ? (
           <div className="grid grid-cols-2 gap-2">
-            <label className="tl-text text-[10.5px] font-bold">
+            <label className="tl-text text-[11px] font-bold">
               Start
               <input type="time" value={start} onChange={(event) => setStart(event.target.value)} className="mt-1 w-full rounded-xl border border-[#0A2B6D]/12 bg-white/70 px-2 py-1.5 text-[12px] text-[#0A2B6D] outline-none" />
             </label>
-            <label className="tl-text text-[10.5px] font-bold">
+            <label className="tl-text text-[11px] font-bold">
               End
               <input type="time" value={end} onChange={(event) => setEnd(event.target.value)} className="mt-1 w-full rounded-xl border border-[#0A2B6D]/12 bg-white/70 px-2 py-1.5 text-[12px] text-[#0A2B6D] outline-none" />
             </label>
-            <label className="tl-text col-span-2 text-[10.5px] font-bold">
+            <label className="tl-text col-span-2 text-[11px] font-bold">
               Unpaid break (minutes)
               <input type="number" value={brk} onChange={(event) => setBrk(event.target.value)} className="mt-1 w-full rounded-xl border border-[#0A2B6D]/12 bg-white/70 px-2 py-1.5 text-[12px] text-[#0A2B6D] outline-none" />
             </label>
@@ -197,11 +197,11 @@ export default function CalculatorScreen({ onBack, draftScope }) {
 
         {tab === 'km' ? (
           <div className="grid grid-cols-2 gap-2">
-            <label className="tl-text text-[10.5px] font-bold">
+            <label className="tl-text text-[11px] font-bold">
               Kilometres
               <input type="number" value={km} onChange={(event) => setKm(event.target.value)} className="mt-1 w-full rounded-xl border border-[#0A2B6D]/12 bg-white/70 px-2 py-1.5 text-[12px] text-[#0A2B6D] outline-none" />
             </label>
-            <label className="tl-text text-[10.5px] font-bold">
+            <label className="tl-text text-[11px] font-bold">
               Rate per km
               <input type="number" step="0.01" value={rate} onChange={(event) => setRate(event.target.value)} className="mt-1 w-full rounded-xl border border-[#0A2B6D]/12 bg-white/70 px-2 py-1.5 text-[12px] text-[#0A2B6D] outline-none" />
             </label>

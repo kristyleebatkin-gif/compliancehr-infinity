@@ -26,12 +26,12 @@ export default function TeamNowPanel({ team, shifts, notes }) {
             const status = rosterMemberStatus(member, shifts, team);
             return (
               <Row key={member.id}>
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0A2B6D]/8 text-[10.5px] font-extrabold text-[#0A2B6D]">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0A2B6D]/8 text-[11px] font-extrabold text-[#0A2B6D]">
                   {(member.full_name || '?').slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="t-title truncate text-[12.5px] font-bold">{member.full_name}</p>
-                  <p className="t-muted truncate text-[10.5px]">{member.position || member.role || 'Team member'}</p>
+                  <p className="t-muted truncate text-[11px]">{member.position || member.role || 'Team member'}</p>
                 </div>
                 <Pill tone={status.tone}>{status.label}</Pill>
               </Row>
@@ -43,7 +43,7 @@ export default function TeamNowPanel({ team, shifts, notes }) {
       <div className="mt-2.5 rounded-xl border border-[#C7B6FF]/50 bg-white/60 p-2.5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-extrabold text-[#0A2B6D]">Shift-note extractor</p>
-          <button type="button" onClick={() => setExtract(!extract)} className="t-btn t-btn-ghost !px-2 !py-1 !text-[10.5px]">
+          <button type="button" onClick={() => setExtract(!extract)} className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]">
             <Sparkles className="h-3 w-3" /> {extract ? 'Hide' : 'Extract'}
           </button>
         </div>

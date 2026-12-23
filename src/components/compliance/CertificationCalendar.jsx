@@ -134,11 +134,11 @@ export default function CertificationCalendar() {
                   <div className="font-semibold tabular-nums">{format(day, 'd')}</div>
                   <div className="mt-0.5 space-y-0.5">
                     {dayCerts.slice(0, 2).map((c) => (
-                      <div key={c.id} className={`truncate rounded px-1 py-0.5 text-[10px] font-medium ${URGENCY_STYLES[urgency(c.expiry_date)].chip}`} title={`${c.staff_name}: ${c.module_title}`}>
+                      <div key={c.id} className={`truncate rounded px-1 py-0.5 text-[11px] font-medium ${URGENCY_STYLES[urgency(c.expiry_date)].chip}`} title={`${c.staff_name}: ${c.module_title}`}>
                         {c.staff_name}
                       </div>
                     ))}
-                    {dayCerts.length > 2 && <div className="px-1 text-[10px] font-semibold text-foreground/50">+{dayCerts.length - 2} more</div>}
+                    {dayCerts.length > 2 && <div className="px-1 text-[11px] font-semibold text-foreground/50">+{dayCerts.length - 2} more</div>}
                   </div>
                 </button>
               );

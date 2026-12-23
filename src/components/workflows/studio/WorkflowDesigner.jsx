@@ -191,7 +191,7 @@ export default function WorkflowDesigner({ definition, busy = false, onSave, onV
                         {meta?.label || item.type} · {item.role || 'unassigned'} · next {target}
                       </span>
                     </span>
-                    <span className={cn('rounded-full border px-1.5 py-0.5 text-[10px] font-bold', meta?.human ? 'border-warning/50 bg-warning/15 text-warning' : 'border-border bg-muted text-muted-foreground')}>
+                    <span className={cn('rounded-full border px-1.5 py-0.5 text-[11px] font-bold', meta?.human ? 'border-warning/50 bg-warning/15 text-warning' : 'border-border bg-muted text-muted-foreground')}>
                       {meta?.human ? 'Person' : 'Adapter required'}
                     </span>
                   </button>

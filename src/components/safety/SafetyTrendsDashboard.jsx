@@ -135,7 +135,7 @@ export default function SafetyTrendsDashboard() {
                           {inv.investigator && <span>{inv.investigator}</span>}
                           {inv.target_completion && <span className={overdue ? 'font-semibold text-red-600 dark:text-red-300' : ''}>Due {format(new Date(inv.target_completion + 'T00:00:00'), 'd MMM')}</span>}
                         </div>
-                        <div className="truncate text-[10px] text-foreground/40">{incLabel(inv.incident_id)}</div>
+                        <div className="truncate text-[11px] text-foreground/40">{incLabel(inv.incident_id)}</div>
                       </div>
                     );
                   })}

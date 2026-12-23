@@ -120,7 +120,7 @@ export default function ScenarioDialog({ open, onOpenChange, scenario, models = 
                       </div>
                       <div className="mt-1 flex flex-wrap items-end gap-2">
                         <div className="w-28">
-                          <Label className="text-[10px]">Change ({unit})</Label>
+                          <Label className="text-[11px]">Change ({unit})</Label>
                           <Input
                             type="number"
                             value={levers[row.metric]?.delta ?? 0}
@@ -129,7 +129,7 @@ export default function ScenarioDialog({ open, onOpenChange, scenario, models = 
                           />
                         </div>
                         <div className="min-w-[180px] flex-1">
-                          <Label className="text-[10px]">Why it moves</Label>
+                          <Label className="text-[11px]">Why it moves</Label>
                           <Input
                             value={levers[row.metric]?.rationale || ''}
                             onChange={(e) => patch(row.metric, 'rationale', e.target.value)}

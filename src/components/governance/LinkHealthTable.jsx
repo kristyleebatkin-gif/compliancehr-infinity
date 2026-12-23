@@ -12,19 +12,19 @@ export default function LinkHealthTable({ health }) {
       <div className="grid gap-2 sm:grid-cols-4">
         <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3 text-center">
           <p className="text-2xl font-extrabold tabular-nums text-[#0A2B6D]">{totals.total}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Governance objects</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A00D6]">Governance objects</p>
         </div>
         <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3 text-center">
           <p className="text-2xl font-extrabold tabular-nums text-[#0072FF]">{totals.linked}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Linked to another object</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A00D6]">Linked to another object</p>
         </div>
         <div className="rounded-xl border-2 border-[#FF2E9A] bg-white p-3 text-center">
           <p className="text-2xl font-extrabold tabular-nums text-[#FF2E9A]">{totals.orphans}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Standing alone</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A00D6]">Standing alone</p>
         </div>
         <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3 text-center">
           <p className="text-2xl font-extrabold tabular-nums text-[#5A00D6]">{percent}%</p>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#5A00D6]">Link coverage</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A00D6]">Link coverage</p>
         </div>
       </div>
 
@@ -62,7 +62,7 @@ export default function LinkHealthTable({ health }) {
                       </div>
                       <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#0A2B6D]">{rowPercent}%</span>
                       {row.total === 0
-                        ? <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#5A00D6]">no records yet</span>
+                        ? <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A00D6]">no records yet</span>
                         : row.orphans === 0
                           ? <CheckCircle2 className="h-3.5 w-3.5 text-[#0072FF]" />
                           : <AlertTriangle className="h-3.5 w-3.5 text-[#FF2E9A]" />}

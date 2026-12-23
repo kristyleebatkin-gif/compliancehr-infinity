@@ -26,7 +26,7 @@ export default function ScoreRing({ value, size = 120, stroke = 10, label }) {
       </svg>
       <div className="absolute flex flex-col items-center">
         <span className={cn('text-2xl font-bold font-display')} style={{ color: colors[tone] }}>{Math.round(value)}%</span>
-        {label && <span className="text-[10px] font-medium text-foreground/50">{label}</span>}
+        {label && <span className="text-[11px] font-medium text-foreground/50">{label}</span>}
       </div>
     </div>
   );

@@ -82,7 +82,7 @@ export default function ParticipantJourneyPanel({ activeCase, docs = [], compact
               return (
               <li key={i} className="relative flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg border border-border/60 bg-muted/30 px-3 py-1.5 text-sm">
                 <span className="absolute -left-[1.3rem] top-3 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-card" style={{ backgroundColor: dot }} />
-                <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ backgroundColor: `${dot}1f`, color: dot }}>{row.stage}</span>
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide" style={{ backgroundColor: `${dot}1f`, color: dot }}>{row.stage}</span>
                 <span className="font-semibold">{row.action}</span>
                 {row.detail && <span className="text-xs text-muted-foreground">{row.detail}</span>}
                 {row.when && <span className="ml-auto text-xs tabular-nums text-muted-foreground">{row.when}</span>}

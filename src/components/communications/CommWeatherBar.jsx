@@ -193,7 +193,7 @@ export default function CommWeatherBar() {
                 <ShieldCheck className="h-3 w-3 text-[#00C6FF]" />
                 <span>Active Care Services</span>
               </span>
-              <span className="rounded-full bg-[#0072FF] px-1.5 py-0 text-[8px] font-extrabold text-white">
+              <span className="rounded-full bg-[#0072FF] px-1.5 py-0 text-[11px] font-extrabold text-white">
                 5 Live
               </span>
             </div>
@@ -204,7 +204,7 @@ export default function CommWeatherBar() {
                   <Link
                     key={srv.label}
                     to={srv.path}
-                    className="inline-flex items-center gap-1 rounded border border-[#00C6FF]/50 bg-[#0A2B6D]/95 backdrop-blur-sm px-1.5 py-0.5 text-[10px] font-extrabold text-white transition hover:border-[#FF2E9A] hover:bg-[#0072FF]"
+                    className="inline-flex items-center gap-1 rounded border border-[#00C6FF]/50 bg-[#0A2B6D]/95 backdrop-blur-sm px-1.5 py-0.5 text-[11px] font-extrabold text-white transition hover:border-[#FF2E9A] hover:bg-[#0072FF]"
                   >
                     <SrvIcon className="h-2.5 w-2.5 text-[#00C6FF]" />
                     <span>{srv.label}</span>

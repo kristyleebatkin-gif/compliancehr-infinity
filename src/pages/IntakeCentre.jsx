@@ -52,7 +52,7 @@ function ReadinessRing({ value, total, available }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-display text-xl font-extrabold tabular-nums text-white">{available && total > 0 ? `${pct}%` : '—'}</span>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-white/70">for review</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-white/70">for review</span>
       </div>
     </div>
   );
@@ -138,7 +138,7 @@ export default function IntakeCentre({ embedded = false, profile, profileKind } 
         insightModule="intake"
         actions={<IntakeReadinessExport stats={stats} loadError={statsError} />}
         small={[['Participant cases', Object.values(stats?.p || {}).reduce((t, n) => t + n, 0)], ['Employee cases', Object.values(stats?.e || {}).reduce((t, n) => t + n, 0)]].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{stats ? value : '…'}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{stats ? value : '…'}</p></div>
         ))}
       />
       <div className="mt-3 space-y-2.5">
@@ -152,7 +152,7 @@ export default function IntakeCentre({ embedded = false, profile, profileKind } 
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-700"><StreamPanel stream={STREAMS[1]} stats={stats} /></div>
         </div>
         <div className="flex items-center gap-3 border-t border-white/10 bg-white/5 px-3 py-1.5" style={{ backdropFilter: 'blur(6px)' }}>
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/60">Pipeline</span>
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-white/60">Pipeline</span>
           {total > 0 ? (
             <>
               <div className="flex h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-white/10">

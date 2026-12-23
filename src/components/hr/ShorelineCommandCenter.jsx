@@ -222,7 +222,7 @@ export default function ShorelineCommandCenter() {
           <div>
             <div className="mb-3 flex flex-col sm:flex-row items-center justify-between gap-2 rounded-2xl border-2 border-[#0A2B6D]/25 bg-[#FBF7EE] px-4 py-2 text-xs font-extrabold text-[#0A2B6D]">
               <span>🏖️ Sample Readiness Heatmap ({avgReadiness}% Avg)</span>
-              <div className="flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#0A2B6D]">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#0A2B6D]">
                 <span className="rounded-full border border-[#0A2B6D] bg-[#E6D5B8] px-2.5 py-0.5">0% Sand</span>
                 <span>→</span>
                 <span className="rounded-full border border-[#0A2B6D] bg-[#005F73] px-2.5 py-0.5 text-white">100% Ocean</span>
@@ -241,13 +241,13 @@ export default function ShorelineCommandCenter() {
                     className="flex min-h-[68px] w-full flex-col items-center justify-between gap-1 rounded-xl border-2 border-[#0A2B6D] px-2.5 py-2 text-center shadow-2xs transition-transform hover:scale-[1.02]"
                     title={`${sq.staff} · ${sq.area}: ${sq.pct}%`}
                   >
-                    <span className="w-full rounded-full bg-white/90 px-2 py-0.5 text-[10.5px] font-extrabold leading-tight text-[#0A2B6D]">
+                    <span className="w-full rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
                       {sq.staff}
                     </span>
-                    <span className="text-[10.5px] font-extrabold leading-tight">
+                    <span className="text-[11px] font-extrabold leading-tight">
                       {sq.area}
                     </span>
-                    <span className="rounded-full border border-current/30 bg-workspace-navy/15 px-2 py-0.5 text-[10px] font-black leading-none">
+                    <span className="rounded-full border border-current/30 bg-workspace-navy/15 px-2 py-0.5 text-[11px] font-black leading-none">
                       {sq.pct}%
                     </span>
                   </button>
@@ -286,7 +286,7 @@ export default function ShorelineCommandCenter() {
                     setEditingReward((v) => !v);
                     setCustomRewardDraft(rewardConfig.customTitle || '');
                   }}
-                  className="inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#FFD166]"
+                  className="inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#FFD166]"
                 >
                   <Plus className="h-3 w-3" /> Custom
                 </button>
@@ -329,7 +329,7 @@ export default function ShorelineCommandCenter() {
                     {c.emoji}
                   </span>
                   <div className="text-xs font-extrabold text-[#0A2B6D]">{c.label}</div>
-                  <div className="text-[10px] font-bold text-[#5A00D6]">
+                  <div className="text-[11px] font-bold text-[#5A00D6]">
                     {cheers[c.emoji]} cheers
                   </div>
                 </button>
@@ -342,7 +342,7 @@ export default function ShorelineCommandCenter() {
             <button
               type="button"
               onClick={() => triggerVictoryScreen('Shoreline Fast-Cheer Team Celebration')}
-              className="shrink-0 rounded-full border border-[#0A2B6D] bg-[#FFD166] px-3 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-white"
+              className="shrink-0 rounded-full border border-[#0A2B6D] bg-[#FFD166] px-3 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-white"
             >
               🎉 Celebrate
             </button>

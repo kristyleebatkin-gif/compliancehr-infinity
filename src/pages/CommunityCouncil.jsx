@@ -70,7 +70,7 @@ export default function CommunityCouncil() {
         <div className="flex items-center gap-2">
           <Building2 className="h-4 w-4 text-[#00C6FF]" />
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">Local Government &amp; Postcode Directory</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">Local Government &amp; Postcode Directory</span>
             <h3 className="text-sm font-extrabold text-white">Local Council Lookup &amp; What&apos;s On Community Events</h3>
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function CommunityCouncil() {
               <div className="flex items-center gap-2">
                 <PartyPopper className="h-4 w-4 text-[#00C6FF]" />
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">Community Programs &amp; Events</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">Community Programs &amp; Events</span>
                   <h3 className="text-sm font-extrabold text-white">Program Design, Calendar, Adverts &amp; Participant Invitations</h3>
                 </div>
               </div>
@@ -226,7 +226,7 @@ export default function CommunityCouncil() {
               <div className="flex items-center gap-2">
                 <HeartHandshake className="h-4 w-4 text-[#FF6EDB]" />
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">Merged Referral &amp; Support Suite</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">Merged Referral &amp; Support Suite</span>
                   <h3 className="text-sm font-extrabold text-white">Crisis Information, Local Services, Resource Library, Referral Form &amp; Log</h3>
                 </div>
               </div>

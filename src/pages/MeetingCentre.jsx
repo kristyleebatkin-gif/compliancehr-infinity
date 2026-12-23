@@ -194,7 +194,7 @@ export default function MeetingCentre({ embedded = false } = {}) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">Next meeting</span>
+                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">Next meeting</span>
                     <p className="text-lg font-bold">{nextMeeting.title}</p>
                   </div>
                   <p className="mt-1 text-sm text-white/80">
@@ -234,7 +234,7 @@ export default function MeetingCentre({ embedded = false } = {}) {
                     <div className="flex items-start justify-between gap-2">
                       <button className="min-w-0 flex-1 text-left" onClick={() => setExpanded((prev) => ({ ...prev, [m.id]: !prev[m.id] }))}>
                         <p className="flex items-center gap-2 font-semibold">
-                          <span className="shrink-0 rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">{m.meeting_type}</span>
+                          <span className="shrink-0 rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-violet-700">{m.meeting_type}</span>
                           {m.title}
                         </p>
                         <p className="text-sm text-muted-foreground">
@@ -244,7 +244,7 @@ export default function MeetingCentre({ embedded = false } = {}) {
                       </button>
                       <div className="flex shrink-0 items-center gap-2">
                         <Badge className={statusTone(m.status)}>{m.status}</Badge>
-                        {m.status === 'Scheduled' && m.date && m.date < todayStr && <Badge className="bg-warning/10 text-warning text-[10px]">Minutes due</Badge>}
+                        {m.status === 'Scheduled' && m.date && m.date < todayStr && <Badge className="bg-warning/10 text-warning text-[11px]">Minutes due</Badge>}
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(m)} title="Edit"><Pencil className="h-4 w-4" /></Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => duplicateMeeting(m)} title="Duplicate"><Copy className="h-4 w-4" /></Button>
                         <Button aria-label="Delete meeting" variant="ghost" size="icon" className="h-8 w-8" onClick={async () => { if (!(await confirmDelete('this meeting'))) return; await base44.entities.Meeting.delete(m.id); await load(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
@@ -312,7 +312,7 @@ export default function MeetingCentre({ embedded = false } = {}) {
             <div className="grid gap-1.5"><Label>Attendee emails (for invites)</Label><Input aria-label="Attendee emails (for invites)" value={form.attendee_emails} onChange={(e) => setForm({ ...form, attendee_emails: e.target.value })} placeholder="name@example.com, name2@example.com" /></div>
             <div className="grid gap-1.5"><Label>Purpose</Label><Input aria-label="Purpose" value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} /></div>
             <div className="rounded-xl border border-border/60 bg-muted/40 p-2.5">
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-foreground/50">Agenda assistant - insert a structured template</p>
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-foreground/50">Agenda assistant - insert a structured template</p>
               <div className="flex flex-wrap gap-1.5">
                 {Object.keys(AGENDA_TEMPLATES).map((t) => (
                   <Button key={t} variant="outline" size="sm" className="h-7 text-[11px]" onClick={() => setForm((f) => ({ ...f, agenda: AGENDA_TEMPLATES[t] }))}>{t}</Button>

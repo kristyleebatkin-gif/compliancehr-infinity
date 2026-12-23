@@ -82,7 +82,7 @@ export default function SuggestionsHub() {
       {/* Screen Switcher: Suggestions Hub + Feedback & Surveys */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#0A2B6D] bg-white p-3 shadow-sm">
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
             Suggestions, Audit &amp; Feedback Workspace
           </span>
           <h3 className="text-sm font-extrabold text-[#0A2B6D]">
@@ -118,7 +118,7 @@ export default function SuggestionsHub() {
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-[#00C6FF]" />
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
                   Feedback, Complaints &amp; Satisfaction Surveys
                 </span>
                 <h3 className="text-sm font-extrabold text-white">
@@ -157,7 +157,7 @@ export default function SuggestionsHub() {
               ['Generated', new Date(review.generated_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }), 'from-emerald-500 via-teal-500 to-cyan-600'],
             ].map(([label, value, grad]) => (
               <div key={label} className={`rounded-2xl bg-gradient-to-br p-3.5 text-white shadow-md ${grad}`}>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-white/85">{label}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-white/85">{label}</p>
                 <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
               </div>
             ))}

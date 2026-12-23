@@ -544,7 +544,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <GitBranch className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Single-Entry Enterprise Intelligence · 28 Record Types · 18 Auto-Extracted Signals · 11 Document Hub Categories</span>
             </div>
@@ -596,7 +596,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
             className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/40 px-2.5 py-1.5"
           >
             <div className="text-[11px] font-extrabold text-[#0A2B6D]">{item.step}</div>
-            <div className="text-[9.5px] font-bold text-[#5A00D6]">{item.desc}</div>
+            <div className="text-[11px] font-bold text-[#5A00D6]">{item.desc}</div>
           </div>
         ))}
       </div>
@@ -633,7 +633,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#0072FF]">
                 Single-Entry Record, Email, Message or Document Input (28 Record Types)
               </div>
-              <Badge className="bg-[#0A2B6D] text-white text-[10px]">
+              <Badge className="bg-[#0A2B6D] text-white text-[11px]">
                 Consent &amp; Privacy Verified
               </Badge>
             </div>
@@ -768,7 +768,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#5A00D6]">
                 Live 18-Signal Extraction &amp; Confirmation Matrix
               </div>
-              <Badge className="bg-[#0072FF] text-white text-[10px]">
+              <Badge className="bg-[#0072FF] text-white text-[11px]">
                 {activeSignalsCount} / 18 Active
               </Badge>
             </div>
@@ -787,14 +787,14 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
                     <Badge
                       className={
                         sig.detected
-                          ? 'bg-[#0072FF] text-white text-[9px]'
-                          : 'bg-slate-200 text-[#0A2B6D] text-[9px]'
+                          ? 'bg-[#0072FF] text-white text-[11px]'
+                          : 'bg-slate-200 text-[#0A2B6D] text-[11px]'
                       }
                     >
                       {sig.detected ? 'DETECTED' : 'Monitor'}
                     </Badge>
                   </div>
-                  <div className="mt-0.5 text-[9.5px] font-medium text-[#5A00D6]">
+                  <div className="mt-0.5 text-[11px] font-medium text-[#5A00D6]">
                     → {sig.routeTo}
                   </div>
                 </div>
@@ -972,7 +972,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
                 'Service Records',
                 'Documents',
               ].map((item) => (
-                <Badge key={item} className="bg-[#0072FF] text-white text-[10px]">
+                <Badge key={item} className="bg-[#0072FF] text-white text-[11px]">
                   ✓ {item}
                 </Badge>
               ))}
@@ -989,7 +989,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
                 'Reviews',
                 'Compliance',
               ].map((item) => (
-                <Badge key={item} className="bg-[#5A00D6] text-white text-[10px]">
+                <Badge key={item} className="bg-[#5A00D6] text-white text-[11px]">
                   ✓ {item}
                 </Badge>
               ))}
@@ -1005,7 +1005,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               {DOC_HUB_11_CATEGORIES.map((cat) => (
                 <div
                   key={cat}
-                  className="rounded-lg border border-slate-200 bg-[#F5F0FF]/40 px-2 py-1 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                  className="rounded-lg border border-slate-200 bg-[#F5F0FF]/40 px-2 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
                 >
                   {cat}
                 </div>
@@ -1029,7 +1029,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
               ].map((dash) => (
                 <div
                   key={dash}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
                 >
                   ✓ {dash}
                 </div>
@@ -1051,7 +1051,7 @@ export default function UniversalRecordIntelligenceRoutingSuite() {
                 All routing and exports strictly enforce Role-Based Access, Active Consent, Privacy Act 1988, Security Classification &amp; 14-Verb Audit Logging.
               </p>
             </div>
-            <Badge className="bg-[#0A2B6D] text-white text-[10px]">
+            <Badge className="bg-[#0A2B6D] text-white text-[11px]">
               <Lock className="mr-1 h-3 w-3 inline" />
               Consent &amp; Role-Gated Security Active
             </Badge>

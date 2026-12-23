@@ -33,7 +33,7 @@ export default function SecurityPosture({ defaultOpen = true }) {
         </div>
         <div className="flex items-center gap-2">
           <Badge className="bg-white/20 text-white border border-white/40">Verified in-app</Badge>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
             {open ? <>Minimise <ChevronDown className="h-3.5 w-3.5" /></> : <>Open <ChevronRight className="h-3.5 w-3.5" /></>}
           </span>
         </div>

@@ -203,11 +203,11 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
       <div className="space-y-2">
         {filtered.map((i) => (
           <Card key={i.id}>
-            <CardContent className="p-2.5 [&_button]:h-6 [&_button]:px-2 [&_button]:text-[10px]">
+            <CardContent className="p-2.5 [&_button]:h-6 [&_button]:px-2 [&_button]:text-[11px]">
               <div className="flex items-start justify-between gap-2">
                 <button className="min-w-0 flex-1 text-left !h-auto !px-0" onClick={() => view(i)}>
                   <p className="text-xs font-medium hover:underline">
-                    <span className={`mr-2 rounded-full px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide ${i.type === 'Complaint' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-teal-100 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300'}`}>{i.type}</span>
+                    <span className={`mr-2 rounded-full px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide ${i.type === 'Complaint' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-teal-100 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300'}`}>{i.type}</span>
                     {i.subject}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
@@ -224,7 +224,7 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
                 </div>
               </div>
               {i.message && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{i.message}</p>}
-              <div className="mt-2 flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+              <div className="mt-2 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
                 <span className="rounded-full bg-muted px-2 py-0.5">Received {i.received_date ? format(new Date(i.received_date), 'd MMM yyyy') : '-'}</span>
                 {i.viewed_date && <span className="rounded-full bg-muted px-2 py-0.5">Viewed {format(new Date(i.viewed_date), 'd MMM yyyy')}</span>}
                 {i.pending_date && <span className="rounded-full bg-muted px-2 py-0.5">Pending from {format(new Date(i.pending_date), 'd MMM yyyy')}</span>}
@@ -263,7 +263,7 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
           ['Pending further action', items.filter((i) => i.status === 'Pending Further Action').length],
           ['Finalised', items.filter((i) => i.status === 'Finalised').length],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : loadError ? 'Unavailable' : value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : loadError ? 'Unavailable' : value}</p></div>
         ))}
       >
         {profile && <p className="text-sm text-muted-foreground">Showing entries linked to this profile ID. Legacy name-only entries remain in the main register for reconciliation.</p>}
@@ -274,7 +274,7 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
           ) : (
             <div className="space-y-2">
               <Card><CardContent className="p-1.5">
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-foreground/60">Live view - feedback &amp; complaints received, last 6 months</p>
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-foreground/60">Live view - feedback &amp; complaints received, last 6 months</p>
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={chartData} barCategoryGap="20%">
                     <XAxis dataKey="m" height={16} tick={{ fontSize: 9 }} tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" />

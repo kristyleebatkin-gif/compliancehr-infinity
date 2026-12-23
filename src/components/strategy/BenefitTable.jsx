@@ -47,7 +47,7 @@ export default function BenefitTable({ benefits = [], views = {}, objectives = [
                   </TableCell>
                   <TableCell className="min-w-[130px]">
                     <ProgressBar value={view.progress ?? null} />
-                    {view.realised && <div className="mt-1 text-[10px] font-bold text-emerald-700">Target met</div>}
+                    {view.realised && <div className="mt-1 text-[11px] font-bold text-emerald-700">Target met</div>}
                   </TableCell>
                   <TableCell className="min-w-[150px] text-[11px] text-[#0A2B6D]/80">
                     <div>{row.valuation_method}</div>

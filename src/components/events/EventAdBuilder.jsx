@@ -15,7 +15,7 @@ export function AdPreview({ event }) {
     <div className="overflow-hidden rounded-xl border border-border bg-white text-slate-900 shadow-sm">
       {event.ad_image_url && <Image src={event.ad_image_url} alt="" fittingType="fill" className="h-40 w-full object-cover" />}
       <div className="p-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-primary">{event.type} Advertisement</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{event.type} Advertisement</p>
         <h3 className="mt-1 text-xl font-bold leading-tight">{event.ad_headline || event.title}</h3>
         <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{event.ad_body || event.description}</p>
         {event.ad_cta && (

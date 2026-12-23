@@ -102,7 +102,7 @@ export default function LocalServices() {
                           <p className="text-xs text-muted-foreground">{[s?.suburb, s?.address].filter(Boolean).join(' - ')}</p>
                         </div>
                       </div>
-                      {s?.category && <Badge variant="secondary" className="shrink-0 text-[10px]">{s.category}</Badge>}
+                      {s?.category && <Badge variant="secondary" className="shrink-0 text-[11px]">{s.category}</Badge>}
                     </div>
                     {s?.description && <p className="mt-2 text-xs text-muted-foreground">{s.description}</p>}
                     <div className="mt-3 flex flex-wrap gap-2 border-t border-border/60 pt-3">

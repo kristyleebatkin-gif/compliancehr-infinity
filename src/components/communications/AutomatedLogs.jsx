@@ -80,7 +80,7 @@ export default function AutomatedLogs() {
             { label: 'Sent', value: stats.emails },
             { label: 'Today', value: stats.today },
           ].map((s) => (
-            <span key={s.label} className="rounded bg-[#162235] px-1.5 py-0.5 text-[9px] font-bold text-white border border-white/15">
+            <span key={s.label} className="rounded bg-[#162235] px-1.5 py-0.5 text-[11px] font-bold text-white border border-white/15">
               {s.label}: {s.value ?? '0'}
             </span>
           ))}
@@ -98,7 +98,7 @@ export default function AutomatedLogs() {
           />
           <button
             type="submit"
-            className="absolute right-1 top-0.5 rounded bg-[#0072FF] px-1.5 py-0.5 text-[9px] font-bold text-white"
+            className="absolute right-1 top-0.5 rounded bg-[#0072FF] px-1.5 py-0.5 text-[11px] font-bold text-white"
           >
             Go
           </button>
@@ -124,13 +124,13 @@ export default function AutomatedLogs() {
                     onClick={() => setExpanded(open ? null : entry.id)}
                   >
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <Badge className={`text-[9px] px-1.5 py-0 ${badge.className}`}>{badge.label}</Badge>
+                      <Badge className={`text-[11px] px-1.5 py-0 ${badge.className}`}>{badge.label}</Badge>
                       <span className="truncate text-[11px] font-bold text-white">{entry.subject || 'System Alert'}</span>
                     </div>
                     {open ? <ChevronUp className="h-3 w-3 shrink-0 text-white" /> : <ChevronDown className="h-3 w-3 shrink-0 text-white" />}
                   </button>
                   {open && (
-                    <p className="mt-1 border-t border-white/10 pt-1 text-[10px] text-slate-300 line-clamp-2">
+                    <p className="mt-1 border-t border-white/10 pt-1 text-[11px] text-slate-300 line-clamp-2">
                       {entry.body || '(no message body)'}
                     </p>
                   )}

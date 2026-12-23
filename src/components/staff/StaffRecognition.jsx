@@ -137,7 +137,7 @@ export default function StaffRecognition() {
             <div key={p.label} className={`overflow-hidden rounded-2xl border bg-white p-5 shadow-sm ${e ? 'border-border' : 'border-border opacity-50'}`}>
               <div className="flex items-center justify-between">
                 <Icon className="h-6 w-6" />
-                <span className="text-[10px] font-extrabold uppercase tracking-widest">{p.label}</span>
+                <span className="text-[11px] font-extrabold uppercase tracking-widest">{p.label}</span>
               </div>
               <p className="mt-3 truncate font-editorial text-lg font-bold">{e ? e.full_name : 'Waiting for a champion'}</p>
               {e && <p className="text-xs font-semibold opacity-70">{e.points} points · {e.certs} certificates · {e.modules} modules</p>}

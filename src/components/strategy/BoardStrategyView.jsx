@@ -29,7 +29,7 @@ export default function BoardStrategyView({ rollups = [], dueObjectives = [], ca
     <div className="space-y-4">
       <div className="module-filter-bar flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-white p-3">
         <div className="min-w-[200px]">
-          <label className="text-[10px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-portfolio">Portfolio</label>
+          <label className="text-[11px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-portfolio">Portfolio</label>
           <Select value={portfolioId} onValueChange={setPortfolioId}>
             <SelectTrigger id="board-portfolio"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -39,7 +39,7 @@ export default function BoardStrategyView({ rollups = [], dueObjectives = [], ca
           </Select>
         </div>
         <div className="min-w-[160px]">
-          <label className="text-[10px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-status">Portfolio status</label>
+          <label className="text-[11px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-status">Portfolio status</label>
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger id="board-status"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -49,7 +49,7 @@ export default function BoardStrategyView({ rollups = [], dueObjectives = [], ca
           </Select>
         </div>
         <div className="min-w-[170px]">
-          <label className="text-[10px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-attention">Needs attention</label>
+          <label className="text-[11px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-attention">Needs attention</label>
           <Select value={attention} onValueChange={setAttention}>
             <SelectTrigger id="board-attention"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -60,7 +60,7 @@ export default function BoardStrategyView({ rollups = [], dueObjectives = [], ca
           </Select>
         </div>
         <div className="min-w-[170px]">
-          <label className="text-[10px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-domain">Capability domain</label>
+          <label className="text-[11px] font-bold uppercase text-[#0A2B6D]/60" htmlFor="board-domain">Capability domain</label>
           <Select value={domain} onValueChange={setDomain}>
             <SelectTrigger id="board-domain"><SelectValue /></SelectTrigger>
             <SelectContent>

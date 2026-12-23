@@ -41,7 +41,7 @@ export default function EvidenceChainMap() {
                 return (
                   <React.Fragment key={step.label}>
                     <div className={`min-w-[120px] flex-1 rounded-lg border-2 p-2 ${Number(value) > 0 ? 'border-[#0A2B6D] bg-[#F5F0FF]' : 'border-dashed border-[#C084FC] bg-white'}`}>
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{step.label}</p>
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{step.label}</p>
                       <p className="text-lg font-extrabold tabular-nums text-[#0A2B6D]">
                         {value === null || value === undefined ? '—' : value}
                       </p>

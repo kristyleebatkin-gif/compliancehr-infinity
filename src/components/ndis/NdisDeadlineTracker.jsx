@@ -62,8 +62,8 @@ export default function NdisDeadlineTracker() {
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${toneFor(d ?? 999)}`}>{labelFor(d ?? 0)}</span>
-                  <Badge variant="outline" className={`text-[10px] ${statusTone(i.status)}`}>{i.status}</Badge>
-                  <Badge variant="outline" className="text-[10px] text-muted-foreground">{i.priority}</Badge>
+                  <Badge variant="outline" className={`text-[11px] ${statusTone(i.status)}`}>{i.status}</Badge>
+                  <Badge variant="outline" className="text-[11px] text-muted-foreground">{i.priority}</Badge>
                 </div>
               </div>
             );

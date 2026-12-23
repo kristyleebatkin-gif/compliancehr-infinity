@@ -422,7 +422,7 @@ export default function EnterpriseAiCopilotSuite({ metrics = {}, onRefresh }) {
               <div className="flex items-center justify-between gap-1">
                 <Icon className={`h-4 w-4 ${active ? 'text-[#00C6FF]' : 'text-[#5A00D6]'}`} />
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-extrabold ${
                     active ? 'bg-[#00C6FF] text-[#0A2B6D]' : 'bg-[#F5F0FF] text-[#5A00D6]'
                   }`}
                 >
@@ -445,7 +445,7 @@ export default function EnterpriseAiCopilotSuite({ metrics = {}, onRefresh }) {
       <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
               <Bot className="h-3.5 w-3.5 text-[#0072FF]" />
               <span>{currentMode.label} · Auditable, Permission-Gated &amp; Consent-Aware AI</span>
             </div>
@@ -454,10 +454,10 @@ export default function EnterpriseAiCopilotSuite({ metrics = {}, onRefresh }) {
             </h4>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge className="bg-[#0072FF] text-white text-[10px]">
+            <Badge className="bg-[#0072FF] text-white text-[11px]">
               Compliance Score: {typeof metrics.ndisScore === 'number' ? `${metrics.ndisScore}%` : 'Not measured yet'}
             </Badge>
-            <Badge className="bg-[#5A00D6] text-white text-[10px]">
+            <Badge className="bg-[#5A00D6] text-white text-[11px]">
               AI Governance Rule: Audited &amp; Reviewable
             </Badge>
           </div>
@@ -529,7 +529,7 @@ export default function EnterpriseAiCopilotSuite({ metrics = {}, onRefresh }) {
 
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                 Audited Findings &amp; Discovered Evidence
               </div>
               <ul className="mt-1.5 space-y-1 text-xs font-medium text-[#0A2B6D]">
@@ -543,7 +543,7 @@ export default function EnterpriseAiCopilotSuite({ metrics = {}, onRefresh }) {
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                 Recommended Actions &amp; Direct Completion Links
               </div>
               <ul className="mt-1.5 space-y-1 text-xs font-medium text-[#0A2B6D]">
@@ -559,7 +559,7 @@ export default function EnterpriseAiCopilotSuite({ metrics = {}, onRefresh }) {
                   <Link
                     key={l.label}
                     to={l.to}
-                    className="inline-flex items-center gap-1 rounded-md bg-[#0A2B6D] px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-[#5A00D6]"
+                    className="inline-flex items-center gap-1 rounded-md bg-[#0A2B6D] px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-[#5A00D6]"
                   >
                     <span style={{ color: '#FFFFFF' }}>{l.label}</span>
                     <ArrowUpRight className="h-3 w-3 text-white" />

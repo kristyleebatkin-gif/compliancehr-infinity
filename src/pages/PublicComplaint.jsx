@@ -75,7 +75,7 @@ export default function PublicComplaint() {
           <MessageCircleWarning className="h-6 w-6 text-[#FF2E9A]" />
         </div>
         <div>
-          <span className="inline-flex items-center rounded-full bg-[#0A2B6D] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          <span className="inline-flex items-center rounded-full bg-[#0A2B6D] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
             Public Feedback Portal
           </span>
           <h1 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A2B6D]">

@@ -42,7 +42,7 @@ export default function AgentRegisterTable({ agents }) {
                 {Array.isArray(agent.capabilities) && agent.capabilities.length ? (
                   <div className="mt-1 flex flex-wrap gap-1">
                     {agent.capabilities.slice(0, 4).map((capability) => (
-                      <span key={capability} className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] font-bold text-foreground">
+                      <span key={capability} className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[11px] font-bold text-foreground">
                         {capability}
                       </span>
                     ))}
@@ -56,7 +56,7 @@ export default function AgentRegisterTable({ agents }) {
                 <div className="max-w-[240px] text-[11px] font-medium leading-snug text-muted-foreground">
                   {agent.guardrails || '—'}
                 </div>
-                <div className="mt-0.5 text-[10px] font-bold text-muted-foreground">
+                <div className="mt-0.5 text-[11px] font-bold text-muted-foreground">
                   {agent.human_review_required === false ? 'Human review optional' : 'Human review required'}
                 </div>
               </td>

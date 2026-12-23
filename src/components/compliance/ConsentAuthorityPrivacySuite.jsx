@@ -597,7 +597,7 @@ export default function ConsentAuthorityPrivacySuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <ShieldCheck className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Consent, Authority, Privacy &amp; Audit Evidence Standard</span>
             </div>
@@ -789,7 +789,7 @@ export default function ConsentAuthorityPrivacySuite() {
                       <tr key={c.id} className="hover:bg-slate-50">
                         <td className="p-2.5 font-extrabold text-[#0A2B6D]">
                           <div>{c.participant_name || '—'}</div>
-                          <div className="text-[10px] font-semibold text-[#5A00D6]">
+                          <div className="text-[11px] font-semibold text-[#5A00D6]">
                             Authorised: {c.recipient_name || 'Internal/Provider'}
                           </div>
                         </td>
@@ -803,13 +803,13 @@ export default function ConsentAuthorityPrivacySuite() {
                         </td>
                         <td className="p-2.5 text-[#0A2B6D]">
                           <div className="font-bold">{c.participant_signatory_name || c.participant_name || '—'}</div>
-                          <div className="text-[10px] text-muted-foreground">{c.relationship || 'Self / Nominee'}</div>
+                          <div className="text-[11px] text-muted-foreground">{c.relationship || 'Self / Nominee'}</div>
                         </td>
                         <td className="p-2.5 text-[11px] text-[#0A2B6D]">
                           <div>Sig: {c.participant_signature || c.guardian_signature || 'Signed on file'}</div>
                           {c.witness_name && <div>Witness: {c.witness_name}</div>}
                           {c.signed_form_name && (
-                            <div className="text-[10px] font-bold text-[#5A00D6]">Evidence: {c.signed_form_name}</div>
+                            <div className="text-[11px] font-bold text-[#5A00D6]">Evidence: {c.signed_form_name}</div>
                           )}
                         </td>
                         <td className="p-2.5 tabular-nums text-[11px] text-[#0A2B6D]">
@@ -828,7 +828,7 @@ export default function ConsentAuthorityPrivacySuite() {
                             {st}
                           </Badge>
                           {st === 'Withdrawn' && (
-                            <div className="mt-1 text-[10px] font-extrabold text-[#FF2E9A]">
+                            <div className="mt-1 text-[11px] font-extrabold text-[#FF2E9A]">
                               Protected · Excluded from Audits
                             </div>
                           )}
@@ -839,7 +839,7 @@ export default function ConsentAuthorityPrivacySuite() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 px-2 text-[10px]"
+                                className="h-7 px-2 text-[11px]"
                                 onClick={() => handleRenewConsent(c, 'participant')}
                               >
                                 Renew
@@ -922,7 +922,7 @@ export default function ConsentAuthorityPrivacySuite() {
                       <tr key={ec.id} className="hover:bg-slate-50">
                         <td className="p-2.5 font-extrabold text-[#0A2B6D]">
                           <div>{ec.employee_name}</div>
-                          <div className="text-[10px] font-normal text-muted-foreground">{ec.employee_email || ''}</div>
+                          <div className="text-[11px] font-normal text-muted-foreground">{ec.employee_email || ''}</div>
                         </td>
                         <td className="p-2.5">
                           <Badge className="bg-[#5A00D6] text-white">{ec.consent_type}</Badge>
@@ -935,7 +935,7 @@ export default function ConsentAuthorityPrivacySuite() {
                           {ec.witness_name && <div>Witness: {ec.witness_name} ({ec.witness_signature || 'Signed'})</div>}
                           {ec.approval_signature && <div>Approval: {ec.approval_signature}</div>}
                           {ec.supporting_evidence_name && (
-                            <div className="text-[10px] font-bold text-[#0072FF]">Evidence: {ec.supporting_evidence_name}</div>
+                            <div className="text-[11px] font-bold text-[#0072FF]">Evidence: {ec.supporting_evidence_name}</div>
                           )}
                         </td>
                         <td className="p-2.5 tabular-nums text-[11px] text-[#0A2B6D]">
@@ -949,7 +949,7 @@ export default function ConsentAuthorityPrivacySuite() {
                           <Badge className={st === 'Withdrawn' ? 'bg-[#FF2E9A] text-white' : 'bg-[#0072FF] text-white'}>
                             {st}
                           </Badge>
-                          <div className="mt-1 text-[10px] font-bold text-[#5A00D6]">
+                          <div className="mt-1 text-[11px] font-bold text-[#5A00D6]">
                             {st === 'Withdrawn' ? 'Auditor Restricted' : ec.audit_consent || 'Audit consent received'}
                           </div>
                         </td>
@@ -959,7 +959,7 @@ export default function ConsentAuthorityPrivacySuite() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 px-2 text-[10px]"
+                                className="h-7 px-2 text-[11px]"
                                 onClick={() => handleRenewConsent(ec, 'employee')}
                               >
                                 Renew
@@ -1008,11 +1008,11 @@ export default function ConsentAuthorityPrivacySuite() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <Badge className="bg-[#5A00D6] text-white">Consent Standard Report</Badge>
-                  <span className="text-[10px] font-extrabold text-[#0072FF]">Vault + Safe Auto-Save</span>
+                  <span className="text-[11px] font-extrabold text-[#0072FF]">Vault + Safe Auto-Save</span>
                 </div>
                 <h4 className="mt-2 font-editorial text-base font-extrabold text-[#0A2B6D]">{rep.title}</h4>
                 <p className="mt-1 text-xs text-[#0A2B6D]/80">{rep.desc}</p>
-                <div className="mt-2 rounded-lg bg-[#F5F0FF] p-2 text-[10px] font-bold text-[#0A2B6D]">
+                <div className="mt-2 rounded-lg bg-[#F5F0FF] p-2 text-[11px] font-bold text-[#0A2B6D]">
                   <div>→ Document Vault: Consent Management</div>
                   <div>→ Company Safe: Consent Records</div>
                 </div>
@@ -1024,7 +1024,7 @@ export default function ConsentAuthorityPrivacySuite() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleExportConsentReport(rep, fmt)}
-                    className="h-7 px-2 text-[10px] font-extrabold uppercase"
+                    className="h-7 px-2 text-[11px] font-extrabold uppercase"
                   >
                     {fmt}
                   </Button>

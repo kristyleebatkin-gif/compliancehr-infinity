@@ -77,7 +77,7 @@ export default function CompanySafe({ embedded = false }) {
                 >
                   <Icon className="h-3 w-3 text-white" />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[10px] font-extrabold text-white">
+                <span className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-white">
                   {m.title}
                 </span>
               </button>

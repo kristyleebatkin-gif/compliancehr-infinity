@@ -45,13 +45,13 @@ export default function QuotePreview({ quote, business = {} }) {
 
       <div className="grid grid-cols-2 gap-6 border-b border-slate-200 p-5 text-xs">
         <div>
-          <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Quoted to</div>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Quoted to</div>
           <div className="font-semibold">{quote.client_name || '-'}</div>
           {quote.client_email && <div>{quote.client_email}</div>}
           {quote.client_address && <div className="whitespace-pre-line">{quote.client_address}</div>}
         </div>
         <div>
-          <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Participant</div>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Participant</div>
           <div className="font-semibold">{quote.participant_name || '-'}</div>
           {quote.ndis_number && <div>NDIS: {quote.ndis_number}</div>}
           {quote.participant_address && <div className="whitespace-pre-line">{quote.participant_address}</div>}
@@ -75,7 +75,7 @@ export default function QuotePreview({ quote, business = {} }) {
           )}
           {lines.map((line, i) => (
             <tr key={i} className={i % 2 ? 'bg-violet-50' : ''}>
-              <td className="border-b border-slate-100 px-3 py-2 align-top font-mono text-[10px]">{line.code || '-'}</td>
+              <td className="border-b border-slate-100 px-3 py-2 align-top font-mono text-[11px]">{line.code || '-'}</td>
               <td className="border-b border-slate-100 px-3 py-2 align-top">{line.description}<SupportLineDetails line={line} /></td>
               <td className="border-b border-slate-100 px-3 py-2 align-top">{line.unit}</td>
               <td className="border-b border-slate-100 px-3 py-2 text-right align-top">{line.qty}</td>
@@ -96,20 +96,20 @@ export default function QuotePreview({ quote, business = {} }) {
 
       <div className="space-y-3 bg-slate-50 p-5 text-xs">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Quote terms and conditions</div>
+          <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Quote terms and conditions</div>
           <Multiline text={quote.terms_conditions ?? financeDocumentDefaults(business).terms_conditions} />
         </div>
-        <div><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Notes</div><Multiline text={quote.notes} /></div>
+        <div><div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Notes</div><Multiline text={quote.notes} /></div>
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Acceptance</div>
-          <div className="mt-2 grid grid-cols-3 gap-3 text-[10px] text-slate-500 sm:gap-6">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Acceptance</div>
+          <div className="mt-2 grid grid-cols-3 gap-3 text-[11px] text-slate-500 sm:gap-6">
             <div className="border-t border-slate-300 pt-1">Client signature</div>
             <div className="border-t border-slate-300 pt-1">Name</div>
             <div className="border-t border-slate-300 pt-1">Date</div>
           </div>
         </div>
       </div>
-      <div className="border-t border-slate-200 p-3 text-center text-[10px] text-slate-400">
+      <div className="border-t border-slate-200 p-3 text-center text-[11px] text-slate-400">
         {business.business_name ? `${business.business_name} | Quote ${quote.quote_number || ''}` : `Quote ${quote.quote_number || ''}`}
       </div>
     </div>

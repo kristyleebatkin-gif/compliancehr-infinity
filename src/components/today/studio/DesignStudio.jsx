@@ -359,7 +359,7 @@ export default function DesignStudio() {
           <button type="button" onClick={writeCopy} disabled={busy || !brief.trim()} className="t-btn t-btn-primary w-full disabled:opacity-50">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />} Draft the copy
           </button>
-          <p className="t-muted flex items-center gap-1 text-[10.5px]">
+          <p className="t-muted flex items-center gap-1 text-[11px]">
             <Sparkles className="h-3 w-3" /> Headline, line and contact text are filled from your brief.
           </p>
           {error ? <p className="text-[11px] font-semibold text-[#FF2E9A]">{error}</p> : null}

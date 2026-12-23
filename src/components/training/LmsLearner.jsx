@@ -69,7 +69,7 @@ export default function LmsLearner({ moduleNumber, user, onCompleted, onClose })
         <div className={`shrink-0 border-b-4 px-4 py-3 text-foreground sm:px-5 ${tone.border} ${tone.surface}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className={`text-[10px] font-bold uppercase tracking-wider ${tone.text}`}>Module {module.number} · {module.group}</div>
+              <div className={`text-[11px] font-bold uppercase tracking-wider ${tone.text}`}>Module {module.number} · {module.group}</div>
               <DialogTitle className="mt-1 break-words font-heading text-lg font-extrabold leading-snug tracking-tight sm:text-xl">{module.title}</DialogTitle>
             </div>
             <button aria-label="Close skill development module" onClick={() => { if (busy) return; if (request) onCompleted?.(); onClose(); }} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>

@@ -149,7 +149,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
           <button
             type="button"
             onClick={() => setEditingIdentity((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-extrabold text-white shadow-sm"
+            className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold text-white shadow-sm"
             style={{ background: SQUISHED_GRADIENT }}
           >
             <PenSquare className="h-3 w-3" />

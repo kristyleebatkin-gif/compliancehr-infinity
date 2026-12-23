@@ -114,7 +114,7 @@ export default function IncidentExpiryChart() {
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-xl font-bold tabular-nums">{pendingIncidents}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-foreground/50">pending</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/50">pending</span>
                 </div>
               </div>
               <div className="min-w-0 flex-1 space-y-1.5">

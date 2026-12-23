@@ -195,7 +195,7 @@ export default function QualityImprovement() {
           ['Corrective actions', items.filter((i) => matchesTab(i, TABS[1])).length],
           ['Still open', items.filter((i) => i.status === 'New' || i.status === 'In Progress').length],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
         ))}
       />
 

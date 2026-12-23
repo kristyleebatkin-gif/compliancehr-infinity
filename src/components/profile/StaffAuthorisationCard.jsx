@@ -97,7 +97,7 @@ export default function StaffAuthorisationCard({ staff, type, onUpdated }) {
           <span className="font-extrabold text-[#0A2B6D]">{title}</span>
         </span>
         <span
-          className="rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+          className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
           style={GRADIENT_BORDER_STYLE}
         >
           <span style={{ color: symCol }}>◉</span> {saved?.status || 'Not recorded'}

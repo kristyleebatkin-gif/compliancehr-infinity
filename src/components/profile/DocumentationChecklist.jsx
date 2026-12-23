@@ -207,14 +207,14 @@ export default function DocumentationChecklist({ profile, kind }) {
                   <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-2 text-[11px] text-black">
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{item.title}</p>
-                      <p className="text-[10px] opacity-70">{item.note}</p>
-                      <p className="text-[10px] opacity-70">
+                      <p className="text-[11px] opacity-70">{item.note}</p>
+                      <p className="text-[11px] opacity-70">
                         {latest
                           ? `Last logged ${latest.completed_date} by ${latest.completed_by}${latest.next_due_date ? ` · next due ${latest.next_due_date}` : ''}`
                           : 'Not yet logged'}
                       </p>
                       {history.length > 1 && (
-                        <details className="mt-0.5 text-[10px] opacity-80">
+                        <details className="mt-0.5 text-[11px] opacity-80">
                           <summary className="cursor-pointer">History ({history.length})</summary>
                           <ul className="mt-0.5 space-y-0.5">
                             {history.map((entry) => (
@@ -225,8 +225,8 @@ export default function DocumentationChecklist({ profile, kind }) {
                       )}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold">{item.cadence}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${status.className}`}>{status.label}</span>
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold">{item.cadence}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${status.className}`}>{status.label}</span>
                       <Button size="sm" variant="outline" onClick={() => logComplete(item, section)}>Log complete</Button>
                     </div>
                   </div>

@@ -117,7 +117,7 @@ export default function AiTroubleshooter({ onAskSupport }) {
               <ol className="space-y-2">
                 {(result.steps || []).map((s, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">{i + 1}</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">{i + 1}</span>
                     <p className="text-sm text-foreground/80">{s}</p>
                   </li>
                 ))}

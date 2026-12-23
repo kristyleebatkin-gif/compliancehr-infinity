@@ -128,9 +128,9 @@ export default function MergedBusinessAnalyticsSection() {
             {kpis.map((k) => (
               <Card key={k.label} className={`analytics-kpi ${k.tone} ${k.warn ? 'ring-1 ring-danger/40' : ''}`}>
                 <CardContent className="p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{k.label}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{k.label}</p>
                   <p className="mt-0.5 break-words text-lg font-bold tracking-tight text-foreground">{k.value}</p>
-                  <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground">{k.sub}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{k.sub}</p>
                 </CardContent>
               </Card>
             ))}

@@ -23,13 +23,13 @@ function RadialGaugeCard({ title, subtitle, value, target, statusLabel, accentCo
       style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: 'rgba(57,230,255,0.28)' }}
     >
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+        <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
           {subtitle}
         </div>
         <h4 className="text-sm font-black text-white">{title}</h4>
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase"
             style={{
               backgroundColor: 'rgba(57,230,255,0.14)',
               color: accentColor,
@@ -66,7 +66,7 @@ function RadialGaugeCard({ title, subtitle, value, target, statusLabel, accentCo
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           <span className="text-lg font-black text-white">{pct.toFixed(1)}</span>
-          <span className="text-[9px] font-bold uppercase text-slate-300">/ 100</span>
+          <span className="text-[11px] font-bold uppercase text-slate-300">/ 100</span>
         </div>
       </div>
     </div>
@@ -172,14 +172,14 @@ export default function SmeGarmBoardDashboardTab({
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Module 2 · Formula: Risk Score = Impact × Likelihood
               </div>
               <h3 className="text-sm font-black text-white">
                 Enterprise 5×5 Risk Heatmap &amp; Appetite Thresholds
               </h3>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-black">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
               <span className="rounded px-2 py-0.5" style={{ backgroundColor: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>
                 20–25 Extreme
               </span>
@@ -213,7 +213,7 @@ export default function SmeGarmBoardDashboardTab({
                       boxShadow: matchingRisks.length ? `0 0 10px ${band.color}44` : 'none',
                     }}
                   >
-                    <div className="flex items-center justify-between text-[9px] font-black">
+                    <div className="flex items-center justify-between text-[11px] font-black">
                       <span style={{ color: band.color }}>Score {score}</span>
                       <span className="text-slate-400">I{impact}×L{likelihood}</span>
                     </div>
@@ -224,7 +224,7 @@ export default function SmeGarmBoardDashboardTab({
                             key={mr.id}
                             type="button"
                             onClick={() => setInspectedRecord(mr)}
-                            className="rounded px-1.5 py-0.5 text-[9px] font-black text-slate-950"
+                            className="rounded px-1.5 py-0.5 text-[11px] font-black text-slate-950"
                             style={{ backgroundColor: band.color }}
                             title={`${mr.id}: ${mr.title}`}
                           >
@@ -233,7 +233,7 @@ export default function SmeGarmBoardDashboardTab({
                         ))}
                       </div>
                     ) : (
-                      <span className="text-[8px] font-semibold text-slate-500">{band.rating}</span>
+                      <span className="text-[11px] font-semibold text-slate-500">{band.rating}</span>
                     )}
                   </div>
                 );
@@ -252,7 +252,7 @@ export default function SmeGarmBoardDashboardTab({
               <h3 className="text-sm font-black text-white">
                 Benefits Waterfall ($4.82M Realised · 3.4x ROI)
               </h3>
-              <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#22C55E' }}>
+              <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#22C55E' }}>
                 Module 3 · (Current − Baseline) ÷ (Target − Baseline)
               </span>
             </div>
@@ -262,7 +262,7 @@ export default function SmeGarmBoardDashboardTab({
                 <button
                   type="button"
                   onClick={() => setSubDashboard('board')}
-                  className="rounded px-2 py-0.5 text-[10px] font-black text-white"
+                  className="rounded px-2 py-0.5 text-[11px] font-black text-white"
                   style={{ backgroundColor: subDashboard === 'board' ? '#0072FF' : 'rgba(22, 70, 138, 0.8)' }}
                 >
                   Board
@@ -270,7 +270,7 @@ export default function SmeGarmBoardDashboardTab({
                 <button
                   type="button"
                   onClick={() => setSubDashboard('audit_risk')}
-                  className="rounded px-2 py-0.5 text-[10px] font-black text-white"
+                  className="rounded px-2 py-0.5 text-[11px] font-black text-white"
                   style={{ backgroundColor: subDashboard === 'audit_risk' ? '#A855F7' : 'rgba(22, 70, 138, 0.8)' }}
                 >
                   Audit &amp; Risk
@@ -279,7 +279,7 @@ export default function SmeGarmBoardDashboardTab({
               <button
                 type="button"
                 onClick={() => onSelectModule('benefits')}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-black"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-black"
                 style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', color: '#39E6FF' }}
               >
                 Open Module 3 <ArrowUpRight className="h-3 w-3" />
@@ -304,7 +304,7 @@ export default function SmeGarmBoardDashboardTab({
                       ${(b.benefitValue / 1000000).toFixed(2)}M
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[10px] text-slate-300">
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-300">
                     <span>Owner: {b.owner}</span>
                     <span className="font-black" style={{ color: '#39E6FF' }}>
                       Achievement: {achievement}% · Payback: {b.paybackMonths}m
@@ -333,7 +333,7 @@ export default function SmeGarmBoardDashboardTab({
           className="rounded-xl border p-4 lg:col-span-6"
           style={{ backgroundColor: 'rgba(10, 43, 109, 0.82)', backdropFilter: 'blur(12px)', borderColor: 'rgba(57,230,255,0.22)' }}
         >
-          <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+          <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
             Multi-Quarter Trajectory · FactGovernanceAssessment &amp; FactReadiness
           </div>
           <h3 className="mb-3 text-sm font-black text-white">
@@ -361,19 +361,19 @@ export default function SmeGarmBoardDashboardTab({
           {/* Three Lines Assurance Quick Summary */}
           <div className="mt-3 grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/60">
             <div className="rounded-lg p-2" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)' }}>
-              <div className="text-[9px] font-black uppercase" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                 Line 1 · Operational
               </div>
               <div className="text-sm font-black text-white">94.0% Effective</div>
             </div>
             <div className="rounded-lg p-2" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)' }}>
-              <div className="text-[9px] font-black uppercase" style={{ color: '#22C55E' }}>
+              <div className="text-[11px] font-black uppercase" style={{ color: '#22C55E' }}>
                 Line 2 · GRC &amp; AI
               </div>
               <div className="text-sm font-black text-white">94.5% Effective</div>
             </div>
             <div className="rounded-lg p-2" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)' }}>
-              <div className="text-[9px] font-black uppercase" style={{ color: '#FBBF24' }}>
+              <div className="text-[11px] font-black uppercase" style={{ color: '#FBBF24' }}>
                 Line 3 · Internal Audit
               </div>
               <div className="text-sm font-black text-white">94.1% Verified</div>
@@ -388,7 +388,7 @@ export default function SmeGarmBoardDashboardTab({
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Mandatory 8-Question Constitutional Governance Test
               </div>
               <h3 className="text-sm font-black text-white">
@@ -401,7 +401,7 @@ export default function SmeGarmBoardDashboardTab({
                   key={r.id}
                   type="button"
                   onClick={() => setInspectedRecord(r)}
-                  className="rounded px-2 py-0.5 text-[10px] font-black transition"
+                  className="rounded px-2 py-0.5 text-[11px] font-black transition"
                   style={{
                     backgroundColor: inspectedRecord.id === r.id ? '#39E6FF' : 'rgba(22, 70, 138, 0.8)',
                     color: inspectedRecord.id === r.id ? '#081018' : '#FFFFFF',
@@ -432,7 +432,7 @@ export default function SmeGarmBoardDashboardTab({
                 className="rounded-lg border p-2.5"
                 style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: 'rgba(57,230,255,0.18)' }}
               >
-                <div className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                <div className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                   {item.q}
                 </div>
                 <div className="mt-0.5 text-xs font-bold text-white">{item.a}</div>

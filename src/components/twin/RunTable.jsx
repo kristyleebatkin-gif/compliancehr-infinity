@@ -46,7 +46,7 @@ export default function RunTable({ runs = [], onOpen } = {}) {
                 <span className={`ml-1 text-[11px] font-bold ${row.index_delta > 0 ? 'text-emerald-700' : row.index_delta < 0 ? 'text-rose-700' : 'text-[#0A2B6D]/60'}`}>
                   ({row.index_delta > 0 ? '+' : ''}{row.index_delta ?? 0})
                 </span>
-                <div className="text-[10px] font-normal text-amber-700">estimate</div>
+                <div className="text-[11px] font-normal text-amber-700">estimate</div>
               </TableCell>
               <TableCell className="whitespace-nowrap text-xs text-[#0A2B6D]">{row.confidence ?? 0}%</TableCell>
               <TableCell className="min-w-[130px] text-[11px] text-[#0A2B6D]/70">

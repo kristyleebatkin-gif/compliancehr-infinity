@@ -164,7 +164,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
               style={{ background: APP_BORDER_GRADIENT }}
             >
               <div className="rounded-[14px] bg-white px-3.5 py-2">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                   <CheckSquare className="h-3.5 w-3.5 text-[#0072FF]" />
                   <span>
                     My Workspace &amp; My Compliance Standard · {MY_WORK_11_STREAMS.length} Personalised Streams · 1-Click Completion
@@ -183,7 +183,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
             <div className="flex flex-wrap items-center gap-1.5">
               {user?.email && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold text-[#0A2B6D]"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
                   style={{
                     border: '2px solid transparent',
                     background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -271,7 +271,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
                       <Icon className="h-3 w-3 shrink-0" style={{ color: iconColor }} />
                     </span>
                     <span
-                      className="min-w-0 bg-clip-text text-[10px] font-extrabold leading-tight text-transparent"
+                      className="min-w-0 bg-clip-text text-[11px] font-extrabold leading-tight text-transparent"
                       style={{
                         backgroundImage:
                           'linear-gradient(90deg, #0A2B6D 0%, #0A2B6D 38%, #0072FF 62%, #5A00D6 82%, #FF2E9A 100%)',
@@ -281,7 +281,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
                     </span>
                   </span>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0 text-[7px] font-black uppercase ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0 text-[11px] font-black uppercase ${
                       active ? 'bg-[#0A2B6D] text-[#00C6FF]' : 'bg-[#F5F0FF] text-[#5A00D6]'
                     }`}
                   >
@@ -299,7 +299,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
                 {/* Bottom 3/4 Dark Blue Body */}
                 <span className="flex flex-1 items-center justify-between gap-1 px-2.5 py-1">
                   <span
-                    className="min-w-0 flex-1 text-[8.5px] font-bold leading-snug text-white"
+                    className="min-w-0 flex-1 text-[11px] font-bold leading-snug text-white"
                     style={{ color: '#FFFFFF' }}
                   >
                     {counts[stream.id] ?? 0} active items · 1-click view
@@ -381,7 +381,7 @@ export default function MyWorkArea9Panel({ compact = false }) {
                             item.staff_name ||
                             'Operational Record'}
                         </div>
-                        <div className="text-[10px] font-bold text-[#5A00D6]">
+                        <div className="text-[11px] font-bold text-[#5A00D6]">
                           {item.status || item.review_outcome || item.entry_kind || 'Active'} ·{' '}
                           {(item.due_date || item.expiry_date || item.date || item.created_date || '').slice(0, 10)}
                         </div>
@@ -391,14 +391,14 @@ export default function MyWorkArea9Panel({ compact = false }) {
                           <button
                             type="button"
                             onClick={() => handleQuickComplete(item)}
-                            className="inline-flex items-center gap-1 rounded-full border-2 border-[#0072FF] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                            className="inline-flex items-center gap-1 rounded-full border-2 border-[#0072FF] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                           >
                             <CheckCircle2 className="h-3 w-3 text-[#0072FF]" /> Done
                           </button>
                         )}
                         <Link
                           to={currentMeta.href}
-                          className="rounded-full border-2 border-[#5A00D6] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
+                          className="rounded-full border-2 border-[#5A00D6] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
                           style={{ color: '#0A2B6D' }}
                         >
                           Open

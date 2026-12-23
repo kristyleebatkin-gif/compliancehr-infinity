@@ -138,7 +138,7 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
                   >
                     <span className={section.visible ? 'text-white' : 'text-white/60 line-through'}>{sectionLabel(section.key)}</span>
                   </button>
-                  {!available && <span className="pr-1 text-[10px] font-semibold text-white/70">not on this page</span>}
+                  {!available && <span className="pr-1 text-[11px] font-semibold text-white/70">not on this page</span>}
                   <button type="button" onClick={() => move(section.key, 'up')} disabled={index === 0} aria-label={`Move ${sectionLabel(section.key)} up`} className="min-h-9 min-w-8 rounded text-white disabled:opacity-30">
                     <ChevronUp className="mx-auto h-4 w-4" />
                   </button>

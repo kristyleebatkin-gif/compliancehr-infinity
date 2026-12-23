@@ -420,7 +420,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
         style={{ background: HEADER_GRADIENT }}
       >
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
             <Cpu className="h-3.5 w-3.5 text-[#00C6FF]" />
             <span>Living Organisational Operating System · 19 Unified Management Systems</span>
           </div>
@@ -431,7 +431,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
             Continuously: {LIVING_12_VERBS.join(' · ')}
           </p>
         </div>
-        <Badge className="bg-white/20 text-white border border-white/40 text-[10px] shrink-0">
+        <Badge className="bg-white/20 text-white border border-white/40 text-[11px] shrink-0">
           Zero Passive Records · 100% Evidence &amp; Audit-Logged
         </Badge>
       </div>
@@ -471,7 +471,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </span>
                 <Link
                   to="/communications"
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0A2B6D] px-2.5 py-1 text-[10.5px] font-extrabold text-white"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#0A2B6D] px-2.5 py-1 text-[11px] font-extrabold text-white"
                 >
                   <span style={{ color: '#FFFFFF' }}>Open Communication Centre</span>
                   <ArrowRight className="h-3 w-3 text-[#00C6FF]" />
@@ -481,7 +481,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 {COMM_15_CHANNEL_TYPES.map((ch) => (
                   <span
                     key={ch}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#0A2B6D]/20 bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#0A2B6D]/20 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     <CheckCircle2 className="h-3 w-3 text-[#0072FF]" />
                     <span>{ch}</span>
@@ -497,7 +497,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <span className="text-xs font-extrabold uppercase text-[#FF2E9A]">
                     1. Critical Alerts (Immediate Action)
                   </span>
-                  <Badge className="bg-[#FF2E9A] text-white text-[9.5px]">SLA Immediate</Badge>
+                  <Badge className="bg-[#FF2E9A] text-white text-[11px]">SLA Immediate</Badge>
                 </div>
                 <p className="mt-1.5 text-[11px] font-bold text-[#0A2B6D]">
                   Serious Incident · Regulatory Breach · Critical Risk · Critical Compliance Failure · Data Breach
@@ -509,7 +509,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <span className="text-xs font-extrabold uppercase text-[#5A00D6]">
                     2. Warning Alerts (Action Soon)
                   </span>
-                  <Badge className="bg-[#5A00D6] text-white text-[9.5px]">90/60/30/14d</Badge>
+                  <Badge className="bg-[#5A00D6] text-white text-[11px]">90/60/30/14d</Badge>
                 </div>
                 <p className="mt-1.5 text-[11px] font-bold text-[#0A2B6D]">
                   Review Due · Training Due · Missing Evidence · Expiring Qualification
@@ -521,7 +521,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <span className="text-xs font-extrabold uppercase text-[#0072FF]">
                     3. Information Alerts (Awareness)
                   </span>
-                  <Badge className="bg-[#0072FF] text-white text-[9.5px]">Live Feed</Badge>
+                  <Badge className="bg-[#0072FF] text-white text-[11px]">Live Feed</Badge>
                 </div>
                 <p className="mt-1.5 text-[11px] font-bold text-[#0A2B6D]">
                   New Message · New Report · New Assessment
@@ -538,7 +538,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 {NOTIFICATION_19_TRIGGERS.map((trig) => (
                   <span
                     key={trig}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#C084FC]/60 bg-[#F6F0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#C084FC]/60 bg-[#F6F0FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     <Bell className="h-2.5 w-2.5 text-[#5A00D6]" />
                     <span>{trig}</span>
@@ -560,7 +560,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {ACCURACY_13_FIELDS.map((f) => (
-                    <span key={f} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]">
+                    <span key={f} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                       ✓ {f}
                     </span>
                   ))}
@@ -573,7 +573,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {DOC_CONTROL_13_FEATURES.map((f) => (
-                    <span key={f} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]">
+                    <span key={f} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                       ✓ {f}
                     </span>
                   ))}
@@ -586,7 +586,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {RECORDS_27_STORED_TYPES.map((r) => (
-                    <span key={r} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[9.5px] font-bold text-[#0A2B6D]">
+                    <span key={r} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                       {r}
                     </span>
                   ))}
@@ -611,7 +611,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                       key={fmt.id}
                       type="button"
                       onClick={() => handleExportRegisterPack(fmt.id, selectedRegisterGroup)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#0A2B6D] bg-white px-2 py-1 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#0A2B6D] hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#0A2B6D] bg-white px-2 py-1 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#0A2B6D] hover:text-white"
                     >
                       <Download className="h-2.5 w-2.5 text-[#0072FF]" />
                       <span>{fmt.label}</span>
@@ -638,7 +638,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                         <Link
                           to={grp.route}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[10px] font-extrabold text-[#0072FF] hover:underline"
+                          className="text-[11px] font-extrabold text-[#0072FF] hover:underline"
                         >
                           Open →
                         </Link>
@@ -647,7 +647,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                         {grp.items.map((it) => (
                           <span
                             key={it}
-                            className="rounded bg-[#F6F0FF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0A2B6D]"
+                            className="rounded bg-[#F6F0FF] px-1.5 py-0.5 text-[11px] font-bold text-[#0A2B6D]"
                           >
                             {it}
                           </span>
@@ -670,12 +670,12 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                   Workforce Capability Lifecycle (Master Rule: Training Completion Never Equals Competence)
                 </span>
-                <Badge className="bg-[#5A00D6] text-white text-[10px]">10-Stage Capability Pipeline</Badge>
+                <Badge className="bg-[#5A00D6] text-white text-[11px]">10-Stage Capability Pipeline</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-1">
                 {LEARNING_10_JOURNEY.map((step, i) => (
                   <React.Fragment key={step}>
-                    <span className="rounded-lg border border-[#0A2B6D]/20 bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#0A2B6D]">
+                    <span className="rounded-lg border border-[#0A2B6D]/20 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]">
                       {i + 1}. {step}
                     </span>
                     {i < LEARNING_10_JOURNEY.length - 1 && (
@@ -702,7 +702,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                 <div className="sm:col-span-3">
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#5A00D6]">
+                  <label className="block text-[11px] font-extrabold uppercase text-[#5A00D6]">
                     Training Builder Program
                   </label>
                   <select aria-label="Training Builder Program"
@@ -717,7 +717,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0072FF]">
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0072FF]">
                     Induction Builder Track
                   </label>
                   <select aria-label="Induction Builder Track"
@@ -732,7 +732,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#FF2E9A]">
+                  <label className="block text-[11px] font-extrabold uppercase text-[#FF2E9A]">
                     Competency Verification Method
                   </label>
                   <select aria-label="Competency Verification Method"
@@ -772,7 +772,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 ].map((col) => (
                   <div
                     key={col}
-                    className="rounded-lg border border-slate-200 bg-[#F6F0FF]/50 px-2 py-1.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                    className="rounded-lg border border-slate-200 bg-[#F6F0FF]/50 px-2 py-1.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     {col}
                   </div>
@@ -794,13 +794,13 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 <div className="flex gap-1.5">
                   <Link
                     to="/rostering"
-                    className="rounded-lg bg-[#0072FF] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                    className="rounded-lg bg-[#0072FF] px-2.5 py-1 text-[11px] font-extrabold text-white"
                   >
                     <span style={{ color: '#FFFFFF' }}>Open Roster</span>
                   </Link>
                   <Link
                     to="/invoicing"
-                    className="rounded-lg bg-[#5A00D6] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                    className="rounded-lg bg-[#5A00D6] px-2.5 py-1 text-[11px] font-extrabold text-white"
                   >
                     <span style={{ color: '#FFFFFF' }}>Open Invoicing</span>
                   </Link>
@@ -821,11 +821,11 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                           : 'border-slate-200 bg-white/60 text-[#0A2B6D]/60'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[10px] font-extrabold text-[#5A00D6]">
+                      <div className="flex items-center justify-between text-[11px] font-extrabold text-[#5A00D6]">
                         <span>Stage {idx + 1}</span>
                         {active && <CheckCircle2 className="h-3 w-3 text-[#0072FF]" />}
                       </div>
-                      <div className="mt-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]">{stage}</div>
+                      <div className="mt-0.5 text-[11px] font-extrabold text-[#0A2B6D]">{stage}</div>
                     </button>
                   );
                 })}
@@ -843,7 +843,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                     'Service Type', 'Employee', 'Participant', 'Goals Addressed', 'Outcomes',
                     'Progress Notes', 'Risks', 'Incidents', 'Evidence', 'Sign-Off',
                   ].map((s) => (
-                    <span key={s} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]">
+                    <span key={s} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                       ✓ {s}
                     </span>
                   ))}
@@ -856,7 +856,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {ASSESSMENT_10_TYPES.map((a) => (
-                    <span key={a} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]">
+                    <span key={a} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                       ✓ {a}
                     </span>
                   ))}
@@ -869,7 +869,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {INVOICING_9_CAPABILITIES.map((inv) => (
-                    <span key={inv} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]">
+                    <span key={inv} className="rounded border border-slate-200 bg-[#F6F0FF]/50 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]">
                       ✓ {inv}
                     </span>
                   ))}
@@ -889,14 +889,14 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <span className="text-xs font-extrabold uppercase text-[#0A2B6D]">
                     Security, Privacy &amp; Data Protection Pillar
                   </span>
-                  <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">6 Data Domains Protected</Badge>
+                  <Badge className="bg-[#0A2B6D] text-white text-[11px]">6 Data Domains Protected</Badge>
                 </div>
-                <p className="text-[10.5px] font-semibold text-[#5A00D6]">
+                <p className="text-[11px] font-semibold text-[#5A00D6]">
                   Protected Domains: Employee Data · Participant Data · Financial Data · Governance Data · Compliance Data · Evidence Records
                 </p>
                 <div className="flex flex-wrap gap-1">
                   {SECURITY_10_CONTROLS.map((ctrl) => (
-                    <span key={ctrl} className="inline-flex items-center gap-1 rounded border border-slate-200 bg-[#F6F0FF]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+                    <span key={ctrl} className="inline-flex items-center gap-1 rounded border border-slate-200 bg-[#F6F0FF]/60 px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
                       <Lock className="h-2.5 w-2.5 text-[#0072FF]" />
                       <span>{ctrl}</span>
                     </span>
@@ -913,7 +913,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                     <Link
                       key={dom.label}
                       to={dom.route}
-                      className="rounded-lg border border-[#0A2B6D]/20 bg-[#F6F0FF]/50 px-2 py-1.5 text-center text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#5A00D6] hover:text-white"
+                      className="rounded-lg border border-[#0A2B6D]/20 bg-[#F6F0FF]/50 px-2 py-1.5 text-center text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#5A00D6] hover:text-white"
                     >
                       {dom.label}
                     </Link>
@@ -932,7 +932,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                     White-Label &amp; Business Customisation Framework (18 Customisable Assets)
                   </span>
-                  <p className="text-[10.5px] font-semibold text-[#0A2B6D]/80">
+                  <p className="text-[11px] font-semibold text-[#0A2B6D]/80">
                     Customises: {WHITELABEL_18_ITEMS.join(' · ')}
                   </p>
                 </div>
@@ -948,7 +948,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div>
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Organisation Name</label>
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0A2B6D]">Organisation Name</label>
                   <input aria-label="Organisation Name"
                     type="text"
                     value={whiteLabel.organisationName}
@@ -957,7 +957,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   />
                 </div>
                 <div>
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Trading Name</label>
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0A2B6D]">Trading Name</label>
                   <input aria-label="Trading Name"
                     type="text"
                     value={whiteLabel.tradingName}
@@ -966,7 +966,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   />
                 </div>
                 <div>
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Platform Slogan</label>
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0A2B6D]">Platform Slogan</label>
                   <input aria-label="Platform Slogan"
                     type="text"
                     value={whiteLabel.slogan}
@@ -975,7 +975,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   />
                 </div>
                 <div>
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Mission</label>
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0A2B6D]">Mission</label>
                   <input aria-label="Mission"
                     type="text"
                     value={whiteLabel.mission}
@@ -984,7 +984,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   />
                 </div>
                 <div>
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Vision</label>
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0A2B6D]">Vision</label>
                   <input aria-label="Vision"
                     type="text"
                     value={whiteLabel.vision}
@@ -993,7 +993,7 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                   />
                 </div>
                 <div>
-                  <label className="block text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">Core Values</label>
+                  <label className="block text-[11px] font-extrabold uppercase text-[#0A2B6D]">Core Values</label>
                   <input aria-label="Core Values"
                     type="text"
                     value={whiteLabel.values}
@@ -1010,13 +1010,13 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                   Final Non-Negotiable Requirement — 19 Unified Organisational Management Systems in One Ecosystem
                 </span>
-                <Badge className="bg-[#0072FF] text-white text-[10px]">19 / 19 Active</Badge>
+                <Badge className="bg-[#0072FF] text-white text-[11px]">19 / 19 Active</Badge>
               </div>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {UNIFIED_19_SYSTEMS.map((sys) => (
                   <div
                     key={sys}
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#F6F0FF]/40 px-2.5 py-1.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#F6F0FF]/40 px-2.5 py-1.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5A00D6]" />
                     <span>{sys}</span>
@@ -1058,17 +1058,17 @@ export default function LivingOrganisationalEcosystemSuite({ initialTab = 'comm-
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="rounded bg-[#0A2B6D] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">
+                      <span className="rounded bg-[#0A2B6D] px-1.5 py-0.5 text-[11px] font-extrabold text-white">
                         Screen #{scr.num}
                       </span>
-                      <span className="text-[10px] font-extrabold text-[#0072FF] group-hover:underline">
+                      <span className="text-[11px] font-extrabold text-[#0072FF] group-hover:underline">
                         Inspect Live →
                       </span>
                     </div>
                     <h4 className="mt-1.5 text-xs font-extrabold text-[#0A2B6D]">{scr.title}</h4>
-                    <p className="mt-0.5 text-[10.5px] font-semibold text-[#0A2B6D]/75">{scr.summary}</p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#0A2B6D]/75">{scr.summary}</p>
                   </div>
-                  <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[9.5px] font-bold text-[#5A00D6]">
+                  <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[11px] font-bold text-[#5A00D6]">
                     <span>Route: {scr.route}</span>
                     <span>✓ Verified</span>
                   </div>

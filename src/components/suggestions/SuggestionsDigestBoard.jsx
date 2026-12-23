@@ -65,7 +65,7 @@ export default function SuggestionsDigestBoard() {
         <div className="flex items-center gap-2">
           <ClipboardList className="h-4 w-4 text-[#00C6FF]" />
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
               Suggestions Digest · Every register, every suggestion
             </span>
             <h3 className="text-sm font-extrabold text-white">
@@ -129,7 +129,7 @@ export default function SuggestionsDigestBoard() {
                 <div key={module} className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2">
                   <div className="flex items-center justify-between gap-1">
                     <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#0A2B6D]">{module}</h4>
-                    <span className="text-[10px] font-extrabold tabular-nums text-[#5A00D6]">
+                    <span className="text-[11px] font-extrabold tabular-nums text-[#5A00D6]">
                       {moduleDone}/{moduleTotal}
                     </span>
                   </div>

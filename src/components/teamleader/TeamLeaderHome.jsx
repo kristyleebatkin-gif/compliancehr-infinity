@@ -49,7 +49,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
     <div className="tl-home">
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="tl-muted text-[10px] font-bold uppercase tracking-[0.14em]">
+          <p className="tl-muted text-[11px] font-bold uppercase tracking-[0.14em]">
             {new Date().toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Australia/Brisbane' })}
           </p>
           <h1 className="tl-text mt-0.5 truncate text-[20px] font-extrabold leading-tight">
@@ -112,7 +112,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
             key={chip}
             type="button"
             onClick={() => answer(chip)}
-            className="tl-card shrink-0 px-2.5 py-1 text-[10.5px] font-bold"
+            className="tl-card shrink-0 px-2.5 py-1 text-[11px] font-bold"
           >
             {chip}
           </button>
@@ -120,7 +120,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
       </div>
 
       {reply ? <p className="tl-card px-3 py-2 text-[11.5px] leading-relaxed">{reply}</p> : null}
-      {speech.error ? <p className="text-[10.5px] font-bold text-[#B0126A]">{speech.error}</p> : null}
+      {speech.error ? <p className="text-[11px] font-bold text-[#B0126A]">{speech.error}</p> : null}
 
       <div className="tl-home-cols">
         <div className="tl-home-col">
@@ -131,7 +131,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
                   <span className="text-[11px] font-extrabold">{derived[key].length}</span>
                 </span>
                 <p className="tl-text mt-2 text-[11.5px] font-extrabold leading-tight">{label}</p>
-                <p className="tl-muted mt-0.5 text-[9.5px] font-semibold">{hint}</p>
+                <p className="tl-muted mt-0.5 text-[11px] font-semibold">{hint}</p>
               </button>
             ))}
             <button type="button" onClick={() => onScreen('notes')} className="tl-card col-span-2 flex items-center gap-2 p-2.5 text-left">
@@ -140,7 +140,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
               </span>
               <div className="min-w-0 flex-1">
                 <p className="tl-text text-[11.5px] font-extrabold">Concerns mentioned in notes</p>
-                <p className="tl-muted truncate text-[9.5px] font-semibold">
+                <p className="tl-muted truncate text-[11px] font-semibold">
                   {derived.noteIncidents[0]?.person_name || 'Nothing flagged yet'}
                 </p>
               </div>
@@ -152,7 +152,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
               </span>
               <div className="min-w-0 flex-1">
                 <p className="tl-text text-[11.5px] font-extrabold">Workbench · 5 studios</p>
-                <p className="tl-muted truncate text-[9.5px] font-semibold">Assistant, Design, CRM, Docs, Meetings</p>
+                <p className="tl-muted truncate text-[11px] font-semibold">Assistant, Design, CRM, Docs, Meetings</p>
               </div>
               <ChevronRight className="tl-muted h-3.5 w-3.5 shrink-0" />
             </button>
@@ -163,7 +163,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
           <section className="tl-card p-3">
             <div className="flex items-center justify-between">
               <p className="tl-text text-[12px] font-extrabold">Team right now</p>
-              <button type="button" onClick={() => onScreen('team')} className="tl-muted text-[10px] font-bold">
+              <button type="button" onClick={() => onScreen('team')} className="tl-muted text-[11px] font-bold">
                 See all
               </button>
             </div>
@@ -172,7 +172,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
                 const status = derived.statusFor(member);
                 return (
                   <div key={member.id} className="flex items-center gap-2 py-1.5">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0A2B6D]/8 text-[9.5px] font-extrabold text-[#0A2B6D]">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0A2B6D]/8 text-[11px] font-extrabold text-[#0A2B6D]">
                       {(member.full_name || '?').slice(0, 1)}
                     </span>
                     <p className="tl-text min-w-0 flex-1 truncate text-[11.5px] font-bold">{member.full_name}</p>
@@ -186,7 +186,7 @@ export default function TeamLeaderHome({ user, data, derived, draftScope, theme,
 
           <HandoverNotes day={data.day} draftScope={draftScope} user={user} />
 
-          <p className="tl-muted flex items-center gap-1 pb-1 text-[9.5px] font-semibold">
+          <p className="tl-muted flex items-center gap-1 pb-1 text-[11px] font-semibold">
             <Clock className="h-3 w-3" /> Roster data refreshes every minute; check the loaded time above.
           </p>
         </div>

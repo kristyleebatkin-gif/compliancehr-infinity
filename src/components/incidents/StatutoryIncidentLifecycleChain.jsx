@@ -272,7 +272,7 @@ export default function StatutoryIncidentLifecycleChain({ incident, canEdit, onU
                     className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-xs border border-slate-200"
                   >
                     <span className="font-bold text-[#0A2B6D] truncate">{r.title}</span>
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-200">
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 border border-amber-200">
                       {r.rating} · {r.status}
                     </span>
                   </div>
@@ -299,7 +299,7 @@ export default function StatutoryIncidentLifecycleChain({ incident, canEdit, onU
                     className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-xs border border-slate-200"
                   >
                     <span className="font-bold text-[#0A2B6D] truncate">{c.title}</span>
-                    <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-extrabold text-[#0072FF] border border-sky-200">
+                    <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-extrabold text-[#0072FF] border border-sky-200">
                       {c.type} · {c.status}
                     </span>
                   </div>

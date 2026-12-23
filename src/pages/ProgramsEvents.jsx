@@ -100,15 +100,15 @@ export default function ProgramsEvents({ embedded = false } = {}) {
       <Card className="overflow-hidden transition-shadow hover:shadow-md">
         <CardContent className="flex gap-4 p-4">
           <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-slate-900 py-3 text-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wide">{item.date ? format(new Date(item.date), 'MMM') : '—'}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wide">{item.date ? format(new Date(item.date), 'MMM') : '—'}</span>
             <span className="text-2xl font-bold">{item.date ? format(new Date(item.date), 'd') : '–'}</span>
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <p className="truncate font-semibold">{item.title}</p>
-              <Badge variant="outline" className="text-[10px]">{item.type}</Badge>
+              <Badge variant="outline" className="text-[11px]">{item.type}</Badge>
               <Badge className={statusTone(item.status)}>{item.status}</Badge>
-              {item.ad_image_url && <Badge variant="secondary" className="text-[10px]">Ad ready</Badge>}
+              {item.ad_image_url && <Badge variant="secondary" className="text-[11px]">Ad ready</Badge>}
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{when}{times ? ` · ${times}` : ''}</p>
             <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -156,7 +156,7 @@ export default function ProgramsEvents({ embedded = false } = {}) {
           </div>
         }
         small={[['Programs', String(items.filter((i) => i.type === 'Program').length)], ['Events', String(items.filter((i) => i.type === 'Event').length)], ['Upcoming', String(grouped.Upcoming.length)]].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
         ))}
       />
 
@@ -183,7 +183,7 @@ export default function ProgramsEvents({ embedded = false } = {}) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">Next up</span>
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">Next up</span>
                   <p className="text-lg font-bold">{spotlight.title}</p>
                 </div>
                 {spotlight.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{spotlight.description}</p>}

@@ -144,11 +144,11 @@ export default function MsdsLibrary() {
                     <p className="font-semibold leading-snug">{c.name}</p>
                     <p className="text-xs text-muted-foreground">CAS: {c.cas_number || '—'}</p>
                   </div>
-                  <Badge variant="secondary" className="shrink-0 text-[10px]">{c.category}</Badge>
+                  <Badge variant="secondary" className="shrink-0 text-[11px]">{c.category}</Badge>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{c.manufacturer || 'Manufacturer not recorded'} · {c.sds_revision_date || 'Revision date not recorded'}</p>
                 {(!c.sds_file_uri || !c.manufacturer || !c.sds_revision_date) && <Badge className="mt-2 w-fit bg-warning/10 text-warning">Source SDS incomplete — action required</Badge>}
-                {c.hazard_class && <Badge className={`mt-2 w-fit text-[10px] ${hazardTone(c.hazard_class)}`}>{c.hazard_class}</Badge>}
+                {c.hazard_class && <Badge className={`mt-2 w-fit text-[11px] ${hazardTone(c.hazard_class)}`}>{c.hazard_class}</Badge>}
                 {c.first_aid && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground"><span className="font-semibold text-foreground/70">First aid: </span>{c.first_aid}</p>}
                 {c.storage_notes && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground"><span className="font-semibold text-foreground/70">Storage: </span>{c.storage_notes}</p>}
                 <div className="mt-auto flex flex-wrap gap-1.5 border-t border-border/60 pt-3">

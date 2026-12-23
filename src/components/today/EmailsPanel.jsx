@@ -50,7 +50,7 @@ function InboxSection() {
 
   return (
     <div className="mb-3">
-      <p className="t-muted px-1.5 pb-1 text-[10.5px] font-extrabold uppercase tracking-wider">
+      <p className="t-muted px-1.5 pb-1 text-[11px] font-extrabold uppercase tracking-wider">
         Inbox{data?.unread ? ` · ${data.unread} unread` : ''}
       </p>
       {isPending ? (
@@ -103,7 +103,7 @@ export default function EmailsPanel({ emails }) {
       }
     >
       <InboxSection />
-      <p className="t-muted px-1.5 pb-1 text-[10.5px] font-extrabold uppercase tracking-wider">Sent from the app</p>
+      <p className="t-muted px-1.5 pb-1 text-[11px] font-extrabold uppercase tracking-wider">Sent from the app</p>
       {list.length === 0 ? (
         <Empty>No emails sent from the app yet.</Empty>
       ) : (

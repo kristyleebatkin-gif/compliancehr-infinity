@@ -108,12 +108,12 @@ export default function ModelDialog({ open, onOpenChange, model, catalogue = [],
                     {row.checked && (
                       <div className="mt-2 flex flex-wrap items-end gap-2 pl-5">
                         <div className="w-24">
-                          <Label className="text-[10px]">Weight</Label>
+                          <Label className="text-[11px]">Weight</Label>
                           <Input type="number" min="1" max="100" value={row.weight} onChange={(e) => patchRow(entry.key, 'weight', e.target.value)} aria-label={`${entry.label} weight`} />
                         </div>
                         {entry.unit === 'count' && (
                           <div className="w-28">
-                            <Label className="text-[10px]">Worst case</Label>
+                            <Label className="text-[11px]">Worst case</Label>
                             <Input type="number" min="1" value={row.ceiling} onChange={(e) => patchRow(entry.key, 'ceiling', e.target.value)} aria-label={`${entry.label} worst case`} />
                           </div>
                         )}

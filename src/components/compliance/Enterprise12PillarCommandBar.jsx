@@ -103,14 +103,14 @@ export default function Enterprise12PillarCommandBar({
                 fittingType="fit"
                 className="aspect-[13/7] w-20 rounded-xl border border-slate-200 bg-white p-0.5"
               />
-              <span className="text-[8.5px] font-extrabold text-[#0A2B6D]">ComplianceHR Infinity</span>
-              <span className="text-[7px] font-bold text-[#5A00D6]">Complete Control. Greater Confidence. Brighter Success.</span>
+              <span className="text-[11px] font-extrabold text-[#0A2B6D]">ComplianceHR Infinity</span>
+              <span className="text-[11px] font-bold text-[#5A00D6]">Complete Control. Greater Confidence. Brighter Success.</span>
             </div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
               12-Pillar Executive Telemetry &amp; {PLATFORM_14_FOUNDATION_DOMAINS.length} Foundation Domains (Microsoft 365 / ServiceNow / Workday Grade)
             </span>
           </div>
-          <Badge className="bg-[#0A2B6D] text-white text-[10px]">
+          <Badge className="bg-[#0A2B6D] text-white text-[11px]">
             Live values shown only where source data is supplied · Lifecycle coverage not verified
           </Badge>
         </div>
@@ -122,7 +122,7 @@ export default function Enterprise12PillarCommandBar({
               className="rounded-xl border border-[#0A2B6D]/20 bg-white p-2 shadow-2xs"
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-extrabold uppercase text-[#0A2B6D]/80">
+                <span className="text-[11px] font-extrabold uppercase text-[#0A2B6D]/80">
                   {item.label}
                 </span>
                 <span
@@ -131,7 +131,7 @@ export default function Enterprise12PillarCommandBar({
                 />
               </div>
               <div className="mt-0.5 text-xs font-extrabold text-[#0A2B6D]">{item.value}</div>
-              <div className="text-[9.5px] font-semibold text-[#5A00D6]">{item.sub}</div>
+              <div className="text-[11px] font-semibold text-[#5A00D6]">{item.sub}</div>
             </div>
           ))}
         </div>
@@ -149,7 +149,7 @@ export default function Enterprise12PillarCommandBar({
               Subject-Researched Controlled Form Generator (24-Point Structure · NDIS, Governance, Compliance &amp; Audit Ready)
             </span>
           </div>
-          <span className="text-[10px] font-extrabold text-[#0072FF]">
+          <span className="text-[11px] font-extrabold text-[#0072FF]">
             Includes Logo · Business Info · 16 Metadata Fields · Evidence · Actions · Reviews · Approvals · Page Numbering
           </span>
         </div>
@@ -196,7 +196,7 @@ export default function Enterprise12PillarCommandBar({
         </div>
 
         {/* PILLAR 6 & 7: 4-QUESTION RECORD INTELLIGENCE & 4-TIER ROLE PRIVACY BAR */}
-        <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2 lg:grid-cols-4 text-[10.5px]">
+        <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2 lg:grid-cols-4 text-[11px]">
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 font-bold text-[#0A2B6D]">
             <span className="text-[#0072FF]">1. Who Owns It &amp; Stage:</span> Every record tracks Owner, Reviewer, Approver &amp; Workflow Stage.
           </div>
@@ -218,7 +218,7 @@ export default function Enterprise12PillarCommandBar({
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
             Executive Administration — 13 No-Code Configuration Centres &amp; 4 Assurance Registers
           </span>
-          <span className="text-[10px] font-extrabold text-[#5A00D6]">
+          <span className="text-[11px] font-extrabold text-[#5A00D6]">
             Reviews Register · Audit Register · Findings Register · Corrective Actions Register · Data Quality Verified
           </span>
         </div>
@@ -236,7 +236,7 @@ export default function Enterprise12PillarCommandBar({
                     onSelectStudioTab(mappedTab);
                   }
                 }}
-                className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
                   active
                     ? 'bg-[#0A2B6D] text-white shadow-2xs'
                     : 'border border-slate-200 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
@@ -263,7 +263,7 @@ export default function Enterprise12PillarCommandBar({
                 key={p.name}
                 type="button"
                 onClick={() => onApplyPreset && onApplyPreset(p)}
-                className="rounded-full border border-[#0A2B6D]/30 bg-[#F5F0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#5A00D6] hover:text-white"
+                className="rounded-full border border-[#0A2B6D]/30 bg-[#F5F0FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#5A00D6] hover:text-white"
               >
                 {p.name} ({p.quickDateFilter})
               </button>
@@ -285,7 +285,7 @@ export default function Enterprise12PillarCommandBar({
                 onSavePreset(presetName.trim());
                 setPresetName('');
               }}
-              className="h-7 bg-[#0A2B6D] px-2.5 text-[10px] font-extrabold text-white"
+              className="h-7 bg-[#0A2B6D] px-2.5 text-[11px] font-extrabold text-white"
             >
               Save Report Preset
             </Button>

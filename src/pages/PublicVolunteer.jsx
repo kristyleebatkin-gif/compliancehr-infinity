@@ -83,7 +83,7 @@ export default function PublicVolunteer() {
           <HeartHandshake className="h-6 w-6 text-[#0072FF]" />
         </div>
         <div>
-          <span className="inline-flex items-center rounded-full bg-[#0A2B6D] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          <span className="inline-flex items-center rounded-full bg-[#0A2B6D] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
             Volunteer &amp; Placement Portal
           </span>
           <h1 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A2B6D]">

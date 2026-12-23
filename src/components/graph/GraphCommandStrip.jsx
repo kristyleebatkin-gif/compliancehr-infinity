@@ -33,16 +33,16 @@ export default function GraphCommandStrip({ health }) {
           <div key={tile.key} className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
             <div className="flex items-center gap-1.5">
               <tile.icon className="h-3.5 w-3.5" style={{ color: tile.tone }} />
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">{tile.label}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">{tile.label}</p>
             </div>
             <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0A2B6D]">{values[tile.key]}</p>
-            <p className="text-[10px] font-semibold leading-snug text-[#0A2B6D]/70">{notes[tile.key]}</p>
+            <p className="text-[11px] font-semibold leading-snug text-[#0A2B6D]/70">{notes[tile.key]}</p>
           </div>
         ))}
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">Objects by type</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">Objects by type</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {health.byType.map((row) => (
             <Link

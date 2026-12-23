@@ -289,7 +289,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                 style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: s.color }}
               >
                 <div>
-                  <div className="text-[10px] font-bold uppercase" style={{ color: '#39E6FF' }}>
+                  <div className="text-[11px] font-bold uppercase" style={{ color: '#39E6FF' }}>
                     Stage {idx + 1}
                   </div>
                   <div className="mt-1 text-sm font-bold text-white">{s.step}</div>
@@ -414,7 +414,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                       <td className="py-2.5 pr-3 text-slate-200">{act.status}</td>
                       <td className="py-2.5 pr-3">
                         <span
-                          className="rounded px-2 py-0.5 text-[10px] font-black text-slate-950"
+                          className="rounded px-2 py-0.5 text-[11px] font-black text-slate-950"
                           style={{
                             backgroundColor:
                               act.rag === 'Green' ? '#22C55E' : act.rag === 'Amber' ? '#FBBF24' : '#EF4444',
@@ -442,7 +442,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                 { label: '↓ Board Decision', val: selectedAction.boardDecision, color: '#39E6FF' },
               ].map((step) => (
                 <div key={step.label} className="rounded-lg border p-2.5" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: step.color }}>
-                  <div className="text-[10px] font-bold uppercase" style={{ color: step.color }}>{step.label}</div>
+                  <div className="text-[11px] font-bold uppercase" style={{ color: step.color }}>{step.label}</div>
                   <div className="text-xs font-bold text-white">{step.val}</div>
                 </div>
               ))}
@@ -483,7 +483,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
             <div key={c.label} className="rounded-xl border p-3.5" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: c.color }}>
               <div className="text-[12px] text-slate-300">{c.label}</div>
               <div className="mt-1 text-[30px] font-bold leading-none" style={{ color: c.color }}>{c.count}</div>
-              <div className="mt-1 text-[10px] text-slate-400">{c.sub}</div>
+              <div className="mt-1 text-[11px] text-slate-400">{c.sub}</div>
             </div>
           ))}
         </div>
@@ -549,7 +549,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                             <div className="mt-0.5 text-[11px] text-white">
                               {d.signedBy} ({d.signerRole})
                             </div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-slate-400">
                               {d.signedAt ? new Date(d.signedAt).toLocaleString('en-AU') : 'Verified'}
                             </div>
                           </div>
@@ -559,7 +559,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                               Signature Required
                             </div>
-                            <div className="mt-0.5 text-[10px] text-slate-300">
+                            <div className="mt-0.5 text-[11px] text-slate-300">
                               Click Sign-Off to digitally seal &amp; record
                             </div>
                           </div>
@@ -572,7 +572,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                               key={st}
                               type="button"
                               onClick={() => openSignOffModal(d, st)}
-                              className="rounded px-2 py-1 text-[10px] font-bold transition"
+                              className="rounded px-2 py-1 text-[11px] font-bold transition"
                               style={{
                                 backgroundColor: d.status === st ? '#39E6FF' : 'rgba(22, 70, 138, 0.8)',
                                 color: d.status === st ? '#081018' : '#FFFFFF',
@@ -584,7 +584,7 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
                           <button
                             type="button"
                             onClick={() => openSignOffModal(d, d.status === 'Open' ? 'Approved' : d.status)}
-                            className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[10px] font-black transition"
+                            className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-black transition"
                             style={{
                               backgroundColor: isSigned ? 'rgba(22, 70, 138, 0.8)' : '#22C55E',
                               color: isSigned ? '#39E6FF' : '#081018',
@@ -642,13 +642,13 @@ export default function PowerBiPagesSevenToTwelve({ activePage }) {
               style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: '#39E6FF' }}
             >
               <div>
-                <div className="text-[10px] font-bold uppercase" style={{ color: '#39E6FF' }}>
+                <div className="text-[11px] font-bold uppercase" style={{ color: '#39E6FF' }}>
                   Stage {node.step}
                 </div>
                 <div className="mt-1 text-sm font-bold text-white">{node.name}</div>
                 <div className="mt-1 text-[11px] text-slate-300">{node.sub}</div>
               </div>
-              <div className="mt-2 text-right text-[10px] font-bold" style={{ color: '#22C55E' }}>
+              <div className="mt-2 text-right text-[11px] font-bold" style={{ color: '#22C55E' }}>
                 ONLINE →
               </div>
             </div>

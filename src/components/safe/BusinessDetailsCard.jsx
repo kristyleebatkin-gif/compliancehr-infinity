@@ -251,14 +251,14 @@ export default function BusinessDetailsCard() {
           <button
             type="button"
             onClick={() => setAllSections(false)}
-            className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1 text-[10px] font-extrabold text-white hover:bg-white/30"
+            className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1 text-[11px] font-extrabold text-white hover:bg-white/30"
           >
             <Minimize2 className="h-3 w-3" /> Minimise All
           </button>
           <button
             type="button"
             onClick={() => setAllSections(true)}
-            className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1 text-[10px] font-extrabold text-white hover:bg-white/30"
+            className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1 text-[11px] font-extrabold text-white hover:bg-white/30"
           >
             <Maximize2 className="h-3 w-3" /> Expand All
           </button>
@@ -266,7 +266,7 @@ export default function BusinessDetailsCard() {
             type="button"
             onClick={save}
             disabled={saving}
-            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-violet-900 shadow-sm hover:bg-pink-50"
+            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-violet-900 shadow-sm hover:bg-pink-50"
           >
             {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3 text-pink-600" />}
             Save All
@@ -297,7 +297,7 @@ export default function BusinessDetailsCard() {
               >
                 <Icon className="h-3 w-3" />
               </span>
-              <span className="min-w-0 flex-1 truncate text-[10px] font-extrabold text-foreground">
+              <span className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-foreground">
                 {item.title}
               </span>
             </button>

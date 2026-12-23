@@ -21,7 +21,7 @@ export default function MorningBriefTiles({ counts, visibleKeys = {} }) {
             <span className={`grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br ${tone} text-white`}>
               <Icon className="h-4 w-4" strokeWidth={1.7} />
             </span>
-            <span className="t-muted text-[10px] font-bold uppercase tracking-[0.12em]">Today</span>
+            <span className="t-muted text-[11px] font-bold uppercase tracking-[0.12em]">Today</span>
           </div>
           <p className="t-title mt-2.5 text-[26px] font-extrabold leading-none">{counts[key] ?? 0}</p>
           <p className="t-muted mt-1 text-[11.5px] font-semibold leading-snug">{label}</p>

@@ -172,7 +172,7 @@ export default function HrHub({ profile, embedded = false } = {}) {
     ['Reviews completed', summary.completed],
   ].map(([label, value]) => (
     <div key={label}>
-      <p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p>
       <p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : loadError ? '—' : value}</p>
     </div>
   ));

@@ -17,7 +17,7 @@ export default function ComplianceJobPanel({ issues, incidents }) {
             </span>
             <div className="min-w-0">
               <p className="t-title truncate text-[12.5px] font-bold">{job.title}</p>
-              <p className="t-muted truncate text-[10.5px] font-semibold">
+              <p className="t-muted truncate text-[11px] font-semibold">
                 {job.category || 'Compliance'} · {job.priority || 'Medium'} priority
               </p>
             </div>

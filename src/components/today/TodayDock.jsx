@@ -18,7 +18,7 @@ export default function TodayDock() {
         {ITEMS.map(({ label, path, icon: Icon }) => (
           <Link key={label} to={path} title={label} className="t-dock-item group flex w-[52px] flex-col items-center gap-0.5 px-1 py-1.5">
             <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
-            <span className="max-w-full truncate text-[8.5px] font-bold opacity-70">{label}</span>
+            <span className="max-w-full truncate text-[11px] font-bold opacity-70">{label}</span>
           </Link>
         ))}
       </nav>

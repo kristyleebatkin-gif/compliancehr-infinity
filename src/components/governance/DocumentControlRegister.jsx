@@ -131,7 +131,7 @@ export default function DocumentControlRegister() {
             <div key={item.id} className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                     {item.document_id} · {item.document_category}
                   </p>
                   <p className="text-sm font-extrabold text-[#0A2B6D]">{item.title}</p>
@@ -158,7 +158,7 @@ export default function DocumentControlRegister() {
                 const pct = Math.min(100, Math.round((count / staffTotal) * 100));
                 return (
                   <div className="mt-2 rounded-lg border border-sky-200 bg-[#F0F7FF] px-2.5 py-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-extrabold text-[#0A2B6D]">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold text-[#0A2B6D]">
                       <span>Staff Read &amp; Acknowledged</span>
                       <span>{pct}% ({count}/{staffTotal} Staff)</span>
                     </div>

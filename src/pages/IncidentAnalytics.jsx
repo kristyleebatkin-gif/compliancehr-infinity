@@ -70,9 +70,9 @@ export default function IncidentAnalytics({ embedded = false } = {}) {
         icon={Activity}
         small={loading ? null : kpiCards.map(([label, value, sub]) => (
           <div key={label} className="border-2 border-[#0A2B6D] bg-white">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">{label}</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">{label}</p>
             <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0A2B6D]">{value}</p>
-            <p className="text-[10px] font-semibold text-[#0072FF]">{sub}</p>
+            <p className="text-[11px] font-semibold text-[#0072FF]">{sub}</p>
           </div>
         ))}
       />
@@ -86,11 +86,11 @@ export default function IncidentAnalytics({ embedded = false } = {}) {
           <div className="flex items-center gap-2">
             <HeartHandshake className="h-4 w-4 text-[#00C6FF]" />
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">Positive &amp; Supportive Reporting Culture</span>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">Positive &amp; Supportive Reporting Culture</span>
               <h3 className="text-sm font-extrabold text-white">Friendly Incident Analytics — Turning Reports into Care &amp; Prevention</h3>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
             <CheckCircle2 className="h-3.5 w-3.5 text-[#0072FF]" /> No-Blame Learning View
           </span>
         </div>
@@ -98,9 +98,9 @@ export default function IncidentAnalytics({ embedded = false } = {}) {
           <div className="grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-4 bg-[#F5F0FF]/40">
             {kpiCards.map(([label, value, sub]) => (
               <div key={label} className="rounded-xl border-2 border-[#0A2B6D] bg-white p-2.5">
-                <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">{label}</p>
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">{label}</p>
                 <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[#0A2B6D]">{value}</p>
-                <p className="text-[10px] font-semibold text-[#0072FF]">{sub}</p>
+                <p className="text-[11px] font-semibold text-[#0072FF]">{sub}</p>
               </div>
             ))}
           </div>

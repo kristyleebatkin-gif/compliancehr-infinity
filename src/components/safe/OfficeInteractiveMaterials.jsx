@@ -33,11 +33,11 @@ export function LogoWithFullSloganCard({ logoUrl, compact = false, companyName =
           className="h-full w-full object-contain"
         />
       </div>
-      <div className="text-[9.5px] font-extrabold leading-tight tracking-tight text-blue-950">
+      <div className="text-[11px] font-extrabold leading-tight tracking-tight text-blue-950">
         {companyName}
       </div>
       <div
-        className="mt-0.5 w-full rounded-md px-1.5 py-0.5 text-[7px] font-extrabold uppercase leading-tight tracking-wide text-white shadow-sm"
+        className="mt-0.5 w-full rounded-md px-1.5 py-0.5 text-[11px] font-extrabold uppercase leading-tight tracking-wide text-white shadow-sm"
         style={{ background: SQUISHED_GRADIENT }}
       >
         {FULL_SLOGAN}
@@ -119,10 +119,10 @@ export function CompanySafeMaterialPanel({ companyName = 'ComplianceHR Infinity'
           className="mb-2 flex items-center justify-between rounded-lg px-2.5 py-1 text-white"
           style={{ background: SQUISHED_GRADIENT }}
         >
-          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider">
             <Lock className="h-3 w-3" /> Official Business Identity
           </span>
-          <Link to="/company-safe" className="rounded bg-white px-1.5 py-0.5 text-[8px] font-extrabold text-blue-950">
+          <Link to="/company-safe" className="rounded bg-white px-1.5 py-0.5 text-[11px] font-extrabold text-blue-950">
             Open Safe
           </Link>
         </div>
@@ -131,13 +131,13 @@ export function CompanySafeMaterialPanel({ companyName = 'ComplianceHR Infinity'
             <Image src={logoUrl || DEFAULT_LOGO} alt="Logo" fittingType="fit" className="h-full w-full object-contain" />
           </div>
           <div className="mt-1 truncate text-xs font-extrabold text-blue-950">ComplianceHR Infinity</div>
-          <div className="text-[9px] font-extrabold">
+          <div className="text-[11px] font-extrabold">
             <span style={{ color: '#0072FF' }}>Complete Control.</span>{' '}
             <span style={{ color: '#5A00D6' }}>Greater Confidence.</span>{' '}
             <span style={{ color: '#FF2E9A' }}>Brighter Success.</span>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[9.5px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
           <div className="flex items-center justify-between gap-1.5 rounded border border-blue-200 bg-white px-2 py-1">
             <span className="font-bold text-blue-700">Software</span>
             <span className="font-extrabold text-blue-950 whitespace-nowrap">ComplianceHR Infinity</span>
@@ -163,10 +163,10 @@ export function CompanySafeMaterialPanel({ companyName = 'ComplianceHR Infinity'
           className="mb-1.5 flex items-center justify-between rounded-lg px-2.5 py-1 text-white"
           style={{ background: SQUISHED_GRADIENT }}
         >
-          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider">
             <FolderLock className="h-3 w-3" /> Smart Vault &amp; Safe Categories
           </span>
-          <Link to="/documents" className="rounded bg-white px-1.5 py-0.5 text-[8px] font-extrabold text-purple-950">
+          <Link to="/documents" className="rounded bg-white px-1.5 py-0.5 text-[11px] font-extrabold text-purple-950">
             Open Vault
           </Link>
         </div>
@@ -182,7 +182,7 @@ export function CompanySafeMaterialPanel({ companyName = 'ComplianceHR Infinity'
             <Link
               key={item.label}
               to={item.path}
-              className="flex items-center gap-1.5 rounded-lg border bg-white px-2 py-1 text-[8.5px] font-extrabold text-blue-950 shadow-sm hover:-translate-y-0.5 transition-all"
+              className="flex items-center gap-1.5 rounded-lg border bg-white px-2 py-1 text-[11px] font-extrabold text-blue-950 shadow-sm hover:-translate-y-0.5 transition-all"
               style={{ borderColor: item.color, borderLeftWidth: '3px' }}
             >
               <FileText className="h-3 w-3 shrink-0" style={{ color: item.color }} />
@@ -198,10 +198,10 @@ export function CompanySafeMaterialPanel({ companyName = 'ComplianceHR Infinity'
           className="mb-1.5 flex items-center justify-between rounded-lg px-2.5 py-1 text-white"
           style={{ background: SQUISHED_GRADIENT }}
         >
-          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider">
             <BadgeCheck className="h-3 w-3" /> Staff ID Badge &amp; Security
           </span>
-          <Link to="/company-safe" className="rounded bg-white px-1.5 py-0.5 text-[8px] font-extrabold text-pink-950">
+          <Link to="/company-safe" className="rounded bg-white px-1.5 py-0.5 text-[11px] font-extrabold text-pink-950">
             Badge Studio
           </Link>
         </div>
@@ -211,11 +211,11 @@ export function CompanySafeMaterialPanel({ companyName = 'ComplianceHR Infinity'
               <Image src={logoUrl || DEFAULT_LOGO} alt="Badge Logo" fittingType="fit" className="h-full w-full object-contain" />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[9px] font-extrabold">VERIFIED STAFF CREDENTIAL · {resolvedBusinessName}</div>
-              <div className="truncate text-[7.5px] opacity-95">{FULL_SLOGAN}</div>
+              <div className="truncate text-[11px] font-extrabold">VERIFIED STAFF CREDENTIAL · {resolvedBusinessName}</div>
+              <div className="truncate text-[11px] opacity-95">{FULL_SLOGAN}</div>
             </div>
           </div>
-          <div className="mt-1.5 grid grid-cols-2 gap-1 text-[8px]">
+          <div className="mt-1.5 grid grid-cols-2 gap-1 text-[11px]">
             <div className="rounded bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 font-extrabold text-emerald-900">
               NDIS Worker Cleared
             </div>
@@ -339,16 +339,16 @@ export function ComplianceAndOperationsMaterialPanel() {
                   <Icon className="h-3.5 w-3.5" />
                 </span>
                 <span
-                  className="rounded-full px-2 py-0.5 text-[8px] font-extrabold text-white"
+                  className="rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white"
                   style={{ background: c.color }}
                 >
                   {c.stat}
                 </span>
               </div>
-              <div className="mt-1 text-[10.5px] font-extrabold text-blue-950">{c.title}</div>
-              <p className="mt-0.5 text-[8.5px] font-semibold text-blue-900/80 leading-snug">{c.desc}</p>
+              <div className="mt-1 text-[11px] font-extrabold text-blue-950">{c.title}</div>
+              <p className="mt-0.5 text-[11px] font-semibold text-blue-900/80 leading-snug">{c.desc}</p>
             </div>
-            <div className="mt-1.5 inline-flex items-center gap-1 text-[8.5px] font-extrabold" style={{ color: c.color }}>
+            <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-extrabold" style={{ color: c.color }}>
               Open Material <ArrowRight className="h-2.5 w-2.5 transition-transform group-hover:translate-x-0.5" />
             </div>
           </Link>

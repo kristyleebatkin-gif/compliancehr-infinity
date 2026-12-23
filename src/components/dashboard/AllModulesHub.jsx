@@ -81,13 +81,13 @@ export default function AllModulesHub() {
                       <Icon className="h-3 w-3 shrink-0" style={{ color: symColor }} />
                     </span>
                     <span
-                      className="min-w-0 text-[9.5px] font-extrabold leading-tight text-[#0A2B6D]"
+                      className="min-w-0 text-[11px] font-extrabold leading-tight text-[#0A2B6D]"
                       style={{ color: '#0A2B6D' }}
                     >
                       <span style={{ color: symColor }}>◉</span> {module.label}
                     </span>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F0FF] px-1.5 py-0 text-[7px] font-black uppercase text-[#5A00D6]">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F0FF] px-1.5 py-0 text-[11px] font-black uppercase text-[#5A00D6]">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{
@@ -102,7 +102,7 @@ export default function AllModulesHub() {
                 {/* Bottom 3/4 Dark Blue Body */}
                 <div className="flex flex-1 items-center justify-between gap-1 px-2.5 py-1.5">
                   <span
-                    className="min-w-0 flex-1 break-words text-[8.5px] font-bold leading-snug text-white"
+                    className="min-w-0 flex-1 break-words text-[11px] font-bold leading-snug text-white"
                     style={{ color: '#FFFFFF' }}
                   >
                     {module.blurb}

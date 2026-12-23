@@ -384,7 +384,7 @@ export default function WorkforcePresenceSafetyCentre() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Siren className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Workforce Presence, Visitor Management, Site Attendance &amp; Emergency Accountability</span>
             </div>
@@ -433,13 +433,13 @@ export default function WorkforcePresenceSafetyCentre() {
             key={kpi.label}
             className="rounded-xl border-2 border-[#0A2B6D] bg-white p-2.5 shadow-2xs"
           >
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
               {kpi.label}
             </div>
             <div className="mt-0.5 text-xl font-black" style={{ color: kpi.tone }}>
               {loading || loadErrors.attendance ? '—' : kpi.value}
             </div>
-            <div className="text-[10px] font-bold text-[#0A2B6D]">{kpi.sub}</div>
+            <div className="text-[11px] font-bold text-[#0A2B6D]">{kpi.sub}</div>
           </div>
         ))}
       </div>
@@ -488,7 +488,7 @@ export default function WorkforcePresenceSafetyCentre() {
                     key={m}
                     type="button"
                     onClick={() => setForm({ ...form, sign_in_method: m })}
-                    className={`rounded-md px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                    className={`rounded-md px-2.5 py-1 text-[11px] font-extrabold transition ${
                       form.sign_in_method === m
                         ? 'bg-[#5A00D6] text-white'
                         : 'border border-[#0A2B6D]/30 bg-white text-[#0A2B6D]'
@@ -586,7 +586,7 @@ export default function WorkforcePresenceSafetyCentre() {
             {['Contractor', 'Service Provider', 'Consultant'].includes(form.attendance_type) && (
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 rounded-lg border border-[#5A00D6] bg-white p-2.5">
                 <div>
-                  <Label className="text-[10.5px] font-extrabold text-[#5A00D6]">Trade Details</Label>
+                  <Label className="text-[11px] font-extrabold text-[#5A00D6]">Trade Details</Label>
                   <Input aria-label="Trade Details"
                     value={form.contractor_trade}
                     onChange={(e) => setForm({ ...form, contractor_trade: e.target.value })}
@@ -595,7 +595,7 @@ export default function WorkforcePresenceSafetyCentre() {
                   />
                 </div>
                 <div>
-                  <Label className="text-[10.5px] font-extrabold text-[#5A00D6]">Insurance Policy &amp; Expiry</Label>
+                  <Label className="text-[11px] font-extrabold text-[#5A00D6]">Insurance Policy &amp; Expiry</Label>
                   <Input
                     value={form.contractor_insurance}
                     onChange={(e) => setForm({ ...form, contractor_insurance: e.target.value })}
@@ -604,7 +604,7 @@ export default function WorkforcePresenceSafetyCentre() {
                   />
                 </div>
                 <div>
-                  <Label className="text-[10.5px] font-extrabold text-[#5A00D6]">Qualifications &amp; Clearances</Label>
+                  <Label className="text-[11px] font-extrabold text-[#5A00D6]">Qualifications &amp; Clearances</Label>
                   <Input
                     value={form.contractor_qualifications}
                     onChange={(e) => setForm({ ...form, contractor_qualifications: e.target.value })}
@@ -717,42 +717,42 @@ export default function WorkforcePresenceSafetyCentre() {
                     <tr key={e.id} className="hover:bg-[#F5F0FF]/40">
                       <td className="p-2">
                         <div className="font-extrabold text-[#0A2B6D]">{e.visitor_name}</div>
-                        <div className="text-[10px] font-bold text-[#5A00D6]">
+                        <div className="text-[11px] font-bold text-[#5A00D6]">
                           {e.attendance_type || 'Role not recorded'} · {e.organisation || 'Organisation not recorded'} ·{' '}
                           {e.badge_number || 'Badge not recorded'}
                         </div>
                       </td>
                       <td className="p-2">
                         <div className="font-bold text-[#0A2B6D]">{e.site || 'Site not recorded'}</div>
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-[11px] text-muted-foreground">
                           {e.areas_accessed || 'Areas not recorded'}
                         </div>
                       </td>
                       <td className="p-2">
                         <div className="font-bold text-[#0A2B6D]">Host: {e.host || 'Not recorded'}</div>
-                        <div className="text-[10px] text-muted-foreground">{e.purpose || 'Not recorded'}</div>
+                        <div className="text-[11px] text-muted-foreground">{e.purpose || 'Not recorded'}</div>
                       </td>
                       <td className="p-2">
                         <div className="font-extrabold text-[#0072FF]">
                           In: {e.time_in || 'Not recorded'} · Out: {e.time_out || 'No departure recorded'}
                         </div>
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-[11px] text-muted-foreground">
                           {e.date} {e.break_start ? `· Break: ${e.break_start}-${e.break_end || 'Active'}` : ''}
                         </div>
                       </td>
                       <td className="p-2">
                         <div className="flex flex-wrap gap-1">
                           {e.first_aid_officer && (
-                            <Badge className="bg-[#0072FF] text-white text-[9.5px]">First Aid</Badge>
+                            <Badge className="bg-[#0072FF] text-white text-[11px]">First Aid</Badge>
                           )}
                           {e.fire_warden && (
-                            <Badge className="bg-[#FF2E9A] text-white text-[9.5px]">Fire Warden</Badge>
+                            <Badge className="bg-[#FF2E9A] text-white text-[11px]">Fire Warden</Badge>
                           )}
                           {e.manager_on_site && (
-                            <Badge className="bg-[#5A00D6] text-white text-[9.5px]">Manager</Badge>
+                            <Badge className="bg-[#5A00D6] text-white text-[11px]">Manager</Badge>
                           )}
                           {!e.first_aid_officer && !e.fire_warden && !e.manager_on_site && (
-                            <span className="text-[10px] font-semibold text-muted-foreground">Standard</span>
+                            <span className="text-[11px] font-semibold text-muted-foreground">Standard</span>
                           )}
                         </div>
                       </td>
@@ -763,7 +763,7 @@ export default function WorkforcePresenceSafetyCentre() {
                               <Button
                                 size="sm"
                                 onClick={() => handleSignOut(e)}
-                                className="h-6 bg-[#FF2E9A] px-2 text-[10px] font-extrabold text-white"
+                                className="h-6 bg-[#FF2E9A] px-2 text-[11px] font-extrabold text-white"
                               >
                                 <LogOut className="mr-1 h-3 w-3" />
                                 Fast Sign Out
@@ -772,7 +772,7 @@ export default function WorkforcePresenceSafetyCentre() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleLogBreak(e)}
-                                className="h-6 border-[#0A2B6D] px-2 text-[10px] font-extrabold"
+                                className="h-6 border-[#0A2B6D] px-2 text-[11px] font-extrabold"
                               >
                                 <Coffee className="mr-1 h-3 w-3" />
                                 {e.break_start && !e.break_end ? 'End Break' : 'Break'}
@@ -781,14 +781,14 @@ export default function WorkforcePresenceSafetyCentre() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleSiteTransfer(e)}
-                                className="h-6 border-[#0A2B6D] px-2 text-[10px] font-extrabold"
+                                className="h-6 border-[#0A2B6D] px-2 text-[11px] font-extrabold"
                               >
                                 <ArrowRightLeft className="mr-1 h-3 w-3" />
                                 Transfer Site
                               </Button>
                             </>
                           ) : (
-                            <Badge className="bg-slate-200 text-[#0A2B6D] text-[10px]">Signed Out</Badge>
+                            <Badge className="bg-slate-200 text-[#0A2B6D] text-[11px]">Signed Out</Badge>
                           )}
                         </div>
                       </td>
@@ -824,11 +824,11 @@ export default function WorkforcePresenceSafetyCentre() {
                       <div className="font-extrabold text-[#0A2B6D]">
                         {e.visitor_name} ({e.employee_id || 'Employee ID not recorded'})
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-[11px] text-muted-foreground">
                         {e.department || 'Department not recorded'} · {e.site || 'Site not recorded'} · Manager: {e.manager || 'Not recorded'}
                       </div>
                     </div>
-                    <Badge className="bg-[#0A2B6D] text-white text-[10px]">
+                    <Badge className="bg-[#0A2B6D] text-white text-[11px]">
                       {e.time_in || 'Time not recorded'} → {e.time_out || ('No departure recorded')}
                     </Badge>
                   </div>
@@ -854,14 +854,14 @@ export default function WorkforcePresenceSafetyCentre() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-extrabold text-[#0A2B6D]">{c.visitor_name}</span>
-                      <Badge className="bg-[#5A00D6] text-white text-[10px]">
+                      <Badge className="bg-[#5A00D6] text-white text-[11px]">
                         {c.time_in || 'Time not recorded'} - {c.time_out || (c.time_in ? 'On site status unconfirmed' : 'Time not recorded')}
                       </Badge>
                     </div>
-                    <div className="text-[10.5px] font-semibold text-[#5A00D6]">
+                    <div className="text-[11px] font-semibold text-[#5A00D6]">
                       Trade: {c.contractor_trade || 'Not recorded'} · Insurance: {c.contractor_insurance || 'Not recorded'}
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-[11px] text-muted-foreground">
                       Qualifications: {c.contractor_qualifications || 'Not recorded'} · Site: {c.site || 'Not recorded'}
                     </div>
                   </div>
@@ -887,8 +887,8 @@ export default function WorkforcePresenceSafetyCentre() {
                   <span className="text-xs font-extrabold text-[#0A2B6D]">{ack.title}</span>
                   <CheckCircle2 className="h-4 w-4 text-[#0072FF]" />
                 </div>
-                <p className="mt-1 text-[10.5px] text-muted-foreground">{ack.desc}</p>
-                <Badge className="mt-2 bg-[#0A2B6D] text-white text-[9.5px]">Digitally Signed &amp; Vaulted</Badge>
+                <p className="mt-1 text-[11px] text-muted-foreground">{ack.desc}</p>
+                <Badge className="mt-2 bg-[#0A2B6D] text-white text-[11px]">Digitally Signed &amp; Vaulted</Badge>
               </div>
             ))}
           </div>
@@ -977,7 +977,7 @@ export default function WorkforcePresenceSafetyCentre() {
                             key={st}
                             type="button"
                             disabled={!eventId || saving || loading || !canReview} onClick={() => handleEmergencyStatusChange(e, st)}
-                            className={`rounded border px-2 py-0.5 text-[10px] font-extrabold transition ${
+                            className={`rounded border px-2 py-0.5 text-[11px] font-extrabold transition ${
                               currentRollCallStatus(e,eventId) === st
                                 ? 'border-[#0A2B6D] bg-[#0A2B6D] text-white'
                                 : 'border-slate-300 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
@@ -1015,14 +1015,14 @@ export default function WorkforcePresenceSafetyCentre() {
               <tbody className="divide-y divide-slate-200 bg-white">
                 {activityLogs.slice(0, 20).map((log) => (
                   <tr key={log.id}>
-                    <td className="p-2 font-mono text-[10.5px] font-bold text-[#5A00D6]">
+                    <td className="p-2 font-mono text-[11px] font-bold text-[#5A00D6]">
                       {(log.created_date || '').replace('T', ' ').slice(0, 16) || 'Timestamp not recorded'}
                     </td>
                     <td className="p-2 font-extrabold text-[#0A2B6D]">
                       {log.user_name || log.user_email || 'User not recorded'}
                     </td>
                     <td className="p-2">
-                      <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">{log.action || 'Activity'}</Badge>{' '}
+                      <Badge className="bg-[#0A2B6D] text-white text-[11px]">{log.action || 'Activity'}</Badge>{' '}
                       <span className="font-bold text-[#0A2B6D]">{log.entity_type}</span>
                     </td>
                     <td className="p-2 text-[11px] text-muted-foreground">

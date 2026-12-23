@@ -108,7 +108,7 @@ export default function TaskKanban() {
                         <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
                         <h3 className="text-xs font-semibold text-foreground/80">{col}</h3>
                       </div>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tabular-nums text-foreground/50">{colTasks.length}</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold tabular-nums text-foreground/50">{colTasks.length}</span>
                     </div>
                     <Droppable droppableId={col}>
                       {(provided, snapshot) => (
@@ -129,8 +129,8 @@ export default function TaskKanban() {
                                     className={`rounded-lg border border-border/60 bg-card p-2.5 shadow-sm transition-shadow ${s.isDragging ? 'shadow-md ring-2 ring-brand/30' : ''} ${movingId === t.id ? 'opacity-60' : ''}`}
                                   >
                                     <div className="text-xs font-semibold leading-snug line-clamp-2">{t.title}</div>
-                                    <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-medium text-foreground/55">
-                                      <Badge className={`border-transparent px-1.5 py-0 text-[10px] ${t.priority === 'Urgent' || t.priority === 'High' ? 'bg-danger/10 text-danger' : 'bg-muted text-foreground/60'}`}>{t.priority}</Badge>
+                                    <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] font-medium text-foreground/55">
+                                      <Badge className={`border-transparent px-1.5 py-0 text-[11px] ${t.priority === 'Urgent' || t.priority === 'High' ? 'bg-danger/10 text-danger' : 'bg-muted text-foreground/60'}`}>{t.priority}</Badge>
                                       {t.assigned_to && <span className="truncate">{t.assigned_to}</span>}
                                       {t.due_date && (
                                         <span className={`flex items-center gap-0.5 tabular-nums ${overdue ? 'font-semibold text-danger' : ''}`}>
@@ -145,7 +145,7 @@ export default function TaskKanban() {
                           })}
                           {provided.placeholder}
                           {colTasks.length === 0 && !snapshot.isDraggingOver && (
-                            <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-border/60 text-[10px] text-foreground/30">Drop here</div>
+                            <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-border/60 text-[11px] text-foreground/30">Drop here</div>
                           )}
                         </div>
                       )}

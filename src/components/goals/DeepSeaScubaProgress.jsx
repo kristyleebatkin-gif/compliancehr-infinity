@@ -173,7 +173,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
             size="sm"
             variant="outline"
             onClick={() => setCelebrationBanner(null)}
-            className="h-7 rounded-full border-2 border-[#0A2B6D] bg-white px-3 text-[10px] font-extrabold text-[#0A2B6D]"
+            className="h-7 rounded-full border-2 border-[#0A2B6D] bg-white px-3 text-[11px] font-extrabold text-[#0A2B6D]"
           >
             Dismiss
           </Button>
@@ -197,7 +197,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
               <div className="flex flex-col items-center space-y-2.5">
                 {/* Top Participant & Percentage Badges — Framed so Percentages Fit Cleanly */}
                 <div className="flex w-full items-center justify-between gap-2">
-                  <span className="rounded-full border-2 border-[#0A2B6D] bg-[#F5F0FF] px-3 py-1 text-[10.5px] font-extrabold text-[#0A2B6D]">
+                  <span className="rounded-full border-2 border-[#0A2B6D] bg-[#F5F0FF] px-3 py-1 text-[11px] font-extrabold text-[#0A2B6D]">
                     {g.participant_name || 'Participant'}
                   </span>
                   <span className="inline-flex min-w-[84px] items-center justify-center rounded-full border-2 border-[#0A2B6D] bg-[#FFE066] px-3.5 py-1 text-xs font-extrabold text-[#0A2B6D] shadow-2xs">
@@ -222,7 +222,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
                             : 'linear-gradient(180deg, rgba(0,245,212,0.92) 0%, rgba(0,198,255,0.85) 100%)',
                         }}
                       />
-                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between py-1.5 px-1 text-[9px] font-extrabold text-white">
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between py-1.5 px-1 text-[11px] font-extrabold text-white">
                         <span className="rounded-full bg-[#0A2B6D]/85 px-1.5 py-0.5 leading-none">100%</span>
                         <span className="rounded-full bg-[#0A2B6D]/85 px-1.5 py-0.5 leading-none">50%</span>
                         <span className="rounded-full bg-[#0A2B6D]/85 px-1.5 py-0.5 leading-none">0%</span>
@@ -231,7 +231,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
                   </div>
 
                   <div className="flex-1 text-center space-y-1.5">
-                    <span className="inline-block rounded-full border border-[#0A2B6D]/20 bg-white px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                    <span className="inline-block rounded-full border border-[#0A2B6D]/20 bg-white px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                       {g.category || 'Goal Track'}
                     </span>
                     <p className="text-xs sm:text-sm font-extrabold leading-snug text-[#0A2B6D]">
@@ -243,7 +243,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
                 {/* Centered Reward Selector */}
                 <div className="w-full rounded-xl border border-[#0A2B6D]/30 bg-[#F5F0FF] p-2 text-center space-y-1.5">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase text-[#0A2B6D]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-[#0A2B6D]">
                       <Gift className="h-3 w-3 text-[#5A00D6]" /> Milestone Reward
                     </span>
                     <button
@@ -252,7 +252,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
                         setEditingGoalId(isEditingThis ? null : g.id);
                         setCustomPrizeDraft(reward.customNote || '');
                       }}
-                      className="inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#0A2B6D] hover:bg-[#FFE066]"
+                      className="inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#FFE066]"
                     >
                       <Plus className="h-2.5 w-2.5" /> Custom
                     </button>
@@ -293,14 +293,14 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
                       <Button
                         size="sm"
                         onClick={() => saveCustomPrizeNote(g.id)}
-                        className="h-7 px-2.5 text-[10px] font-extrabold"
+                        className="h-7 px-2.5 text-[11px] font-extrabold"
                       >
                         Save
                       </Button>
                     </div>
                   )}
 
-                  <div className="rounded-lg border border-[#0A2B6D]/20 bg-white px-2.5 py-1 text-center text-[10.5px] font-extrabold text-[#0A2B6D]">
+                  <div className="rounded-lg border border-[#0A2B6D]/20 bg-white px-2.5 py-1 text-center text-[11px] font-extrabold text-[#0A2B6D]">
                     {isHatched ? '🎉 Unlocked: ' : 'Next at 100%: '}
                     <span className="text-[#5A00D6]">{reward.icon} {reward.customNote || reward.title}</span>
                   </div>
@@ -309,7 +309,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
 
               {/* Submarine Slider Control — Full-Width 4-Column Percentage Buttons So Every Percentage Fits Cleanly */}
               <div className="mt-2.5 border-t border-[#0A2B6D]/20 bg-white pt-2.5 space-y-1.5">
-                <div className="text-center text-[10.5px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+                <div className="text-center text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                   🚢 Submarine Depth Slider ({pct}%)
                 </div>
                 <div className="grid w-full grid-cols-4 gap-1.5">
@@ -318,7 +318,7 @@ export default function DeepSeaScubaProgress({ goals = [], onProgress, compact =
                       key={step}
                       type="button"
                       onClick={() => handleDiveChange(g, step, idx)}
-                      className={`flex min-h-[30px] w-full items-center justify-center rounded-full border-2 border-[#0A2B6D] px-2 py-0.5 text-[10.5px] font-extrabold transition-all ${
+                      className={`flex min-h-[30px] w-full items-center justify-center rounded-full border-2 border-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold transition-all ${
                         pct === step
                           ? 'bg-[#FFE066] text-[#0A2B6D] shadow-2xs'
                           : 'bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'

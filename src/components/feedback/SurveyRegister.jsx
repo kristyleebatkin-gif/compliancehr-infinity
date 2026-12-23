@@ -118,11 +118,11 @@ export default function SurveyRegister() {
         <div className="grid gap-2 md:grid-cols-2">
           {items.map((s) => (
             <Card key={s.id}>
-              <CardContent className="p-2.5 [&_button]:h-6 [&_button]:px-2 [&_button]:text-[10px] [&_button_svg]:mr-1 [&_button_svg]:h-3 [&_button_svg]:w-3">
+              <CardContent className="p-2.5 [&_button]:h-6 [&_button]:px-2 [&_button]:text-[11px] [&_button_svg]:mr-1 [&_button_svg]:h-3 [&_button_svg]:w-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-xs font-semibold">{s.title}</p>
-                    <p className="text-[10px] text-muted-foreground">{s.type}</p>
+                    <p className="text-[11px] text-muted-foreground">{s.type}</p>
                   </div>
                   <Select value={s.status} onValueChange={(v) => setStatus(s, v)}>
                     <SelectTrigger className="h-7 w-[110px] text-xs"><SelectValue /></SelectTrigger>

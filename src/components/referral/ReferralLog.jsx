@@ -108,9 +108,9 @@ export default function ReferralLog({ onEdit }) {
                   <p className="text-xs text-muted-foreground">{r.service_type}{r.provider_name ? ` → ${r.provider_name}` : ''}{r.sent_to ? ` · sent to ${r.sent_to}` : ''}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge className={`text-[10px] ${urgencyTone(r.urgency)}`}>{r.urgency}</Badge>
-                  <Badge variant="secondary" className="text-[10px]">{r.status}</Badge>
-                  {r.intake_case_number && <Badge variant="outline" className="text-[10px]">Intake {r.intake_case_number}</Badge>}
+                  <Badge className={`text-[11px] ${urgencyTone(r.urgency)}`}>{r.urgency}</Badge>
+                  <Badge variant="secondary" className="text-[11px]">{r.status}</Badge>
+                  {r.intake_case_number && <Badge variant="outline" className="text-[11px]">Intake {r.intake_case_number}</Badge>}
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">

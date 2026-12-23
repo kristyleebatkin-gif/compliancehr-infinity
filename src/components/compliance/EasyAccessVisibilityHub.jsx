@@ -206,7 +206,7 @@ export default function EasyAccessVisibilityHub() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
             Easy Access &amp; Complete Visibility Standard · ≤ 3 Clicks Anywhere
           </span>
           <h3 className="text-sm sm:text-base font-extrabold text-[#0A2B6D]">
@@ -228,7 +228,7 @@ export default function EasyAccessVisibilityHub() {
               key={id}
               type="button"
               onClick={() => setActivePersona(id)}
-              className={`rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold uppercase transition ${
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold uppercase transition ${
                 activePersona === id
                   ? 'bg-[#0A2B6D] text-white'
                   : 'border border-slate-200 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
@@ -255,7 +255,7 @@ export default function EasyAccessVisibilityHub() {
                     <Icon className="h-4 w-4 text-[#0072FF]" />
                     <span>{portal.role}</span>
                   </div>
-                  <Badge className="bg-[#5A00D6] text-white text-[9px]">{portal.badge}</Badge>
+                  <Badge className="bg-[#5A00D6] text-white text-[11px]">{portal.badge}</Badge>
                 </div>
                 <div className="mt-2 flex flex-col gap-1">
                   {portal.links.map((lnk) => (
@@ -327,7 +327,7 @@ export default function EasyAccessVisibilityHub() {
                 } catch {}
                 toast({ title: 'Current View Saved', description: 'Added to your 1-click Saved Views.' });
               }}
-              className="text-[10px] font-extrabold text-[#5A00D6] hover:underline"
+              className="text-[11px] font-extrabold text-[#5A00D6] hover:underline"
             >
               + Save Current
             </button>
@@ -404,7 +404,7 @@ export default function EasyAccessVisibilityHub() {
                 className="flex w-full items-center justify-between rounded-md bg-white px-2 py-1 text-left text-[11px] font-bold text-[#0A2B6D] hover:text-[#0072FF]"
               >
                 <span>{ri.label}</span>
-                <span className="text-[9.5px] text-muted-foreground">{ri.time}</span>
+                <span className="text-[11px] text-muted-foreground">{ri.time}</span>
               </button>
             ))}
           </div>

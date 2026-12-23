@@ -63,7 +63,7 @@ export default function IntakeCaseDocuments({
                     <div className={`text-sm text-black ${check.complete ? '' : 'font-medium'}`}>{check.label}</div>
                     {doc && <div className="text-xs text-foreground/45">{doc.file_name}</div>}
                     {UPLOAD_ONLY_DOC_TYPES.has(check.label) && !check.complete && (
-                      <p className="text-[10px] text-muted-foreground">please upload</p>
+                      <p className="text-[11px] text-muted-foreground">please upload</p>
                     )}
                   </div>
                 </div>

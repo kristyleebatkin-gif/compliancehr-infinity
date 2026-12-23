@@ -17,7 +17,7 @@ export default function TrainingCategoryFilter({ activeGroup, onChange }) {
           <span className={`absolute inset-y-0 left-0 w-1 ${tone.rail}`} />
           <Icon className={`h-5 w-5 shrink-0 ${tone.text}`} />
           <span className="min-w-0 flex-1 font-heading text-xs font-bold leading-snug text-foreground">{category.label}</span>
-          <span className={`shrink-0 rounded-lg border bg-card/80 px-2 py-1 text-center ${tone.border} ${tone.text}`}><span className="block text-sm font-extrabold">{category.count}</span><span className="block text-[9px] font-semibold uppercase tracking-wide">courses</span></span>
+          <span className={`shrink-0 rounded-lg border bg-card/80 px-2 py-1 text-center ${tone.border} ${tone.text}`}><span className="block text-sm font-extrabold">{category.count}</span><span className="block text-[11px] font-semibold uppercase tracking-wide">courses</span></span>
         </button>;
       })}
     </div>

@@ -166,7 +166,7 @@ export default function BoardResolutionSignOffModal({
               <PenTool className="h-4 w-4" style={{ color: '#39E6FF' }} />
             </span>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 CareSphere SME-GARM · Constitutional FactDecision Ledger
               </div>
               <h3 id="board-signoff-modal-title" className="text-base font-bold text-white">
@@ -309,7 +309,7 @@ export default function BoardResolutionSignOffModal({
               <button
                 type="button"
                 onClick={handleClearCanvas}
-                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold text-slate-300 hover:bg-slate-800 hover:text-white"
               >
                 <Eraser className="h-3 w-3" /> Clear Pad
               </button>
@@ -334,7 +334,7 @@ export default function BoardResolutionSignOffModal({
                   >
                     /s/ {signerName}
                   </span>
-                  <span className="mt-1 text-[10px] text-slate-400">
+                  <span className="mt-1 text-[11px] text-slate-400">
                     Draw above to sign manually, or submit to apply cryptographic `/s/ {signerName}` seal
                   </span>
                 </div>

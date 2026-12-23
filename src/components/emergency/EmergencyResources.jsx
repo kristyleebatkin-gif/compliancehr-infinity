@@ -102,7 +102,7 @@ export default function EmergencyResources() {
                     </span>
                   )}
                   {r.description && <p className="truncate text-xs text-muted-foreground">{r.description}</p>}
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-foreground/40">{r.resource_type}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-foreground/40">{r.resource_type}</p>
                 </div>
               </div>
             ))}

@@ -182,7 +182,7 @@ export default function DocsStudio() {
         <div className="t-card p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="t-title text-[13px] font-extrabold">New from template</p>
-            <Link to="/documents" className="t-muted flex items-center gap-0.5 text-[10.5px] font-bold hover:underline">
+            <Link to="/documents" className="t-muted flex items-center gap-0.5 text-[11px] font-bold hover:underline">
               Drive <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>
@@ -213,7 +213,7 @@ export default function DocsStudio() {
                 >
                   <button type="button" onClick={() => selectDoc(doc.id)} className="min-w-0 flex-1 text-left">
                     <span className="t-title block truncate text-[12px] font-bold">{doc.title}</span>
-                    <span className="t-muted block text-[10px]">{formatWhen(doc.updated)} · {wordCount(doc.html)} words</span>
+                    <span className="t-muted block text-[11px]">{formatWhen(doc.updated)} · {wordCount(doc.html)} words</span>
                   </button>
                   <button type="button" onClick={() => removeDoc(doc.id)} aria-label={`Archive ${doc.title}`} className="t-muted shrink-0 hover:text-[#FF2E9A]">
                     <Trash2 className="h-3.5 w-3.5" />
@@ -260,7 +260,7 @@ export default function DocsStudio() {
             aria-label="Document body"
           />
 
-          <p className="t-muted text-[10.5px]">
+          <p className="t-muted text-[11px]">
             {wordCount(active.html)} words · {status || 'Loaded from saved version'} · it appears in{' '}
             <Link to="/documents" className="underline">Documents</Link> · exported files open in Word, Google Docs or Pages.
           </p>

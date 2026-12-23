@@ -227,7 +227,7 @@ export default function Checklists() {
           ['14 Standard Categories', 14],
         ].map(([label, value]) => (
           <div key={label}>
-            <p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums">{loading ? '…' : error ? '—' : value}</p>
           </div>
         ))}
@@ -410,7 +410,7 @@ export default function Checklists() {
           <button
             type="button"
             onClick={() => setCategoryFilter('ALL')}
-            className={`rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
               categoryFilter === 'ALL'
                 ? 'bg-[#0A2B6D] text-white'
                 : 'border border-slate-200 bg-white text-[#0A2B6D]'
@@ -423,7 +423,7 @@ export default function Checklists() {
               key={type}
               type="button"
               onClick={() => setCategoryFilter(type)}
-              className={`rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
                 categoryFilter === type
                   ? 'bg-[#5A00D6] text-white'
                   : 'border border-slate-200 bg-white text-[#0A2B6D]'
@@ -497,7 +497,7 @@ export default function Checklists() {
                         <span>Recorded approver: {list.approved_by || 'Not recorded'}</span>
                       </div>
                       {list.evidence_name && (
-                        <div className="text-[10.5px] font-extrabold text-[#0072FF]">
+                        <div className="text-[11px] font-extrabold text-[#0072FF]">
                           Evidence Attached: {list.evidence_name}
                         </div>
                       )}
@@ -531,7 +531,7 @@ export default function Checklists() {
 
                     {/* 4-Format Export & Auto-Filing Bar */}
                     <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2.5">
-                      <span className="text-[10px] font-bold text-[#5A00D6]">
+                      <span className="text-[11px] font-bold text-[#5A00D6]">
                         Reference export · No filing
                       </span>
                       <div className="flex flex-wrap items-center gap-1">
@@ -540,7 +540,7 @@ export default function Checklists() {
                             key={fmt}
                             variant="outline"
                             size="sm"
-                            className="h-7 px-2 text-[10px] font-extrabold uppercase"
+                            className="h-7 px-2 text-[11px] font-extrabold uppercase"
                             onClick={() => handleExportRecord(list, fmt)}
                           >
                             {fmt}

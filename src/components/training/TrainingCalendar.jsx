@@ -98,7 +98,7 @@ export default function TrainingCalendar({ completions }) {
 
       <div className="grid grid-cols-7 gap-1">
         {WEEKDAYS.map((w) => (
-          <div key={w} className="pb-1 text-center text-[10px] font-semibold uppercase tracking-wider text-foreground/40">{w}</div>
+          <div key={w} className="pb-1 text-center text-[11px] font-semibold uppercase tracking-wider text-foreground/40">{w}</div>
         ))}
         {grid.map((d, i) => {
           const k = ymd(d);
@@ -118,11 +118,11 @@ export default function TrainingCalendar({ completions }) {
               <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${isToday ? 'bg-brand text-white' : 'text-foreground/70'}`}>{d.getDate()}</span>
               <div className="mt-1 flex w-full flex-col gap-0.5">
                 {dots.map((ev, idx) => (
-                  <span key={idx} className={`flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-[9px] font-medium ${eventCls(ev)}`}>
+                  <span key={idx} className={`flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-[11px] font-medium ${eventCls(ev)}`}>
                     <span className="truncate">{ev.title}</span>
                   </span>
                 ))}
-                {dayEvents.length > 3 && <span className="px-1 text-[9px] text-foreground/40">+{dayEvents.length - 3} more</span>}
+                {dayEvents.length > 3 && <span className="px-1 text-[11px] text-foreground/40">+{dayEvents.length - 3} more</span>}
               </div>
             </button>
           );

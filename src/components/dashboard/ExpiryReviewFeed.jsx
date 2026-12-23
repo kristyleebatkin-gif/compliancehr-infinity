@@ -119,7 +119,7 @@ export default function ExpiryReviewFeed() {
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-[11px] font-semibold tabular-nums text-foreground/60">{e.date ? e.date.slice(0, 10) : 'No date'}</p>
-                  {e.date && <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${u.cls}`}>{u.label}</span>}
+                  {e.date && <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${u.cls}`}>{u.label}</span>}
                 </div>
               </div>
             );
@@ -140,7 +140,7 @@ export default function ExpiryReviewFeed() {
                 <p className="truncate text-xs font-semibold">{r.title}</p>
                 <p className="truncate text-[11px] text-foreground/55">{r.sub}</p>
               </div>
-              <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning">Awaiting review</span>
+              <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-bold text-warning">Awaiting review</span>
             </div>
           )}
         />

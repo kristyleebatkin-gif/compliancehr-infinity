@@ -36,7 +36,7 @@ export default function CommTeamDash() {
           </span>
           <div>
             <h3 className="text-xs sm:text-sm font-extrabold text-white">Merged Communication Dashboard</h3>
-            <p className="text-[10px] text-slate-300">7-day live team communication &amp; shift note activity</p>
+            <p className="text-[11px] text-slate-300">7-day live team communication &amp; shift note activity</p>
           </div>
         </div>
       </div>
@@ -54,7 +54,7 @@ export default function CommTeamDash() {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-extrabold leading-4 text-white">{stats[key]}</p>
-                <p className="text-[10px] font-bold leading-tight text-slate-300 break-words">{label}</p>
+                <p className="text-[11px] font-bold leading-tight text-slate-300 break-words">{label}</p>
               </div>
             </div>
           ))}

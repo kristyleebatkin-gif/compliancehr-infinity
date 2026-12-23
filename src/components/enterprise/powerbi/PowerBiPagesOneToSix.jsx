@@ -36,7 +36,7 @@ export function PowerBiRadialGauge({ title, value, target, status, color = '#39E
         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
           {target && <span className="text-slate-300">Target: {target}</span>}
           <span
-            className="rounded px-2 py-0.5 text-[10px] font-bold uppercase"
+            className="rounded px-2 py-0.5 text-[11px] font-bold uppercase"
             style={{ backgroundColor: `${color}22`, color, border: `1px solid ${color}` }}
           >
             {status}
@@ -150,7 +150,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                   {kpi.code}
                 </span>
                 <span
-                  className="rounded px-1.5 py-0.5 text-[9px] font-bold"
+                  className="rounded px-1.5 py-0.5 text-[11px] font-bold"
                   style={{ backgroundColor: `${kpi.color}22`, color: kpi.color }}
                 >
                   Target {kpi.target}
@@ -227,12 +227,12 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                         borderColor: plotted.length ? cellColor : 'rgba(255,255,255,0.08)',
                       }}
                     >
-                      <span className="text-[9px] font-bold" style={{ color: cellColor }}>{s}</span>
+                      <span className="text-[11px] font-bold" style={{ color: cellColor }}>{s}</span>
                       <div className="flex flex-wrap gap-0.5">
                         {plotted.map((p) => (
                           <span
                             key={p.id}
-                            className="rounded px-1 text-[9px] font-black text-slate-950"
+                            className="rounded px-1 text-[11px] font-black text-slate-950"
                             style={{ backgroundColor: cellColor }}
                           >
                             {p.id}
@@ -266,7 +266,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                     <div className="text-[11px] text-slate-300">Owner: {r.owner} · Due: {r.dueDate}</div>
                   </div>
                   <span
-                    className="rounded px-2 py-0.5 text-[10px] font-black text-slate-950"
+                    className="rounded px-2 py-0.5 text-[11px] font-black text-slate-950"
                     style={{
                       backgroundColor:
                         r.rating === 'Extreme' ? '#EF4444' : r.rating === 'High' ? '#F97316' : '#FBBF24',
@@ -304,7 +304,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                   className="flex min-w-0 flex-col justify-between rounded-lg border p-2.5"
                   style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: st.color }}
                 >
-                  <div className="text-[10px] font-bold leading-snug text-slate-300 break-words">{st.step}</div>
+                  <div className="text-[11px] font-bold leading-snug text-slate-300 break-words">{st.step}</div>
                   <div className="mt-2 text-sm font-black leading-tight" style={{ color: st.color }}>{st.display}</div>
                 </div>
               ))}
@@ -368,7 +368,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                     <div className="text-[11px] text-slate-300">{act.owner} · Due {act.dueDate}</div>
                   </div>
                   <span
-                    className="rounded px-2 py-0.5 text-[10px] font-black text-slate-950"
+                    className="rounded px-2 py-0.5 text-[11px] font-black text-slate-950"
                     style={{
                       backgroundColor:
                         act.rag === 'Green' ? '#22C55E' : act.rag === 'Amber' ? '#FBBF24' : '#EF4444',
@@ -409,7 +409,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                     </div>
                     <div className="text-[11px] text-slate-300">{dec.committee} · {dec.owner}</div>
                   </div>
-                  <span className="rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+                  <span className="rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
                     {dec.status}
                   </span>
                 </div>
@@ -585,17 +585,17 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
             </div>
             <div className="mt-3 space-y-2">
               <div className="rounded-lg p-2.5" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)' }}>
-                <div className="text-[10px] font-bold uppercase" style={{ color: '#39E6FF' }}>Health Domain</div>
+                <div className="text-[11px] font-bold uppercase" style={{ color: '#39E6FF' }}>Health Domain</div>
                 <div className="text-sm font-bold text-white">
                   {selectedHealthDim.dimension} (Weight {selectedHealthDim.weight} · Score {selectedHealthDim.score}/100)
                 </div>
               </div>
               <div className="rounded-lg p-2.5" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)' }}>
-                <div className="text-[10px] font-bold uppercase" style={{ color: '#22C55E' }}>↓ Contributing KPI</div>
+                <div className="text-[11px] font-bold uppercase" style={{ color: '#22C55E' }}>↓ Contributing KPI</div>
                 <div className="text-sm font-bold text-white">{selectedHealthDim.kpi}</div>
               </div>
               <div className="rounded-lg p-2.5" style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)' }}>
-                <div className="text-[10px] font-bold uppercase" style={{ color: '#FBBF24' }}>↓ Action Plan</div>
+                <div className="text-[11px] font-bold uppercase" style={{ color: '#FBBF24' }}>↓ Action Plan</div>
                 <div className="text-sm font-bold text-white">{selectedHealthDim.actionPlan}</div>
               </div>
             </div>
@@ -653,7 +653,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-white">{d.domain}</span>
                       <span
-                        className="rounded px-2 py-0.5 text-[10px] font-black text-slate-950"
+                        className="rounded px-2 py-0.5 text-[11px] font-black text-slate-950"
                         style={{ backgroundColor: c }}
                       >
                         {d.status}
@@ -696,10 +696,10 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                       className="flex min-h-[52px] flex-col justify-between rounded-lg border p-1.5"
                       style={{ backgroundColor: 'rgba(22, 70, 138, 0.8)', backdropFilter: 'blur(12px)', borderColor: items.length ? c : 'rgba(255,255,255,0.08)' }}
                     >
-                      <span className="text-[9px] font-bold" style={{ color: c }}>I{imp}×L{lik}={score}</span>
+                      <span className="text-[11px] font-bold" style={{ color: c }}>I{imp}×L{lik}={score}</span>
                       <div className="flex flex-wrap gap-1">
                         {items.map((it) => (
-                          <span key={it.id} className="rounded px-1.5 py-0.5 text-[9px] font-black text-slate-950" style={{ backgroundColor: c }}>
+                          <span key={it.id} className="rounded px-1.5 py-0.5 text-[11px] font-black text-slate-950" style={{ backgroundColor: c }}>
                             {it.id}
                           </span>
                         ))}
@@ -760,7 +760,7 @@ export default function PowerBiPagesOneToSix({ activePage, onNavigatePage }) {
                     <td className="py-2 pr-3 text-slate-300">{r.owner}</td>
                     <td className="py-2 pr-3">
                       <span
-                        className="rounded px-2 py-0.5 text-[10px] font-black text-slate-950"
+                        className="rounded px-2 py-0.5 text-[11px] font-black text-slate-950"
                         style={{
                           backgroundColor:
                             r.rating === 'Extreme' ? '#EF4444' : r.rating === 'High' ? '#F97316' : r.rating === 'Medium' ? '#FBBF24' : '#22C55E',

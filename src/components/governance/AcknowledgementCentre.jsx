@@ -33,7 +33,7 @@ function AckCard({ icon: Icon, title, total, blurb, link, linkLabel, rows }) {
         ) : rows.slice(0, 5).map((row, index) => (
           <div key={`${row.primary}-${index}`} className="flex items-center justify-between gap-2 rounded-lg bg-[#F5F0FF] px-2 py-1">
             <span className="min-w-0 truncate text-[11px] font-bold text-[#0A2B6D]">{row.primary}</span>
-            <span className="shrink-0 text-[10px] font-semibold text-[#5A00D6]">{row.secondary}</span>
+            <span className="shrink-0 text-[11px] font-semibold text-[#5A00D6]">{row.secondary}</span>
           </div>
         ))}
       </div>

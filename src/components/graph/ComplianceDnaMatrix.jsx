@@ -39,7 +39,7 @@ export default function ComplianceDnaMatrix({ rows }) {
                   <td className="px-2.5 py-1.5 font-semibold text-[#0A2B6D]/75">
                     {row.note}
                     {row.kind === 'declared' && (
-                      <span className="ml-1 rounded-full border border-[#C084FC] px-1.5 py-0.5 text-[10px] font-bold text-[#5A00D6]">declared in text</span>
+                      <span className="ml-1 rounded-full border border-[#C084FC] px-1.5 py-0.5 text-[11px] font-bold text-[#5A00D6]">declared in text</span>
                     )}
                   </td>
                   <td className="px-2.5 py-1.5 text-right font-semibold tabular-nums text-[#0A2B6D]">{row.total}</td>
@@ -51,7 +51,7 @@ export default function ComplianceDnaMatrix({ rows }) {
                       </div>
                       <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#0A2B6D]">{row.percent}%</span>
                       <style.icon className="h-3.5 w-3.5 shrink-0" style={{ color: style.iconTone }} />
-                      <span className="shrink-0 text-[10px] font-bold uppercase text-[#5A00D6]">{style.label}</span>
+                      <span className="shrink-0 text-[11px] font-bold uppercase text-[#5A00D6]">{style.label}</span>
                     </div>
                   </td>
                 </tr>

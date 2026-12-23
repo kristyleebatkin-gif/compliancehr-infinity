@@ -81,8 +81,8 @@ export default function CoverageHeatMap() {
                     </div>
                   )}
                   <div className="mt-2 flex flex-wrap gap-1">
-                    {d.unassigned > 0 && <Badge className="bg-danger/15 text-danger border-transparent px-1.5 py-0 text-[10px]">{d.unassigned} unfilled</Badge>}
-                    {d.cancelled > 0 && <Badge className="bg-muted text-foreground/50 border-transparent px-1.5 py-0 text-[10px]">{d.cancelled} cancelled</Badge>}
+                    {d.unassigned > 0 && <Badge className="bg-danger/15 text-danger border-transparent px-1.5 py-0 text-[11px]">{d.unassigned} unfilled</Badge>}
+                    {d.cancelled > 0 && <Badge className="bg-muted text-foreground/50 border-transparent px-1.5 py-0 text-[11px]">{d.cancelled} cancelled</Badge>}
                   </div>
                 </div>
               ))}

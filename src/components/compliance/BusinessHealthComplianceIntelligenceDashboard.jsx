@@ -229,7 +229,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
             </span>
           </h2>
 
-          <p className="mx-auto max-w-4xl text-[10px] sm:text-xs font-semibold text-slate-600 leading-tight">
+          <p className="mx-auto max-w-4xl text-[11px] sm:text-xs font-semibold text-slate-600 leading-tight">
             Source-record counts are shown where available. Compliance scores, completion status and alerts need linked, verified evidence.
           </p>
 
@@ -241,7 +241,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
               <button
                 type="button"
                 onClick={loadLiveIntelligence}
-                className="gradient-brand flex min-h-[26px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-0.5 text-[10px] font-extrabold text-white transition-all hover:opacity-95"
+                className="gradient-brand flex min-h-[26px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold text-white transition-all hover:opacity-95"
                 style={{ background: getHeaderView(5), color: '#FFFFFF' }}
               >
                 <RefreshCw className={`h-3 w-3 text-white ${refreshing ? 'animate-spin' : ''}`} style={{ color: '#FFFFFF' }} />
@@ -263,7 +263,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                     predictiveAlerts,
                   })
                 }
-                className="gradient-brand flex min-h-[26px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-0.5 text-[10px] font-extrabold text-white transition-all hover:opacity-95"
+                className="gradient-brand flex min-h-[26px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold text-white transition-all hover:opacity-95"
                 style={{ background: getHeaderView(1), color: '#FFFFFF' }}
               >
                 <Download className="h-3 w-3 text-white" style={{ color: '#FFFFFF' }} />
@@ -295,7 +295,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 ))}
               </div>
               <Activity className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-              <span className="truncate text-[8.5px] sm:text-[10px] font-extrabold tracking-wide text-white" style={{ color: '#FFFFFF' }}>
+              <span className="truncate text-[11px] sm:text-[11px] font-extrabold tracking-wide text-white" style={{ color: '#FFFFFF' }}>
                 Live Executive Command · Operational records and review links
               </span>
               <div className="flex shrink-0 items-center justify-center gap-1">
@@ -366,7 +366,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                       }}
                     />
                     <KpiIcon className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                    <span className="truncate text-[7px] font-extrabold uppercase tracking-tight text-white" style={{ color: '#FFFFFF' }}>
+                    <span className="truncate text-[11px] font-extrabold uppercase tracking-tight text-white" style={{ color: '#FFFFFF' }}>
                       {k.category}
                     </span>
                   </span>
@@ -375,7 +375,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
 
                 {/* Writing Box 1: Pure White Background */}
                 <div className="flex min-h-[28px] w-full flex-col items-center justify-center rounded-[5px] border border-[#0A2B6D]/20 bg-white px-1.5 py-0.5 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[7.5px] font-extrabold uppercase leading-tight text-[#0A2B6D]">
+                  <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold uppercase leading-tight text-[#0A2B6D]">
                     <span
                       className="h-1.5 w-1.5 shrink-0 rounded-full border border-[#0A2B6D]/30 bg-white"
                       style={{ boxShadow: '0 0 6px 2px #FFFFFF, 0 0 10px 2px #00C6FF' }}
@@ -386,14 +386,14 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                     <span className="font-editorial text-xs font-extrabold leading-none text-[#0A2B6D]">
                       {k.value}
                     </span>
-                    <span className="text-[7px] font-extrabold text-[#0A2B6D]">
+                    <span className="text-[11px] font-extrabold text-[#0A2B6D]">
                       {k.badge}
                     </span>
                   </div>
                 </div>
 
                 {/* Writing Box 2: Pure White Background */}
-                <div className="flex min-h-[20px] w-full items-center justify-center rounded-[5px] border border-[#0A2B6D]/20 bg-white px-1.5 py-0.5 text-center text-[7.5px] font-extrabold leading-tight text-[#0A2B6D]">
+                <div className="flex min-h-[20px] w-full items-center justify-center rounded-[5px] border border-[#0A2B6D]/20 bg-white px-1.5 py-0.5 text-center text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
                   {k.sub}
                 </div>
               </div>
@@ -423,7 +423,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 }}
               >
                 <div
-                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-white whitespace-nowrap"
+                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold text-white whitespace-nowrap"
                   style={{ background: getHeaderView(0), color: '#FFFFFF' }}
                 >
                   <span
@@ -448,7 +448,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
               >
                 <div className="flex items-center justify-center gap-1 rounded-[6px] bg-white px-2 py-0.5 text-center">
                   <Sparkles className="h-3 w-3 shrink-0 text-[#0A2B6D]" />
-                  <span className="text-[8.5px] sm:text-[9.5px] font-extrabold text-[#0A2B6D] leading-tight">
+                  <span className="text-[11px] sm:text-[11px] font-extrabold text-[#0A2B6D] leading-tight">
                     Domain scores are unassessed until linked evidence is available.
                   </span>
                 </div>
@@ -479,7 +479,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                       >
                         {/* Live Tracker at Top of Tile Fitted on One Line (+ Yellow Light on Governance) */}
                         <div className="flex w-full items-center justify-between gap-1 rounded-full border border-[#0A2B6D]/20 bg-white px-1.5 py-0.5 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1 text-[7px] font-extrabold uppercase text-[#0A2B6D]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#0A2B6D]">
                             <span
                               className="h-2 w-2 shrink-0 rounded-full border border-[#0A2B6D]/40"
                               style={{
@@ -491,12 +491,12 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                             />
                             <span>{isGovernance ? 'ASSESSMENT · UNASSESSED' : 'ASSESSMENT · UNASSESSED'}</span>
                           </span>
-                          <span className="text-[7px] font-extrabold text-[#0A2B6D]">{formatScore(dom.score)}</span>
+                          <span className="text-[11px] font-extrabold text-[#0A2B6D]">{formatScore(dom.score)}</span>
                         </div>
 
                         {/* App-Design Coloured Header Bar With Glowing White Light */}
                         <div
-                          className="gradient-brand flex min-h-[20px] w-full items-center justify-center gap-1 rounded-full px-1.5 py-0.5 text-[8px] font-extrabold leading-none text-center whitespace-nowrap text-white"
+                          className="gradient-brand flex min-h-[20px] w-full items-center justify-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold leading-none text-center whitespace-nowrap text-white"
                           style={{
                             background: getHeaderView(idx),
                             color: '#FFFFFF',
@@ -515,14 +515,14 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
 
                         {/* Writing Box 1: Pure White */}
                         <div className="flex min-h-[30px] w-full flex-col items-center justify-center rounded-[5px] border border-[#0A2B6D]/20 bg-white px-1.5 py-0.5 text-center">
-                          <div className="flex items-center justify-center gap-1 text-[8px] font-extrabold leading-tight text-[#0A2B6D]">
+                          <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
                             <span
                               className="h-1.5 w-1.5 shrink-0 rounded-full border border-[#0A2B6D]/30 bg-white"
                               style={{ boxShadow: '0 0 6px 2px #FFFFFF, 0 0 8px 2px #00C6FF' }}
                             />
                             <span>{dom.name}</span>
                           </div>
-                          <div className="text-[7px] font-bold text-[#0A2B6D] leading-tight">
+                          <div className="text-[11px] font-bold text-[#0A2B6D] leading-tight">
                             {dom.standard}
                           </div>
                         </div>
@@ -538,7 +538,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                               }}
                             />
                           </div>
-                          <div className="text-center text-[7.5px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
+                          <div className="text-center text-[11px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
                             {dom.metricValue}
                           </div>
                         </div>
@@ -571,7 +571,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 <div className="relative flex h-full w-full flex-col items-center justify-between rounded-[9px] bg-white p-1.5 text-center space-y-1 overflow-hidden">
                   {/* Top Live Tracker + Spotlights Fitted on One Single Line */}
                   <div className="flex w-full items-center justify-between gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-white px-2.5 py-0.5 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1 text-[8px] font-extrabold uppercase text-[#0A2B6D]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#0A2B6D]">
                       <span
                         className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#0A2B6D]/40 bg-[#EAB308]"
                         style={{ boxShadow: '0 0 8px 3px #EAB308' }}
@@ -585,7 +585,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                           style={{ width: selectedDomain.score == null ? '0%' : `${selectedDomain.score}%`, background: '#EAB308' }}
                         />
                       </div>
-                      <span className="text-[8px] font-extrabold text-[#0A2B6D]">
+                      <span className="text-[11px] font-extrabold text-[#0A2B6D]">
                         {formatScore(selectedDomain.score)}
                       </span>
                     </div>
@@ -618,7 +618,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                     {/* 2. AI INSIGHT UNDER SELECTED HEADER (ONE LINE) */}
                     <div className="flex w-full items-center justify-center gap-1 rounded-lg border border-[#0A2B6D]/20 bg-white px-2 py-0.5 text-center whitespace-nowrap overflow-hidden">
                       <Sparkles className="h-3 w-3 shrink-0 text-[#0A2B6D]" />
-                      <span className="truncate text-[8.5px] font-extrabold text-[#0A2B6D]">
+                      <span className="truncate text-[11px] font-extrabold text-[#0A2B6D]">
                         Assessment: {formatScore(selectedDomain.score)} · {selectedDomain.metricValue}.
                       </span>
                     </div>
@@ -637,7 +637,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                           style={{ boxShadow: '0 0 8px 2px #EF4444' }}
                         />
                         <span
-                          className="truncate text-[8px] font-extrabold uppercase tracking-wide text-[#0A2B6D]"
+                          className="truncate text-[11px] font-extrabold uppercase tracking-wide text-[#0A2B6D]"
                           style={{ color: '#0A2B6D' }}
                         >
                           Assessment status · {selectedDomain.status}
@@ -660,7 +660,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                             }}
                           >
                             <div className="mb-1 flex items-center justify-between px-1">
-                              <span className="inline-flex items-center gap-1 text-[7.5px] font-extrabold uppercase tracking-wider text-white">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
                                 <span
                                   className="h-2 w-2 shrink-0 rounded-full border border-white bg-white"
                                   style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
@@ -671,7 +671,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                               <button
                                 type="button"
                                 onClick={loadLiveIntelligence}
-                                className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0 text-[7px] font-extrabold text-[#0A2B6D]"
+                                className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0 text-[11px] font-extrabold text-[#0A2B6D]"
                               >
                                 <span
                                   className="h-1.5 w-1.5 rounded-full bg-[#10B981]"
@@ -684,7 +684,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                             <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-white p-1">
                               {/* Risk Chart 1: Dynamic Moving Severity Matrix */}
                               <div className="rounded border border-[#0A2B6D]/25 bg-white px-1.5 py-0.5">
-                                <div className="flex items-center justify-between text-[7px] font-extrabold uppercase text-[#0A2B6D]">
+                                <div className="flex items-center justify-between text-[11px] font-extrabold uppercase text-[#0A2B6D]">
                                   <span className="inline-flex items-center gap-1">
                                     <span
                                       className="h-2 w-2 rounded-full border border-[#0A2B6D]/30 bg-white"
@@ -718,7 +718,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
 
                               {/* Risk Chart 2: Dynamic Moving Control Hierarchy Curve */}
                               <div className="rounded border border-[#0A2B6D]/25 bg-white px-1.5 py-0.5">
-                                <div className="flex items-center justify-between text-[7px] font-extrabold uppercase text-[#0A2B6D]">
+                                <div className="flex items-center justify-between text-[11px] font-extrabold uppercase text-[#0A2B6D]">
                                   <span className="inline-flex items-center gap-1">
                                     <span
                                       className="h-2 w-2 rounded-full border border-[#0A2B6D]/30 bg-white"
@@ -773,16 +773,16 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                               style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                             />
                             <SelectedIcon className="h-3 w-3 shrink-0 text-[#0A2B6D]" />
-                            <span className="text-[8px] font-extrabold uppercase tracking-wider text-[#0A2B6D] truncate">
+                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D] truncate">
                               {selectedDomain.shortName} Governance
                             </span>
                           </div>
 
-                          <div className="text-[8.5px] font-extrabold text-[#0A2B6D] leading-tight">
+                          <div className="text-[11px] font-extrabold text-[#0A2B6D] leading-tight">
                             {selectedDomain.metricLabel}: {selectedDomain.metricValue}
                           </div>
 
-                          <p className="text-[8px] font-bold text-[#0A2B6D] leading-tight">
+                          <p className="text-[11px] font-bold text-[#0A2B6D] leading-tight">
                             {selectedDomain.detail}
                           </p>
 
@@ -790,7 +790,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                             {selectedDomain.ActionItems.slice(1).map((item) => (
                               <div
                                 key={item}
-                                className="flex items-start gap-1 rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 text-[7.5px] font-extrabold text-[#0A2B6D] leading-tight"
+                                className="flex items-start gap-1 rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] leading-tight"
                               >
                                 <CheckCircle2 className="h-2.5 w-2.5 shrink-0 text-[#0A2B6D] mt-0.5" />
                                 <span>{item}</span>
@@ -807,14 +807,14 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                       >
                         <div className="flex w-full flex-col justify-between rounded-[6px] bg-white p-1.5 text-left space-y-0.5">
                           <div className="flex items-center justify-between rounded border border-[#0A2B6D]/15 bg-white px-1.5 py-0.5">
-                            <span className="inline-flex items-center gap-1 text-[7.5px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                               <span
                                 className="h-2 w-2 shrink-0 rounded-full border border-[#0A2B6D]/30 bg-white"
                                 style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                               />
                               <span>Module shortcuts</span>
                             </span>
-                            <span className="text-[7px] font-extrabold text-[#0A2B6D]">{rightTrackerItems.length} links</span>
+                            <span className="text-[11px] font-extrabold text-[#0A2B6D]">{rightTrackerItems.length} links</span>
                           </div>
 
                           <div className="grid grid-cols-2 gap-1">
@@ -827,7 +827,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                                   className="block rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 transition-all hover:opacity-95"
                                 >
                                   <div className="flex items-center justify-between gap-0.5">
-                                    <span className="inline-flex items-center gap-0.5 text-[7px] font-extrabold text-[#0A2B6D] truncate">
+                                    <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#0A2B6D] truncate">
                                       <RtIcon className="h-2 w-2 shrink-0 text-[#0A2B6D]" />
                                       <span className="truncate">{rt.label}</span>
                                     </span>
@@ -864,12 +864,12 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                             {dev.to ? (
                               <Link
                                 to={dev.to}
-                                className="block rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 text-center text-[7.5px] font-extrabold text-[#0A2B6D] truncate"
+                                className="block rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 text-center text-[11px] font-extrabold text-[#0A2B6D] truncate"
                               >
                                 {dev.val}
                               </Link>
                             ) : (
-                              <div className="rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 text-center text-[7.5px] font-extrabold text-[#0A2B6D] truncate">
+                              <div className="rounded border border-[#0A2B6D]/20 bg-white px-1 py-0.5 text-center text-[11px] font-extrabold text-[#0A2B6D] truncate">
                                 {dev.val}
                               </div>
                             )}
@@ -881,7 +881,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
 
                   {/* DATE PLACED DIRECTLY ABOVE OPEN GOVERNANCE + ACTION BUTTONS ON ONE LINE */}
                   <div className="w-full space-y-1 pt-0.5">
-                    <div className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-white px-2.5 py-0.5 text-[8px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
+                    <div className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#0A2B6D]/25 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
                       <Calendar className="h-2.5 w-2.5 text-[#0A2B6D]" />
                       <span>{`Report date: ${new Date().toLocaleDateString('en-AU')} · Source counts only`}</span>
                     </div>
@@ -893,7 +893,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                       >
                         <Link
                           to={selectedDomain.route}
-                          className="inline-flex min-h-[22px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[8.5px] font-extrabold text-[#0A2B6D] whitespace-nowrap"
+                          className="inline-flex min-h-[22px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] whitespace-nowrap"
                         >
                           <span>Open {selectedDomain.shortName}</span>
                           <ArrowUpRight className="h-2.5 w-2.5 text-[#0A2B6D]" />
@@ -913,7 +913,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                               predictiveAlerts,
                             })
                           }
-                          className="inline-flex min-h-[22px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[8.5px] font-extrabold text-[#0A2B6D] whitespace-nowrap"
+                          className="inline-flex min-h-[22px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] whitespace-nowrap"
                         >
                           <Download className="h-2.5 w-2.5 text-[#0A2B6D]" />
                           <span>Pillar PDF</span>
@@ -952,7 +952,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                   style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                 />
                 <ShieldCheck className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                <span className="truncate text-[9px] font-extrabold uppercase tracking-wider" style={{ color: '#FFFFFF' }}>
+                <span className="truncate text-[11px] font-extrabold uppercase tracking-wider" style={{ color: '#FFFFFF' }}>
                   Historical compliance and billing records
                 </span>
                 <span
@@ -961,7 +961,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 />
               </div>
 
-              <div className="rounded-[6px] bg-white px-2 py-0.5 text-center text-[8px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
+              <div className="rounded-[6px] bg-white px-2 py-0.5 text-center text-[11px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
                 Historical compliance and billing trend · Source data unavailable
               </div>
 
@@ -1011,7 +1011,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                   style={{ boxShadow: '0 0 8px 3px #FFFFFF, 0 0 12px 2px #00C6FF' }}
                 />
                 <ShieldCheck className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                <span className="truncate text-[9px] font-extrabold uppercase tracking-wider" style={{ color: '#FFFFFF' }}>
+                <span className="truncate text-[11px] font-extrabold uppercase tracking-wider" style={{ color: '#FFFFFF' }}>
                   Compliance assessment by domain
                 </span>
                 <span
@@ -1020,7 +1020,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 />
               </div>
 
-              <div className="rounded-[6px] bg-white px-2 py-0.5 text-center text-[8px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
+              <div className="rounded-[6px] bg-white px-2 py-0.5 text-center text-[11px] font-extrabold text-[#0A2B6D] whitespace-nowrap">
                 Verified domain scores are not available in this view
               </div>
 
@@ -1059,11 +1059,11 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 className="gradient-brand flex min-h-[24px] w-full items-center justify-between gap-1.5 rounded-full px-2.5 py-0.5 text-white whitespace-nowrap"
                 style={{ background: getHeaderView(4), color: '#FFFFFF' }}
               >
-                <span className="inline-flex items-center gap-1 text-[8.5px] font-extrabold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
                   <ShieldCheck className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
                   <span style={{ color: '#FFFFFF' }}>Upcoming record alerts</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[7.5px] font-extrabold text-white">
+                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-white">
                   <span
                     className="h-2 w-2 rounded-full bg-white"
                     style={{ boxShadow: '0 0 8px 2px #FFFFFF' }}
@@ -1077,7 +1077,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                 <button
                   type="button"
                   onClick={() => setHorizonFilter('ALL')}
-                  className={`rounded-full px-1.5 py-0 text-[7.5px] font-extrabold ${
+                  className={`rounded-full px-1.5 py-0 text-[11px] font-extrabold ${
                     horizonFilter === 'ALL'
                       ? 'bg-[#5A00D6] text-white'
                       : 'border border-[#0A2B6D]/30 bg-white text-[#0A2B6D]'
@@ -1122,7 +1122,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                       <button
                         type="button"
                         onClick={() => setHorizonFilter(d.key)}
-                        className={`text-[7.5px] font-extrabold ${
+                        className={`text-[11px] font-extrabold ${
                           horizonFilter === d.key ? 'text-[#FF2E9A] underline' : 'text-[#0A2B6D]'
                         }`}
                       >
@@ -1135,7 +1135,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
 
               {/* 50% Smaller Predictive Alert Tiles — Pink/Blue/Purple Spray & Dark Blue Writing Inside */}
               <div className="space-y-1 max-h-32 overflow-y-auto pr-0.5">
-                {filteredAlerts.length === 0 && <p className="rounded-md border border-slate-200 bg-slate-50 px-2 py-2 text-center text-[8px] font-semibold text-slate-600">No upcoming records are loaded. Review due dates in the source modules.</p>}
+                {filteredAlerts.length === 0 && <p className="rounded-md border border-slate-200 bg-slate-50 px-2 py-2 text-center text-[11px] font-semibold text-slate-600">No upcoming records are loaded. Review due dates in the source modules.</p>}
                 {filteredAlerts.map((al, aIdx) => {
                   const isLightOn = dayLightSwitches[al.dayKey] !== false;
                   return (
@@ -1171,16 +1171,16 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                               }}
                             />
 
-                            <span className="shrink-0 rounded-full border border-[#0A2B6D] bg-white px-1.5 py-0 text-[7px] font-extrabold text-[#0A2B6D]">
+                            <span className="shrink-0 rounded-full border border-[#0A2B6D] bg-white px-1.5 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
                               {al.horizon}
                             </span>
 
-                            <span className="truncate text-left text-[8px] font-extrabold text-[#0A2B6D]">
+                            <span className="truncate text-left text-[11px] font-extrabold text-[#0A2B6D]">
                               {al.title}
                             </span>
                           </div>
 
-                          <div className="truncate text-left text-[7.5px] font-bold text-[#0A2B6D]">
+                          <div className="truncate text-left text-[11px] font-bold text-[#0A2B6D]">
                             {al.action}
                           </div>
                         </div>
@@ -1188,7 +1188,7 @@ export default function BusinessHealthComplianceIntelligenceDashboard({ compact 
                         {/* Right Side: Action Tile */}
                         <Link
                           to={al.route}
-                          className="gradient-brand shrink-0 rounded-full border border-[#0A2B6D] px-2 py-0.5 text-[7.5px] font-extrabold text-white whitespace-nowrap"
+                          className="gradient-brand shrink-0 rounded-full border border-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold text-white whitespace-nowrap"
                           style={{ background: getHeaderView(aIdx), color: '#FFFFFF' }}
                         >
                           <span style={{ color: '#FFFFFF' }}>Action →</span>

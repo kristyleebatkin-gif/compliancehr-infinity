@@ -69,8 +69,8 @@ export default function IntegrationStatusCard() {
               <p className="text-[12px] font-extrabold">{item.integration_type === 'googlecalendar' ? 'Google Calendar' : item.integration_type === 'googledrive' ? 'Google Drive' : item.integration_type}</p>
               <p className="text-[11.5px] font-semibold">{item.label}</p>
               <p className="text-[11px] opacity-80">{item.used_for}</p>
-              {item.error ? <p className="mt-1 text-[10.5px] leading-3.5 opacity-90">Reported: {item.error}</p> : null}
-              <p className="mt-1 text-[10.5px] opacity-70">{new Date(item.checked_at).toLocaleTimeString()}</p>
+              {item.error ? <p className="mt-1 text-[11px] leading-3.5 opacity-90">Reported: {item.error}</p> : null}
+              <p className="mt-1 text-[11px] opacity-70">{new Date(item.checked_at).toLocaleTimeString()}</p>
             </div>
           ))}
         </div>

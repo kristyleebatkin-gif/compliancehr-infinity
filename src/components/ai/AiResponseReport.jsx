@@ -68,7 +68,7 @@ export default function AiResponseReport({ review, registers }) {
                 ) : null}
                 {Array.isArray(finding.source_ids) && <p className="mt-1 break-all text-xs">Source record IDs: {finding.source_ids.join(', ')}</p>}
                 {finding.confidence != null ? (
-                  <div className="mt-0.5 text-[10px] font-bold text-muted-foreground">Confidence {finding.confidence}%</div>
+                  <div className="mt-0.5 text-[11px] font-bold text-muted-foreground">Confidence {finding.confidence}%</div>
                 ) : null}
               </li>
             ))}
@@ -103,12 +103,12 @@ export default function AiResponseReport({ review, registers }) {
             {recommendations.map((item, index) => (
               <li key={index} className="rounded-lg border border-border px-3 py-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${PRIORITY_TONES[item.priority] || PRIORITY_TONES.Medium}`}>
+                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${PRIORITY_TONES[item.priority] || PRIORITY_TONES.Medium}`}>
                     {item.priority || 'Medium'}
                   </span>
                   <span className="min-w-0 flex-1 text-xs font-bold text-foreground">{item.action}</span>
                   {item.confidence != null ? (
-                    <span className="text-[10px] font-bold text-muted-foreground">{item.confidence}%</span>
+                    <span className="text-[11px] font-bold text-muted-foreground">{item.confidence}%</span>
                   ) : null}
                 </div>
                 {item.reasoning ? (

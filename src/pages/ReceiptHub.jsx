@@ -144,7 +144,7 @@ export default function ReceiptHub({ profile } = {}) {
           ['Unreconciled', loading ? '…' : loadError ? '—' : money(unrecTotal)],
           ['To reimburse', loading ? '…' : loadError ? '—' : money(reimburseTotal)],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
         ))}
       />
 

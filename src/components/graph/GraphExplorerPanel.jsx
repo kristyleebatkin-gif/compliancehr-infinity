@@ -43,7 +43,7 @@ export default function GraphExplorerPanel({ graph }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
         <div className="space-y-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Object type</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Object type</p>
           <Select value={typeKey} onValueChange={(value) => { setTypeKey(value); setSelectedId(''); setTrail([]); setSearch(''); }}>
             <SelectTrigger className="h-9 w-[190px] text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -52,11 +52,11 @@ export default function GraphExplorerPanel({ graph }) {
           </Select>
         </div>
         <div className="space-y-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Find a record</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Find a record</p>
           <Input aria-label="Search this type" className="h-9 w-[210px] text-xs" placeholder="Search this type" value={search} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <div className="min-w-[240px] flex-1 space-y-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Start from</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Start from</p>
           <Select value={fallbackId} onValueChange={(value) => { setSelectedId(value); setTrail([]); }}>
             <SelectTrigger className="h-9 text-xs">
               <SelectValue placeholder={choices.length ? 'Choose a record' : `No ${type.label.toLowerCase()} records yet`} />
@@ -81,7 +81,7 @@ export default function GraphExplorerPanel({ graph }) {
         <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{focus.typeLabel}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{focus.typeLabel}</p>
               <p className="text-sm font-extrabold text-[#0A2B6D]">{focus.title}</p>
               <p className="text-[11px] font-semibold text-[#0A2B6D]/80">
                 {[focus.detail, focus.status].filter(Boolean).join(' · ') || 'No further detail recorded'}
@@ -107,7 +107,7 @@ export default function GraphExplorerPanel({ graph }) {
             <div className="mt-2 space-y-2">
               {grouped.map(([groupLabel, entries]) => (
                 <div key={groupLabel} className="rounded-lg border border-[#C084FC]/50 bg-[#F5F0FF] p-2">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{groupLabel} · {entries.length}</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{groupLabel} · {entries.length}</p>
                   <div className="mt-1 space-y-1">
                     {entries.map((entry) => (
                       <button
@@ -121,10 +121,10 @@ export default function GraphExplorerPanel({ graph }) {
                           <span className="min-w-0 truncate text-[11px] font-bold text-[#0A2B6D]">{entry.title}</span>
                         </span>
                         <span className="flex shrink-0 items-center gap-1.5">
-                          <span className="rounded-full border border-[#C084FC] px-1.5 py-0.5 text-[10px] font-bold text-[#5A00D6]">
+                          <span className="rounded-full border border-[#C084FC] px-1.5 py-0.5 text-[11px] font-bold text-[#5A00D6]">
                             {entry.relationshipLabel} · {entry.confidence}%
                           </span>
-                          <span className="text-[10px] font-bold uppercase text-[#0072FF]">Trace</span>
+                          <span className="text-[11px] font-bold uppercase text-[#0072FF]">Trace</span>
                         </span>
                       </button>
                     ))}

@@ -19,7 +19,7 @@ export default function TaskWorkloadStrip({ tasks }) {
     <h3 className="task-panel-heading"><Users className="h-4 w-4" />Who is carrying what (live)</h3>
     {!rows.length && <p className="text-xs text-muted-foreground">No pending workload.</p>}
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">{rows.map((r) => <div key={r.name} className="min-w-0 rounded-lg border border-primary/15 bg-card/70 p-2">
-      <p className="break-words text-xs font-semibold">{r.name}</p><p className="mt-1 text-[10px] text-muted-foreground">{r.open} open{r.overdue ? ` · ${r.overdue} overdue` : ''}</p>
+      <p className="break-words text-xs font-semibold">{r.name}</p><p className="mt-1 text-[11px] text-muted-foreground">{r.open} open{r.overdue ? ` · ${r.overdue} overdue` : ''}</p>
       <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-muted"><div className="shrink-0 bg-danger" style={{ width: `${r.overdue / max * 100}%` }} /><div className="bg-primary" style={{ width: `${(r.open - r.overdue) / max * 100}%` }} /></div>
     </div>)}</div>
   </CardContent></Card>;

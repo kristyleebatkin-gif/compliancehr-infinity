@@ -159,7 +159,7 @@ export default function CrmHub({ embedded = false } = {}) {
           ['Win rate', closedCount > 0 ? `${Math.round((wonCount / closedCount) * 100)}%` : 'n/a'],
           ['Follow-ups due', followUpsDue.length],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{loadError ? '—' : value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{loadError ? '—' : value}</p></div>
         ))}
       />
 

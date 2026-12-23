@@ -80,12 +80,12 @@ export default function ComplianceScore({ compact = false }) {
                 to={c.path}
                 className={`flex items-center gap-2 rounded-lg border border-border/60 bg-card px-2 transition-colors hover:bg-muted/30 ${compact ? 'py-1' : 'py-2'}`}
               >
-                <Badge className={`text-[10px] ${BADGE[c.status]}`}>{LABEL[c.status]}</Badge>
+                <Badge className={`text-[11px] ${BADGE[c.status]}`}>{LABEL[c.status]}</Badge>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold">{c.label}</div>
                   <div className="truncate text-xs text-muted-foreground">{c.detail}</div>
                 </div>
-                <span className="hidden text-[10px] text-muted-foreground sm:block">{c.source}</span>
+                <span className="hidden text-[11px] text-muted-foreground sm:block">{c.source}</span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
               </Link>
             ))}

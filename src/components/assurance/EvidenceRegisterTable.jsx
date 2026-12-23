@@ -81,7 +81,7 @@ export default function EvidenceRegisterTable({ rows, onVerify, onEdit, onOpenCh
                 <td className="align-top">
                   <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold ${tone.chip}`}>{tone.label}</span>
                   {item.verified_by ? (
-                    <div className="mt-1 text-[10px] font-medium text-muted-foreground">
+                    <div className="mt-1 text-[11px] font-medium text-muted-foreground">
                       {item.verified_by} · {DATE(item.verified_date)}
                     </div>
                   ) : null}

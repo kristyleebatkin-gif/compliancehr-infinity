@@ -1,3 +1,5 @@
+import { splitAssignable } from '@/lib/rosterBulkSafety';
+import { readAssignmentContext } from '@/lib/rosterAssignmentContext';
 import React, { useState } from 'react';
 import { base44, getClientTenantContext } from '@/api/base44Client';
 import { resolveRosterRecipient } from '@/lib/rosterRecipientIdentity';
@@ -57,6 +59,12 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
         changes.staff_profile_id=await resolveRosterRecipient(base44.entities.StaffProfile,changes.employee_name,getClientTenantContext().tenantId);
       }
       if (status !== UNCHANGED) changes.status = status;
+      const chosen = shifts.filter((s) => selected.has(s.id));
+      if (changes.employee_name) {
+        const days = chosen.map((s) => s.date).filter(Boolean).sort();
+        const { unassigned } = splitAssignable(chosen.map((s) => ({ ...s, ...changes })), await readAssignmentContext(days[0], days[days.length - 1]).then((c) => ({ ...c, shifts: c.shifts.filter((s) => !selected.has(s.id)) })));
+        if (unassigned.length) throw new Error(`Nothing was changed. ${unassigned.slice(0, 3).map((u) => `${u.shift.date}: ${u.reason}`).join('. ')}.`);
+      }
       const updates = Array.from(selected).map((id) => ({ id, ...changes }));
       await base44.entities.Shift.bulkUpdate(updates);
       toast({ title: `${updates.length} shift(s) updated` });

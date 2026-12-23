@@ -112,7 +112,7 @@ export default function Frontline60SecondFieldBar() {
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#00C6FF]">
                 Support Worker 60-Second Express Field Bar
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-300 border border-emerald-400/30">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300 border border-emerald-400/30">
                 <Clock className="h-3 w-3" />
                 Zero-Friction Mobile Capture
               </span>

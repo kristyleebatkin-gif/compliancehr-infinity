@@ -48,18 +48,16 @@ export default function FillShiftDialog({ open, onOpenChange, shift, shifts, sta
           </p>
         </DialogHeader>
         {error && <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-        <p className="text-xs text-muted-foreground">Suggested workers still require skill, screening, fatigue and service suitability checks.</p>
+        <p className="text-xs text-muted-foreground">Leave, availability, clashes and worker screening are checked. You still decide on skills, fatigue and fit.</p>
         <div className="max-h-72 space-y-2 overflow-y-auto">
-          {suggestions.map(({ name, unavailable, clashing, leave }) => (
+          {suggestions.map(({ name, problem }) => (
             <div key={name} className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <div className="flex items-center gap-2">
                 <UserCheck className="h-4 w-4 text-muted-foreground" />
                 <p className="font-medium">{name}</p>
-                {unavailable && <Badge className="bg-danger/10 text-danger">Unavailable</Badge>}
-                {leave && <Badge className="bg-warning/10 text-warning">Approved leave</Badge>}
-                {clashing && <Badge className="bg-warning/10 text-warning">Already rostered</Badge>}
+                {problem && <Badge className="bg-danger/10 text-danger">{problem}</Badge>}
               </div>
-              <Button size="sm" variant="outline" disabled={Boolean(saving) || unavailable || clashing || leave} onClick={() => assign(name)}>
+              <Button size="sm" variant="outline" disabled={Boolean(saving) || Boolean(problem)} onClick={() => assign(name)}>
                 {saving === name ? 'Assigning…' : 'Assign'}
               </Button>
             </div>

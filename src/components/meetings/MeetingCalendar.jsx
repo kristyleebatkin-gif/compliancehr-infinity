@@ -48,9 +48,9 @@ export default function MeetingCalendar({ meetings }) {
               <span className="text-xs font-semibold">{format(day, 'd')}</span>
               <div className="mt-0.5 space-y-0.5">
                 {dayMeetings.slice(0, 2).map((m) => (
-                  <div key={m.id} className="truncate rounded bg-brand/10 px-1 text-[10px] font-medium text-brand">{m.time ? `${m.time} ` : ''}{m.title}</div>
+                  <div key={m.id} className="truncate rounded bg-brand/10 px-1 text-[11px] font-medium text-brand">{m.time ? `${m.time} ` : ''}{m.title}</div>
                 ))}
-                {dayMeetings.length > 2 && <div className="text-[10px] text-muted-foreground">+{dayMeetings.length - 2} more</div>}
+                {dayMeetings.length > 2 && <div className="text-[11px] text-muted-foreground">+{dayMeetings.length - 2} more</div>}
               </div>
             </button>
           );

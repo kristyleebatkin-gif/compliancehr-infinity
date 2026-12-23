@@ -296,7 +296,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <GitBranch className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Zero-Duplicate Single-Entry Routing · SCHADS Award · Shift Integrity · 6-Monthly Safety &amp; Escalations</span>
             </div>
@@ -363,13 +363,13 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                 key={item.label}
                 className="rounded-xl border-2 border-[#0A2B6D] bg-white p-2.5 shadow-2xs"
               >
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
                   {item.label}
                 </div>
                 <div className="mt-0.5 text-lg font-black" style={{ color: item.tone }}>
                   {item.value}
                 </div>
-                <div className="text-[10px] font-bold text-[#0A2B6D]">{item.sub}</div>
+                <div className="text-[11px] font-bold text-[#0A2B6D]">{item.sub}</div>
               </div>
             ))}
           </div>
@@ -392,7 +392,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               ].map((dest) => (
                 <div
                   key={dest}
-                  className="rounded-lg border border-[#0A2B6D] bg-white p-2 text-center text-[10.5px] font-extrabold text-[#0A2B6D]"
+                  className="rounded-lg border border-[#0A2B6D] bg-white p-2 text-center text-[11px] font-extrabold text-[#0A2B6D]"
                 >
                   {dest}
                 </div>
@@ -559,7 +559,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                         key={al.id}
                         type="button"
                         onClick={() => toggleAllowance(al.id)}
-                        className={`flex items-center justify-between rounded-md border px-2.5 py-1.5 text-left text-[10.5px] font-extrabold transition ${
+                        className={`flex items-center justify-between rounded-md border px-2.5 py-1.5 text-left text-[11px] font-extrabold transition ${
                           active
                             ? 'border-[#5A00D6] bg-[#5A00D6] text-white'
                             : 'border-slate-200 bg-slate-50 text-[#0A2B6D]'
@@ -576,21 +576,21 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               {/* Live Payroll + NDIS Service Delivery Summary */}
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-xl border border-[#0A2B6D] bg-[#F5F0FF] p-2.5 text-center">
                 <div>
-                  <div className="text-[10px] font-bold text-muted-foreground">Planned / Actual</div>
+                  <div className="text-[11px] font-bold text-muted-foreground">Planned / Actual</div>
                   <div className="text-sm font-black text-[#0A2B6D]">
                     {shiftCalculation.plannedHours}h / {shiftCalculation.actualHours}h
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-muted-foreground">SCHADS Base</div>
+                  <div className="text-[11px] font-bold text-muted-foreground">SCHADS Base</div>
                   <div className="text-sm font-black text-[#0072FF]">${shiftCalculation.basePay}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-muted-foreground">9 Allowances</div>
+                  <div className="text-[11px] font-bold text-muted-foreground">9 Allowances</div>
                   <div className="text-sm font-black text-[#5A00D6]">+${shiftCalculation.allowanceTotal}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-muted-foreground">Gross Pay / NDIS Bill</div>
+                  <div className="text-[11px] font-bold text-muted-foreground">Gross Pay / NDIS Bill</div>
                   <div className="text-sm font-black text-[#FF2E9A]">
                     ${shiftCalculation.totalGross} / ${shiftCalculation.ndisBillingAmount}
                   </div>
@@ -729,7 +729,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
             ].map((box) => (
               <div key={box.title} className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/40 p-3">
                 <div className="text-xs font-extrabold text-[#0A2B6D]">{box.title}</div>
-                <ul className="mt-1.5 space-y-1 text-[10.5px] font-semibold text-[#0A2B6D]">
+                <ul className="mt-1.5 space-y-1 text-[11px] font-semibold text-[#0A2B6D]">
                   {box.items.map((it) => (
                     <li key={it}>• {it}</li>
                   ))}
@@ -760,7 +760,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               ].map((s) => (
                 <div key={s.stage} className="rounded-lg border border-[#0A2B6D] bg-[#F5F0FF]/50 p-2">
                   <div className="text-[11px] font-black text-[#5A00D6]">{s.stage}</div>
-                  <div className="text-[10px] font-semibold text-[#0A2B6D]">{s.action}</div>
+                  <div className="text-[11px] font-semibold text-[#0A2B6D]">{s.action}</div>
                 </div>
               ))}
             </div>
@@ -781,7 +781,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
               ].map((w) => (
                 <div key={w.window} className="rounded-lg border border-[#0A2B6D] bg-white p-2">
                   <div className="text-xs font-black text-[#0072FF]">{w.window}</div>
-                  <div className="text-[10px] font-semibold text-[#0A2B6D]">{w.desc}</div>
+                  <div className="text-[11px] font-semibold text-[#0A2B6D]">{w.desc}</div>
                 </div>
               ))}
             </div>
@@ -806,7 +806,7 @@ export default function EnterpriseOperationsAttendancePayrollFramework() {
                     <span className="font-extrabold text-[#0A2B6D]">{r.role}: </span>
                     <span className="font-bold text-[#5A00D6]">{r.access}</span>
                   </div>
-                  <span className="text-[10px] font-semibold text-muted-foreground">{r.rls}</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground">{r.rls}</span>
                 </div>
               ))}
             </div>

@@ -36,7 +36,7 @@ export default function ProfilePhotoControl({ profile, kind, onUpdated }) {
       <span className="absolute inset-x-0 bottom-0 flex justify-center bg-foreground/70 py-1 text-background">{uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}</span>
       <input type="file" accept="image/*" aria-label={`Upload photo for ${profile.full_name}`} className="sr-only" disabled={uploading} onChange={(event) => { upload(event.target.files?.[0]); event.target.value = ''; }} />
     </label>
-    <p className="mt-1 text-[10px]">{uploading ? 'Uploading...' : photo ? 'Change photo' : 'Add photo'}</p>
-    {error && <p role="alert" className="mt-1 break-words text-[10px]">{error}</p>}
+    <p className="mt-1 text-[11px]">{uploading ? 'Uploading...' : photo ? 'Change photo' : 'Add photo'}</p>
+    {error && <p role="alert" className="mt-1 break-words text-[11px]">{error}</p>}
   </div>;
 }

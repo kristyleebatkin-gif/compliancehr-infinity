@@ -96,7 +96,7 @@ export default function TrainingInsights({ completions, onOpenLearner }) {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-bold">{s.pct}%</p>
-                      <p className="text-[10px] text-foreground/40">{s.completed}/{LMS_MODULES.length} done</p>
+                      <p className="text-[11px] text-foreground/40">{s.completed}/{LMS_MODULES.length} done</p>
                     </div>
                   </div>
                 ))}

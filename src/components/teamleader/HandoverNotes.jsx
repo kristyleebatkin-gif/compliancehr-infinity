@@ -33,7 +33,7 @@ export default function HandoverNotes({ day, draftScope, user }) {
           <NotebookPen className="h-3.5 w-3.5 text-[#5A00D6]" />
           <p className="tl-text text-[12px] font-extrabold">Handover notes</p>
         </div>
-        <span className="tl-muted text-[9.5px] font-bold">{storageError ? 'Unable to save' : saved ? 'Saved on this device' : 'Device-only draft'}</span>
+        <span className="tl-muted text-[11px] font-bold">{storageError ? 'Unable to save' : saved ? 'Saved on this device' : 'Device-only draft'}</span>
       </div>
       <textarea
         value={text}

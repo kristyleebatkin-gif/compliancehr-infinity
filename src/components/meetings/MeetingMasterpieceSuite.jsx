@@ -237,11 +237,11 @@ export default function MeetingMasterpieceSuite({
                 Masterpiece 1-Click Smart Meeting Templates (2026 NDIS, Governance, HR &amp; Safety)
               </h3>
             </div>
-            <p className="font-body text-[8px] font-bold text-white">
+            <p className="font-body text-[11px] font-bold text-white">
               Click any preset below to pre-fill a complete 2026-compliant agenda, purpose, duration, and structure in one click.
             </p>
           </div>
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-body text-[7.5px] font-black text-white">
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-body text-[11px] font-black text-white">
             6 Smart Presets Ready
           </span>
         </div>
@@ -260,19 +260,19 @@ export default function MeetingMasterpieceSuite({
               <div>
                 <div className="flex items-center justify-between gap-1">
                   <span
-                    className="rounded-full px-2 py-0.5 font-body text-[7px] font-black uppercase tracking-wider text-white"
+                    className="rounded-full px-2 py-0.5 font-body text-[11px] font-black uppercase tracking-wider text-white"
                     style={{ background: preset.color }}
                   >
                     {preset.meeting_type}
                   </span>
-                  <span className="font-body text-[7.5px] font-extrabold text-purple-900">
+                  <span className="font-body text-[11px] font-extrabold text-purple-900">
                     {preset.duration}
                   </span>
                 </div>
-                <h4 className="mt-1 font-body text-[10px] font-black text-blue-950 leading-snug">
+                <h4 className="mt-1 font-body text-[11px] font-black text-blue-950 leading-snug">
                   {preset.title}
                 </h4>
-                <p className="mt-0.5 font-body text-[7.5px] font-semibold text-blue-900/90 leading-snug">
+                <p className="mt-0.5 font-body text-[11px] font-semibold text-blue-900/90 leading-snug">
                   {preset.purpose}
                 </p>
               </div>
@@ -303,7 +303,7 @@ export default function MeetingMasterpieceSuite({
                 2026 Smart-Fill Quorum, Minutes, Resolutions &amp; Instant Task Generator
               </h3>
             </div>
-            <p className="font-body text-[8px] font-bold text-white">
+            <p className="font-body text-[11px] font-bold text-white">
               Select any meeting to auto-populate quorum, staff attendance, formal board resolutions, and create/complete follow-up tasks in one step.
             </p>
           </div>
@@ -311,14 +311,14 @@ export default function MeetingMasterpieceSuite({
             <button
               type="button"
               onClick={() => downloadMeetingMinutesPdf(activeMeeting)}
-              className="rounded-full bg-white px-2.5 py-1 font-body text-[8px] font-black text-blue-950 shadow-sm hover:bg-pink-50"
+              className="rounded-full bg-white px-2.5 py-1 font-body text-[11px] font-black text-blue-950 shadow-sm hover:bg-pink-50"
             >
               Download Signed Minutes PDF
             </button>
           )}
         </div>
 
-        <div className="p-2.5 space-y-2 text-[8px]">
+        <div className="p-2.5 space-y-2 text-[11px]">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="font-extrabold text-blue-950">1. Select Target Meeting</label>
@@ -422,7 +422,7 @@ export default function MeetingMasterpieceSuite({
                 type="button"
                 disabled={savingSmart}
                 onClick={handleSmartFillMinutesAndSave}
-                className="flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 font-body text-[8px] font-black text-white shadow-sm"
+                className="flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 font-body text-[11px] font-black text-white shadow-sm"
                 style={{ background: HEADER_GRADIENT }}
               >
                 <CheckCircle2 className="h-3 w-3 text-white" />
@@ -446,7 +446,7 @@ export default function MeetingMasterpieceSuite({
                 Meeting Action &amp; Task Completion Command ({allMeetingTasks.length} Linked Tasks)
               </h3>
             </div>
-            <p className="font-body text-[8px] font-bold text-white">
+            <p className="font-body text-[11px] font-bold text-white">
               Complete any meeting-related task in 1 click, sign off digitally, or push directly to the Continuous Improvement Register.
             </p>
           </div>
@@ -454,7 +454,7 @@ export default function MeetingMasterpieceSuite({
 
         <div className="p-2">
           {allMeetingTasks.length === 0 ? (
-            <div className="rounded-lg border border-purple-200 bg-purple-50/30 p-3 text-center font-body text-[8.5px] font-bold text-blue-950">
+            <div className="rounded-lg border border-purple-200 bg-purple-50/30 p-3 text-center font-body text-[11px] font-bold text-blue-950">
               No meeting follow-up tasks yet — use the Smart-Fill studio above or open any meeting card to assign your first action item!
             </div>
           ) : (
@@ -471,10 +471,10 @@ export default function MeetingMasterpieceSuite({
                     }}
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-body text-[9px] font-black text-blue-950">
+                      <div className="truncate font-body text-[11px] font-black text-blue-950">
                         {t.title}
                       </div>
-                      <div className="font-body text-[7.5px] font-bold text-purple-800">
+                      <div className="font-body text-[11px] font-bold text-purple-800">
                         Owner: {t.assigned_to || 'Team'} · Due: {t.due_date || 'Immediate'} · Status: {t.status}
                       </div>
                     </div>
@@ -483,7 +483,7 @@ export default function MeetingMasterpieceSuite({
                         <button
                           type="button"
                           onClick={() => handleCompleteTaskQuick(t)}
-                          className="inline-flex items-center gap-0.5 rounded-lg bg-emerald-600 px-2 py-1 font-body text-[7.5px] font-black text-white shadow-sm hover:bg-emerald-700"
+                          className="inline-flex items-center gap-0.5 rounded-lg bg-emerald-600 px-2 py-1 font-body text-[11px] font-black text-white shadow-sm hover:bg-emerald-700"
                         >
                           <CheckCircle2 className="h-2.5 w-2.5 text-white" /> Complete Now
                         </button>
@@ -491,7 +491,7 @@ export default function MeetingMasterpieceSuite({
                       <button
                         type="button"
                         onClick={() => handleSendTaskToImprovement(t)}
-                        className="inline-flex items-center gap-0.5 rounded-lg border border-purple-300 bg-purple-50 px-2 py-1 font-body text-[7.5px] font-black text-purple-950 hover:bg-purple-100"
+                        className="inline-flex items-center gap-0.5 rounded-lg border border-purple-300 bg-purple-50 px-2 py-1 font-body text-[11px] font-black text-purple-950 hover:bg-purple-100"
                       >
                         <TrendingUp className="h-2.5 w-2.5 text-purple-700" /> + Quality CIR
                       </button>

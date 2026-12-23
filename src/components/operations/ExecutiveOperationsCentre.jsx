@@ -200,10 +200,10 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/50 bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/50 bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                     <Building2 className="h-3 w-3 text-[#00C6FF]" /> SUBJECT: EXECUTIVE OPERATIONS &amp; ROSTER COMMAND
                   </span>
-                  <span className="rounded-full bg-[#00C6FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+                  <span className="rounded-full bg-[#00C6FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
                     ● ROSTER 1ST OPTION · 10 FLAGSHIP SUITES
                   </span>
                 </div>
@@ -265,11 +265,11 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
               >
                 <div className="flex w-full flex-col justify-between rounded-[22px] bg-white px-2.5 py-1.5">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[9.5px] font-extrabold leading-tight text-[#0A2B6D]" style={{ color: '#0A2B6D' }}>
+                    <span className="text-[11px] font-extrabold leading-tight text-[#0A2B6D]" style={{ color: '#0A2B6D' }}>
                       <span style={{ color: item.ring }}>◉</span> {item.label}
                     </span>
                     <span
-                      className="rounded-full border px-1.5 py-0 text-[9px] font-black"
+                      className="rounded-full border px-1.5 py-0 text-[11px] font-black"
                       style={{
                         borderColor: item.ring,
                         color: item.ring,
@@ -280,7 +280,7 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                     </span>
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-1">
-                    <span className="text-[8px] font-bold leading-tight text-[#5A00D6]" style={{ color: '#5A00D6' }}>
+                    <span className="text-[11px] font-bold leading-tight text-[#5A00D6]" style={{ color: '#5A00D6' }}>
                       {item.sub}
                     </span>
                     <ArrowRight className="h-2.5 w-2.5 shrink-0" style={{ color: item.ring }} />
@@ -325,7 +325,7 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                       Infinity
                     </span>
                   </span>
-                  <div className="mt-0.5 text-[9.5px] sm:text-[10.5px] font-extrabold leading-snug">
+                  <div className="mt-0.5 text-[11px] sm:text-[11px] font-extrabold leading-snug">
                     <span style={{ color: '#0072FF' }}>Complete Control.</span>{' '}
                     <span style={{ color: '#5A00D6' }}>Greater Confidence.</span>{' '}
                     <span style={{ color: '#FF2E9A' }}>Brighter Success.</span>
@@ -378,14 +378,14 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                             <Icon className="h-3 w-3 shrink-0" style={{ color: iconColor }} />
                           </span>
                           <span
-                            className="min-w-0 text-[9.5px] font-extrabold leading-tight text-[#0A2B6D]"
+                            className="min-w-0 text-[11px] font-extrabold leading-tight text-[#0A2B6D]"
                             style={{ color: '#0A2B6D' }}
                           >
                             <span style={{ color: iconColor }}>◉</span> {suite.shortLabel}
                           </span>
                         </div>
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0 text-[7px] font-black uppercase ${
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0 text-[11px] font-black uppercase ${
                             active ? 'bg-[#0A2B6D] text-[#00C6FF]' : 'bg-[#F5F0FF] text-[#5A00D6]'
                           }`}
                         >
@@ -403,7 +403,7 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                       {/* Bottom 3/4 Dark Blue Body */}
                       <div className="flex flex-1 items-center justify-between gap-1 px-2.5 py-1.5">
                         <span
-                          className="min-w-0 flex-1 break-words text-[8.5px] font-bold leading-snug text-white"
+                          className="min-w-0 flex-1 break-words text-[11px] font-bold leading-snug text-white"
                           style={{ color: '#FFFFFF' }}
                         >
                           {suite.badge} · {suite.subject}
@@ -432,10 +432,10 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full border border-white/45 bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  <span className="rounded-full border border-white/45 bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                     1st Option · Subject: Rostering, Shifts &amp; Staff Coverage
                   </span>
-                  <span className="rounded-full bg-[#00C6FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+                  <span className="rounded-full bg-[#00C6FF] px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
                     Roster Board
                   </span>
                 </div>
@@ -552,7 +552,7 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                   <Layers className="h-4 w-4 text-white" />
                 </span>
                 <div>
-                  <span className="inline-block rounded-full border border-white/40 bg-white/20 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-white">
+                  <span className="inline-block rounded-full border border-white/40 bg-white/20 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                     Subject: Complete Platform Directory ({MODULE_DIRECTORY.length} Modules)
                   </span>
                   <h2 className="mt-0.5 text-base font-extrabold tracking-tight text-white">
@@ -610,11 +610,11 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
                       <span className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-white px-2 py-0.2 shadow-2xs">
-                        <span className="text-[8px] leading-none" style={{ color: ringColor }}>
+                        <span className="text-[11px] leading-none" style={{ color: ringColor }}>
                           ◉
                         </span>
                         <span
-                          className="text-[9px] font-extrabold leading-tight text-[#0A2B6D]"
+                          className="text-[11px] font-extrabold leading-tight text-[#0A2B6D]"
                           style={{ color: '#0A2B6D' }}
                         >
                           {mod.label}
@@ -623,7 +623,7 @@ export default function ExecutiveOperationsCentre({ defaultSuite = 'one-click' }
                     </div>
                     <div className="mt-0.5 flex items-center justify-between gap-1">
                       <span
-                        className="min-w-0 flex-1 break-words text-[8px] font-bold leading-tight text-white/90"
+                        className="min-w-0 flex-1 break-words text-[11px] font-bold leading-tight text-white/90"
                         style={{ color: '#E2E8F0' }}
                       >
                         {mod.blurb}

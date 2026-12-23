@@ -219,7 +219,7 @@ export default function KidsZoneTreasurePath() {
         <div className="lg:col-span-8 flex flex-col justify-between rounded-2xl border-2 border-[#0A2B6D] bg-white/95 p-3.5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-full border border-[#0A2B6D]/20 bg-[#E6FAFC] px-4 py-1 text-xs font-extrabold text-[#0A2B6D]">
             <span>🌊 Turquoise Ocean Waves → 🏖️ Warm Golden Sand</span>
-            <span className="rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[10px] text-white">
+            <span className="rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[11px] text-white">
               Step {Math.min(currentStep, ISLAND_STEPS.length)} of {ISLAND_STEPS.length}
             </span>
           </div>
@@ -253,7 +253,7 @@ export default function KidsZoneTreasurePath() {
                       }}
                     >
                       <span className="text-xl leading-none" aria-hidden="true">{step.shell}</span>
-                      <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0A2B6D] text-[9px] font-extrabold text-white">
+                      <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0A2B6D] text-[11px] font-extrabold text-white">
                         {step.id}
                       </span>
                     </div>
@@ -292,7 +292,7 @@ export default function KidsZoneTreasurePath() {
 
         {/* Finish Line Wooden Treasure Chest & Custom Prize Picker Column (4 cols) */}
         <div className="lg:col-span-4 flex flex-col items-center justify-between rounded-2xl border-2 border-[#0A2B6D] bg-white/95 p-3.5 text-center shadow-sm">
-          <span className="rounded-full bg-[#5A00D6] px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
+          <span className="rounded-full bg-[#5A00D6] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
             Finish Line Golden Treasure Chest
           </span>
 
@@ -315,14 +315,14 @@ export default function KidsZoneTreasurePath() {
               </div>
             )}
             <span className="text-5xl leading-none">{isFinished ? activePreset.icon : '🧰'}</span>
-            <span className="mt-1 rounded bg-[#0A2B6D] px-2 py-0.5 text-[10px] font-extrabold text-[#FFE066]">
+            <span className="mt-1 rounded bg-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold text-[#FFE066]">
               {isFinished ? 'CHEST OPEN!' : 'TAP CHEST'}
             </span>
           </button>
 
           <div className="w-full rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF] p-2.5 text-center space-y-1.5">
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold uppercase text-[#5A00D6]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#5A00D6]">
                 <Gift className="h-3.5 w-3.5" /> Chest Prize:
               </span>
               <button
@@ -331,7 +331,7 @@ export default function KidsZoneTreasurePath() {
                   setEditingCustomPrize((v) => !v);
                   setCustomPrizeDraft(prizeConfig.customTitle || '');
                 }}
-                className="inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D] hover:bg-[#FFD166]"
+                className="inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#FFD166]"
               >
                 <Plus className="h-2.5 w-2.5" /> Custom Prize
               </button>
@@ -372,7 +372,7 @@ export default function KidsZoneTreasurePath() {
                 <Button
                   size="sm"
                   onClick={saveCustomPrize}
-                  className="h-7 px-2 text-[10px] font-extrabold"
+                  className="h-7 px-2 text-[11px] font-extrabold"
                 >
                   Save
                 </Button>

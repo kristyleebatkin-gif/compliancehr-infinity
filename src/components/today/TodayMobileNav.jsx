@@ -26,7 +26,7 @@ export default function TodayMobileNav() {
           key={key}
           to={path}
           aria-current={pathname === path ? 'page' : undefined}
-          className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${
+          className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
             pathname === path
               ? 'border-[#0A2B6D]/20 bg-white text-[#0A2B6D]'
               : 'border-[#0A2B6D]/10 bg-white/55 text-[#2E4472]'

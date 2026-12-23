@@ -197,12 +197,12 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
             <p className="mb-2 text-[11px] text-muted-foreground">{PRICE_GUIDE_NOTE}</p>
             {showGuide && (
               <div className="mb-3 rounded-lg border border-border bg-muted/40 p-3">
-                <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-foreground/50">{PRICE_GUIDE_VERSION}</div>
+                <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-foreground/50">{PRICE_GUIDE_VERSION}</div>
                 <Input aria-label="Search supports by code, name or category" placeholder="Search supports by code, name or category" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-2" />
                 <div className="max-h-48 space-y-1 overflow-y-auto">
                   {filteredItems.map((item, i) => (
                     <button key={i} onClick={() => addGuideItem(item)} className="flex w-full items-center justify-between gap-3 rounded-md border border-border/60 bg-card px-2.5 py-1.5 text-left text-xs hover:bg-accent">
-                      <span className="min-w-0"><span className="font-mono text-[10px] text-muted-foreground">{item.code || 'enter item number'}</span><span className="ml-2">{item.description}</span></span>
+                      <span className="min-w-0"><span className="font-mono text-[11px] text-muted-foreground">{item.code || 'enter item number'}</span><span className="ml-2">{item.description}</span></span>
                       <span className="shrink-0 font-semibold">${item.rate.toFixed(2)}/{item.unit}</span>
                     </button>
                   ))}
@@ -213,11 +213,11 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
             <div className="space-y-2">
               {form.lines.map((line, index) => (
                 <div key={index} className="grid items-end gap-2 rounded-lg border border-border/60 p-2 sm:grid-cols-12">
-                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Item number</Label><Input aria-label="Item number" className="font-mono text-xs" value={line.code} onChange={(e) => setLine(index, { code: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-4"><Label className="text-[10px]">Description</Label><Input aria-label="Description" value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Unit</Label><Input aria-label="Unit" value={line.unit} onChange={(e) => setLine(index, { unit: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[10px]">Qty</Label><Input aria-label="Qty" type="number" step="0.25" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} /></div>
-                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[10px]">Unit price ($)</Label><Input aria-label="Unit price ($)" type="number" step="0.01" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[11px]">Item number</Label><Input aria-label="Item number" className="font-mono text-xs" value={line.code} onChange={(e) => setLine(index, { code: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-4"><Label className="text-[11px]">Description</Label><Input aria-label="Description" value={line.description} onChange={(e) => setLine(index, { description: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[11px]">Unit</Label><Input aria-label="Unit" value={line.unit} onChange={(e) => setLine(index, { unit: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-1"><Label className="text-[11px]">Qty</Label><Input aria-label="Qty" type="number" step="0.25" value={line.qty} onChange={(e) => setLine(index, { qty: e.target.value })} /></div>
+                  <div className="grid gap-1 sm:col-span-2"><Label className="text-[11px]">Unit price ($)</Label><Input aria-label="Unit price ($)" type="number" step="0.01" value={line.unit_price} onChange={(e) => setLine(index, { unit_price: e.target.value })} /></div>
                   <div className="sm:col-span-1 text-right text-sm font-semibold">${lineAmount(line).toFixed(2)}</div>
                   <div className="sm:col-span-1 flex justify-end"><Button aria-label="Remove invoice line" variant="ghost" size="icon" onClick={() => removeLine(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
                   <SupportLineFields line={line} onChange={(patch) => setLine(index, patch)} />

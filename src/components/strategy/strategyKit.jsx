@@ -39,7 +39,7 @@ export const DUE_TONE = {
 /** @param {any} props */
 export function StatusBadge({ status = '' } = {}) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_TONE[status] || STATUS_TONE.Draft}`}>
+    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[status] || STATUS_TONE.Draft}`}>
       {status || 'Unknown'}
     </span>
   );
@@ -48,7 +48,7 @@ export function StatusBadge({ status = '' } = {}) {
 /** @param {any} props */
 export function DueBadge({ state = 'No date' } = {}) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${DUE_TONE[state] || DUE_TONE['No date']}`}>
+    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${DUE_TONE[state] || DUE_TONE['No date']}`}>
       {state}
     </span>
   );

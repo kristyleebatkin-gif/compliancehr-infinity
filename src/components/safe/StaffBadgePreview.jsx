@@ -45,14 +45,14 @@ export default function StaffBadgePreview({ branding, staff, compact = false }) 
                 fittingType="fit"
               />
             ) : (
-              <Badge variant="outline" className="text-[8px]">
+              <Badge variant="outline" className="text-[11px]">
                 Logo
               </Badge>
             )}
           </div>
           <div className="flex min-w-0 flex-col items-start gap-1">
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
               style={GRADIENT_BORDER_STYLE}
             >
               <span style={{ color: '#0072FF' }}>◉</span>{' '}
@@ -60,7 +60,7 @@ export default function StaffBadgePreview({ branding, staff, compact = false }) 
             </span>
             {branding.slogan && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[7.5px] font-extrabold leading-tight text-[#0A2B6D]"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-tight text-[#0A2B6D]"
                 style={GRADIENT_BORDER_STYLE}
               >
                 {branding.slogan}
@@ -84,13 +84,13 @@ export default function StaffBadgePreview({ branding, staff, compact = false }) 
               <span style={{ color: '#0072FF' }}>◉</span> {staff?.full_name || 'Staff member'}
             </span>
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
               style={GRADIENT_BORDER_STYLE}
             >
               <span style={{ color: '#5A00D6' }}>◉</span> {staff?.position || 'Support Worker'}
             </span>
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]"
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
               style={GRADIENT_BORDER_STYLE}
             >
               <span style={{ color: '#FF2E9A' }}>◉</span> Employee No. {staff?.employee_number || '-'}
@@ -104,14 +104,14 @@ export default function StaffBadgePreview({ branding, staff, compact = false }) 
             }
             style={GRADIENT_BORDER_STYLE}
           >
-            <span className="text-[7px] font-extrabold text-[#0A2B6D]">PHOTO</span>
+            <span className="text-[11px] font-extrabold text-[#0A2B6D]">PHOTO</span>
           </div>
         </div>
         <div
           className={
             compact
-              ? 'flex flex-wrap items-center justify-between gap-1 bg-white px-2.5 py-1.5 text-[7.5px] font-bold text-[#0A2B6D]'
-              : 'flex flex-wrap items-center justify-between gap-1 bg-white px-4 py-2 text-[8px] font-bold text-[#0A2B6D]'
+              ? 'flex flex-wrap items-center justify-between gap-1 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0A2B6D]'
+              : 'flex flex-wrap items-center justify-between gap-1 bg-white px-4 py-2 text-[11px] font-bold text-[#0A2B6D]'
           }
         >
           <span

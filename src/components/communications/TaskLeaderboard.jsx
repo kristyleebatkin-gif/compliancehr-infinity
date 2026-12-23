@@ -129,7 +129,7 @@ export default function TaskLeaderboard({ compact = true }) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="rounded bg-[#16447A] border border-white/20 px-2 py-0.5 text-[10px] font-bold text-white"
+            className="rounded bg-[#16447A] border border-white/20 px-2 py-0.5 text-[11px] font-bold text-white"
           >
             {expanded ? 'Compact' : 'Prizes'}
           </button>
@@ -169,7 +169,7 @@ export default function TaskLeaderboard({ compact = true }) {
                       <button
                         type="button"
                         onClick={() => certificate(entry, rank)}
-                        className="rounded bg-[#0072FF] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                        className="rounded bg-[#0072FF] px-1.5 py-0.5 text-[11px] font-bold text-white"
                       >
                         Cert
                       </button>
@@ -184,7 +184,7 @@ export default function TaskLeaderboard({ compact = true }) {
         {expanded && (
           <div className="grid grid-cols-3 gap-1 pt-1 border-t border-white/25">
             {settings.vouchers.slice(0, 3).map((v) => (
-              <div key={v.rank} className="rounded bg-[#16447A] border border-white/30 px-2 py-1 text-[10px] text-white">
+              <div key={v.rank} className="rounded bg-[#16447A] border border-white/30 px-2 py-1 text-[11px] text-white">
                 <Award className="inline h-3 w-3 text-[#FF2E9A] mr-1" />
                 <span className="font-bold">{v.rank === 1 ? '1st:' : v.rank === 2 ? '2nd:' : '3rd:'} {v.label}</span>
               </div>

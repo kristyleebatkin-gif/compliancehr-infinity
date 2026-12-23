@@ -351,7 +351,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
             ['Awaiting approval', stats?.pending],
             ['Awaiting confirmation', stats?.awaitingConfirmation],
           ].map(([label, value]) => (
-            <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{stats ? value : statsError ? '—' : '…'}</p></div>
+            <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{stats ? value : statsError ? '—' : '…'}</p></div>
           ))}
         >
 
@@ -480,6 +480,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
           shifts={fillData.shifts}
           availability={fillData.availability}
           leaves={fillData.leaves}
+          screening={fillData.screening}
           recheck={() => readAssignmentContext(fillShift.date)}
           staff={staff}
           onFilled={refresh}

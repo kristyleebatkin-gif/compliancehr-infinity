@@ -19,7 +19,7 @@ export default function StaffProfileCard({ staff, branding, selected, onToggle, 
               <p className="break-words text-sm font-bold leading-5">{staff.full_name}</p>
               <p className="mt-0.5 break-words text-xs leading-5 text-muted-foreground">{staff.position || staff.role}{staff.employee_number ? ` · ${staff.employee_number}` : ''}</p>
             </div>
-            <Badge className={`${statusTone(staff.status)} shrink-0 text-[10px]`}>{staff.status}</Badge>
+            <Badge className={`${statusTone(staff.status)} shrink-0 text-[11px]`}>{staff.status}</Badge>
           </div>
           <div className="space-y-0.5 border-t border-border/60 pt-1 text-[11px] leading-4 text-muted-foreground">
             {staff.email && <p className="break-all">{staff.email}</p>}

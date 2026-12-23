@@ -215,7 +215,7 @@ export default function MasterSkillsAndInstructionsStudio() {
       <div className="px-4 py-2.5 text-white" style={{ background: HEADER_GRADIENT }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-blue-950">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-blue-950">
               <BookOpen className="h-3 w-3 text-purple-700" /> SECTIONS 13 &amp; 14 — MASTER SKILLS REGISTER &amp; 17-POINT SKILL INSTRUCTIONS
             </span>
             <h2 className="mt-0.5 text-sm sm:text-base font-black text-white">
@@ -259,7 +259,7 @@ export default function MasterSkillsAndInstructionsStudio() {
                   MASTER_SKILLS_REGISTER
                 )
               }
-              className="h-7 bg-white px-2.5 text-[8.5px] font-black text-purple-950 hover:bg-purple-50"
+              className="h-7 bg-white px-2.5 text-[11px] font-black text-purple-950 hover:bg-purple-50"
             >
               <Download className="mr-1 h-3 w-3 text-purple-700" /> Export Master Skills Register (CSV)
             </Button>
@@ -284,7 +284,7 @@ export default function MasterSkillsAndInstructionsStudio() {
               key={r}
               type="button"
               onClick={() => setRoleFilter(r)}
-              className={`rounded-lg border px-2 py-1 text-[8px] font-black ${
+              className={`rounded-lg border px-2 py-1 text-[11px] font-black ${
                 roleFilter === r
                   ? 'border-[#0072FF] bg-[#0072FF] text-white'
                   : 'border-teal-300 bg-white text-blue-950'
@@ -310,11 +310,11 @@ export default function MasterSkillsAndInstructionsStudio() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-[8px] font-black text-teal-700">{skl.id}</span>
-                  <Badge className="bg-[#0072FF] text-white text-[7px]">{skl.roleCategory}</Badge>
+                  <span className="font-mono text-[11px] font-black text-teal-700">{skl.id}</span>
+                  <Badge className="bg-[#0072FF] text-white text-[11px]">{skl.roleCategory}</Badge>
                 </div>
-                <div className="mt-0.5 text-[9.5px] font-black text-blue-950">{skl.skillName}</div>
-                <p className="mt-0.5 line-clamp-2 text-[7.5px] font-semibold text-purple-800">
+                <div className="mt-0.5 text-[11px] font-black text-blue-950">{skl.skillName}</div>
+                <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold text-purple-800">
                   {skl.description}
                 </p>
               </button>
@@ -327,7 +327,7 @@ export default function MasterSkillsAndInstructionsStudio() {
           <div className="rounded-xl border-2 border-[#0072FF] bg-teal-50/30 p-3 space-y-2.5" style={{ borderTopWidth: '4px' }}>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200 pb-2">
               <div>
-                <span className="text-[8px] font-black uppercase text-teal-800">
+                <span className="text-[11px] font-black uppercase text-teal-800">
                   17-POINT STRUCTURED SKILL INSTRUCTION &amp; PRACTICAL COMPETENCY PROTOCOL ({selectedSkill.id})
                 </span>
                 <h3 className="text-sm font-black text-blue-950">{selectedSkill.skillName}</h3>
@@ -336,14 +336,14 @@ export default function MasterSkillsAndInstructionsStudio() {
                 <Button
                   size="sm"
                   onClick={() => handleDownloadSkillWord(selectedSkill)}
-                  className="h-7 bg-[#2563eb] px-2.5 text-[8px] font-black text-white"
+                  className="h-7 bg-[#2563eb] px-2.5 text-[11px] font-black text-white"
                 >
                   <FileText className="mr-1 h-3 w-3" /> Download Word (.doc)
                 </Button>
                 <Button
                   size="sm"
                   onClick={() => window.print()}
-                  className="h-7 bg-[#7c3aed] px-2.5 text-[8px] font-black text-white"
+                  className="h-7 bg-[#7c3aed] px-2.5 text-[11px] font-black text-white"
                 >
                   <Printer className="mr-1 h-3 w-3" /> Print A4 Sheet
                 </Button>

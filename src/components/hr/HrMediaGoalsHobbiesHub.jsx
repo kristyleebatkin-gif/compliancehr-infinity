@@ -157,7 +157,7 @@ export default function HrMediaGoalsHobbiesHub() {
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#00C6FF]" />
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
               HR Hub Interactive Media &amp; Inspiration Lounge
             </span>
             <h3 className="text-sm sm:text-base font-extrabold text-white">
@@ -182,7 +182,7 @@ export default function HrMediaGoalsHobbiesHub() {
                   <Tv className="h-4 w-4" />
                 </span>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">1. HR Smart TV Broadcast</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">1. HR Smart TV Broadcast</span>
                   <h4 className="text-xs font-extrabold text-[#0A2B6D]">{tv.channel}</h4>
                 </div>
               </div>
@@ -192,7 +192,7 @@ export default function HrMediaGoalsHobbiesHub() {
                     key={ch.id}
                     type="button"
                     onClick={() => setTvIdx(idx)}
-                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[10px] font-extrabold transition ${
+                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold transition ${
                       tvIdx === idx ? 'bg-[#5A00D6] text-white' : 'bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'
                     }`}
                   >
@@ -208,23 +208,23 @@ export default function HrMediaGoalsHobbiesHub() {
               style={{ background: 'linear-gradient(135deg, #0A2B6D 0%, #5A00D6 55%, #0072FF 100%)' }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[9.5px] font-extrabold text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-extrabold text-white">
                   <Play className="h-2.5 w-2.5 fill-current text-[#00C6FF]" /> LIVE ON SCREEN
                 </span>
-                <span className="text-[9.5px] font-bold text-[#00C6FF]">{tv.presenter}</span>
+                <span className="text-[11px] font-bold text-[#00C6FF]">{tv.presenter}</span>
               </div>
               <h5 className="mt-1.5 text-sm font-extrabold text-white">{tv.title}</h5>
               <p className="mt-1 text-[11px] font-medium text-white/95 leading-snug">{tv.summary}</p>
               <ul className="mt-2 space-y-1">
                 {tv.highlights.map((h) => (
-                  <li key={h} className="rounded-lg border border-white/30 bg-white/15 px-2 py-1 text-[10.5px] font-bold text-white">
+                  <li key={h} className="rounded-lg border border-white/30 bg-white/15 px-2 py-1 text-[11px] font-bold text-white">
                     {h}
                   </li>
                 ))}
               </ul>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-[#0A2B6D]">
+          <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#0A2B6D]">
             <span>Switch channels for Goals (CH 1), Doors (CH 2) &amp; Hobbies (CH 3)</span>
             <span className="rounded border border-[#0A2B6D] bg-[#F5F0FF] px-2 py-0.5">HD · Studio</span>
           </div>
@@ -239,7 +239,7 @@ export default function HrMediaGoalsHobbiesHub() {
                   <Radio className="h-4 w-4" />
                 </span>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">2. HR Digital Radio Tuner</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">2. HR Digital Radio Tuner</span>
                   <h4 className="text-xs font-extrabold text-[#0A2B6D]">{radio.freq} — {radio.name}</h4>
                 </div>
               </div>
@@ -249,7 +249,7 @@ export default function HrMediaGoalsHobbiesHub() {
                     key={st.freq}
                     type="button"
                     onClick={() => setRadioIdx(idx)}
-                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[10px] font-extrabold transition ${
+                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold transition ${
                       radioIdx === idx ? 'bg-[#FF2E9A] text-white' : 'bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'
                     }`}
                   >
@@ -265,10 +265,10 @@ export default function HrMediaGoalsHobbiesHub() {
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00C6FF]">
                   <Volume2 className="h-4 w-4 text-[#FF2E9A]" /> {radio.freq} STEREO
                 </span>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-white">ON AIR</span>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-white">ON AIR</span>
               </div>
               <div className="rounded-lg border-2 border-[#0A2B6D] bg-white p-2.5">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">Now Broadcasting</p>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">Now Broadcasting</p>
                 <p className="mt-0.5 text-xs font-extrabold text-[#0A2B6D]">{radio.nowPlaying}</p>
                 <p className="mt-1.5 rounded-md border border-[#0A2B6D]/40 bg-[#F5F0FF] px-2 py-1 text-[11px] font-bold text-[#0A2B6D]">
                   Daily Thought: &ldquo;{radio.tip}&rdquo;
@@ -277,20 +277,20 @@ export default function HrMediaGoalsHobbiesHub() {
               <div className="grid grid-cols-3 gap-1.5 text-center">
                 <div className="rounded-lg border border-[#0A2B6D] bg-white p-1.5">
                   <Target className="mx-auto h-3.5 w-3.5 text-[#0072FF]" />
-                  <p className="mt-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]">Goal Focus</p>
+                  <p className="mt-0.5 text-[11px] font-extrabold text-[#0A2B6D]">Goal Focus</p>
                 </div>
                 <div className="rounded-lg border border-[#0A2B6D] bg-white p-1.5">
                   <DoorOpen className="mx-auto h-3.5 w-3.5 text-[#5A00D6]" />
-                  <p className="mt-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]">Open Doors</p>
+                  <p className="mt-0.5 text-[11px] font-extrabold text-[#0A2B6D]">Open Doors</p>
                 </div>
                 <div className="rounded-lg border border-[#0A2B6D] bg-white p-1.5">
                   <Music className="mx-auto h-3.5 w-3.5 text-[#FF2E9A]" />
-                  <p className="mt-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]">Hobby Beats</p>
+                  <p className="mt-0.5 text-[11px] font-extrabold text-[#0A2B6D]">Hobby Beats</p>
                 </div>
               </div>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-[#0A2B6D]">
+          <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#0A2B6D]">
             <span>Tune across 98.4 FM (Goals), 101.7 FM (Doors) &amp; 105.3 FM (Hobbies)</span>
             <span className="rounded border border-[#0A2B6D] bg-[#F5F0FF] px-2 py-0.5">Live Stream</span>
           </div>
@@ -305,7 +305,7 @@ export default function HrMediaGoalsHobbiesHub() {
                   <Smartphone className="h-4 w-4" />
                 </span>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">3. HR Mobile Companion Phone</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">3. HR Mobile Companion Phone</span>
                   <h4 className="text-xs font-extrabold text-[#0A2B6D]">{phone.label}</h4>
                 </div>
               </div>
@@ -315,7 +315,7 @@ export default function HrMediaGoalsHobbiesHub() {
                     key={app.key}
                     type="button"
                     onClick={() => setPhoneKey(app.key)}
-                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[10px] font-extrabold transition ${
+                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold transition ${
                       phoneKey === app.key ? 'bg-[#0072FF] text-white' : 'bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'
                     }`}
                   >
@@ -328,7 +328,7 @@ export default function HrMediaGoalsHobbiesHub() {
             <div className="mt-2.5 rounded-2xl border-4 border-[#0A2B6D] bg-[#F5F0FF] p-3 space-y-2">
               <div className="flex items-center justify-between border-b border-[#0A2B6D]/30 pb-1.5">
                 <span className="text-[11px] font-extrabold text-[#0A2B6D]">{phone.label}</span>
-                <span className="rounded-full border border-[#0A2B6D] bg-[#00C6FF] px-2 py-0 text-[9.5px] font-extrabold text-[#0A2B6D]">
+                <span className="rounded-full border border-[#0A2B6D] bg-[#00C6FF] px-2 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
                   {phone.badge}
                 </span>
               </div>
@@ -343,7 +343,7 @@ export default function HrMediaGoalsHobbiesHub() {
               </div>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-[#0A2B6D]">
+          <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#0A2B6D]">
             <span>Mobile Pocket Hub for Goals, Career Doors &amp; Social Hobby Clubs</span>
             <span className="rounded border border-[#0A2B6D] bg-[#F5F0FF] px-2 py-0.5">5G Connected</span>
           </div>
@@ -358,7 +358,7 @@ export default function HrMediaGoalsHobbiesHub() {
                   <Monitor className="h-4 w-4 text-[#00C6FF]" />
                 </span>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">4. HR Desktop Computer Station</span>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">4. HR Desktop Computer Station</span>
                   <h4 className="text-xs font-extrabold text-[#0A2B6D]">{comp.heading}</h4>
                 </div>
               </div>
@@ -368,7 +368,7 @@ export default function HrMediaGoalsHobbiesHub() {
                     key={t.key}
                     type="button"
                     onClick={() => setCompKey(t.key)}
-                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[10px] font-extrabold transition ${
+                    className={`rounded-md border-2 border-[#0A2B6D] px-2 py-0.5 text-[11px] font-extrabold transition ${
                       compKey === t.key ? 'bg-[#0A2B6D] text-white' : 'bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'
                     }`}
                   >
@@ -383,8 +383,8 @@ export default function HrMediaGoalsHobbiesHub() {
               <div className="grid gap-2 sm:grid-cols-3">
                 {comp.cards.map((c) => (
                   <div key={c.title} className="rounded-lg border-2 border-[#0A2B6D] bg-[#F5F0FF]/60 p-2">
-                    <p className="text-[10.5px] font-extrabold text-[#0A2B6D]">{c.title}</p>
-                    <p className="mt-1 text-[10px] font-medium text-[#0A2B6D]/85 leading-snug">{c.body}</p>
+                    <p className="text-[11px] font-extrabold text-[#0A2B6D]">{c.title}</p>
+                    <p className="mt-1 text-[11px] font-medium text-[#0A2B6D]/85 leading-snug">{c.body}</p>
                   </div>
                 ))}
               </div>
@@ -399,7 +399,7 @@ export default function HrMediaGoalsHobbiesHub() {
                 ].map(({ label, Icon }) => (
                   <span
                     key={label}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     <Icon className="h-3 w-3 text-[#5A00D6]" /> {label}
                   </span>
@@ -407,7 +407,7 @@ export default function HrMediaGoalsHobbiesHub() {
               </div>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-[#0A2B6D]">
+          <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#0A2B6D]">
             <span>Workstation — Plan Goals, Unlock Doors &amp; Share Hobbies</span>
             <span className="rounded border border-[#0A2B6D] bg-[#F5F0FF] px-2 py-0.5">Desktop OS</span>
           </div>

@@ -405,7 +405,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Database className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Universal Data Storage, Retention, Traceability &amp; Export Standard</span>
             </div>
@@ -474,7 +474,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
                 {PARTICIPANT_11_STORAGE_BUCKETS.map((b) => (
                   <span
                     key={b}
-                    className="rounded-md border border-slate-200 bg-[#F5F0FF] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                    className="rounded-md border border-slate-200 bg-[#F5F0FF] px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     ✓ {b}
                   </span>
@@ -491,7 +491,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
                 {EMPLOYEE_8_STORAGE_BUCKETS.map((b) => (
                   <span
                     key={b}
-                    className="rounded-md border border-slate-200 bg-[#F5F0FF] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                    className="rounded-md border border-slate-200 bg-[#F5F0FF] px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     ✓ {b}
                   </span>
@@ -508,13 +508,13 @@ export default function UniversalDataStorageRetentionExportSuite() {
                 {COMPANY_SAFE_9_PROTECTED_CATEGORIES.map((c) => (
                   <span
                     key={c}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     <FolderLock className="mr-1 inline-block h-3.5 w-3.5" aria-hidden="true" /> {c}
                   </span>
                 ))}
               </div>
-              <div className="text-[10px] font-bold text-[#5A00D6]">
+              <div className="text-[11px] font-bold text-[#5A00D6]">
                 Maintains: Version History · Review History · Approval History · Audit History
               </div>
             </div>
@@ -531,7 +531,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
                   Automatically saves to: 1. Related Profile → 2. Related Module → 3. Document Vault → 4. Company Safe → 5. Reporting Engine → 6. Audit History &amp; Compliance Records
                 </p>
               </div>
-              <Badge className="bg-[#0A2B6D] text-white text-[10px]">Zero Orphan Records Enforced</Badge>
+              <Badge className="bg-[#0A2B6D] text-white text-[11px]">Zero Orphan Records Enforced</Badge>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -695,26 +695,26 @@ export default function UniversalDataStorageRetentionExportSuite() {
           {/* 8 Audit Lifecycle Events + 7 Retention Layers Strip */}
           <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-[#F5F0FF]/50 p-2.5">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                 8 Tracked Audit History Events (User · Date · Time · Action)
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
                 {AUDIT_8_LIFECYCLE_EVENTS.map((ev) => (
-                  <Badge key={ev} className="bg-[#0A2B6D] text-white text-[9.5px]">
+                  <Badge key={ev} className="bg-[#0A2B6D] text-white text-[11px]">
                     ✓ {ev}
                   </Badge>
                 ))}
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-[#F5F0FF]/50 p-2.5">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                 7-Layer Non-Destructive Evidence Retention (Nothing Overwritten)
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
                 {RETENTION_7_LAYERS.map((layer) => (
                   <span
                     key={layer}
-                    className="rounded border border-[#0A2B6D] bg-white px-2 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]"
+                    className="rounded border border-[#0A2B6D] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     {layer}
                   </span>
@@ -739,7 +739,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
               <tbody className="divide-y divide-slate-200 bg-white">
                 {filteredRecords.slice(0, 20).map((r) => (
                   <tr key={`${r.recordId}-${r.id}`} className="hover:bg-[#F5F0FF]/40">
-                    <td className="p-2 font-mono text-[10.5px] font-extrabold text-[#5A00D6]">
+                    <td className="p-2 font-mono text-[11px] font-extrabold text-[#5A00D6]">
                       <div>{r.recordId}</div>
                       <div>{r.docNumber}</div>
                     </td>
@@ -751,18 +751,18 @@ export default function UniversalDataStorageRetentionExportSuite() {
                       >
                         {r.title}
                       </button>
-                      <div className="text-[10px] font-semibold text-muted-foreground">
+                      <div className="text-[11px] font-semibold text-muted-foreground">
                         {r.itemType} · {r.standard} · {r.date}
                       </div>
                     </td>
                     <td className="p-2">
                       <div className="font-bold text-[#0A2B6D]">{r.personName}</div>
-                      <div className="text-[10px] text-muted-foreground">Owner: {r.user}</div>
+                      <div className="text-[11px] text-muted-foreground">Owner: {r.user}</div>
                     </td>
-                    <td className="p-2 text-[10.5px] font-semibold text-[#0A2B6D]">
+                    <td className="p-2 text-[11px] font-semibold text-[#0A2B6D]">
                       {r.module} · {r.program} · {r.department} · {r.site}
                     </td>
-                    <td className="p-2 text-[10px]">
+                    <td className="p-2 text-[11px]">
                       <div className="font-extrabold text-[#0072FF]">{r.destinations}</div>
                       <div className="text-muted-foreground">{r.linkedSummary}</div>
                     </td>
@@ -772,7 +772,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
                           size="sm"
                           variant="outline"
                           onClick={() => openDocumentInViewer(r)}
-                          className="h-6 px-2 text-[10px] font-extrabold border-[#0072FF]"
+                          className="h-6 px-2 text-[11px] font-extrabold border-[#0072FF]"
                         >
                           <Eye className="mr-1 h-3 w-3" /> Open
                         </Button>
@@ -795,7 +795,7 @@ export default function UniversalDataStorageRetentionExportSuite() {
                               `Single Record Evidence Certificate — ${r.docNumber}`
                             )
                           }
-                          className="h-6 px-2 text-[10px] font-extrabold border-[#0A2B6D]"
+                          className="h-6 px-2 text-[11px] font-extrabold border-[#0A2B6D]"
                         >
                           Export
                         </Button>

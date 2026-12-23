@@ -123,10 +123,10 @@ export default function SilverScreenSplit() {
     >
       {/* Squashed Silver Screen Top Bezel Bar: Time, Date, Weather & Services */}
       <div className="mb-1 flex flex-wrap items-center justify-between gap-1 rounded-t-lg border border-[#0A2B6D] bg-gradient-to-r from-blue-700 via-purple-700 to-pink-600 px-2 py-1 text-white">
-        <span className="inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider">
+        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider">
           <Tv className="h-2.5 w-2.5" /> Time · Date · Weather · Services
         </span>
-        <span className="font-mono text-[9px] font-extrabold">
+        <span className="font-mono text-[11px] font-extrabold">
           {now.toLocaleDateString('en-AU', { timeZone: BUSINESS_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' })} · {timeStr}
         </span>
       </div>
@@ -136,10 +136,10 @@ export default function SilverScreenSplit() {
         {/* LEFT HALF: LIVE WEATHER UPDATES — PURE WHITE INSIDE TEXT BOX */}
         <div className="flex flex-col justify-between rounded-lg border border-[#0A2B6D] bg-white p-1.5 text-[#0A2B6D]">
           <div className="flex items-center justify-between">
-            <span className="text-[8px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
               Live Weather
             </span>
-            <span className="rounded-full border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[7px] font-extrabold text-[#0A2B6D]">
+            <span className="rounded-full border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
               LIVE
             </span>
           </div>
@@ -151,7 +151,7 @@ export default function SilverScreenSplit() {
               <div className="truncate text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
                 {current ? `${Math.round(current.temperature_2m)}°C · ${weatherLabel}` : '27°C · Sunny'}
               </div>
-              <div className="truncate text-[8px] font-bold text-[#0A2B6D]">
+              <div className="truncate text-[11px] font-bold text-[#0A2B6D]">
                 {weather?.daily
                   ? `${Math.round(weather.daily.temperature_2m_min[0])}°–${Math.round(weather.daily.temperature_2m_max[0])}°C · ${Math.round(current?.wind_speed_10m || 12)}km/h`
                   : 'Live Weather Feed'}
@@ -163,12 +163,12 @@ export default function SilverScreenSplit() {
         {/* RIGHT HALF: LIVE SERVICES & NDIS UPDATES — PURE WHITE INSIDE TEXT BOXES */}
         <div className="flex flex-col justify-between rounded-lg border border-[#0A2B6D] bg-white p-1.5 text-[#0A2B6D]">
           <div className="mb-0.5 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 text-[8px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
               <Newspaper className="h-2.5 w-2.5 text-[#0A2B6D]" /> Active Services &amp; NDIS
             </span>
             <Link
               to="/referrals"
-              className="inline-flex items-center gap-0.5 rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[7.5px] font-extrabold text-[#0A2B6D]"
+              className="inline-flex items-center gap-0.5 rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]"
             >
               Services <ExternalLink className="h-2 w-2" />
             </Link>
@@ -183,7 +183,7 @@ export default function SilverScreenSplit() {
               <Link
                 key={srv.label}
                 to={srv.to}
-                className="rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[7px] font-extrabold text-[#0A2B6D]"
+                className="rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]"
               >
                 {srv.label}
               </Link>
@@ -193,12 +193,12 @@ export default function SilverScreenSplit() {
             {ndisItems.slice(0, 2).map((item, idx) => (
               <li
                 key={item.id || idx}
-                className="flex items-center justify-between gap-1 rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[8px]"
+                className="flex items-center justify-between gap-1 rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px]"
               >
                 <span className="truncate font-extrabold text-[#0A2B6D]">
                   {item.title || item.headline || 'NDIS Update'}
                 </span>
-                <span className="shrink-0 rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[7px] font-extrabold text-[#0A2B6D]">
+                <span className="shrink-0 rounded border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
                   {item.category || 'NDIS'}
                 </span>
               </li>

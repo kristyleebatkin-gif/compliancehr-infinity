@@ -68,7 +68,7 @@ export default function PersonalProfileForm({
             </span>
             <div className="flex flex-col items-start gap-1">
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
                 style={GRADIENT_BORDER_STYLE}
               >
                 <span style={{ color: '#5A00D6' }}>◉</span>
@@ -92,7 +92,7 @@ export default function PersonalProfileForm({
           <div className="flex items-center gap-2">
             {saved && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                 style={GRADIENT_BORDER_STYLE}
               >
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#0072FF]" /> Updated in Profile Sections
@@ -136,7 +136,7 @@ export default function PersonalProfileForm({
                     <span style={{ color: '#0A2B6D' }}>Section: {sectionName}</span>
                   </span>
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D]"
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                     style={GRADIENT_BORDER_STYLE}
                   >
                     <span style={{ color: secColor }}>◉</span> Auto-Syncs to {sectionName}

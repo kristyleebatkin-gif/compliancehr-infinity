@@ -359,14 +359,14 @@ export default function ComplianceHub({ initialTab = 'standards-map' } = {}) {
             style={{ background: 'var(--header-gradient)' }}
           >
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
                 Second Screen · Compliance &amp; Report Centre
               </span>
               <h3 className="text-sm font-extrabold text-white">
                 Screen 2 — Live Auditor Portal (356 Checkpoints, Evidence, Corrective Actions &amp; Observations)
               </h3>
             </div>
-            <span className="rounded-full bg-[#00C6FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+            <span className="rounded-full bg-[#00C6FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
               Screen 2 Active
             </span>
           </div>

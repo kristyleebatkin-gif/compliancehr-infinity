@@ -232,7 +232,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Zap className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Top-Level Platform Rule · User Success · Rapid Access · Evidence-First Design</span>
             </div>
@@ -271,10 +271,10 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
       {/* 5-Point Automatic Evidence-First Live Stamp Strip */}
       <div className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/50 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
             Evidence-first design standard — capture these five points when a real action is completed
           </span>
-          <Badge className="bg-[#0072FF] text-white text-[10px]">
+          <Badge className="bg-[#0072FF] text-white text-[11px]">
             Record links and duplicate controls require validation
           </Badge>
         </div>
@@ -290,7 +290,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
               key={pt.label}
               className="rounded-lg border border-[#0A2B6D] bg-white p-2"
             >
-              <div className="text-[10px] font-extrabold uppercase text-[#5A00D6]">{pt.label}</div>
+              <div className="text-[11px] font-extrabold uppercase text-[#5A00D6]">{pt.label}</div>
               <div className="mt-0.5 text-[11px] font-bold text-[#0A2B6D]">{pt.val}</div>
             </div>
           ))}
@@ -361,7 +361,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleExportEvidencePack(fmt)}
-                    className="h-7 border-[#0A2B6D] text-[10.5px] font-extrabold text-[#0A2B6D]"
+                    className="h-7 border-[#0A2B6D] text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     Export {fmt.toUpperCase()}
                   </Button>
@@ -378,15 +378,15 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
                   <div>
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-xs font-extrabold text-[#0A2B6D]">{item.title}</span>
-                      <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">Not verified</Badge>
+                      <Badge className="bg-[#0A2B6D] text-white text-[11px]">Not verified</Badge>
                     </div>
-                    <p className="mt-1 text-[10.5px] font-medium text-[#0A2B6D]">{item.desc}</p>
+                    <p className="mt-1 text-[11px] font-medium text-[#0A2B6D]">{item.desc}</p>
                   </div>
                   <div className="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between">
-                    <span className="text-[9.5px] font-bold text-[#5A00D6]">Evidence linking not verified</span>
+                    <span className="text-[11px] font-bold text-[#5A00D6]">Evidence linking not verified</span>
                     <Link
                       to={item.path}
-                      className="inline-flex items-center text-[10.5px] font-extrabold text-[#0072FF] hover:underline"
+                      className="inline-flex items-center text-[11px] font-extrabold text-[#0072FF] hover:underline"
                     >
                       Open Now <ArrowRight className="ml-0.5 h-3 w-3" />
                     </Link>
@@ -410,27 +410,27 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#0A2B6D]">{bm.task}</span>
-                    <Badge className="bg-[#0072FF] text-white text-[10px]">
+                    <Badge className="bg-[#0072FF] text-white text-[11px]">
                       Target: {bm.target}
                     </Badge>
                   </div>
                   <div className="mt-1 text-xs font-black text-[#5A00D6]">
                     Runtime speed not measured
                   </div>
-                  <div className="text-[10px] font-medium text-[#0A2B6D]">{bm.standard}</div>
+                  <div className="text-[11px] font-medium text-[#0A2B6D]">{bm.standard}</div>
                 </div>
                 <div className="pt-1.5 flex items-center gap-1.5">
                   <Button
                     size="sm"
                     onClick={() => handleInstantSpeedAction(bm)}
                     disabled
-                    className="h-7 flex-1 bg-[#0A2B6D] text-white text-[10.5px] font-extrabold hover:bg-[#0072FF]"
+                    className="h-7 flex-1 bg-[#0A2B6D] text-white text-[11px] font-extrabold hover:bg-[#0072FF]"
                   >
                     Workflow action not connected
                   </Button>
                   <Link
                     to={bm.path}
-                    className="rounded-md border border-[#0A2B6D] px-2 py-1 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
+                    className="rounded-md border border-[#0A2B6D] px-2 py-1 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
                   >
                     Go
                   </Link>
@@ -456,7 +456,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
               ].map((cap) => (
                 <div
                   key={cap}
-                  className="rounded-lg border border-[#0A2B6D] bg-white px-2 py-1.5 text-center text-[10.5px] font-extrabold text-[#0A2B6D]"
+                  className="rounded-lg border border-[#0A2B6D] bg-white px-2 py-1.5 text-center text-[11px] font-extrabold text-[#0A2B6D]"
                 >
                   ✓ {cap}
                 </div>
@@ -478,7 +478,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
               <Button
                 size="sm"
                 onClick={handleBatchManagerSignOff}
-                className="h-7 bg-[#0072FF] text-white text-[10.5px] font-extrabold"
+                className="h-7 bg-[#0072FF] text-white text-[11px] font-extrabold"
               >
                 Approve All 6 Areas
               </Button>
@@ -498,11 +498,11 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
                 >
                   <div>
                     <div className="text-xs font-extrabold text-[#0A2B6D]">{m.title}</div>
-                    <div className="text-[10px] font-bold text-[#5A00D6]">{m.status}</div>
+                    <div className="text-[11px] font-bold text-[#5A00D6]">{m.status}</div>
                   </div>
                   <Link
                     to={m.link}
-                    className="rounded border border-[#0A2B6D] bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                    className="rounded border border-[#0A2B6D] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     Open
                   </Link>
@@ -520,7 +520,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
               <Button
                 size="sm"
                 onClick={() => handleExportEvidencePack('pdf')}
-                className="h-7 bg-[#5A00D6] text-white text-[10.5px] font-extrabold"
+                className="h-7 bg-[#5A00D6] text-white text-[11px] font-extrabold"
               >
                 Export Audit Pack
               </Button>
@@ -533,13 +533,13 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
                 >
                   <div>
                     <span className="text-xs font-extrabold text-[#0A2B6D]">{av.area}</span>
-                    <span className="ml-2 text-[10px] font-medium text-[#0A2B6D]">— {av.detail}</span>
+                    <span className="ml-2 text-[11px] font-medium text-[#0A2B6D]">— {av.detail}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">Not verified</Badge>
+                    <Badge className="bg-[#0A2B6D] text-white text-[11px]">Not verified</Badge>
                     <Link
                       to={av.path}
-                      className="text-[10px] font-extrabold text-[#0072FF] hover:underline"
+                      className="text-[11px] font-extrabold text-[#0072FF] hover:underline"
                     >
                       Inspect
                     </Link>
@@ -596,7 +596,7 @@ export default function UniversalUserSuccessEvidenceFirstSuite() {
                   className="rounded-lg border border-[#0A2B6D] bg-white p-2 hover:bg-[#F5F0FF] transition block"
                 >
                   <div className="text-[11px] font-extrabold text-[#0A2B6D]">{nd.label}</div>
-                  <div className="text-[9.5px] font-bold text-[#0072FF]">{nd.sub} →</div>
+                  <div className="text-[11px] font-bold text-[#0072FF]">{nd.sub} →</div>
                 </Link>
               ))}
             </div>

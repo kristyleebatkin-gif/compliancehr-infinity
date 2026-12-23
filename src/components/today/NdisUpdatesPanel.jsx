@@ -32,7 +32,7 @@ export default function NdisUpdatesPanel({ updates }) {
           {updates.map((update) => (
             <div key={update.id} className="t-row px-1.5 py-2">
               <p className="t-title text-[12.5px] font-bold leading-snug">{update.title}</p>
-              <p className="t-muted mt-0.5 text-[10.5px] font-semibold">
+              <p className="t-muted mt-0.5 text-[11px] font-semibold">
                 {update.source || 'NDIS'} · {update.published_date || 'Undated'}
               </p>
               {openId === update.id ? (
@@ -45,15 +45,15 @@ export default function NdisUpdatesPanel({ updates }) {
                 <button
                   type="button"
                   onClick={() => setOpenId(openId === update.id ? null : update.id)}
-                  className="t-btn t-btn-ghost !px-2 !py-1 !text-[10.5px]"
+                  className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]"
                 >
                   {openId === update.id ? 'Hide impact' : 'Preview impact'}
                 </button>
-                <button type="button" onClick={() => makeTodo(update)} className="t-btn t-btn-ghost !px-2 !py-1 !text-[10.5px]">
+                <button type="button" onClick={() => makeTodo(update)} className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]">
                   Make to-do list
                 </button>
                 {update.url ? (
-                  <a href={update.url} target="_blank" rel="noreferrer" className="t-btn t-btn-ghost !px-2 !py-1 !text-[10.5px]">
+                  <a href={update.url} target="_blank" rel="noreferrer" className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]">
                     Source
                   </a>
                 ) : null}

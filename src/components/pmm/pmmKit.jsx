@@ -23,7 +23,7 @@ const FACTORY_TONE = {
 /** @param {any} props */
 export function StatusPill({ status = '' } = {}) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_TONE[status] || STATUS_TONE.planned}`}>
+    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${STATUS_TONE[status] || STATUS_TONE.planned}`}>
       {status || 'unknown'}
     </span>
   );
@@ -32,7 +32,7 @@ export function StatusPill({ status = '' } = {}) {
 /** @param {any} props */
 export function FactoryPill({ state = '' } = {}) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${FACTORY_TONE[state] || FACTORY_TONE['not-generated']}`}>
+    <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${FACTORY_TONE[state] || FACTORY_TONE['not-generated']}`}>
       {FACTORY_LABEL[state] || state || 'Unknown'}
     </span>
   );
@@ -52,7 +52,7 @@ export function PmmEmpty({ title = 'Nothing to show', body = '' } = {}) {
 export function CodeBlock({ text = '', language = '', height = 'max-h-80' } = {}) {
   return (
     <div className="min-w-0">
-      {language ? <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{language}</p> : null}
+      {language ? <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">{language}</p> : null}
       <pre className={`${height} overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] leading-5 text-[#0A2B6D]`}>
         <code>{text}</code>
       </pre>

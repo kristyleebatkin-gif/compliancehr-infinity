@@ -354,7 +354,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
         {/* Master Principle Header */}
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3.5">
           <div className="space-y-1 max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Sparkles className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Automatic Task Completion &amp; Evidence Closure Engine</span>
             </div>
@@ -392,36 +392,36 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
         {/* Executive strip: only real counts are shown; scores without a calculation say so */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
           <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="text-[10px] font-extrabold uppercase text-[#0072FF]">Compliance Score</div>
+            <div className="text-[11px] font-extrabold uppercase text-[#0072FF]">Compliance Score</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0A2B6D]">Not measured yet</div>
-            <div className="text-[10px] font-bold text-slate-600">No calculation connected</div>
+            <div className="text-[11px] font-bold text-slate-600">No calculation connected</div>
           </div>
           <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="text-[10px] font-extrabold uppercase text-[#5A00D6]">Workforce Score</div>
+            <div className="text-[11px] font-extrabold uppercase text-[#5A00D6]">Workforce Score</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0A2B6D]">Not measured yet</div>
-            <div className="text-[10px] font-bold text-slate-600">No calculation connected</div>
+            <div className="text-[11px] font-bold text-slate-600">No calculation connected</div>
           </div>
           <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="text-[10px] font-extrabold uppercase text-[#FF2E9A]">Goal Completion</div>
+            <div className="text-[11px] font-extrabold uppercase text-[#FF2E9A]">Goal Completion</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0A2B6D]">Not measured yet</div>
-            <div className="text-[10px] font-bold text-slate-600">No calculation connected</div>
+            <div className="text-[11px] font-bold text-slate-600">No calculation connected</div>
           </div>
           <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="text-[10px] font-extrabold uppercase text-[#0072FF]">Audit Readiness</div>
+            <div className="text-[11px] font-extrabold uppercase text-[#0072FF]">Audit Readiness</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0A2B6D]">Not measured yet</div>
-            <div className="text-[10px] font-bold text-slate-600">No calculation connected</div>
+            <div className="text-[11px] font-bold text-slate-600">No calculation connected</div>
           </div>
           <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="text-[10px] font-extrabold uppercase text-[#5A00D6]">Evidence Coverage</div>
+            <div className="text-[11px] font-extrabold uppercase text-[#5A00D6]">Evidence Coverage</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0A2B6D]">
               {completedCount} Closed
             </div>
-            <div className="text-[10px] font-bold text-[#0072FF]">5-Pt Stamped Records</div>
+            <div className="text-[11px] font-bold text-[#0072FF]">5-Pt Stamped Records</div>
           </div>
           <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="text-[10px] font-extrabold uppercase text-[#FF2E9A]">Manager Exceptions</div>
+            <div className="text-[11px] font-extrabold uppercase text-[#FF2E9A]">Manager Exceptions</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#0A2B6D]">{managerExceptions.length}</div>
-            <div className="text-[10px] font-bold text-amber-700">Zero Routine Admin</div>
+            <div className="text-[11px] font-bold text-amber-700">Zero Routine Admin</div>
           </div>
         </div>
 
@@ -457,7 +457,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
+                className={`rounded-full px-2 py-0.5 text-[11px] ${
                   activeTab === tab.id ? 'bg-[#0072FF] text-white' : 'bg-[#F5F0FF] text-[#5A00D6]'
                 }`}
               >
@@ -474,7 +474,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
               <div className="text-xs font-extrabold text-[#0A2B6D]">
                 Auto-Complete Rule: When all ✓ conditions are met, the engine automatically marks complete, records completion date, updates compliance &amp; registers, creates the audit entry, and updates dashboards.
               </div>
-              <Badge className="bg-emerald-600 text-white text-[10px]">Zero User Intervention</Badge>
+              <Badge className="bg-emerald-600 text-white text-[11px]">Zero User Intervention</Badge>
             </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -494,22 +494,22 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                           </div>
                           <div>
                             <h3 className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">{rule.title}</h3>
-                            <span className="text-[10px] font-bold text-[#5A00D6]">{rule.category}</span>
+                            <span className="text-[11px] font-bold text-[#5A00D6]">{rule.category}</span>
                           </div>
                         </div>
-                        <Badge className="bg-emerald-600 text-white text-[10px]">Auto-Closure Active</Badge>
+                        <Badge className="bg-emerald-600 text-white text-[11px]">Auto-Closure Active</Badge>
                       </div>
 
                       {/* Evidence Conditions */}
                       <div className="rounded-xl border border-slate-200 bg-[#F5F0FF]/40 p-2.5">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF] mb-1">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF] mb-1">
                           Verified Evidence Conditions (If All Satisfied):
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {rule.conditions.map((cond) => (
                             <span
                               key={cond}
-                              className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#0A2B6D]"
+                              className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]"
                             >
                               <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />
                               <span>{cond}</span>
@@ -520,14 +520,14 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
 
                       {/* Automatic System Actions */}
                       <div className="space-y-1">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                           System Automatically Executes:
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {rule.autoActions.map((act) => (
                             <span
                               key={act}
-                              className="inline-flex items-center gap-1 rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[10px] font-extrabold text-white"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[11px] font-extrabold text-white"
                             >
                               <ArrowRight className="h-2.5 w-2.5 text-[#00C6FF]" />
                               <span>{act}</span>
@@ -538,7 +538,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                      <span className="text-[10px] font-bold text-[#0A2B6D]/80">
+                      <span className="text-[11px] font-bold text-[#0A2B6D]/80">
                         Updates: {rule.registersUpdated.join(' · ')}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -603,11 +603,11 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-900">
                           <Sparkles className="h-3 w-3 text-emerald-700" />
                           This task appears complete based on available evidence.
                         </span>
-                        <Badge variant="outline" className="text-[10px] font-extrabold">
+                        <Badge variant="outline" className="text-[11px] font-extrabold">
                           {task.task_type || 'General'}
                         </Badge>
                       </div>
@@ -619,7 +619,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                         {task.evidenceReasons.map((reason) => (
                           <span
                             key={reason}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-[#F5F0FF]/60 px-2 py-0.5 text-[10px] font-bold text-[#0A2B6D]"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-[#F5F0FF]/60 px-2 py-0.5 text-[11px] font-bold text-[#0A2B6D]"
                           >
                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                             {reason}
@@ -677,7 +677,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                   </div>
                 </div>
               </div>
-              <Badge className="bg-[#0A2B6D] text-white text-[10px]">
+              <Badge className="bg-[#0A2B6D] text-white text-[11px]">
                 {managerExceptions.length} Active Exceptions
               </Badge>
             </div>
@@ -701,8 +701,8 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <Badge className="bg-rose-600 text-white text-[10px]">{ex.type}</Badge>
-                        <span className="text-[10px] font-extrabold text-[#5A00D6]">Requires Manager Decision</span>
+                        <Badge className="bg-rose-600 text-white text-[11px]">{ex.type}</Badge>
+                        <span className="text-[11px] font-extrabold text-[#5A00D6]">Requires Manager Decision</span>
                       </div>
                       <div className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">{ex.title}</div>
                       <div className="text-[11px] font-semibold text-[#0A2B6D]/80">{ex.detail}</div>
@@ -735,14 +735,14 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
             <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3.5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                     Live Shift Note &amp; Communication Intelligence
                   </span>
                   <h3 className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">
                     Auto-Generate Risks (&ldquo;aggression&rdquo;, &ldquo;falls&rdquo;, &ldquo;medication issue&rdquo;, &ldquo;behavioural concern&rdquo;, &ldquo;environmental hazard&rdquo;) &amp; Auto-Generate Actions (&ldquo;Family requested follow-up&rdquo;)
                   </h3>
                 </div>
-                <Badge className="bg-[#5A00D6] text-white text-[10px]">Real-Time Signal Detection</Badge>
+                <Badge className="bg-[#5A00D6] text-white text-[11px]">Real-Time Signal Detection</Badge>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
@@ -775,7 +775,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                       <AlertTriangle className="h-4 w-4 text-rose-600" />
                       Would you like to create or update a risk?
                     </span>
-                    <Badge className="bg-rose-600 text-white text-[10px]">
+                    <Badge className="bg-rose-600 text-white text-[11px]">
                       {noteAnalysis.detectedRisks.length} Risk Signal(s)
                     </Badge>
                   </div>
@@ -797,7 +797,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                             size="sm"
                             onClick={() => handleCreateRiskFromNote(r)}
                             disabled={busyGenerator === 'risk'}
-                            className="h-7 px-2.5 text-[10.5px] font-extrabold"
+                            className="h-7 px-2.5 text-[11px] font-extrabold"
                           >
                             <PlusCircle className="h-3 w-3" />
                             Create / Update Risk
@@ -814,7 +814,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                       <Zap className="h-4 w-4 text-[#0072FF]" />
                       Auto-Generate Follow-Up Action, Responsible Person &amp; Due Date
                     </span>
-                    <Badge className="bg-[#0072FF] text-white text-[10px]">
+                    <Badge className="bg-[#0072FF] text-white text-[11px]">
                       {noteAnalysis.detectedActions.length} Action Trigger(s)
                     </Badge>
                   </div>
@@ -836,7 +836,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
                             size="sm"
                             onClick={() => handleCreateActionFromNote(act)}
                             disabled={busyGenerator === 'action'}
-                            className="h-7 px-2.5 text-[10.5px] font-extrabold"
+                            className="h-7 px-2.5 text-[11px] font-extrabold"
                           >
                             <PlusCircle className="h-3 w-3" />
                             Auto-Create Action
@@ -854,7 +854,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
               {/* Auto-Generate Reviews (3-Month Milestone) */}
               <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3.5 flex flex-col justify-between space-y-2.5">
                 <div className="space-y-1.5">
-                  <Badge className="bg-[#0072FF] text-white text-[10px]">Auto-Generate Reviews</Badge>
+                  <Badge className="bg-[#0072FF] text-white text-[11px]">Auto-Generate Reviews</Badge>
                   <h4 className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">
                     Participant 3-Month Milestone Automation
                   </h4>
@@ -876,7 +876,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
               {/* Auto-Generate Competencies (New Employee Starts) */}
               <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3.5 flex flex-col justify-between space-y-2.5">
                 <div className="space-y-1.5">
-                  <Badge className="bg-[#5A00D6] text-white text-[10px]">Auto-Generate Competencies</Badge>
+                  <Badge className="bg-[#5A00D6] text-white text-[11px]">Auto-Generate Competencies</Badge>
                   <h4 className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">
                     New Employee Onboarding &amp; Competency Bundle
                   </h4>
@@ -904,7 +904,7 @@ export default function AutomaticTaskCompletionEvidenceClosureEngine({ compact =
               {/* Auto-Generate Audit Evidence Packs */}
               <div className="rounded-2xl border-2 border-[#0A2B6D] bg-white p-3.5 flex flex-col justify-between space-y-2.5">
                 <div className="space-y-1.5">
-                  <Badge className="bg-[#FF2E9A] text-white text-[10px]">Auto-Generate Audit Evidence Packs</Badge>
+                  <Badge className="bg-[#FF2E9A] text-white text-[11px]">Auto-Generate Audit Evidence Packs</Badge>
                   <h4 className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">
                     Zero-Touch 8-Domain Audit Compiler
                   </h4>

@@ -104,7 +104,7 @@ export default function ProjectsHub() {
           ['Overdue', overdue.length],
           ['Average progress', `${avgProgress}%`],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{loadError ? '—' : value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{loadError ? '—' : value}</p></div>
         ))}
       />
 
@@ -113,7 +113,7 @@ export default function ProjectsHub() {
       {/* Page 1 (Projects) & Page 2 (CRM & Leads) Screen Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#0A2B6D] bg-white p-3 shadow-sm">
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
             Projects &amp; Growth Dual-Screen Workspace
           </span>
           <h3 className="text-sm font-extrabold text-[#0A2B6D]">
@@ -186,7 +186,7 @@ export default function ProjectsHub() {
                     <Card key={p.id} className={isOverdue ? 'border-danger/40' : ''}><CardContent className="space-y-2 p-3">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-semibold">{p.name}</p>
-                        <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${priorityTone(p.priority)}`}>{p.priority}</span>
+                        <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${priorityTone(p.priority)}`}>{p.priority}</span>
                       </div>
                       {p.owner && <p className="text-xs text-muted-foreground">Owner: {p.owner}</p>}
                       {p.due_date && <p className={`text-xs ${isOverdue ? 'font-semibold text-danger' : 'text-muted-foreground'}`}>Due {p.due_date.slice(0, 10)}{isOverdue ? ' - OVERDUE' : ''}</p>}
@@ -235,7 +235,7 @@ export default function ProjectsHub() {
             <div className="flex items-center gap-2">
               <Briefcase className="h-4 w-4 text-[#00C6FF]" />
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
                   2nd Page of Screen · Projects &amp; Growth Hub
                 </span>
                 <h3 className="text-sm font-extrabold text-white">
@@ -243,7 +243,7 @@ export default function ProjectsHub() {
                 </h3>
               </div>
             </div>
-            <span className="rounded-full bg-[#00C6FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+            <span className="rounded-full bg-[#00C6FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
               Page 2 · CRM &amp; Leads
             </span>
           </div>

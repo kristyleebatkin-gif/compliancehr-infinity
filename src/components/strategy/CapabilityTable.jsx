@@ -41,7 +41,7 @@ export default function CapabilityTable({ capabilities = [], views = {}, canEdit
                   </TableCell>
                   <TableCell className="text-xs font-bold text-[#0A2B6D]">{view.gap === null || view.gap === undefined ? '—' : view.gap > 0 ? view.gap : 'met'}</TableCell>
                   <TableCell className="min-w-[190px]">
-                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${view.evidenceBacked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${view.evidenceBacked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
                       {view.evidenceBacked ? 'Evidence backed' : 'Not evidenced'}
                     </span>
                     <div className="mt-1 text-[11px] text-[#0A2B6D]/70">{view.basis || row.evidence_basis}</div>

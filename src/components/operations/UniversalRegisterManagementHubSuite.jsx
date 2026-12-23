@@ -411,7 +411,7 @@ export default function UniversalRegisterManagementHubSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Database className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Core Governance Function · 45 Master Registers · 28 Auto-Indexed Sources · Document Hub</span>
             </div>
@@ -452,7 +452,7 @@ export default function UniversalRegisterManagementHubSuite() {
               Register Health Dashboard — Live Accuracy, Completeness &amp; Drill-Down for Managers, Compliance Officers &amp; Administrators
             </span>
           </div>
-          <Badge className="bg-[#0072FF] text-white text-[10px]">
+          <Badge className="bg-[#0072FF] text-white text-[11px]">
             5/5 Accuracy Checks Enforced: Subject · Category · Owner · Profile Links · Compliance Mapping
           </Badge>
         </div>
@@ -481,9 +481,9 @@ export default function UniversalRegisterManagementHubSuite() {
                   : 'border-[#0A2B6D] bg-white hover:bg-[#F5F0FF]'
               }`}
             >
-              <div className="text-[10px] font-extrabold uppercase text-[#5A00D6]">{tile.label}</div>
+              <div className="text-[11px] font-extrabold uppercase text-[#5A00D6]">{tile.label}</div>
               <div className="mt-0.5 text-lg font-black text-[#0A2B6D]">{tile.val}</div>
-              <div className="text-[9.5px] font-bold text-[#0072FF]">{tile.sub}</div>
+              <div className="text-[11px] font-bold text-[#0072FF]">{tile.sub}</div>
             </button>
           ))}
         </div>
@@ -520,7 +520,7 @@ export default function UniversalRegisterManagementHubSuite() {
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#0072FF]">
                 Single-Entry Automatic Register Updater (28 Record Sources → 13 Extracted Fields)
               </div>
-              <Badge className="bg-[#5A00D6] text-white text-[10px]">
+              <Badge className="bg-[#5A00D6] text-white text-[11px]">
                 Zero Manual Register Entry
               </Badge>
             </div>
@@ -654,14 +654,14 @@ export default function UniversalRegisterManagementHubSuite() {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {autoMatchedRegisters.map((reg) => (
-                <Badge key={reg} className="bg-[#0A2B6D] text-white text-[10.5px]">
+                <Badge key={reg} className="bg-[#0A2B6D] text-white text-[11px]">
                   ✓ {reg}
                 </Badge>
               ))}
             </div>
 
             <div className="rounded-lg border border-[#0A2B6D] bg-white p-2.5 space-y-1.5">
-              <div className="text-[10.5px] font-extrabold uppercase text-[#0072FF]">
+              <div className="text-[11px] font-extrabold uppercase text-[#0072FF]">
                 Register Accuracy Validation (5 Mandatory Checks)
               </div>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -678,7 +678,7 @@ export default function UniversalRegisterManagementHubSuite() {
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-white p-2.5 space-y-1">
-              <div className="text-[10.5px] font-extrabold uppercase text-[#0A2B6D]">
+              <div className="text-[11px] font-extrabold uppercase text-[#0A2B6D]">
                 Executive Hub &amp; Downstream Auto-Contribution
               </div>
               <p className="text-[11px] font-medium text-[#0A2B6D]">
@@ -738,14 +738,14 @@ export default function UniversalRegisterManagementHubSuite() {
                 <div>
                   <div className="flex items-start justify-between gap-1.5">
                     <span className="text-xs font-extrabold text-[#0A2B6D]">{reg.name}</span>
-                    <Badge className="bg-[#0072FF] text-white text-[9.5px] shrink-0">
+                    <Badge className="bg-[#0072FF] text-white text-[11px] shrink-0">
                       {reg.count} Indexed
                     </Badge>
                   </div>
-                  <div className="mt-1 text-[10px] font-bold text-[#5A00D6]">
+                  <div className="mt-1 text-[11px] font-bold text-[#5A00D6]">
                     {reg.group} · Owner: {reg.owner}
                   </div>
-                  <div className="text-[10px] font-medium text-[#0A2B6D]">
+                  <div className="text-[11px] font-medium text-[#0A2B6D]">
                     Standard: {reg.standard} · Next Review: {reg.reviewDate}
                   </div>
                 </div>
@@ -753,13 +753,13 @@ export default function UniversalRegisterManagementHubSuite() {
                   <button
                     type="button"
                     onClick={() => handleExportRegisters('pdf', reg.name)}
-                    className="text-[10px] font-extrabold text-[#5A00D6] hover:underline"
+                    className="text-[11px] font-extrabold text-[#5A00D6] hover:underline"
                   >
                     Export PDF / CSV
                   </button>
                   <Link
                     to={reg.path}
-                    className="inline-flex items-center text-[10.5px] font-extrabold text-[#0072FF] hover:underline"
+                    className="inline-flex items-center text-[11px] font-extrabold text-[#0072FF] hover:underline"
                   >
                     Open Register <ArrowRight className="ml-0.5 h-3 w-3" />
                   </Link>
@@ -786,10 +786,10 @@ export default function UniversalRegisterManagementHubSuite() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#0A2B6D]">{sec.key}</span>
-                    <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">{sec.badge}</Badge>
+                    <Badge className="bg-[#0A2B6D] text-white text-[11px]">{sec.badge}</Badge>
                   </div>
                   <div className="mt-1 text-xs font-black text-[#0072FF]">{sec.count}</div>
-                  <p className="mt-0.5 text-[10.5px] font-medium text-[#0A2B6D]">{sec.desc}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#0A2B6D]">{sec.desc}</p>
                 </div>
                 <div className="mt-2.5 pt-1.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-1.5">
                   <Button
@@ -805,7 +805,7 @@ export default function UniversalRegisterManagementHubSuite() {
                         status: 'Active Register Pack',
                       });
                     }}
-                    className="h-7 border-[#0072FF] text-[10px] font-extrabold text-[#0072FF]"
+                    className="h-7 border-[#0072FF] text-[11px] font-extrabold text-[#0072FF]"
                   >
                     <Eye className="mr-1 h-3 w-3" /> Open {sec.key}
                   </Button>
@@ -816,7 +816,7 @@ export default function UniversalRegisterManagementHubSuite() {
                       setHubSectionFilter(sec.key);
                       handleExportRegisters('pdf', `Document Hub — ${sec.key}`);
                     }}
-                    className="h-7 border-[#0A2B6D] text-[10px] font-extrabold text-[#0A2B6D]"
+                    className="h-7 border-[#0A2B6D] text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     Download PDF
                   </Button>
@@ -824,7 +824,7 @@ export default function UniversalRegisterManagementHubSuite() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleExportRegisters('excel', `Document Hub — ${sec.key}`)}
-                    className="h-7 border-[#0072FF] text-[10px] font-extrabold text-[#0072FF]"
+                    className="h-7 border-[#0072FF] text-[11px] font-extrabold text-[#0072FF]"
                   >
                     Excel / CSV
                   </Button>
@@ -847,10 +847,10 @@ export default function UniversalRegisterManagementHubSuite() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#0A2B6D]">{chk.title}</span>
-                    <Badge className="bg-[#0072FF] text-white text-[9.5px]">Checklist template</Badge>
+                    <Badge className="bg-[#0072FF] text-white text-[11px]">Checklist template</Badge>
                   </div>
-                  <div className="mt-1 text-[10.5px] font-bold text-[#5A00D6]">{chk.status}</div>
-                  <div className="text-[10px] font-medium text-[#0A2B6D]">
+                  <div className="mt-1 text-[11px] font-bold text-[#5A00D6]">{chk.status}</div>
+                  <div className="text-[11px] font-medium text-[#0A2B6D]">
                     Source: {chk.source} · Owner: {chk.owner}
                   </div>
                 </div>
@@ -859,7 +859,7 @@ export default function UniversalRegisterManagementHubSuite() {
                     size="sm"
                     disabled={saving}
                     onClick={() => handleGenerateRegisterChecklist(chk)}
-                    className="h-7 flex-1 bg-[#0A2B6D] text-white text-[10.5px] font-extrabold hover:bg-[#0072FF]"
+                    className="h-7 flex-1 bg-[#0A2B6D] text-white text-[11px] font-extrabold hover:bg-[#0072FF]"
                   >
                     1-Click Generate &amp; File to Vault
                   </Button>
@@ -867,7 +867,7 @@ export default function UniversalRegisterManagementHubSuite() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleExportRegisters('pdf', chk.title)}
-                    className="h-7 border-[#0A2B6D] text-[10px] font-extrabold text-[#0A2B6D]"
+                    className="h-7 border-[#0A2B6D] text-[11px] font-extrabold text-[#0A2B6D]"
                   >
                     PDF
                   </Button>
@@ -897,7 +897,7 @@ export default function UniversalRegisterManagementHubSuite() {
                   key={scope}
                   size="sm"
                   onClick={() => handleExportRegisters('pdf', scope)}
-                  className="h-7 bg-[#5A00D6] text-white text-[10.5px] font-extrabold hover:bg-[#0072FF]"
+                  className="h-7 bg-[#5A00D6] text-white text-[11px] font-extrabold hover:bg-[#0072FF]"
                 >
                   <Download className="mr-1 h-3 w-3" />
                   {scope}

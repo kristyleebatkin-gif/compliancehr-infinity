@@ -5,7 +5,7 @@ export default function QuizQuestionCard({ number, question, options, selected, 
   const correct = selected === correctAnswer;
   return <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
     <div className="border-b border-primary/20 border-l-4 border-l-primary bg-gradient-to-r from-primary/10 to-teal/5 px-4 py-3">
-      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-primary">Question {number}</p>
+      <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-primary">Question {number}</p>
       <h4 className="break-words font-heading text-sm font-bold leading-relaxed tracking-tight text-foreground">{question}</h4>
     </div>
     <div className="p-4">

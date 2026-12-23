@@ -13,7 +13,7 @@ export default function DocumentSubjectCard({ subject, count, expanded, onOpen, 
   return <section id={`vault-subject-${subject.key}`} data-vault-subject style={{ '--subject-color': subject.colour }} className={`scroll-mt-24 min-w-0 rounded-lg border border-border bg-card shadow-sm ${expanded ? 'sm:col-span-2 xl:col-span-3' : ''}`}>
     <button type="button" onClick={() => onOpen(subject)} aria-expanded={library ? expanded : undefined} className="flex w-full items-start gap-2 rounded-t-lg border-t-2 p-2 text-left hover:bg-muted/40" style={{ borderTopColor: subject.colour }}>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted" style={{ color: subject.colour }}><Icon className="h-4 w-4" /></span>
-      <span className="min-w-0 flex-1"><span className="block text-xs font-bold text-foreground">{subject.title}</span><span className="mt-0.5 block text-[10px] leading-snug text-muted-foreground">{subject.blurb}</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-xs font-bold text-foreground">{subject.title}</span><span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">{subject.blurb}</span></span>
       {subject.entity && <span className="text-sm font-bold tabular-nums text-foreground">{count == null ? <Loader2 className="h-3 w-3 animate-spin" /> : count}</span>}
       {library && <ChevronDown className={`h-3 w-3 shrink-0 text-muted-foreground ${expanded ? 'rotate-180' : ''}`} />}
     </button>

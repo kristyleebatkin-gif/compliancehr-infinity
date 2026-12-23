@@ -25,7 +25,7 @@ export default function TodosPanel({ todos }) {
               <Circle className="t-muted h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
               <div className="min-w-0 flex-1">
                 <p className="t-title truncate text-[12.5px] font-bold">{task.title}</p>
-                <p className="t-muted mt-0.5 truncate text-[10.5px]">
+                <p className="t-muted mt-0.5 truncate text-[11px]">
                   {task.assigned_to || task.shared_by || 'Unassigned'}
                   {task.due_date ? ` · due ${task.due_date}` : ''}
                 </p>

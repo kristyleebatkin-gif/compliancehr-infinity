@@ -78,7 +78,7 @@ export default function GuideReader({ moduleKey, guide, meta, accent, onBack }) 
           <ol className="space-y-2.5">
             {guide.steps.map((step, index) => (
               <li key={index} className="flex gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold" style={{ backgroundColor: accent, color: '#ffffff' }}>{index + 1}</span>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold" style={{ backgroundColor: accent, color: '#ffffff' }}>{index + 1}</span>
                 <span className="text-sm leading-relaxed text-foreground/80">{step}</span>
               </li>
             ))}

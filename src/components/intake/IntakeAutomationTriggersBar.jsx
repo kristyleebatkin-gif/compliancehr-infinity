@@ -98,7 +98,7 @@ export default function IntakeAutomationTriggersBar({
       <div className="rounded-[21px] bg-white p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Sparkles className="h-3 w-3 text-[#00C6FF]" />
               <span>Intake Automation Triggers</span>
             </span>
@@ -117,7 +117,7 @@ export default function IntakeAutomationTriggersBar({
                 <span>Auto-trigger on Intake Case Approval &amp; Profile Conversion</span>
               </label>
             )}
-            <Badge className="bg-emerald-600 text-white text-[10px]">Zero-Click Onboarding</Badge>
+            <Badge className="bg-emerald-600 text-white text-[11px]">Zero-Click Onboarding</Badge>
           </div>
         </div>
 
@@ -134,7 +134,7 @@ export default function IntakeAutomationTriggersBar({
                     <CalendarClock className="h-4 w-4 text-[#0072FF]" />
                     Auto-Generate 3-Month Participant Review
                   </span>
-                  <Badge className="bg-[#0072FF] text-white text-[10px]">3-Month Milestone</Badge>
+                  <Badge className="bg-[#0072FF] text-white text-[11px]">3-Month Milestone</Badge>
                 </div>
                 <p className="text-[11px] font-semibold text-[#0A2B6D]/80">
                   When a participant is onboarded or hits 3 months: Review created · Assigned to coordinator · Scheduled in calendar · Reminder sent.
@@ -151,7 +151,7 @@ export default function IntakeAutomationTriggersBar({
                   {['✓ Review Created', '✓ Assigned', '✓ Scheduled', '✓ Reminder Sent'].map((step) => (
                     <span
                       key={step}
-                      className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900"
+                      className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-900"
                     >
                       {step}
                     </span>
@@ -160,7 +160,7 @@ export default function IntakeAutomationTriggersBar({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                <span className="text-[10.5px] font-extrabold text-[#5A00D6]">
+                <span className="text-[11px] font-extrabold text-[#5A00D6]">
                   Target: {resolvedParticipant}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -190,7 +190,7 @@ export default function IntakeAutomationTriggersBar({
                     <UserCheck className="h-4 w-4 text-[#5A00D6]" />
                     Auto-Generate New Employee Competencies
                   </span>
-                  <Badge className="bg-[#5A00D6] text-white text-[10px]">Workforce Start Trigger</Badge>
+                  <Badge className="bg-[#5A00D6] text-white text-[11px]">Workforce Start Trigger</Badge>
                 </div>
                 <p className="text-[11px] font-semibold text-[#0A2B6D]/80">
                   When a new employee starts: Induction assigned · Skills assessments assigned · Mandatory policies assigned · Clinical competencies assigned.
@@ -212,7 +212,7 @@ export default function IntakeAutomationTriggersBar({
                   ].map((step) => (
                     <span
                       key={step}
-                      className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900"
+                      className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-900"
                     >
                       {step}
                     </span>
@@ -221,7 +221,7 @@ export default function IntakeAutomationTriggersBar({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                <span className="text-[10.5px] font-extrabold text-[#0072FF]">
+                <span className="text-[11px] font-extrabold text-[#0072FF]">
                   Target: {resolvedEmployee}
                 </span>
                 <div className="flex items-center gap-1.5">

@@ -61,7 +61,7 @@ export default function GovernanceObjectRegister() {
             <div key={item.id} className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                     {item.lifecycle_stage} · {item.document_category || 'Record'}
                   </p>
                   <p className="text-sm font-extrabold text-[#0A2B6D]">{item.title}</p>

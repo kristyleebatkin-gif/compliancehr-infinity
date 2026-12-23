@@ -83,7 +83,7 @@ export default function ProfileComplianceRequirements() {
           {group.items.map((item) => <li key={item} className="break-words rounded-md bg-white px-2 py-1 text-[11px] leading-relaxed text-black">{item}</li>)}
         </ul>
       </div>)}
-      <p className="text-[10px] leading-snug text-black">Evidence for every check, drill, audit and corrective action is stored with the record it belongs to, ready for NDIS registration audits.</p>
+      <p className="text-[11px] leading-snug text-black">Evidence for every check, drill, audit and corrective action is stored with the record it belongs to, ready for NDIS registration audits.</p>
     </div>
   </EmployeeProfileSection>;
 }

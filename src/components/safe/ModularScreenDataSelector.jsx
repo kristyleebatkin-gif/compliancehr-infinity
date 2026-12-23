@@ -408,11 +408,11 @@ export default function ModularScreenDataSelector({
           <div className="min-w-0">
             <div className="flex items-center gap-1">
               <Layers className="h-2.5 w-2.5 shrink-0 text-amber-200" />
-              <span className="truncate text-[8.5px] font-extrabold uppercase tracking-wider">
+              <span className="truncate text-[11px] font-extrabold uppercase tracking-wider">
                 {modeLabel}
               </span>
             </div>
-            <div className="truncate text-[7px] font-extrabold text-amber-100">
+            <div className="truncate text-[11px] font-extrabold text-amber-100">
               {companyName} · {FULL_SLOGAN}
             </div>
           </div>
@@ -421,7 +421,7 @@ export default function ModularScreenDataSelector({
         <button
           type="button"
           onClick={() => setShowAll45Picker((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[7.5px] font-extrabold text-blue-950 shadow-sm hover:bg-pink-50"
+          className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-blue-950 shadow-sm hover:bg-pink-50"
         >
           <LayoutGrid className="h-2.5 w-2.5 text-pink-600" />
           {showAll45Picker ? 'Hide All 45' : `All ${MODULE_DIRECTORY.length} Modulars`}
@@ -436,7 +436,7 @@ export default function ModularScreenDataSelector({
               key={preset.label}
               type="button"
               onClick={() => onSelectPreset && onSelectPreset(preset.keys)}
-              className="rounded border border-purple-300 bg-purple-50/80 px-1.5 py-0.5 text-[7px] font-extrabold text-purple-950 hover:bg-purple-100"
+              className="rounded border border-purple-300 bg-purple-50/80 px-1.5 py-0.5 text-[11px] font-extrabold text-purple-950 hover:bg-purple-100"
             >
               {preset.label}
             </button>
@@ -450,7 +450,7 @@ export default function ModularScreenDataSelector({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter modulars…"
-            className="h-5 w-full rounded border border-purple-300 bg-white pl-5 pr-1.5 text-[7.5px] font-bold text-blue-950 placeholder:text-purple-400 focus:outline-none"
+            className="h-5 w-full rounded border border-purple-300 bg-white pl-5 pr-1.5 text-[11px] font-bold text-blue-950 placeholder:text-purple-400 focus:outline-none"
           />
         </div>
       </div>
@@ -486,14 +486,14 @@ export default function ModularScreenDataSelector({
                 >
                   <Icon className="h-2.5 w-2.5" />
                 </span>
-                <span className="min-w-0 flex-1 whitespace-normal break-words text-[8px] font-extrabold leading-tight text-[#0A2B6D]">
+                <span className="min-w-0 flex-1 whitespace-normal break-words text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
                   {deck.shortLabel}
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => onToggleModular && onToggleModular(deck.key)}
-                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7px] font-extrabold ${
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold ${
                   isChecked
                     ? 'bg-pink-600 text-white'
                     : 'border border-purple-200 bg-white text-purple-900'
@@ -537,7 +537,7 @@ export default function ModularScreenDataSelector({
                     >
                       <Icon className="h-2 w-2" />
                     </span>
-                    <span className="truncate text-[7px] font-extrabold text-blue-950">{mod.label}</span>
+                    <span className="truncate text-[11px] font-extrabold text-blue-950">{mod.label}</span>
                   </span>
                   <span className={`shrink-0 rounded px-0.5 text-[6px] font-extrabold ${selected ? 'bg-pink-600 text-white' : 'text-purple-800'}`}>
                     {selected ? '✓' : '+'}
@@ -576,14 +576,14 @@ export default function ModularScreenDataSelector({
                     <Icon className="h-3 w-3 text-white" />
                   </span>
                   <div className="min-w-0 bg-white">
-                    <div className="truncate text-[10px] font-extrabold leading-tight text-[#0A2B6D]">
+                    <div className="truncate text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
                       {meta.shortLabel || meta.label}
                     </div>
                   </div>
                 </div>
                 <Link
                   to={meta.path || '/dashboard'}
-                  className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
+                  className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-[#0A2B6D] bg-white px-1.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF]"
                 >
                   Open <ExternalLink className="h-2.5 w-2.5 text-[#5A00D6]" />
                 </Link>
@@ -597,11 +597,11 @@ export default function ModularScreenDataSelector({
                     to={row.to || meta.path || '/dashboard'}
                     className="flex items-center justify-between gap-1 rounded border border-[#0A2B6D]/25 bg-white px-1.5 py-0.5 hover:bg-[#F5F0FF]"
                   >
-                    <span className="truncate text-[9.5px] font-bold text-[#0A2B6D]">
+                    <span className="truncate text-[11px] font-bold text-[#0A2B6D]">
                       {row.title}
                     </span>
                     <span
-                      className="shrink-0 rounded-full px-1.5 py-0 text-[8px] font-extrabold text-white"
+                      className="shrink-0 rounded-full px-1.5 py-0 text-[11px] font-extrabold text-white"
                       style={{ background: meta.color }}
                     >
                       {row.badge}

@@ -308,7 +308,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
       <div className="px-4 py-2.5 text-white" style={{ background: HEADER_GRADIENT }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-blue-950">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-blue-950">
               <Sparkles className="h-3 w-3 text-purple-700" /> 2026 BEST-IN-CLASS BENCHMARK &amp; INTEGRATION SUITE
             </span>
             <h2 className="mt-0.5 text-sm sm:text-base font-black text-white">
@@ -320,7 +320,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               size="sm"
               onClick={handleSeedBenchmarkPack}
               disabled={seeding}
-              className="h-7 bg-amber-300 px-2.5 text-[8.5px] font-black text-blue-950 hover:bg-amber-200"
+              className="h-7 bg-amber-300 px-2.5 text-[11px] font-black text-blue-950 hover:bg-amber-200"
             >
               <Database className="mr-1 h-3 w-3" />
               {seeding ? 'Loading Pack...' : 'Load 2026 NDIS/SCHADS Benchmark Data Pack'}
@@ -328,14 +328,14 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
             <Button
               size="sm"
               onClick={handleExportProdaBatch}
-              className="h-7 bg-emerald-500 px-2.5 text-[8.5px] font-black text-white hover:bg-emerald-600"
+              className="h-7 bg-emerald-500 px-2.5 text-[11px] font-black text-white hover:bg-emerald-600"
             >
               <FileSpreadsheet className="mr-1 h-3 w-3" /> Invoice line review CSV
             </Button>
             <Button
               size="sm"
               onClick={handleExportAccountingJournal}
-              className="h-7 bg-white px-2.5 text-[8.5px] font-black text-purple-950 hover:bg-purple-50"
+              className="h-7 bg-white px-2.5 text-[11px] font-black text-purple-950 hover:bg-purple-50"
             >
               <Download className="mr-1 h-3 w-3 text-purple-700" /> Accounting review CSV
             </Button>
@@ -351,11 +351,11 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               <h3 className="text-xs font-black uppercase text-emerald-950">
                 1. Closed-Loop Corrective Actions (CAPA) &amp; Immutable Audit Trail
               </h3>
-              <p className="text-[7.5px] font-semibold text-purple-800">
+              <p className="text-[11px] font-semibold text-purple-800">
                 Cannot close without assigned Owner + verified Evidence Reference + immutable StatusLog entry
               </p>
             </div>
-            <Badge className="bg-[#0072FF] text-white text-[7.5px]">SafetyCulture / Vanta Standard</Badge>
+            <Badge className="bg-[#0072FF] text-white text-[11px]">SafetyCulture / Vanta Standard</Badge>
           </div>
 
           <form onSubmit={handleCreateClosedLoopCapa} className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
@@ -378,7 +378,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
                 placeholder="Evidence Doc Ref *"
                 className="h-7 text-xs bg-white"
               />
-              <Button type="submit" size="sm" className="h-7 bg-[#0072FF] px-2.5 text-[8px] font-black text-white hover:bg-emerald-700">
+              <Button type="submit" size="sm" className="h-7 bg-[#0072FF] px-2.5 text-[11px] font-black text-white hover:bg-emerald-700">
                 + Log CAPA
               </Button>
             </div>
@@ -388,11 +388,11 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
             {capaItems.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[8px]"
+                className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-black text-blue-950">{item.title}</div>
-                  <div className="truncate text-[7px] text-purple-800">
+                  <div className="truncate text-[11px] text-purple-800">
                     Owner: {item.nominated_to || 'Compliance Admin'} · Status: {item.status}
                   </div>
                 </div>
@@ -401,12 +401,12 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
                     size="sm"
                     disabled={closingId === item.id}
                     onClick={() => handleVerifiedCloseCapa(item)}
-                    className="h-6 bg-emerald-600 px-2 text-[7.5px] font-black text-white"
+                    className="h-6 bg-emerald-600 px-2 text-[11px] font-black text-white"
                   >
                     <CheckCircle2 className="mr-1 h-2.5 w-2.5" /> Verify Evidence &amp; Close
                   </Button>
                 ) : (
-                  <Badge className="bg-emerald-100 text-emerald-900 text-[7px]">Closed &amp; Logged</Badge>
+                  <Badge className="bg-emerald-100 text-emerald-900 text-[11px]">Closed &amp; Logged</Badge>
                 )}
               </div>
             ))}
@@ -420,14 +420,14 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               <h3 className="text-xs font-black uppercase text-indigo-950">
                 2. SCHADS Award Labour Cost &amp; NDIS Margin Forecaster
               </h3>
-              <p className="text-[7.5px] font-semibold text-purple-800">
+              <p className="text-[11px] font-semibold text-purple-800">
                 Single-source SCHADS penalty multipliers (Sat 1.5x, Sun 2.0x, PH 2.5x, Evening 1.25x, Casual +25%, Super 12%)
               </p>
             </div>
-            <Badge className="bg-[#5A00D6] text-white text-[7.5px]">Lumary / Deputy Standard</Badge>
+            <Badge className="bg-[#5A00D6] text-white text-[11px]">Lumary / Deputy Standard</Badge>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[8px]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
             <div>
               <label className="font-bold text-blue-950">SCHADS Classification</label>
               <select aria-label="SCHADS Classification"
@@ -477,7 +477,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-[8.5px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px]">
             <label className="flex items-center gap-1 font-bold text-blue-950">
               <input
                 type="checkbox"
@@ -502,7 +502,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               <h3 className="text-xs font-black uppercase text-orange-950">
                 3. Offline-First Mobile Field Capture (Take-5, Vehicle &amp; Site Checks)
               </h3>
-              <p className="text-[7.5px] font-semibold text-purple-800">
+              <p className="text-[11px] font-semibold text-purple-800">
                 Queues inspections locally when offline in the field and syncs in 1 click to live SafetyCheck registers
               </p>
             </div>
@@ -510,7 +510,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               size="sm"
               disabled={offlineQueue.length === 0 || syncingOffline}
               onClick={handleSyncOfflineQueue}
-              className="h-6 bg-emerald-600 px-2 text-[7.5px] font-black text-white"
+              className="h-6 bg-emerald-600 px-2 text-[11px] font-black text-white"
             >
               <RefreshCw className={`mr-1 h-2.5 w-2.5 ${syncingOffline ? 'animate-spin' : ''}`} />
               Sync {offlineQueue.length} Queued to Database
@@ -540,7 +540,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
                 placeholder="Site / Vehicle Rego"
                 className="h-7 text-xs bg-white"
               />
-              <Button type="submit" size="sm" className="h-7 bg-[#FF2E9A] px-2.5 text-[8px] font-black text-white hover:bg-orange-700">
+              <Button type="submit" size="sm" className="h-7 bg-[#FF2E9A] px-2.5 text-[11px] font-black text-white hover:bg-orange-700">
                 Queue
               </Button>
             </div>
@@ -554,11 +554,11 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               <h3 className="text-xs font-black uppercase text-purple-950">
                 4. Custom AI Skill &amp; Guardrail Builder (Section 27)
               </h3>
-              <p className="text-[7.5px] font-semibold text-purple-800">
+              <p className="text-[11px] font-semibold text-purple-800">
                 Create role-scoped AI skills with versioned instructions and mandatory human approval requirements
               </p>
             </div>
-            <Badge className="bg-[#A100FF] text-white text-[7.5px]">
+            <Badge className="bg-[#A100FF] text-white text-[11px]">
               {customSkills.length + 4} Active Skills
             </Badge>
           </div>
@@ -576,7 +576,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               placeholder="Role-specific instructions & source rules..."
               className="h-7 text-xs bg-white"
             />
-            <Button type="submit" size="sm" className="h-7 bg-[#A100FF] px-2.5 text-[8px] font-black text-white hover:bg-purple-700">
+            <Button type="submit" size="sm" className="h-7 bg-[#A100FF] px-2.5 text-[11px] font-black text-white hover:bg-purple-700">
               + Save Custom AI Skill
             </Button>
           </form>
@@ -586,7 +586,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               {customSkills.map((cs) => (
                 <span
                   key={cs.id}
-                  className="rounded-md border border-purple-300 bg-white px-2 py-0.5 text-[7.5px] font-black text-purple-950"
+                  className="rounded-md border border-purple-300 bg-white px-2 py-0.5 text-[11px] font-black text-purple-950"
                 >
                   {cs.id}: {cs.name} ({cs.version}) · {cs.guardrail}
                 </span>

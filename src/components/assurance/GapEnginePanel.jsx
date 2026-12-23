@@ -113,7 +113,7 @@ export default function GapEnginePanel({ gaps, existingTitles, onCreateActions, 
                       {tone.label}
                     </span>
                     {raised ? (
-                      <div className="mt-1 text-[10px] font-bold text-safe">Action raised</div>
+                      <div className="mt-1 text-[11px] font-bold text-safe">Action raised</div>
                     ) : null}
                   </td>
                   <td className="align-top text-[11px] font-semibold text-muted-foreground">{gap.rule}</td>

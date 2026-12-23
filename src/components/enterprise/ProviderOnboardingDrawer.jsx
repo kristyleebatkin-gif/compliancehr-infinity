@@ -172,7 +172,7 @@ export default function ProviderOnboardingDrawer({ open, onClose }) {
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
                       done
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-[#0072FF]/10 text-[#0072FF]'

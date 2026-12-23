@@ -187,7 +187,7 @@ export default function AuthorityDeclarationRegister() {
             <div key={item.id} className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{item.declaration_type}</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">{item.declaration_type}</p>
                   <p className="text-sm font-extrabold text-[#0A2B6D]">{item.person_name}</p>
                   <p className="text-[11px] font-semibold text-[#0A2B6D]">
                     {[item.role_title, item.person_type, item.status].filter(Boolean).join(' · ')}

@@ -308,7 +308,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Database className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>8-Destination Auto-Storage · Daily 7PM Data Preservation · 5-Role Intelligence · Interactive Learning &amp; Guidance</span>
             </div>
@@ -346,7 +346,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
 
       {/* 8-Destination Universal Storage Bar */}
       <div className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF]/50 p-2.5">
-        <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
           Universal 8-Destination Auto-Storage &amp; Retention Standard (Zero Isolated Records)
         </div>
         <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-8">
@@ -362,7 +362,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
           ].map((dest) => (
             <div
               key={dest}
-              className="rounded-lg border border-[#0A2B6D] bg-white px-2 py-1 text-center text-[10px] font-extrabold text-[#0A2B6D]"
+              className="rounded-lg border border-[#0A2B6D] bg-white px-2 py-1 text-center text-[11px] font-extrabold text-[#0A2B6D]"
             >
               ✓ {dest}
             </div>
@@ -407,10 +407,10 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                   <span className="text-xs font-extrabold text-[#0A2B6D]">{snap.label}</span>
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#0072FF]" />
                 </div>
-                <p className="text-[10.5px] font-medium text-muted-foreground">{snap.summary}</p>
+                <p className="text-[11px] font-medium text-muted-foreground">{snap.summary}</p>
                 <div className="pt-1 flex items-center justify-between">
-                  <Badge className="bg-[#0A2B6D] text-white text-[9px]">{snap.status}</Badge>
-                  <span className="text-[9.5px] font-bold text-[#5A00D6]">4 Hubs Synced</span>
+                  <Badge className="bg-[#0A2B6D] text-white text-[11px]">{snap.status}</Badge>
+                  <span className="text-[11px] font-bold text-[#5A00D6]">4 Hubs Synced</span>
                 </div>
               </div>
             ))}
@@ -456,7 +456,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                 >
                   <div className="text-[11px] font-extrabold text-[#0A2B6D]">{m.name}</div>
                   <div className="mt-0.5 text-sm font-black text-[#0072FF]">{m.score}</div>
-                  <div className="mt-0.5 text-[10px] font-medium text-[#0A2B6D]">{m.detail}</div>
+                  <div className="mt-0.5 text-[11px] font-medium text-[#0A2B6D]">{m.detail}</div>
                 </div>
               ))}
             </div>
@@ -482,7 +482,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                   >
                     <div className="flex items-center justify-between text-xs font-extrabold text-[#0A2B6D]">
                       <span>{item.label}</span>
-                      <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">{currentStage}</Badge>
+                      <Badge className="bg-[#0A2B6D] text-white text-[11px]">{currentStage}</Badge>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {LEARNING_5_STAGES.map((st) => (
@@ -490,7 +490,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                           key={st}
                           type="button"
                           onClick={() => handleUpdateLearningStage(item, st)}
-                          className={`rounded px-2 py-0.5 text-[10px] font-extrabold transition ${
+                          className={`rounded px-2 py-0.5 text-[11px] font-extrabold transition ${
                             currentStage === st
                               ? 'bg-[#0072FF] text-white'
                               : 'border border-slate-300 bg-white text-[#0A2B6D]'
@@ -521,7 +521,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                   >
                     <div className="flex items-center justify-between text-xs font-extrabold text-[#0A2B6D]">
                       <span>{item.label}</span>
-                      <Badge className="bg-[#5A00D6] text-white text-[9.5px]">{currentStage}</Badge>
+                      <Badge className="bg-[#5A00D6] text-white text-[11px]">{currentStage}</Badge>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {PARTICIPANT_4_STAGES.map((st) => (
@@ -529,7 +529,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                           key={st}
                           type="button"
                           onClick={() => handleUpdateParticipantStage(item, st)}
-                          className={`rounded px-2 py-0.5 text-[10px] font-extrabold transition ${
+                          className={`rounded px-2 py-0.5 text-[11px] font-extrabold transition ${
                             currentStage === st
                               ? 'bg-[#5A00D6] text-white'
                               : 'border border-slate-300 bg-white text-[#0A2B6D]'
@@ -606,7 +606,7 @@ export default function MasterEnterpriseEcosystemConsolidationSuite() {
                 '13. Controlled Forms',
                 '14. Missing Notes (Imm→24h→48h→72h→5d→7d)',
               ].map((cat) => (
-                <Badge key={cat} className="bg-[#0A2B6D] text-white text-[10px]">
+                <Badge key={cat} className="bg-[#0A2B6D] text-white text-[11px]">
                   {cat}
                 </Badge>
               ))}

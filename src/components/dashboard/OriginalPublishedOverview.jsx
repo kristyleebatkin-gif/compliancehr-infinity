@@ -149,7 +149,7 @@ export default function OriginalPublishedOverview() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs sm:text-sm font-extrabold" style={{ color: tile.text }}>{a.title}</p>
-                        <span className="rounded-full border border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+                        <span className="rounded-full border border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
                           {a.audience || 'All Staff'}
                         </span>
                       </div>

@@ -110,7 +110,7 @@ export default function AttentionPanel() {
                   <span className="text-2xl font-bold font-display leading-none">{g.count}</span>
                 </div>
                 <div className="mt-1.5 text-[11px] font-medium leading-tight">{g.label}</div>
-                {g.urgent > 0 && <div className="mt-0.5 text-[10px] font-semibold text-danger">{g.urgent} urgent</div>}
+                {g.urgent > 0 && <div className="mt-0.5 text-[11px] font-semibold text-danger">{g.urgent} urgent</div>}
               </Link>
             ))}
           </div>

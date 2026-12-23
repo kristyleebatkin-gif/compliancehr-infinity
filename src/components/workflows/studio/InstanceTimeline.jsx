@@ -109,7 +109,7 @@ export default function InstanceTimeline({ instance, onClose }) {
                   {entry.at ? ` · ${new Date(entry.at).toLocaleString()}` : ''}
                 </p>
                 {entry.selfApproved && (
-                  <p className="mt-1 inline-block rounded-full border border-warning/50 bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
+                  <p className="mt-1 inline-block rounded-full border border-warning/50 bg-warning/15 px-2 py-0.5 text-[11px] font-bold text-warning">
                     Approved a step they completed themselves
                   </p>
                 )}

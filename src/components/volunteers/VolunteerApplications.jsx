@@ -61,7 +61,7 @@ export default function VolunteerApplications() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="bg-sky-500/10 text-[10px] text-sky-700">{newCount} new</Badge>
+            <Badge variant="outline" className="bg-sky-500/10 text-[11px] text-sky-700">{newCount} new</Badge>
             <Button variant="outline" size="sm" className="h-7 text-xs" onClick={exportCsv} disabled={apps.length === 0}>
               <Download className="mr-1 h-3 w-3" />Export
             </Button>

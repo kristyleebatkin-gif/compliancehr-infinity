@@ -221,7 +221,7 @@ export default function DailyBriefing() {
           </Select>
         )}
         small={state ? tiles.map((t) => (
-          <div key={t.label}><p className="text-[10px] font-semibold uppercase tracking-wide">{t.label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{t.value}</p></div>
+          <div key={t.label}><p className="text-[11px] font-semibold uppercase tracking-wide">{t.label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{t.value}</p></div>
         )) : null}
       />
 
@@ -243,7 +243,7 @@ export default function DailyBriefing() {
               Infinity
             </span>
           </span>
-          <span className="mt-0.5 text-[7.5px] font-extrabold leading-tight">
+          <span className="mt-0.5 text-[11px] font-extrabold leading-tight">
             <span style={{ color: '#0072FF' }}>Complete Control.</span>{' '}
             <span style={{ color: '#5A00D6' }}>Greater Confidence.</span>{' '}
             <span style={{ color: '#FF2E9A' }}>Brighter Success.</span>
@@ -273,14 +273,14 @@ export default function DailyBriefing() {
                   >
                     <div className="flex min-w-0 items-center gap-1">
                       <Sunrise className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                      <span className="min-w-0 text-[9.5px] font-extrabold leading-[11px] tracking-tight text-white">
+                      <span className="min-w-0 text-[11px] font-extrabold leading-[11px] tracking-tight text-white">
                         8:30 AM · {lens.label}
                       </span>
                     </div>
                     <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? 'bg-[#00C6FF]' : 'bg-white/75'}`} />
                   </div>
                   <div className="flex min-h-[38px] w-full flex-1 items-center justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1">
-                    <span className="line-clamp-2 min-w-0 flex-1 break-words text-[10.5px] font-bold leading-[13px] text-[#0A2B6D]/85">
+                    <span className="line-clamp-2 min-w-0 flex-1 break-words text-[11px] font-bold leading-[13px] text-[#0A2B6D]/85">
                       {lens.sub}
                     </span>
                     <ArrowRight className="h-2.5 w-2.5 shrink-0 text-[#0072FF] transition group-hover:translate-x-0.5 group-hover:text-[#FF2E9A]" />
@@ -301,7 +301,7 @@ export default function DailyBriefing() {
               <span className="text-xs font-extrabold text-[#0A2B6D]">
                 8:30 AM Daily Summary — {roleLens} View ({today})
               </span>
-              <span className="rounded-full bg-[#F5F0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5A00D6]">
+              <span className="rounded-full bg-[#F5F0FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#5A00D6]">
                 11 Live Domains
               </span>
             </div>
@@ -322,16 +322,16 @@ export default function DailyBriefing() {
                       >
                         <div className="flex min-w-0 items-center gap-1">
                           <Icon className="h-3 w-3 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                          <span className="min-w-0 text-[9.5px] font-extrabold leading-[11px] text-white">
+                          <span className="min-w-0 text-[11px] font-extrabold leading-[11px] text-white">
                             {item.label}
                           </span>
                         </div>
-                        <span className="rounded-full bg-white px-1.5 py-0.2 text-[9.5px] font-black text-[#0A2B6D]">
+                        <span className="rounded-full bg-white px-1.5 py-0.2 text-[11px] font-black text-[#0A2B6D]">
                           {item.value ?? '—'}
                         </span>
                       </div>
                       <div className="flex min-h-[36px] flex-1 items-center justify-between gap-1 border-t border-[#0A2B6D]/10 bg-white px-1.5 py-1">
-                        <span className="line-clamp-2 min-w-0 flex-1 break-words text-[10px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
+                        <span className="line-clamp-2 min-w-0 flex-1 break-words text-[11px] font-bold leading-[12.5px] text-[#0A2B6D]/85">
                           {item.sub}
                         </span>
                         <ArrowRight className="h-2.5 w-2.5 shrink-0 text-[#0072FF] transition group-hover:translate-x-0.5 group-hover:text-[#FF2E9A]" />

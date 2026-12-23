@@ -48,7 +48,7 @@ export default function RecommendationQueue({ recommendations, onStatusChange })
                     </div>
                   ) : null}
                   {item.human_verified_by ? (
-                    <div className="mt-1 text-[10px] font-bold text-muted-foreground">
+                    <div className="mt-1 text-[11px] font-bold text-muted-foreground">
                       {item.status} by {item.human_verified_by} · {item.human_verified_date}
                     </div>
                   ) : null}
@@ -72,7 +72,7 @@ export default function RecommendationQueue({ recommendations, onStatusChange })
                   </span>
                 </td>
                 <td className="align-top">
-                  <div className="max-w-[220px] space-y-0.5 text-[10px] font-semibold leading-snug text-muted-foreground">
+                  <div className="max-w-[220px] space-y-0.5 text-[11px] font-semibold leading-snug text-muted-foreground">
                     {item.standard_refs ? <div>Standards: {item.standard_refs}</div> : null}
                     {item.control_refs ? <div>Controls: {item.control_refs}</div> : null}
                     {item.risk_refs ? <div>Risks: {item.risk_refs}</div> : null}

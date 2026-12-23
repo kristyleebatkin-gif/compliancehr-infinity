@@ -270,16 +270,16 @@ export default function AiCopilotTestingChecklistSuite({ onRunPrompt }) {
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                       Gate {test.number} · {test.role}
                     </span>
                     {res?.passed ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
                         <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                         VERIFIED LIVE
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-amber-800">
                         <AlertTriangle className="h-3 w-3 text-amber-600" />
                         CHECKING
                       </span>

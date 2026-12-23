@@ -5,7 +5,7 @@ import { SECOND_SCREEN_VIEWS, openSecondScreen } from '@/lib/secondScreen';
 export default function SecondScreenSwitch({ current }) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-2.5 py-1.5 shadow-2xs">
-      <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
         <Monitor className="h-3.5 w-3.5" /> Second screen
       </span>
       {SECOND_SCREEN_VIEWS.map((view) =>

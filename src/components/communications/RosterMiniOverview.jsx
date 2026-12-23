@@ -53,7 +53,7 @@ export default function RosterMiniOverview() {
               <h3 className="text-xs sm:text-sm font-black leading-tight text-white">
                 Live Roster &amp; Shift Coverage Dashboard
               </h3>
-              <p className="text-[10px] font-semibold text-slate-300">
+              <p className="text-[11px] font-semibold text-slate-300">
                 Real-time rostered shifts, worker screening verification, and frontline coverage.
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function RosterMiniOverview() {
                   {s.employee_name || 'Unassigned'}
                   {s.participant_name ? ` → ${s.participant_name}` : ''}
                 </span>
-                <span className="rounded bg-[#0072FF] px-1.5 py-0 text-[8.5px] text-white">
+                <span className="rounded bg-[#0072FF] px-1.5 py-0 text-[11px] text-white">
                   {s.start_time || 'Today'}
                 </span>
               </Link>

@@ -127,7 +127,7 @@ export default function GoalNotes({ goal, participantName, readOnly = false, api
             <div key={entry.id} className="rounded-lg border border-border/60 bg-card p-2.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <Badge variant="outline" className="text-[10px]">{entry.entry_type}</Badge>
+                  <Badge variant="outline" className="text-[11px]">{entry.entry_type}</Badge>
                   <span className="text-xs text-muted-foreground">
                     {entry.recorded_date ? format(new Date(entry.recorded_date), 'd MMM yyyy') : ''}
                     {entry.recorded_by ? ` · ${entry.recorded_by}` : ''}

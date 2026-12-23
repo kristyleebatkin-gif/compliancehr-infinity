@@ -27,7 +27,7 @@ export default function TodaySidebar({ plan, onWellbeing }) {
   return (
     <aside className="t-rail static top-4 hidden h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] w-[228px] shrink-0 flex-col p-3 lg:static lg:h-auto lg:max-h-none lg:flex xl:w-[244px]">
       <div className="px-2 pb-3 pt-1">
-        <p className="t-muted text-[10px] font-bold uppercase tracking-[0.16em]">ComplianceHR</p>
+        <p className="t-muted text-[11px] font-bold uppercase tracking-[0.16em]">ComplianceHR</p>
         <p className="t-grad-text text-[15px] font-extrabold leading-tight">Infinity</p>
       </div>
 

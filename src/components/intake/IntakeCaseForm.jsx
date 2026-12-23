@@ -311,7 +311,7 @@ export function IntakeReadinessPanel({ readiness, activeCase, resumeDocument, up
         </div>
       </div>
       <div className="p-4">
-        <p className="text-[10px] leading-relaxed text-muted-foreground">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
           Readiness supports NDIS onboarding controls and conditional safeguards. It does not replace provider-specific legal advice or an external certification audit.
         </p>
         {[
@@ -319,7 +319,7 @@ export function IntakeReadinessPanel({ readiness, activeCase, resumeDocument, up
           ['Required documents', readiness.documentChecks],
         ].map(([heading, checks]) => (
           <div key={heading} className="mt-4 space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{heading}</div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{heading}</div>
             {checks.map((check) => (
               <div key={check.label} className="flex items-start gap-2 text-xs">
                 {check.complete

@@ -119,7 +119,7 @@ export default function QuoteBuilder({ open, onOpenChange, editing, business, on
             <div className="mb-2 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-foreground/50">Support line items</p>
-                <p className="text-[10px] text-muted-foreground">{PRICE_GUIDE_VERSION} — reference only; enter reviewed prices</p>
+                <p className="text-[11px] text-muted-foreground">{PRICE_GUIDE_VERSION} — reference only; enter reviewed prices</p>
               </div>
               <div className="flex items-center gap-2">
                 <AiItemSuggest mode="quote" onAdd={(newLines) => setLines([...lines, ...newLines.map(line => ({ ...line, unit_price: 0, evidence_reference: "" }))])} />

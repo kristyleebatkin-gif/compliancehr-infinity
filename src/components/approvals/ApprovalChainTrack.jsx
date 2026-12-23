@@ -25,12 +25,12 @@ export default function ApprovalChainTrack({ chain }) {
         return (
           <li key={stage.level} className={`min-w-[130px] flex-1 rounded-lg border px-2 py-1.5 ${tone}`}>
             <div className="flex items-center gap-1.5">
-              <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${isDone ? 'bg-safe text-safe-foreground' : isCurrent ? 'bg-warning text-warning-foreground' : 'bg-muted text-muted-foreground'}`}>
+              <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[11px] font-bold ${isDone ? 'bg-safe text-safe-foreground' : isCurrent ? 'bg-warning text-warning-foreground' : 'bg-muted text-muted-foreground'}`}>
                 {isDone ? <Check className="h-3 w-3" /> : stage.level}
               </span>
               <span className="text-[11px] font-bold leading-tight">{stage.name}</span>
             </div>
-            <p className="mt-0.5 text-[10px] leading-tight">{(stage.roles || []).join(', ')}</p>
+            <p className="mt-0.5 text-[11px] leading-tight">{(stage.roles || []).join(', ')}</p>
           </li>
         );
       })}

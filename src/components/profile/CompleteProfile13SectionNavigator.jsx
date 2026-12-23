@@ -95,7 +95,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
               style={{ background: APP_BORDER_GRADIENT }}
             >
               <div className="rounded-[14px] bg-white px-3.5 py-2">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#0072FF]" />
                   <span>
                     9-Section {isParticipant ? 'Participant' : 'Employee'} Profile Information Layout · 3-Second &amp; ≤3-Click Standard
@@ -113,7 +113,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
             {/* Small Header Tiles with App Design Coloured Gradient Borders on White */}
             <div className="flex flex-wrap items-center gap-1.5">
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold text-[#0A2B6D]"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
                 style={{
                   border: '2px solid transparent',
                   background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -123,7 +123,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
                 <span style={{ color: '#0A2B6D' }}>Green · Compliant &amp; Active</span>
               </span>
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold text-[#0A2B6D]"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
                 style={{
                   border: '2px solid transparent',
                   background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -169,7 +169,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
                     <CheckCircle2 className="h-3 w-3 shrink-0" style={{ color: iconColor }} />
                   </span>
                   <span
-                    className="bg-clip-text text-[10px] font-extrabold leading-tight text-transparent"
+                    className="bg-clip-text text-[11px] font-extrabold leading-tight text-transparent"
                     style={{
                       backgroundImage:
                         'linear-gradient(90deg, #0A2B6D 0%, #0A2B6D 38%, #0072FF 62%, #5A00D6 82%, #FF2E9A 100%)',
@@ -179,7 +179,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
                   </span>
                 </span>
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0 text-[7px] font-black uppercase ${
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0 text-[11px] font-black uppercase ${
                     active ? 'bg-[#0A2B6D] text-[#00C6FF]' : 'bg-[#F5F0FF] text-[#5A00D6]'
                   }`}
                 >
@@ -196,7 +196,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
 
               {/* Bottom 3/4 Dark Blue Body */}
               <span className="flex flex-1 items-center justify-between gap-1 px-2.5 py-1">
-                <span className="text-[8.5px] font-bold leading-snug text-white" style={{ color: '#FFFFFF' }}>
+                <span className="text-[11px] font-bold leading-snug text-white" style={{ color: '#FFFFFF' }}>
                   Open {sec.label.replace(/^Section \d+:\s*/, '')} workspace
                 </span>
                 <ArrowUpRight className="h-2.5 w-2.5 shrink-0" style={{ color: iconColor }} />
@@ -250,7 +250,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
           }}
         >
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
             style={{
               border: '2px solid transparent',
               background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -266,7 +266,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
                 <Link
                   key={dom.label}
                   to={dom.to}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
                   style={{
                     border: '2px solid transparent',
                     background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -296,7 +296,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
         {/* Line 1: Available Profile Actions & Tools Small Tiles */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
             style={{
               border: '2px solid transparent',
               background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -312,7 +312,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
               <Link
                 key={tool.label}
                 to={tool.to}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
                 style={{
                   border: '2px solid transparent',
                   background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -330,7 +330,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
         {/* Line 2: Related Resources, Evidence & Registers Small Tiles */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
             style={{
               border: '2px solid transparent',
               background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -349,7 +349,7 @@ export default function CompleteProfile13SectionNavigator({ kind = 'staff', prof
             <Link
               key={res.label}
               to={res.to}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
               style={{
                 border: '2px solid transparent',
                 background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,

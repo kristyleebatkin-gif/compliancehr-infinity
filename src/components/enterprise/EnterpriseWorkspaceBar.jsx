@@ -311,7 +311,7 @@ export default function EnterpriseWorkspaceBar({
           {/* Line 1: Interactive Enterprise Breadcrumbs + Save View Bookmark (Slightly Reduced) */}
           <nav
             aria-label="Breadcrumb"
-            className="flex min-w-0 flex-wrap items-center gap-1 text-[9.5px] font-extrabold text-[#0A2B6D]"
+            className="flex min-w-0 flex-wrap items-center gap-1 text-[11px] font-extrabold text-[#0A2B6D]"
           >
             <Link
               to="/"
@@ -343,7 +343,7 @@ export default function EnterpriseWorkspaceBar({
               <>
                 <ChevronRight className="h-3 w-3 shrink-0 text-[#5A00D6]" />
                 <span
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
                   style={{
                     border: '2px solid transparent',
                     background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -374,7 +374,7 @@ export default function EnterpriseWorkspaceBar({
               <>
                 <ChevronRight className="h-3 w-3 shrink-0 text-[#5A00D6]" />
                 <span
-                  className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold capitalize text-[#0A2B6D]"
+                  className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold capitalize text-[#0A2B6D]"
                   style={{
                     border: '2px solid transparent',
                     background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -391,7 +391,7 @@ export default function EnterpriseWorkspaceBar({
               type="button"
               onClick={toggleSaveCurrentView}
               title={isCurrentSaved ? 'Remove from Saved Views' : 'Pin to Saved Views'}
-              className="ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
+              className="ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] transition hover:opacity-90"
               style={{
                 border: '2px solid transparent',
                 background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -411,7 +411,7 @@ export default function EnterpriseWorkspaceBar({
             {/* Network / Sync Status Badge */}
             <span
               title={isOnline ? 'Workspace connected & synced' : 'Offline mode — changes queued'}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
               style={{
                 border: '2px solid transparent',
                 background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -435,7 +435,7 @@ export default function EnterpriseWorkspaceBar({
                   setRecentDropdownOpen(false);
                 }}
                 title="Saved Views"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
                 style={{
                   border: '2px solid transparent',
                   background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -445,7 +445,7 @@ export default function EnterpriseWorkspaceBar({
                 <Bookmark className="h-3 w-3 text-[#5A00D6]" />
                 <span className="hidden sm:inline">Saved</span>
                 {savedViews.length > 0 && (
-                  <span className="rounded-full bg-[#F5F0FF] px-1.5 text-[9.5px] font-black text-[#0A2B6D]">
+                  <span className="rounded-full bg-[#F5F0FF] px-1.5 text-[11px] font-black text-[#0A2B6D]">
                     {savedViews.length}
                   </span>
                 )}
@@ -459,7 +459,7 @@ export default function EnterpriseWorkspaceBar({
                     <button
                       type="button"
                       onClick={toggleSaveCurrentView}
-                      className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#0072FF] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0072FF] hover:underline"
                     >
                       <Plus className="h-3 w-3" />
                       <span>{isCurrentSaved ? 'Unpin Current' : 'Pin Current'}</span>
@@ -484,7 +484,7 @@ export default function EnterpriseWorkspaceBar({
                             <div className="truncate text-xs font-extrabold text-[#0A2B6D]">
                               {v.label}
                             </div>
-                            <div className="text-[10px] font-semibold text-[#5A00D6]">
+                            <div className="text-[11px] font-semibold text-[#5A00D6]">
                               {v.group}
                             </div>
                           </Link>
@@ -513,7 +513,7 @@ export default function EnterpriseWorkspaceBar({
                   setSavedDropdownOpen(false);
                 }}
                 title="Recently Visited Pages"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
                 style={{
                   border: '2px solid transparent',
                   background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -540,11 +540,11 @@ export default function EnterpriseWorkspaceBar({
                           <div className="truncate text-xs font-extrabold text-[#0A2B6D]">
                             {p.label}
                           </div>
-                          <div className="text-[10px] font-semibold text-[#5A00D6]">
+                          <div className="text-[11px] font-semibold text-[#5A00D6]">
                             {p.group}
                           </div>
                         </div>
-                        <span className="shrink-0 text-[10px] font-bold text-slate-400">
+                        <span className="shrink-0 text-[11px] font-bold text-slate-400">
                           {p.ts}
                         </span>
                       </Link>
@@ -561,7 +561,7 @@ export default function EnterpriseWorkspaceBar({
                 window.dispatchEvent(new CustomEvent('chr-open-command-palette'))
               }
               title="Open Command Palette (Ctrl+K)"
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
               style={{
                 border: '2px solid transparent',
                 background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -570,7 +570,7 @@ export default function EnterpriseWorkspaceBar({
             >
               <Command className="h-3 w-3 text-[#A100FF]" />
               <span className="hidden sm:inline">Command</span>
-              <kbd className="rounded bg-[#F5F0FF] px-1 py-0 text-[9px] font-extrabold text-[#0A2B6D]">
+              <kbd className="rounded bg-[#F5F0FF] px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
                 ⌘K
               </kbd>
             </button>
@@ -584,7 +584,7 @@ export default function EnterpriseWorkspaceBar({
                 )
               }
               title="Guided Onboarding & Tour"
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
               style={{
                 border: '2px solid transparent',
                 background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -593,7 +593,7 @@ export default function EnterpriseWorkspaceBar({
             >
               <Compass className="h-3 w-3 text-[#FF2E9A]" />
               <span className="hidden lg:inline">Guide</span>
-              <span className="rounded-full bg-[#F5F0FF] px-1.5 text-[9px] font-black text-[#0A2B6D]">
+              <span className="rounded-full bg-[#F5F0FF] px-1.5 text-[11px] font-black text-[#0A2B6D]">
                 {completedOnboarding.length}/{ONBOARDING_STEPS.length}
               </span>
             </button>
@@ -605,7 +605,7 @@ export default function EnterpriseWorkspaceBar({
                 setDrawerMode((prev) => (prev === 'activity' ? null : 'activity'))
               }
               title="Live Activity Feed & Audit Logging"
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
               style={{
                 border: '2px solid transparent',
                 background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -622,7 +622,7 @@ export default function EnterpriseWorkspaceBar({
                 type="button"
                 onClick={onToggleCompactHeader}
                 title={compactHeader ? 'Expand workspace header & remote decks' : 'Collapse workspace header for maximum table height'}
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
                 style={{
                   border: '1.5px solid transparent',
                   background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -638,7 +638,7 @@ export default function EnterpriseWorkspaceBar({
             <Link
               to="/incidents#incident-register"
               title="Open Incident Clinic & 1-Click CAPA / Risk Escalation"
-              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs transition hover:opacity-90"
               style={{
                 border: '1.5px solid transparent',
                 background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #00C6FF 0%, #0072FF 28%, #5A00D6 62%, #FF2E9A 100%) border-box',
@@ -656,7 +656,7 @@ export default function EnterpriseWorkspaceBar({
                 setDrawerMode((prev) => (prev === 'ai' ? null : 'ai'))
               }
               title="Open Infinity AI Copilot"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9.5px] font-extrabold text-white shadow-2xs transition hover:opacity-95"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-extrabold text-white shadow-2xs transition hover:opacity-95"
               style={{
                 background:
                   'linear-gradient(120deg, #0072FF 0%, #5A00D6 52%, #FF2E9A 100%)',
@@ -802,11 +802,11 @@ export default function EnterpriseWorkspaceBar({
                         className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-2xs space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F0FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5A00D6]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F0FF] px-2 py-0.5 text-[11px] font-extrabold text-[#5A00D6]">
                             <FileText className="h-2.5 w-2.5" />
                             {log.action || 'Action'} · {log.entity_type || 'Workspace'}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                             <Clock className="h-2.5 w-2.5" />
                             {log.created_date
                               ? new Date(log.created_date).toLocaleTimeString([], {
@@ -825,7 +825,7 @@ export default function EnterpriseWorkspaceBar({
                           </div>
                         )}
                         {log.user_name && (
-                          <div className="text-[10px] font-bold text-[#0072FF]">
+                          <div className="text-[11px] font-bold text-[#0072FF]">
                             By {log.user_name} ({log.user_role || role})
                           </div>
                         )}
@@ -915,7 +915,7 @@ export default function EnterpriseWorkspaceBar({
                               if (!done) toggleOnboardingStep(step.id);
                               setDrawerMode(null);
                             }}
-                            className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10.5px] font-extrabold text-[#0072FF] hover:border-[#0072FF]"
+                            className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-extrabold text-[#0072FF] hover:border-[#0072FF]"
                           >
                             Open →
                           </Link>
@@ -956,7 +956,7 @@ export default function EnterpriseWorkspaceBar({
                         key={m.id}
                         type="button"
                         onClick={() => setAiMode(m.id)}
-                        className={`rounded-lg border px-2 py-1 text-[10.5px] font-extrabold transition ${
+                        className={`rounded-lg border px-2 py-1 text-[11px] font-extrabold transition ${
                           aiMode === m.id
                             ? 'border-[#0A2B6D] bg-[#0A2B6D] text-white'
                             : 'border-slate-200 bg-white text-[#0A2B6D] hover:bg-[#F5F0FF]'

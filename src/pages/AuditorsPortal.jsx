@@ -126,7 +126,7 @@ export default function AuditorsPortal({ embedded = false } = {}) {
           ['Overdue actions', data.overdueActions],
           ['Auditor observations', data.observations.length],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
         )) : undefined}
       />
 
@@ -140,7 +140,7 @@ export default function AuditorsPortal({ embedded = false } = {}) {
               Participant records are shown to auditors only where audit consent is recorded. Records without an explicit consent or auditor-scope rule remain restricted.
             </p>
           </div>
-          <span className="rounded-full bg-[#0A2B6D] px-3 py-1 text-[10px] font-extrabold text-white">
+          <span className="rounded-full bg-[#0A2B6D] px-3 py-1 text-[11px] font-extrabold text-white">
             Access restricted by record permissions
           </span>
         </div>

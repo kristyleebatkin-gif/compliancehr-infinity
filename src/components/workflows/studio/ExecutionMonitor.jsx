@@ -133,7 +133,7 @@ export default function ExecutionMonitor({ instances = [], definitions = [], bus
                       {row.task_kind || 'Closed'} · {row.task_role || 'no role'}
                     </div>
                     {row.evidence_required && (
-                      <div className={cn('mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold', Number(row.evidence_count || 0) > 0 ? 'border-safe/40 bg-safe/10 text-safe' : 'border-warning/50 bg-warning/15 text-warning')}>
+                      <div className={cn('mt-1 inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold', Number(row.evidence_count || 0) > 0 ? 'border-safe/40 bg-safe/10 text-safe' : 'border-warning/50 bg-warning/15 text-warning')}>
                         {Number(row.evidence_count || 0) > 0 ? 'Evidence recorded' : 'Evidence required'}
                       </div>
                     )}

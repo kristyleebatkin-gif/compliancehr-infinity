@@ -96,7 +96,7 @@ export default function BusinessIdentityCard({ actions = null }) {
           <div className="flex aspect-[13/7] w-44 max-w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-violet-400 bg-white p-0.5 shadow-md">
             {logoUrl
               ? <Image src={logoUrl} alt="Business logo" fittingType="fit" className="h-full w-full object-contain" />
-              : <span className="text-[10px] font-bold text-muted-foreground">No logo</span>}
+              : <span className="text-[11px] font-bold text-muted-foreground">No logo</span>}
           </div>
           <div className="grid flex-1 gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">

@@ -204,19 +204,19 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
                           <span>{n}</span>
                           <span className="flex items-center gap-1">
                             {hasExpired ? (
-                              <span className="whitespace-nowrap rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-700">
+                              <span className="whitespace-nowrap rounded-full bg-rose-100 px-1.5 py-0.5 text-[11px] font-extrabold text-rose-700">
                                 Invalid / expired record
                               </span>
                             ) : hasExpiring ? (
-                              <span className="whitespace-nowrap rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800">
+                              <span className="whitespace-nowrap rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-800">
                                 Expiring Soon
                               </span>
                             ) : (
-                              <span className="whitespace-nowrap rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              <span className="whitespace-nowrap rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                                 Not verified
                               </span>
                             )}
-                            {avail && <span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${avail.cls}`}>{avail.text}</span>}
+                            {avail && <span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${avail.cls}`}>{avail.text}</span>}
                           </span>
                         </span>
                       </SelectItem>

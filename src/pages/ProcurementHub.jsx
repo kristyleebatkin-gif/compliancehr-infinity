@@ -125,7 +125,7 @@ export default function ProcurementHub() {
           ['Open orders', loadError ? '—' : orders.filter((o) => !['Received', 'Cancelled'].includes(o.status)).length],
           ['Active suppliers', loadError ? '—' : suppliers.filter((s) => s.status === 'Active').length],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[10px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
         ))}
         actions={<>
           <Button size="sm" variant="outline" className="border-border bg-white text-[#0A2B6D]" onClick={() => { setTab('orders'); setShowPoForm(!showPoForm); }}><Plus className="mr-2 h-4 w-4" />New purchase order</Button>

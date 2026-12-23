@@ -40,7 +40,7 @@ export default function PromptLibraryTable({ prompts }) {
               <span className="text-[11px] font-semibold text-muted-foreground">· {prompt.agent_name}</span>
             ) : null}
             {prompt.approved_by ? (
-              <span className="ml-auto text-[10px] font-bold text-muted-foreground">
+              <span className="ml-auto text-[11px] font-bold text-muted-foreground">
                 Approved by {prompt.approved_by} · {prompt.approved_date}
               </span>
             ) : null}

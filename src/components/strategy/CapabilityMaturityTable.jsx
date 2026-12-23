@@ -43,7 +43,7 @@ export default function CapabilityMaturityTable({ capabilities = [] } = {}) {
               <TableCell className="text-xs font-bold text-[#0A2B6D]">{row.gap === null ? '—' : row.gap > 0 ? row.gap : 'met'}</TableCell>
               <TableCell className="min-w-[200px]">
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${row.evidenceBacked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${row.evidenceBacked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
                     {row.evidenceBacked ? 'Evidence backed' : 'Not evidenced'}
                   </span>
                   <StatusBadge status={row.status} />

@@ -237,9 +237,9 @@ export default function QuoteCentre() {
                       <p className="font-semibold">{money(total)}</p>
                       <Badge className={statusTone(q.status)}>{q.status}</Badge>
                       {q.expiry_date && !['Accepted', 'Declined'].includes(q.status) && (q.expiry_date < todayStr ? (
-                        <Badge className="bg-danger/10 text-danger text-[10px]">Expired</Badge>
+                        <Badge className="bg-danger/10 text-danger text-[11px]">Expired</Badge>
                       ) : q.expiry_date <= soonStr ? (
-                        <Badge className="bg-warning/10 text-warning text-[10px]">Expiring soon</Badge>
+                        <Badge className="bg-warning/10 text-warning text-[11px]">Expiring soon</Badge>
                       ) : null)}
                     </div>
                   </div>

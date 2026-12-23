@@ -46,7 +46,7 @@ export default function NdisStandardsMap() {
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-extrabold text-[#0A2B6D]">{standard.key}</p>
                   <span
-                    className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold text-white"
+                    className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white"
                     style={{ background: populated === 0 ? '#FF2E9A' : populated < total ? '#A100FF' : '#0A2B6D' }}
                   >
                     {populated}/{total} evidenced
@@ -67,7 +67,7 @@ export default function NdisStandardsMap() {
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {standard.modules.map((path) => (
-                    <Link key={path} to={path} className="rounded-full border border-[#C084FC] bg-white px-2 py-0.5 text-[10px] font-bold text-[#0072FF]">
+                    <Link key={path} to={path} className="rounded-full border border-[#C084FC] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0072FF]">
                       {path}
                     </Link>
                   ))}

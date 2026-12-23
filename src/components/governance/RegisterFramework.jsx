@@ -49,7 +49,7 @@ export default function RegisterFramework() {
                   {counts[row.source] === null || counts[row.source] === undefined ? '—' : `${counts[row.source]} on file`}
                 </span>
               </div>
-              <div className="mt-2 flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+              <div className="mt-2 flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 <ArrowRight className="h-3 w-3" />Updates
               </div>
               <div className="mt-1 flex flex-wrap gap-1">

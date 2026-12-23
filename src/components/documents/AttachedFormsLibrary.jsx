@@ -145,7 +145,7 @@ export default function AttachedFormsLibrary({
                         <div className="flex w-full items-center gap-2 text-sm">
                           <FileText className="h-4 w-4 shrink-0 text-brand" />
                           <span className="flex-1 truncate font-medium">{label}</span>
-                          {formFiles[docType] && <span className="rounded-full bg-safe/10 px-1.5 py-0.5 text-[9px] font-bold text-safe">Source linked</span>}
+                          {formFiles[docType] && <span className="rounded-full bg-safe/10 px-1.5 py-0.5 text-[11px] font-bold text-safe">Source linked</span>}
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-1.5">
                           <button onClick={() => download(docType)} disabled={downloading === docType} className="inline-flex items-center justify-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-foreground/70 hover:bg-muted disabled:opacity-50">

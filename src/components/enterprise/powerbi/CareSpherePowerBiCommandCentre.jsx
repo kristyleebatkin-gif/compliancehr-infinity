@@ -178,7 +178,7 @@ export default function CareSpherePowerBiCommandCentre() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white whitespace-nowrap">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-white whitespace-nowrap">
               Document &amp; Model Exports:
             </span>
             <button
@@ -252,7 +252,7 @@ export default function CareSpherePowerBiCommandCentre() {
           className="border-b p-2.5 lg:col-span-3 xl:col-span-2 lg:border-b-0 lg:border-r"
           style={{ backgroundColor: 'rgba(22,70,138,0.72)', borderColor: 'rgba(57,230,255,0.22)', backdropFilter: 'blur(12px)' }}
         >
-          <div className="mb-2 px-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+          <div className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider" style={{ color: '#39E6FF' }}>
             Power BI Report Pages (12)
           </div>
           <div className="powerbi-page-navigation grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
@@ -418,7 +418,7 @@ export default function CareSpherePowerBiCommandCentre() {
                 type="button"
                 onClick={() => setActivePage(pg.id)}
                 title={`Slide ${pg.pageNum}: ${pg.shortLabel}`}
-                className="rounded-md px-2 py-1 text-[10.5px] font-bold transition"
+                className="rounded-md px-2 py-1 text-[11px] font-bold transition"
                 style={{
                   backgroundColor: active ? '#39E6FF' : '#0A2B6D',
                   color: active ? '#081018' : '#FFFFFF',

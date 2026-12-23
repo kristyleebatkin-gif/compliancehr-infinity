@@ -65,9 +65,9 @@ export default function BeachDeepSeaWallShowcase({ defaultScene = 'all', compact
                   className="flex h-full rounded-full p-[1.5px] shadow-2xs"
                   style={{ background: TOP_BORDER_GRADIENT }}
                 >
-                  <div className="flex min-h-[24px] w-full items-center justify-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-center text-[9.5px] sm:text-[10.5px] font-extrabold text-[#0A2B6D]">
+                  <div className="flex min-h-[24px] w-full items-center justify-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-center text-[11px] sm:text-[11px] font-extrabold text-[#0A2B6D]">
                     <span
-                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white text-[7px] font-extrabold"
+                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white text-[11px] font-extrabold"
                       style={{
                         borderColor: getAppBorderView(idx),
                         color: getSymbolView(idx).iconColor,
@@ -98,7 +98,7 @@ export default function BeachDeepSeaWallShowcase({ defaultScene = 'all', compact
                     <button
                       type="button"
                       onClick={() => setScene(m.id)}
-                      className={`flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#0A2B6D] transition-all ${
+                      className={`flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] transition-all ${
                         active ? 'ring-2 ring-[#FF2E9A] shadow-sm' : 'hover:opacity-95'
                       }`}
                     >
@@ -129,7 +129,7 @@ export default function BeachDeepSeaWallShowcase({ defaultScene = 'all', compact
                       false
                     )
                   }
-                  className="flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#0A2B6D] shadow-2xs"
+                  className="flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] shadow-2xs"
                 >
                   <span
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white"
@@ -156,7 +156,7 @@ export default function BeachDeepSeaWallShowcase({ defaultScene = 'all', compact
                 style={{ background: TOP_BORDER_GRADIENT }}
               >
                 <div
-                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white"
+                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white"
                   style={{ background: getHeaderView(0), color: '#FFFFFF' }}
                 >
                   <span style={{ color: '#FFFFFF' }}>
@@ -178,7 +178,7 @@ export default function BeachDeepSeaWallShowcase({ defaultScene = 'all', compact
                 style={{ background: TOP_BORDER_GRADIENT }}
               >
                 <div
-                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white"
+                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white"
                   style={{ background: getHeaderView(2), color: '#FFFFFF' }}
                 >
                   <span style={{ color: '#FFFFFF' }}>
@@ -200,7 +200,7 @@ export default function BeachDeepSeaWallShowcase({ defaultScene = 'all', compact
                 style={{ background: TOP_BORDER_GRADIENT }}
               >
                 <div
-                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white"
+                  className="gradient-brand flex min-h-[24px] w-full items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white"
                   style={{ background: getHeaderView(4), color: '#FFFFFF' }}
                 >
                   <span style={{ color: '#FFFFFF' }}>

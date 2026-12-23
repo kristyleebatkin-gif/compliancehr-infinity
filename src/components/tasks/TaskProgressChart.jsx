@@ -68,7 +68,7 @@ export default function TaskProgressChart({ tasks, users }) {
           </div>
           <div className="ml-auto text-right">
             <p className="text-2xl font-bold leading-none text-brand">{overallPct}%</p>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-foreground/50">Overall complete</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-foreground/50">Overall complete</p>
           </div>
         </div>
 

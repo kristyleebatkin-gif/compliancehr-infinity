@@ -126,11 +126,11 @@ export default function EmergencyResponse({ embedded = false } = {}) {
           <h3 className="text-xs font-black uppercase tracking-wider text-red-900">
             Section 17 — Emergency &amp; Business Continuity Readiness (Category 13 Audit Standard)
           </h3>
-          <p className="text-[10px] font-semibold text-red-800">
+          <p className="text-[11px] font-semibold text-red-800">
             Tracks recorded fire and evacuation drills, equipment inspections, disaster kits, evacuation plans and attendance.
           </p>
         </div>
-        <Badge className="bg-[#b91c1c] text-white text-[10px]">
+        <Badge className="bg-[#b91c1c] text-white text-[11px]">
           {loading || loadError ? 'Register not confirmed' : `${drills.length} drills · ${checks.length} checks`}
         </Badge>
       </div>

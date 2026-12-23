@@ -141,7 +141,7 @@ export default function DataQualityAndContinuousImprovementCentre() {
       <div className="rounded-xl border-2 border-[#0A2B6D] bg-slate-50/80 p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6] flex items-center gap-1">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6] flex items-center gap-1">
               <Database className="h-3.5 w-3.5 text-[#0072FF]" />
               Data Quality Centre — 11 Automated Integrity &amp; Relationship Detectors
             </span>
@@ -217,10 +217,10 @@ export default function DataQualityAndContinuousImprovementCentre() {
               className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10.5px] font-extrabold text-[#0A2B6D]">{chk.rule}</span>
+                <span className="text-[11px] font-extrabold text-[#0A2B6D]">{chk.rule}</span>
                 <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />
               </div>
-              <span className="mt-1 text-[10px] font-bold text-emerald-700">{chk.status}</span>
+              <span className="mt-1 text-[11px] font-bold text-emerald-700">{chk.status}</span>
             </div>
           ))}
         </div>
@@ -244,7 +244,7 @@ export default function DataQualityAndContinuousImprovementCentre() {
                 className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 hover:border-[#0072FF] transition flex flex-col justify-between"
               >
                 <span className="text-[11px] font-extrabold text-[#0A2B6D]">{reg.name} →</span>
-                <span className="text-[9.5px] font-semibold text-slate-600">Linked: {reg.linkedTo}</span>
+                <span className="text-[11px] font-semibold text-slate-600">Linked: {reg.linkedTo}</span>
               </Link>
             ))}
           </div>
@@ -260,18 +260,18 @@ export default function DataQualityAndContinuousImprovementCentre() {
             {MASTER_12_RECORD_FIELDS.map((field) => (
               <span
                 key={field}
-                className="rounded-md bg-[#F5F0FF] px-2 py-0.5 text-[9.5px] font-extrabold text-[#5A00D6]"
+                className="rounded-md bg-[#F5F0FF] px-2 py-0.5 text-[11px] font-extrabold text-[#5A00D6]"
               >
                 {field}
               </span>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-100">
-            <span className="text-[9.5px] font-extrabold text-[#0A2B6D] mr-1">14 Logged Actions:</span>
+            <span className="text-[11px] font-extrabold text-[#0A2B6D] mr-1">14 Logged Actions:</span>
             {GLOBAL_14_ACTIVITY_VERBS.map((verb) => (
               <span
                 key={verb}
-                className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-[#0A2B6D]"
+                className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-[#0A2B6D]"
               >
                 {verb}
               </span>
@@ -279,11 +279,11 @@ export default function DataQualityAndContinuousImprovementCentre() {
           </div>
           <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-100">
             <MessageSquare className="h-3 w-3 text-[#0072FF]" />
-            <span className="text-[9.5px] font-extrabold text-[#0A2B6D] mr-1">6 Communication States:</span>
+            <span className="text-[11px] font-extrabold text-[#0A2B6D] mr-1">6 Communication States:</span>
             {COMM_6_LIFECYCLE_STATES.map((st) => (
               <span
                 key={st}
-                className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-800"
+                className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[11px] font-extrabold text-emerald-800"
               >
                 {st}
               </span>

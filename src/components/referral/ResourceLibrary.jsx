@@ -63,7 +63,7 @@ export default function ResourceLibrary() {
             <CardContent className="flex flex-1 flex-col p-4">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold leading-snug">{r.name}</p>
-                <Badge variant="secondary" className={`shrink-0 text-[10px] ${categoryTone(r.category)}`}>{r.category}</Badge>
+                <Badge variant="secondary" className={`shrink-0 text-[11px] ${categoryTone(r.category)}`}>{r.category}</Badge>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">{r.description}</p>
               <p className="mt-1 text-xs text-muted-foreground">Hours: {r.hours || '-'}</p>

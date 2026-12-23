@@ -464,7 +464,7 @@ export default function Universal360ProfileFramework({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-white px-4 py-3 text-[#0A2B6D]">
             <div className="min-w-0">
               <div
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]"
                 style={{
                   border: '2px solid transparent',
                   background: `linear-gradient(#ffffff, #ffffff) padding-box, ${APP_BORDER_GRADIENT} border-box`,
@@ -565,7 +565,7 @@ export default function Universal360ProfileFramework({
                   <div className="flex items-center justify-between gap-1">
                     <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#00C6FF]' : 'text-[#0072FF]'}`} />
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] font-extrabold ${
                         active ? 'bg-white/20 text-white' : 'bg-[#F5F0FF] text-[#5A00D6]'
                       }`}
                     >
@@ -575,7 +575,7 @@ export default function Universal360ProfileFramework({
                   <div className={`mt-1.5 text-[11px] font-extrabold leading-tight ${active ? 'text-white' : 'text-[#0A2B6D]'}`}>
                     {type.shortLabel}
                   </div>
-                  <div className={`text-[9.5px] font-semibold ${active ? 'text-white/85' : 'text-[#5A00D6]'}`}>
+                  <div className={`text-[11px] font-semibold ${active ? 'text-white/85' : 'text-[#5A00D6]'}`}>
                     {loading ? 'Loading…' : loadStates[type.id] === 'denied' ? 'Access restricted' : loadStates[type.id] === 'error' ? 'Unavailable' : `${count} records loaded`}
                   </div>
                 </button>
@@ -588,7 +588,7 @@ export default function Universal360ProfileFramework({
         <div className="rounded-2xl border border-[#C084FC]/60 bg-[#F6F0FF]/70 p-4 sm:p-5 space-y-4">
           {!focusRecord && currentList.length > 1 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 Select {currentTypeObj.shortLabel} Record:
               </span>
               {currentList.map((rec, idx) => (
@@ -612,13 +612,13 @@ export default function Universal360ProfileFramework({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
             <div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge className="bg-[#5A00D6] text-white text-[10px]">
+                <Badge className="bg-[#5A00D6] text-white text-[11px]">
                   {currentTypeObj.label}
                 </Badge>
-                <Badge className="bg-[#0072FF] text-white text-[10px]">
+                <Badge className="bg-[#0072FF] text-white text-[11px]">
                   Status: {activeRecord.status}
                 </Badge>
-                <Badge className="bg-[#FF2E9A] text-white text-[10px]">
+                <Badge className="bg-[#FF2E9A] text-white text-[11px]">
                   {activeRecord.score}
                 </Badge>
               </div>
@@ -680,7 +680,7 @@ export default function Universal360ProfileFramework({
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
               {currentTypeObj.label} — All {currentTypeObj.fields.length} Connected 360° Domain Components
             </span>
-            <span className="text-[10.5px] font-extrabold text-[#0072FF]">
+            <span className="text-[11px] font-extrabold text-[#0072FF]">
               Available fields · Evidence links require verification
             </span>
           </div>
@@ -688,7 +688,7 @@ export default function Universal360ProfileFramework({
             {currentTypeObj.fields.map((field, i) => (
               <span
                 key={field}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#C084FC]/60 bg-[#F6F0FF]/50 px-2.5 py-1 text-[10.5px] font-extrabold text-[#0A2B6D]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C084FC]/60 bg-[#F6F0FF]/50 px-2.5 py-1 text-[11px] font-extrabold text-[#0A2B6D]"
               >
                 <CheckCircle2
                   className="h-3 w-3 shrink-0"
@@ -707,7 +707,7 @@ export default function Universal360ProfileFramework({
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 Universal 360° Profile Rule — All 19 Mandatory Connected Panes for {activeRecord.name}
               </span>
-              <span className="text-[10.5px] font-extrabold text-[#5A00D6]">
+              <span className="text-[11px] font-extrabold text-[#5A00D6]">
                 Every Record Auto-Participates in Workflow, Compliance, Evidence &amp; Readiness
               </span>
             </div>
@@ -718,7 +718,7 @@ export default function Universal360ProfileFramework({
                   className="rounded-xl border border-[#0A2B6D]/20 bg-white p-2.5 shadow-2xs"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-extrabold uppercase text-[#5A00D6]">
+                    <span className="text-[11px] font-extrabold uppercase text-[#5A00D6]">
                       {idx + 1}. {sec}
                     </span>
                     <span className="h-2 w-2 rounded-full bg-[#0072FF]" />
@@ -757,7 +757,7 @@ export default function Universal360ProfileFramework({
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 12-Step Master Workflow Rule (Zero Bypass of Accountability, Evidence or Reporting)
               </span>
-              <span className="text-[10px] font-extrabold text-[#0072FF]">
+              <span className="text-[11px] font-extrabold text-[#0072FF]">
                 Preview Step: {activeWorkflowStep} ({MASTER_12_WORKFLOW_STEPS[activeWorkflowStep - 1]?.label})
               </span>
             </div>
@@ -775,13 +775,13 @@ export default function Universal360ProfileFramework({
                         : 'border-slate-200 bg-white text-[#0A2B6D]/75'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[10px] font-extrabold">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold">
                       <span className="text-[#5A00D6]">
                         {s.step}. {s.label}
                       </span>
                       {done && <Clock className="h-3 w-3 text-[#0072FF]" />}
                     </div>
-                    <div className="mt-0.5 text-[9.5px] font-semibold leading-tight text-[#0A2B6D]/85">
+                    <div className="mt-0.5 text-[11px] font-semibold leading-tight text-[#0A2B6D]/85">
                       {s.desc}
                     </div>
                   </button>
@@ -795,13 +795,13 @@ export default function Universal360ProfileFramework({
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 14-Point Master Automation Rule (On Create / Update / Close)
               </span>
-              <Badge className="bg-[#0072FF] text-white text-[9.5px]">Not verified</Badge>
+              <Badge className="bg-[#0072FF] text-white text-[11px]">Not verified</Badge>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {MASTER_14_AUTOMATION_OUTPUTS.map((autoItem) => (
                 <span
                   key={autoItem}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#0A2B6D]/20 bg-[#F6F0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#0A2B6D]/20 bg-[#F6F0FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                 >
                   <Zap className="h-2.5 w-2.5 text-[#FF2E9A]" />
                   <span>{autoItem}</span>

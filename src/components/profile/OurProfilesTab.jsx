@@ -193,26 +193,26 @@ export default function OurProfilesTab({ kind, basePath, scoped = true, director
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0 break-words text-[15px] font-extrabold leading-[19px] text-[#0A2B6D]">{r.full_name}</div>
-                                <Badge className={`shrink-0 whitespace-nowrap text-[10px] font-extrabold ${statusTone(r.status || 'Status not set')}`}>{r.status || 'Status not set'}</Badge>
+                                <Badge className={`shrink-0 whitespace-nowrap text-[11px] font-extrabold ${statusTone(r.status || 'Status not set')}`}>{r.status || 'Status not set'}</Badge>
                               </div>
                               <div className="mt-1 flex flex-wrap gap-1">
                                 {isParticipant
-                                  ? (r.support_type && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[10.5px] font-bold leading-[13px] text-[#0A2B6D]/75">{r.support_type}</span>)
-                                  : ((r.position || r.role) && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[10.5px] font-bold leading-[13px] text-[#0A2B6D]/75">{r.position || r.role}</span>)}
+                                  ? (r.support_type && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[11px] font-bold leading-[13px] text-[#0A2B6D]/75">{r.support_type}</span>)
+                                  : ((r.position || r.role) && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[11px] font-bold leading-[13px] text-[#0A2B6D]/75">{r.position || r.role}</span>)}
                                 {isParticipant
-                                  ? (r.ndis_number && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[10.5px] font-bold leading-[13px] text-[#0A2B6D]/75">NDIS {r.ndis_number}</span>)
-                                  : (r.employee_number && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[10.5px] font-bold leading-[13px] text-[#0A2B6D]/75">ID {r.employee_number}</span>)}
-                                {isParticipant && r.ndis_reference_number && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[10.5px] font-bold leading-[13px] text-[#0A2B6D]/75">Ref {r.ndis_reference_number}</span>}
+                                  ? (r.ndis_number && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[11px] font-bold leading-[13px] text-[#0A2B6D]/75">NDIS {r.ndis_number}</span>)
+                                  : (r.employee_number && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[11px] font-bold leading-[13px] text-[#0A2B6D]/75">ID {r.employee_number}</span>)}
+                                {isParticipant && r.ndis_reference_number && <span className="rounded-full border border-[#0A2B6D]/15 bg-white px-2 py-0.5 text-[11px] font-bold leading-[13px] text-[#0A2B6D]/75">Ref {r.ndis_reference_number}</span>}
                               </div>
                             </div>
                           </div>
                           {(r.email || r.phone) && (
-                            <div className="mt-2 space-y-1 border-t border-[#0A2B6D]/8 pt-2 text-[10.5px] font-semibold leading-[14px] text-[#0A2B6D]/65">
+                            <div className="mt-2 space-y-1 border-t border-[#0A2B6D]/8 pt-2 text-[11px] font-semibold leading-[14px] text-[#0A2B6D]/65">
                               {r.email && <div className="flex items-center gap-1.5"><Mail className="h-3 w-3 shrink-0 text-[#0072FF]" /><span className="min-w-0 break-all">{r.email}</span></div>}
                               {r.phone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3 shrink-0 text-[#0072FF]" /><span className="min-w-0 break-words">{r.phone}</span></div>}
                             </div>
                           )}
-                          <div className="mt-auto flex items-center justify-between gap-1 pt-2 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#0A2B6D]/45 transition-colors group-hover:text-[#5A00D6]">
+                          <div className="mt-auto flex items-center justify-between gap-1 pt-2 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#0A2B6D]/45 transition-colors group-hover:text-[#5A00D6]">
                             <span>Open profile</span>
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#0A2B6D]/12 bg-white transition-colors group-hover:border-[#5A00D6]/40 group-hover:bg-[#5A00D6] group-hover:text-white">
                               <ChevronRight className="h-3 w-3" />

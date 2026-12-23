@@ -153,7 +153,7 @@ export default function ExecutiveScoreDrillDownModal({
         >
           <div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                 Executive Score Drill-Down · Transparent &amp; Auditable
               </span>
               <Badge className={scoreData.band?.badgeClass}>
@@ -241,7 +241,7 @@ export default function ExecutiveScoreDrillDownModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-extrabold text-[#0A2B6D]">{item.label}</span>
-                        <Badge className="bg-[#5A00D6] text-white text-[10px]">
+                        <Badge className="bg-[#5A00D6] text-white text-[11px]">
                           Weight: {item.pct}%
                         </Badge>
                       </div>
@@ -284,7 +284,7 @@ export default function ExecutiveScoreDrillDownModal({
                   {scoreData.contributingEntities.map((ent) => (
                     <span
                       key={ent}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#5A00D6]"
+                      className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-[#5A00D6]"
                     >
                       Entity: {ent}
                     </span>
@@ -309,7 +309,7 @@ export default function ExecutiveScoreDrillDownModal({
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="rounded bg-[#F6F0FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5A00D6]">
+                            <span className="rounded bg-[#F6F0FF] px-2 py-0.5 text-[11px] font-extrabold text-[#5A00D6]">
                               {rec.entityType}
                             </span>
                             <span className="text-xs font-extrabold text-[#0A2B6D]">{rec.title}</span>

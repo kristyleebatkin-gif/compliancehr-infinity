@@ -75,18 +75,18 @@ export default function TaskCalendar({ tasks = [], onOpen }) {
                   <div className={`mb-1 text-xs font-semibold tabular-nums ${inMonth ? 'text-foreground/70' : 'text-foreground/30'}`}>{format(date, 'd')}</div>
                   <div className="space-y-0.5">
                     {dayScreenings.map((d) => (
-                      <div key={d.id} title={`${d.owner || d.title} — screening expiry`} className="flex items-center gap-1 rounded border border-warning/40 bg-warning/10 px-1 py-0.5 text-[10px] font-semibold text-warning">
+                      <div key={d.id} title={`${d.owner || d.title} — screening expiry`} className="flex items-center gap-1 rounded border border-warning/40 bg-warning/10 px-1 py-0.5 text-[11px] font-semibold text-warning">
                         <ShieldAlert className="h-2.5 w-2.5 shrink-0" />
                         <span className="truncate">{d.owner || 'Screening'}</span>
                       </div>
                     ))}
                     {dayTasks.slice(0, dayScreenings.length ? 1 : 2).map((t) => (
-                      <button key={t.id} onClick={() => onOpen && onOpen(t)} className={`block w-full truncate rounded border px-1 py-0.5 text-left text-[10px] font-medium hover:opacity-80 ${taskTone(t.status)}`}>
+                      <button key={t.id} onClick={() => onOpen && onOpen(t)} className={`block w-full truncate rounded border px-1 py-0.5 text-left text-[11px] font-medium hover:opacity-80 ${taskTone(t.status)}`}>
                         {t.title}
                       </button>
                     ))}
                     {dayTasks.length + dayScreenings.length > (dayScreenings.length ? 2 : 2) && (
-                      <div className="text-[10px] font-medium text-foreground/40">+{dayTasks.length + dayScreenings.length - 2} more</div>
+                      <div className="text-[11px] font-medium text-foreground/40">+{dayTasks.length + dayScreenings.length - 2} more</div>
                     )}
                   </div>
                 </div>

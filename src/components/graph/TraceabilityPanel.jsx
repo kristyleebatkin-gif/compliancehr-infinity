@@ -44,7 +44,7 @@ export default function TraceabilityPanel({ traces }) {
                   className="flex w-full flex-wrap items-center justify-between gap-2 p-3 text-left"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                    <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                       {standard.framework} · {standard.standard_code}
                     </span>
                     <span className="block text-sm font-extrabold text-[#0A2B6D]">{standard.standard_title}</span>
@@ -73,10 +73,10 @@ export default function TraceabilityPanel({ traces }) {
                             style={{ borderColor: style.border }}
                           >
                             <div className="flex items-center justify-between gap-1">
-                              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#0A2B6D]">{stage.label}</p>
-                              <span className="text-[9px] font-extrabold uppercase" style={{ color: style.chip }}>{style.label}</span>
+                              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#0A2B6D]">{stage.label}</p>
+                              <span className="text-[11px] font-extrabold uppercase" style={{ color: style.chip }}>{style.label}</span>
                             </div>
-                            <p className="text-[10px] font-semibold leading-snug text-[#0A2B6D]/80">{stage.detail}</p>
+                            <p className="text-[11px] font-semibold leading-snug text-[#0A2B6D]/80">{stage.detail}</p>
                           </div>
                         );
                       })}

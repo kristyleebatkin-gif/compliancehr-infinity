@@ -137,7 +137,7 @@ export default function CanonicalRegisterDeduplicationBar() {
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#0072FF]">
                 Canonical Register Consolidation &amp; Schema Integrity Engine
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800">
                 <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                 Single Source of Truth Active
               </span>
@@ -172,10 +172,10 @@ export default function CanonicalRegisterDeduplicationBar() {
               className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                   {p.standard}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
                   <Database className="h-3 w-3 text-emerald-600" />
                   Canonical
                 </span>

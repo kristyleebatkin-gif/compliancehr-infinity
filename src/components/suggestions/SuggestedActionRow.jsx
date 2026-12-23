@@ -71,7 +71,7 @@ export default function SuggestedActionRow({ action, onSave }) {
             <option>Done</option>
           </select>
           {action.owner && (
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5A00D6]">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#5A00D6]">
               {action.owner}
             </span>
           )}

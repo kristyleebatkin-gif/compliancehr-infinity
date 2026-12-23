@@ -28,7 +28,7 @@ export default function IncidentAnalyticsGuidance() {
       <CardHeader className="p-2.5"><CardTitle className="text-sm">What good looks like</CardTitle></CardHeader>
       <CardContent className="space-y-1 px-2.5 pb-2.5 text-xs">
         {TIPS.map(([head, body], i) => <div key={head} className="flex gap-2 rounded-lg border border-primary/10 bg-primary/5 px-2 py-1.5">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{i + 1}</span>
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{i + 1}</span>
           <p className="text-muted-foreground"><span className="font-semibold text-foreground">{head}</span> {body}</p>
         </div>)}
       </CardContent>

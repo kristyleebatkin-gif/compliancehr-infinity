@@ -79,7 +79,7 @@ export default function ComplianceUploads({ defaultOpen = true, docTypes = COMPL
           <FileText className="h-4 w-4" />
           <span>{title} ({docTypes.length} subjects)</span>
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
           {open ? <>Minimise <ChevronDown className="h-3.5 w-3.5" /></> : <>Open <ChevronRight className="h-3.5 w-3.5" /></>}
         </span>
       </button>

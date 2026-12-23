@@ -138,7 +138,7 @@ export default function DeadlineCalendar() {
 
           <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-border/60 bg-border/40">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="bg-muted/60 px-1 py-1.5 text-center text-[10px] font-bold uppercase tracking-wide text-foreground/50">{d}</div>
+              <div key={d} className="bg-muted/60 px-1 py-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-foreground/50">{d}</div>
             ))}
             {gridDays.map((date) => {
               const key = format(date, 'yyyy-MM-dd');
@@ -154,13 +154,13 @@ export default function DeadlineCalendar() {
                 >
                   <div className={`mb-1 flex items-center justify-between px-0.5 text-[11px] font-bold tabular-nums ${isToday(date) ? 'text-brand' : 'text-foreground/60'}`}>
                     {format(date, 'd')}
-                    {dayList.length > 0 && <span className="rounded-full bg-foreground/5 px-1 text-[9px] text-foreground/50">{dayList.length}</span>}
+                    {dayList.length > 0 && <span className="rounded-full bg-foreground/5 px-1 text-[11px] text-foreground/50">{dayList.length}</span>}
                   </div>
                   <div className="space-y-0.5">
                     {dayList.slice(0, 2).map((it) => (
                       <div
                         key={it.id}
-                        className={`flex items-center gap-0.5 rounded-md px-1 py-0.5 text-[9px] font-semibold leading-tight ${chipCls(date, it.kind)}`}
+                        className={`flex items-center gap-0.5 rounded-md px-1 py-0.5 text-[11px] font-semibold leading-tight ${chipCls(date, it.kind)}`}
                         title={`${it.title} — ${it.person}`}
                       >
                         {it.kind === 'Review' && <ClipboardCheck className="h-2.5 w-2.5 shrink-0 opacity-70" />}
@@ -168,7 +168,7 @@ export default function DeadlineCalendar() {
                         <span className="truncate">{(it.title || it.kind).split(' ').slice(0, 2).join(' ')}</span>
                       </div>
                     ))}
-                    {dayList.length > 2 && <div className="px-1 text-[9px] font-semibold text-foreground/40">+{dayList.length - 2} more</div>}
+                    {dayList.length > 2 && <div className="px-1 text-[11px] font-semibold text-foreground/40">+{dayList.length - 2} more</div>}
                   </div>
                 </div>
               );

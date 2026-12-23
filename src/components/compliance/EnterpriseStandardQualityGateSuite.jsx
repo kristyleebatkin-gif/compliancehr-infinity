@@ -349,7 +349,7 @@ export default function EnterpriseStandardQualityGateSuite() {
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <ShieldCheck className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Governing Enterprise Standard · NDIS, Governance, Security, Vault &amp; 19-Point Quality Gate</span>
             </div>
@@ -361,7 +361,7 @@ export default function EnterpriseStandardQualityGateSuite() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <span className="rounded-xl bg-white/20 px-3 py-1.5 text-[10.5px] font-extrabold text-white">
+            <span className="rounded-xl bg-white/20 px-3 py-1.5 text-[11px] font-extrabold text-white">
               19 / 19 Quality Gate Checks Active
             </span>
             <button
@@ -485,13 +485,13 @@ export default function EnterpriseStandardQualityGateSuite() {
                 >
                   <div className="flex items-center gap-1 min-w-0">
                     <Icon className="h-3.5 w-3.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-                    <span className="text-[10px] font-extrabold leading-tight text-white" style={{ color: '#FFFFFF' }}>
+                    <span className="text-[11px] font-extrabold leading-tight text-white" style={{ color: '#FFFFFF' }}>
                       {tab.label}
                     </span>
                   </div>
                   <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? 'bg-[#00C6FF]' : 'bg-white/75'}`} />
                 </div>
-                <div className="flex flex-1 items-center justify-between px-2 py-1 text-[10px] font-bold text-[#0A2B6D]">
+                <div className="flex flex-1 items-center justify-between px-2 py-1 text-[11px] font-bold text-[#0A2B6D]">
                   <span>{tab.sub}</span>
                 </div>
               </div>
@@ -522,7 +522,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                         setPreviewMode(m.id);
                         if (m.id === 'print') window.print();
                       }}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
                         isCurrent
                           ? 'bg-[#0A2B6D] text-white shadow-2xs'
                           : 'border border-slate-200 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
@@ -552,17 +552,17 @@ export default function EnterpriseStandardQualityGateSuite() {
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase ${
+                        className={`rounded px-1.5 py-0.5 text-[11px] font-extrabold uppercase ${
                           isSelected ? 'bg-white/20 text-white' : 'bg-[#0072FF]/10 text-[#0072FF]'
                         }`}
                       >
                         {tpl.domain}
                       </span>
-                      <span className={`text-[9px] font-bold ${isSelected ? 'text-white/90' : 'text-[#5A00D6]'}`}>
+                      <span className={`text-[11px] font-bold ${isSelected ? 'text-white/90' : 'text-[#5A00D6]'}`}>
                         {tpl.versionNumber}
                       </span>
                     </div>
-                    <div className={`mt-1 text-[10.5px] font-extrabold leading-snug ${isSelected ? 'text-white' : 'text-[#0A2B6D]'}`}>
+                    <div className={`mt-1 text-[11px] font-extrabold leading-snug ${isSelected ? 'text-white' : 'text-[#0A2B6D]'}`}>
                       {tpl.documentNumber}
                     </div>
                   </button>
@@ -624,7 +624,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                       { key: 'approvalDate', label: 'Approval Date', type: 'date' },
                     ].map((field) => (
                       <div key={field.key} className="rounded-lg border border-slate-200 bg-white p-2">
-                        <label className="block text-[9.5px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
+                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#5A00D6]">
                           {field.label}
                         </label>
                         <input
@@ -685,7 +685,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                   <div className="grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-2 bg-white">
                     {activeTemplate.mainFields.map((field) => (
                       <div key={field.key} className="rounded-lg border border-slate-200 p-2.5">
-                        <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                           {field.label}
                         </label>
                         <input
@@ -737,7 +737,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Reviewer</label>
+                        <label className="block text-[11px] font-bold uppercase text-[#0A2B6D]/80">Reviewer</label>
                         <input aria-label="Reviewer"
                           type="text"
                           value={activeTemplate.reviewer || activeTemplate.owner}
@@ -746,7 +746,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Review Outcome</label>
+                        <label className="block text-[11px] font-bold uppercase text-[#0A2B6D]/80">Review Outcome</label>
                         <input aria-label="Review Outcome"
                           type="text"
                           value={activeTemplate.reviewOutcome || 'Compliant & Verified'}
@@ -756,7 +756,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">
+                      <label className="block text-[11px] font-bold uppercase text-[#0A2B6D]/80">
                         Findings, Recommendations &amp; Review Notes
                       </label>
                       <input
@@ -774,7 +774,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Approver</label>
+                        <label className="block text-[11px] font-bold uppercase text-[#0A2B6D]/80">Approver</label>
                         <input aria-label="Approver"
                           type="text"
                           value={activeTemplate.approvedBy}
@@ -783,7 +783,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">Approval Status</label>
+                        <label className="block text-[11px] font-bold uppercase text-[#0A2B6D]/80">Approval Status</label>
                         <input aria-label="Approval Status"
                           type="text"
                           value={activeTemplate.status}
@@ -793,7 +793,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[9.5px] font-bold uppercase text-[#0A2B6D]/80">
+                      <label className="block text-[11px] font-bold uppercase text-[#0A2B6D]/80">
                         Approval Notes &amp; Digital Signature Stamp
                       </label>
                       <input
@@ -809,10 +809,10 @@ export default function EnterpriseStandardQualityGateSuite() {
                 {/* AUTOMATIC 16-RECORD RELATIONSHIP LINKER */}
                 <div className="rounded-xl border border-slate-200 bg-white p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                       Record Relationship Targets ({RECORD_16_RELATIONSHIP_TARGETS.length} Available Domains)
                     </span>
-                    <span className="text-[10px] font-extrabold text-[#0072FF]">
+                    <span className="text-[11px] font-extrabold text-[#0072FF]">
                       {linkedRelationships.length} / {RECORD_16_RELATIONSHIP_TARGETS.length} Domains Selected
                     </span>
                   </div>
@@ -828,7 +828,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                               prev.includes(rel) ? prev.filter((x) => x !== rel) : [...prev, rel]
                             )
                           }
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold transition ${
                             active
                               ? 'bg-[#0A2B6D] text-white'
                               : 'border border-slate-200 bg-white text-[#0A2B6D]'
@@ -847,7 +847,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                     <div>
                       11. Controlled Footer · Document Vault Path: <span className="text-[#5A00D6]">Document Vault → {activeTemplate.module} → {activeTemplate.category}</span>
                     </div>
-                    <div className="text-[10.5px] font-semibold text-[#0A2B6D]/80">
+                    <div className="text-[11px] font-semibold text-[#0A2B6D]/80">
                       Business Info: ComplianceHR Infinity (NDIS Registered Provider) · Protected Master Copy &amp; Version History in Company Safe · <span className="font-extrabold text-[#0072FF]">Page 1 of 1</span>
                     </div>
                   </div>
@@ -964,7 +964,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                     key={df.id}
                     type="button"
                     onClick={() => setQuickDateFilter(df.id)}
-                    className={`rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
                       active
                         ? 'bg-[#0A2B6D] text-white shadow-2xs'
                         : 'border border-slate-200 bg-white text-[#0A2B6D] hover:border-[#0072FF]'
@@ -1039,16 +1039,16 @@ export default function EnterpriseStandardQualityGateSuite() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#0072FF]/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#0072FF]">
+                    <span className="rounded-full bg-[#0072FF]/10 px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-[#0072FF]">
                       {rep.category}
                     </span>
-                    <span className="text-[10px] font-bold text-[#5A00D6]">{rep.module}</span>
+                    <span className="text-[11px] font-bold text-[#5A00D6]">{rep.module}</span>
                   </div>
                   <h4 className="mt-2 font-editorial text-base font-extrabold text-[#0A2B6D]">
                     {rep.title}
                   </h4>
                   <p className="mt-1 text-xs font-medium text-[#0A2B6D]/80">{rep.subject}</p>
-                  <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[10px] font-bold text-[#0A2B6D]">
+                  <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-[#0A2B6D]">
                     Auto-Vault Path: <span className="text-[#5A00D6]">Document Vault → Reports → {rep.module} → {rep.category}</span>
                   </div>
                 </div>
@@ -1060,7 +1060,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                       type="button"
                       disabled={generatingReportId === `${rep.id}-${fmt}`}
                       onClick={() => handleGenerateEnterpriseReport(rep, fmt)}
-                      className="rounded-lg border border-[#0A2B6D] bg-white px-2 py-1.5 text-[10px] font-extrabold uppercase text-[#0A2B6D] transition hover:bg-[#0A2B6D] hover:text-white"
+                      className="rounded-lg border border-[#0A2B6D] bg-white px-2 py-1.5 text-[11px] font-extrabold uppercase text-[#0A2B6D] transition hover:bg-[#0A2B6D] hover:text-white"
                     >
                       {fmt}
                     </button>
@@ -1089,7 +1089,7 @@ export default function EnterpriseStandardQualityGateSuite() {
               <button
                 type="button"
                 onClick={() => setVaultCategoryFilter('ALL')}
-                className={`rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
                   vaultCategoryFilter === 'ALL'
                     ? 'bg-[#0A2B6D] text-white'
                     : 'border border-slate-200 bg-white text-[#0A2B6D]'
@@ -1102,7 +1102,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                   key={cat}
                   type="button"
                   onClick={() => setVaultCategoryFilter(cat)}
-                  className={`rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold ${
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
                     vaultCategoryFilter === cat
                       ? 'bg-[#5A00D6] text-white'
                       : 'border border-slate-200 bg-white text-[#0A2B6D]'
@@ -1154,7 +1154,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                           await openDocumentInViewer(item);
                           setSelectedTemplateId(item.id);
                         }}
-                        className="h-7 bg-[#0A2B6D] px-2.5 text-[10px] font-extrabold text-white"
+                        className="h-7 bg-[#0A2B6D] px-2.5 text-[11px] font-extrabold text-white"
                       >
                         Open &amp; Export
                       </Button>
@@ -1208,7 +1208,7 @@ export default function EnterpriseStandardQualityGateSuite() {
                 <div className="flex items-center justify-between">
                   <span className="font-editorial text-base font-extrabold text-[#0A2B6D]">{pillar.title}</span>
                   <span
-                    className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-white"
+                    className="rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white"
                     style={{ backgroundColor: pillar.color }}
                   >
                     {pillar.count} Live
@@ -1345,7 +1345,7 @@ export default function EnterpriseStandardQualityGateSuite() {
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
                 Final Quality Gate — All 19 Mandatory Pre-Publish Verification Checks
               </span>
-              <Badge className="bg-emerald-600 text-white text-[10px]">19 / 19 Verified</Badge>
+              <Badge className="bg-emerald-600 text-white text-[11px]">19 / 19 Verified</Badge>
             </div>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {QUALITY_GATE_19_CHECKS.map((chk) => (

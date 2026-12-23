@@ -77,7 +77,7 @@ export default function AiItemSuggest({ mode, onAdd }) {
             <div key={i} className="mt-2 flex items-start justify-between gap-3 rounded-md border border-border/60 bg-card px-2.5 py-1.5 text-xs">
               <div className="min-w-0">
                 <p className="font-semibold">{item.description}</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {item.code ? `${item.code} · ` : ''}{item.qty} × {money(item.unit_price)} per {item.unit}{item.reason ? ` · ${item.reason}` : ''}
                 </p>
               </div>

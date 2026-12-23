@@ -48,9 +48,9 @@ export default function AuditCalendar({ audits }) {
               <span className="text-xs font-semibold">{format(day, 'd')}</span>
               <div className="mt-0.5 space-y-0.5">
                 {dayAudits.slice(0, 2).map((a) => (
-                  <div key={a.id} className="truncate rounded bg-[#6d28d9]/10 px-1 text-[10px] font-medium text-[#6d28d9]">{a.title}</div>
+                  <div key={a.id} className="truncate rounded bg-[#6d28d9]/10 px-1 text-[11px] font-medium text-[#6d28d9]">{a.title}</div>
                 ))}
-                {dayAudits.length > 2 && <div className="text-[10px] text-muted-foreground">+{dayAudits.length - 2} more</div>}
+                {dayAudits.length > 2 && <div className="text-[11px] text-muted-foreground">+{dayAudits.length - 2} more</div>}
               </div>
             </button>
           );

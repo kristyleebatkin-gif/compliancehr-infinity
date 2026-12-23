@@ -123,7 +123,7 @@ export default function AuditReadyTodayCommandStrip() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0072FF] bg-workspace-navy px-2.5 py-0.5 text-[10px] font-black uppercase text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0072FF] bg-workspace-navy px-2.5 py-0.5 text-[11px] font-black uppercase text-white">
             <ShieldCheck className="h-3 w-3 text-[#0072FF]" />
             Audit Ready: {metrics.readinessScore}%
           </span>
@@ -157,7 +157,7 @@ export default function AuditReadyTodayCommandStrip() {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#0072FF] px-2.5 py-1 text-[10px] font-extrabold text-white"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#0072FF] px-2.5 py-1 text-[11px] font-extrabold text-white"
           >
             <span>{expanded ? 'Hide' : 'Details'}</span>
             {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}

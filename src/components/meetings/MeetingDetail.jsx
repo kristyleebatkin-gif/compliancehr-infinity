@@ -76,7 +76,7 @@ export default function MeetingDetail({ meeting, onSaved, onEdit }) {
           ['Attendee emails', meeting.attendee_emails],
         ].filter(([, v]) => v).map(([label, value]) => (
           <div key={label} className="rounded-lg bg-card p-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-foreground/40">{label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-foreground/40">{label}</p>
             <p className="break-words">{value}</p>
           </div>
         ))}
@@ -97,7 +97,7 @@ export default function MeetingDetail({ meeting, onSaved, onEdit }) {
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-56 flex-1">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-foreground/40">Attendance (attended / apologies)</p>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-foreground/40">Attendance (attended / apologies)</p>
           <Input aria-label="Present: ... Apologies:" value={attendance} onChange={(e) => setAttendance(e.target.value)} placeholder="Present: ... Apologies: ..." className="h-8 text-sm" />
         </div>
         <Button variant="outline" size="sm" className="h-8 text-xs" onClick={saveAttendance}>Save attendance</Button>

@@ -16,7 +16,7 @@ export default function GoalProgressCard({ g, compact, isAdmin, ourView, onProgr
           <p className="text-[11px] font-semibold text-primary">{g.staff_name || g.participant_name}{g.category ? ` · ${g.category}` : ''}</p>
           <h3 className="mt-0.5 break-words text-xs font-bold leading-4 text-foreground">{g.goal}</h3>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">{!g.admin_approved && <Badge variant="outline" className="text-[10px]">Awaiting approval</Badge>}<Badge className={statusTone(g.status)}>{g.status}</Badge></div>
+        <div className="flex flex-wrap items-center gap-1.5">{!g.admin_approved && <Badge variant="outline" className="text-[11px]">Awaiting approval</Badge>}<Badge className={statusTone(g.status)}>{g.status}</Badge></div>
       </div>
       <div className="rounded-lg bg-muted/40 px-2 py-1">
         <div className="mb-1 flex items-center justify-between gap-2">

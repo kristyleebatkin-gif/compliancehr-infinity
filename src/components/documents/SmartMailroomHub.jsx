@@ -205,14 +205,14 @@ export default function SmartMailroomHub({ onFiled }) {
       <div className="px-4 py-2.5 text-white" style={{ background: HEADER_GRADIENT }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-blue-950">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-blue-950">
               <Inbox className="h-3 w-3 text-purple-700" /> SECTION 16 — SMART MAILROOM &amp; DOCUMENT INTELLIGENCE
             </span>
             <h2 className="mt-0.5 text-sm sm:text-base font-black text-white">
               Incoming Document Collection, Auto-Classification, Person Matching, Duplicate Detection &amp; Register Routing
             </h2>
           </div>
-          <Badge className="bg-emerald-500 text-white text-[8px]">
+          <Badge className="bg-emerald-500 text-white text-[11px]">
             {history.length} Processed Mailroom Records
           </Badge>
         </div>
@@ -222,26 +222,26 @@ export default function SmartMailroomHub({ onFiled }) {
         <form onSubmit={handleApproveAndRoute} className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {/* Step 1: Incoming Document Upload & Auto-Identification */}
           <div className="rounded-xl border-2 border-[#0072FF] bg-sky-50/40 p-2.5 space-y-2" style={{ borderTopWidth: '4px' }}>
-            <div className="text-[9px] font-black uppercase text-sky-900">
+            <div className="text-[11px] font-black uppercase text-sky-900">
               1. Incoming File &amp; Automatic Identification
             </div>
             <div>
-              <label className="text-[8px] font-bold text-blue-950">
+              <label className="text-[11px] font-bold text-blue-950">
                 Attach Incoming File (Private Encrypted Vault Storage)
               </label>
               <input aria-label="Attach Incoming File (Private Encrypted Vault Storage)"
                 type="file"
                 onChange={handleFileChange}
-                className="mt-0.5 block w-full text-[9px] text-blue-950"
+                className="mt-0.5 block w-full text-[11px] text-blue-950"
               />
               {uploading && (
-                <div className="text-[8px] font-bold text-purple-700">
+                <div className="text-[11px] font-bold text-purple-700">
                   Uploading &amp; running automatic classification...
                 </div>
               )}
             </div>
             <div>
-              <label className="text-[8px] font-bold text-blue-950">Document Title *</label>
+              <label className="text-[11px] font-bold text-blue-950">Document Title *</label>
               <Input aria-label="Document Title"
                 value={mailItem.title}
                 onChange={(e) => {
@@ -260,7 +260,7 @@ export default function SmartMailroomHub({ onFiled }) {
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               <div>
-                <label className="text-[8px] font-bold text-blue-950">Suggested Classification</label>
+                <label className="text-[11px] font-bold text-blue-950">Suggested Classification</label>
                 <Input aria-label="Suggested Classification"
                   value={mailItem.docType}
                   onChange={(e) => setMailItem({ ...mailItem, docType: e.target.value })}
@@ -268,7 +268,7 @@ export default function SmartMailroomHub({ onFiled }) {
                 />
               </div>
               <div>
-                <label className="text-[8px] font-bold text-blue-950">Target Register</label>
+                <label className="text-[11px] font-bold text-blue-950">Target Register</label>
                 <select aria-label="Target Register"
                   value={mailItem.targetRegister}
                   onChange={(e) => setMailItem({ ...mailItem, targetRegister: e.target.value })}
@@ -284,12 +284,12 @@ export default function SmartMailroomHub({ onFiled }) {
 
           {/* Step 2: Employee / Participant Matching & Duplicate Detection */}
           <div className="rounded-xl border-2 border-[#5A00D6] bg-purple-50/40 p-2.5 space-y-2" style={{ borderTopWidth: '4px' }}>
-            <div className="text-[9px] font-black uppercase text-purple-900">
+            <div className="text-[11px] font-black uppercase text-purple-900">
               2. Profile Matching &amp; Duplicate Detection
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               <div>
-                <label className="text-[8px] font-bold text-blue-950">Subject Type</label>
+                <label className="text-[11px] font-bold text-blue-950">Subject Type</label>
                 <select aria-label="Subject Type"
                   value={mailItem.personType}
                   onChange={(e) => setMailItem({ ...mailItem, personType: e.target.value, personName: '' })}
@@ -300,7 +300,7 @@ export default function SmartMailroomHub({ onFiled }) {
                 </select>
               </div>
               <div>
-                <label className="text-[8px] font-bold text-blue-950">Matched Person</label>
+                <label className="text-[11px] font-bold text-blue-950">Matched Person</label>
                 <input aria-label="Matched Person"
                   list="smart-mailroom-people"
                   value={mailItem.personName}
@@ -318,7 +318,7 @@ export default function SmartMailroomHub({ onFiled }) {
 
             <div className="grid grid-cols-2 gap-1.5">
               <div>
-                <label className="text-[8px] font-bold text-blue-950">Document Owner</label>
+                <label className="text-[11px] font-bold text-blue-950">Document Owner</label>
                 <Input aria-label="Document Owner"
                   value={mailItem.assignedOwner}
                   onChange={(e) => setMailItem({ ...mailItem, assignedOwner: e.target.value })}
@@ -326,7 +326,7 @@ export default function SmartMailroomHub({ onFiled }) {
                 />
               </div>
               <div>
-                <label className="text-[8px] font-bold text-blue-950">Expiry / Review Date</label>
+                <label className="text-[11px] font-bold text-blue-950">Expiry / Review Date</label>
                 <Input aria-label="Expiry / Review Date"
                   type="date"
                   value={mailItem.expiryDate}
@@ -337,14 +337,14 @@ export default function SmartMailroomHub({ onFiled }) {
             </div>
 
             {duplicateMatch ? (
-              <div className="flex items-center gap-1.5 rounded-lg border border-amber-500 bg-amber-50 p-1.5 text-[8px] font-bold text-amber-900">
+              <div className="flex items-center gap-1.5 rounded-lg border border-amber-500 bg-amber-50 p-1.5 text-[11px] font-bold text-amber-900">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
                 <span>
                   Duplicate Detected: A document with this title already exists for {mailItem.personName}. Verify before filing.
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-50/60 p-1.5 text-[8px] font-bold text-emerald-900">
+              <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-50/60 p-1.5 text-[11px] font-bold text-emerald-900">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                 <span>Duplicate Check Passed — Unique record ready for verification &amp; storage.</span>
               </div>
@@ -354,10 +354,10 @@ export default function SmartMailroomHub({ onFiled }) {
           {/* Step 3: Verification, Approval & Processing History */}
           <div className="rounded-xl border-2 border-[#A100FF] bg-amber-50/40 p-2.5 flex flex-col justify-between space-y-2" style={{ borderTopWidth: '4px' }}>
             <div>
-              <div className="text-[9px] font-black uppercase text-amber-900">
+              <div className="text-[11px] font-black uppercase text-amber-900">
                 3. Review, Approval &amp; Vault Storage
               </div>
-              <label className="mt-1 block text-[8px] font-bold text-blue-950">
+              <label className="mt-1 block text-[11px] font-bold text-blue-950">
                 Verification Notes
               </label>
               <Input aria-label="Verification Notes"
@@ -382,10 +382,10 @@ export default function SmartMailroomHub({ onFiled }) {
         {/* Full Mailroom Processing History */}
         {history.length > 0 && (
           <div className="rounded-xl border-2 border-[#5A00D6] overflow-hidden">
-            <div className="px-3 py-1 text-[8px] font-black uppercase text-white" style={{ background: HEADER_GRADIENT }}>
+            <div className="px-3 py-1 text-[11px] font-black uppercase text-white" style={{ background: HEADER_GRADIENT }}>
               Smart Mailroom Full Processing History
             </div>
-            <div className="max-h-32 overflow-y-auto divide-y divide-purple-200 bg-white text-[8px]">
+            <div className="max-h-32 overflow-y-auto divide-y divide-purple-200 bg-white text-[11px]">
               {history.map((h) => (
                 <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-1">
                   <span className="font-black text-blue-950">

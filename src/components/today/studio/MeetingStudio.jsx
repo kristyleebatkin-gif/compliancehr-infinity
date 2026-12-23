@@ -197,7 +197,7 @@ export default function MeetingStudio() {
               </span>
             ) : null}
           </div>
-          <p className="t-muted mt-2 text-[10.5px] leading-relaxed">
+          <p className="t-muted mt-2 text-[11px] leading-relaxed">
             Recording stays private — it is stored privately with the meeting, and only a short-lived link is used for transcription.
           </p>
         </div>
@@ -272,7 +272,7 @@ export default function MeetingStudio() {
                 <div className="flex items-start gap-2">
                   <button type="button" onClick={() => setOpenId(openId === meeting.id ? null : meeting.id)} className="min-w-0 flex-1 text-left">
                     <span className="t-title block truncate text-[12px] font-bold">{meeting.title}</span>
-                    <span className="t-muted block text-[10px]">{formatWhen(meeting.when)} · {clock(meeting.duration || 0)}</span>
+                    <span className="t-muted block text-[11px]">{formatWhen(meeting.when)} · {clock(meeting.duration || 0)}</span>
                   </button>
                   <button
                     type="button"

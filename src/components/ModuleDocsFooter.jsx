@@ -249,7 +249,7 @@ export default function ModuleDocsFooter() {
                       </div>
                       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                         {date ? (
-                          <span className="rounded-full border border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D]">
+                          <span className="rounded-full border border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]">
                             {cfg.dateLabel}: {format(new Date(date), 'd MMM yyyy')}
                           </span>
                         ) : (
@@ -259,7 +259,7 @@ export default function ModuleDocsFooter() {
                           <button
                             onClick={() => open(d)}
                             disabled={opening === d.id}
-                            className="inline-flex items-center gap-1 rounded-full border-2 border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF] disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-full border-2 border-[#0A2B6D] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D] hover:bg-[#F5F0FF] disabled:opacity-50"
                           >
                             {opening === d.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />

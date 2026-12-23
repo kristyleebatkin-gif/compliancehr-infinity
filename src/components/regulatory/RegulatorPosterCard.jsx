@@ -12,9 +12,9 @@ export default function RegulatorPosterCard({ poster, band, label }) {
   return (
     <article className="flex min-w-[240px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-panel">
       <header className="px-3 py-2 text-header-foreground" style={{ background: band }}>
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-header-foreground/85">{label}</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-header-foreground/85">{label}</p>
         {poster.category && (
-          <p className="mt-0.5 text-[10px] font-bold text-header-foreground/75">{poster.category}</p>
+          <p className="mt-0.5 text-[11px] font-bold text-header-foreground/75">{poster.category}</p>
         )}
       </header>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
@@ -23,7 +23,7 @@ export default function RegulatorPosterCard({ poster, band, label }) {
           <p className="line-clamp-3 text-xs font-medium leading-relaxed text-muted-foreground">{poster.summary}</p>
         )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
             {formatDate(poster.published_date) || 'Date not stated'}
           </span>
           <a

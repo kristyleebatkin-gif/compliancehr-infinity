@@ -38,7 +38,7 @@ export default function CareSphereOmegaCommandSuite() {
       <div className="rounded-xl border border-sky-200 bg-[#F0F7FF] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A2B6D] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Sparkles className="h-3 w-3 text-[#00C6FF]" />
               <span>Final Governing Prompt v10.0 • Omega Maturity (≥ 98)</span>
             </span>

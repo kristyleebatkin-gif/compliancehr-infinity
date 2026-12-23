@@ -62,8 +62,8 @@ export default function GovernanceControlsRegister() {
                 {i.test_result && i.test_result !== 'Not Tested' && (
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TEST_TONE[i.test_result] || 'bg-muted text-foreground/60'}`}>{i.test_result}</span>
                 )}
-                <Badge variant="outline" className={`text-[10px] ${statusTone(i.status)}`}>{i.status}</Badge>
-                <Badge variant="outline" className="text-[10px] text-muted-foreground">{i.control_type}</Badge>
+                <Badge variant="outline" className={`text-[11px] ${statusTone(i.status)}`}>{i.status}</Badge>
+                <Badge variant="outline" className="text-[11px] text-muted-foreground">{i.control_type}</Badge>
               </div>
             </div>
           ))}

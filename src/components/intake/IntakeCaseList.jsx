@@ -27,7 +27,7 @@ export default function IntakeCaseList({ cases, activeCaseId, onSelect }) {
               <span className="block truncate text-sm font-semibold">{record.applicant_name}</span>
               <span className="mt-1 flex items-center gap-2">
                 <span className="text-xs text-foreground/50">{record.case_number}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_CLASS[record.status] || 'bg-muted text-muted-foreground'}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CLASS[record.status] || 'bg-muted text-muted-foreground'}`}>
                   {record.status}
                 </span>
               </span>

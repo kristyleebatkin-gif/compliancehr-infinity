@@ -432,7 +432,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Cpu className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Enterprise Tools, AI Capabilities &amp; Intelligence Platform</span>
             </div>
@@ -519,7 +519,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                 >
                   <div className="text-2xl font-extrabold text-[#0072FF] tabular-nums">{s.score}%</div>
                   <div className="mt-1 text-xs font-extrabold text-[#0A2B6D]">{s.label}</div>
-                  <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">{s.sub}</div>
+                  <div className="mt-0.5 text-[11px] font-semibold text-muted-foreground">{s.sub}</div>
                 </Link>
               ))}
             </div>
@@ -545,7 +545,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                   to={h.to}
                   className="rounded-xl border border-slate-200 bg-[#F5F0FF] p-2.5 hover:border-[#0072FF]"
                 >
-                  <Badge className="bg-[#0A2B6D] text-white text-[9.5px]">{h.status}</Badge>
+                  <Badge className="bg-[#0A2B6D] text-white text-[11px]">{h.status}</Badge>
                   <div className="mt-1.5 text-xs font-extrabold text-[#0A2B6D]">{h.label}</div>
                 </Link>
               ))}
@@ -561,7 +561,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
           <div className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#0072FF]">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0072FF]">
                   NDIS Compliance Explorer — 7-Stage Evidence Chain Drill-Down
                 </div>
                 <div className="text-xs sm:text-sm font-extrabold text-[#0A2B6D]">
@@ -579,7 +579,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                     key={pack}
                     size="sm"
                     onClick={() => handleExportEvidencePack(pack)}
-                    className="h-7 bg-[#0A2B6D] px-2.5 text-[10px] font-extrabold text-white"
+                    className="h-7 bg-[#0A2B6D] px-2.5 text-[11px] font-extrabold text-white"
                   >
                     <Download className="mr-1 h-3 w-3" /> {pack}
                   </Button>
@@ -614,7 +614,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                 { step: '6. Compliance & CAPA Actions', val: currentStd.actions },
               ].map((col) => (
                 <div key={col.step} className="rounded-lg border border-slate-200 bg-[#F5F0FF]/50 p-2.5">
-                  <div className="text-[10px] font-extrabold uppercase text-[#5A00D6]">{col.step}</div>
+                  <div className="text-[11px] font-extrabold uppercase text-[#5A00D6]">{col.step}</div>
                   <p className="mt-1 text-[11px] font-semibold text-[#0A2B6D]">{col.val}</p>
                 </div>
               ))}
@@ -646,7 +646,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                     className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-center hover:border-[#0072FF]"
                   >
                     <div className="text-base font-extrabold text-[#0A2B6D]">{count}</div>
-                    <div className="text-[10px] font-bold text-[#5A00D6]">{label}</div>
+                    <div className="text-[11px] font-bold text-[#5A00D6]">{label}</div>
                   </Link>
                 ))}
               </div>
@@ -665,7 +665,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                   >
                     <div>
                       <div className="text-[11px] font-extrabold text-[#0A2B6D]">{lib.title}</div>
-                      <div className="text-[10px] font-semibold text-[#5A00D6]">
+                      <div className="text-[11px] font-semibold text-[#5A00D6]">
                         {lib.version} · {lib.count}
                       </div>
                     </div>
@@ -711,7 +711,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                     <div>
                       <span className="font-extrabold text-[#5A00D6]">[{res.domain}]</span>{' '}
                       <span className="font-bold text-[#0A2B6D]">{res.title}</span>
-                      {res.sub && <span className="ml-2 text-[10px] text-muted-foreground">({res.sub})</span>}
+                      {res.sub && <span className="ml-2 text-[11px] text-muted-foreground">({res.sub})</span>}
                     </div>
                     <ArrowUpRight className="h-3.5 w-3.5 text-[#0072FF]" />
                   </Link>
@@ -729,7 +729,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                 <div key={cap.capability} className="rounded-lg border border-slate-200 bg-[#F5F0FF]/50 p-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#0A2B6D]">{cap.capability}</span>
-                    <Badge className="bg-[#0072FF] text-white text-[9px]">ACTIVE</Badge>
+                    <Badge className="bg-[#0072FF] text-white text-[11px]">ACTIVE</Badge>
                   </div>
                   <p className="mt-0.5 text-[11px] font-medium text-[#0A2B6D]/80">{cap.desc}</p>
                 </div>
@@ -763,7 +763,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                     className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 hover:border-[#0072FF]"
                   >
                     <div className="text-lg font-extrabold text-[#0A2B6D]">{val}</div>
-                    <div className="text-[10.5px] font-bold text-[#5A00D6]">{label}</div>
+                    <div className="text-[11px] font-bold text-[#5A00D6]">{label}</div>
                   </Link>
                 ))}
               </div>
@@ -793,7 +793,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
                     className="rounded-lg border border-slate-200 bg-[#F5F0FF]/60 p-2 hover:border-[#0072FF]"
                   >
                     <div className="text-base font-extrabold text-[#0A2B6D]">{val}</div>
-                    <div className="text-[10px] font-bold text-[#0A2B6D]">{label}</div>
+                    <div className="text-[11px] font-bold text-[#0A2B6D]">{label}</div>
                   </Link>
                 ))}
               </div>
@@ -820,7 +820,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
               ].map(([label, val]) => (
                 <div key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-center">
                   <div className="text-base font-extrabold text-[#0A2B6D]">{val}</div>
-                  <div className="text-[10px] font-bold text-[#0A2B6D] leading-tight">{label}</div>
+                  <div className="text-[11px] font-bold text-[#0A2B6D] leading-tight">{label}</div>
                 </div>
               ))}
             </div>
@@ -844,7 +844,7 @@ export default function EnterpriseToolsAiIntelligencePlatform() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               {ENTERPRISE_AUTOMATION_RULES.map((r) => (
                 <div key={r.target} className="rounded-lg border border-slate-200 bg-white p-2.5">
-                  <Badge className="bg-[#5A00D6] text-white text-[9.5px]">Auto-Create: {r.target}</Badge>
+                  <Badge className="bg-[#5A00D6] text-white text-[11px]">Auto-Create: {r.target}</Badge>
                   <p className="mt-1 text-[11px] font-bold text-[#0A2B6D]">{r.rule}</p>
                 </div>
               ))}

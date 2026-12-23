@@ -68,7 +68,7 @@ export default function ProfileAuditConsentCard({
     <details
       className={`min-w-0 rounded-xl shadow-2xs ${
         compact
-          ? 'p-2.5 [&_button]:h-auto [&_button]:min-h-7 [&_button]:whitespace-normal [&_button]:px-2.5 [&_button]:py-1 [&_button]:text-[10px] [&_input]:h-7 [&_input]:text-xs'
+          ? 'p-2.5 [&_button]:h-auto [&_button]:min-h-7 [&_button]:whitespace-normal [&_button]:px-2.5 [&_button]:py-1 [&_button]:text-[11px] [&_input]:h-7 [&_input]:text-xs'
           : 'p-3'
       }`}
       style={GRADIENT_BORDER_STYLE}
@@ -82,7 +82,7 @@ export default function ProfileAuditConsentCard({
           <span className="font-extrabold text-[#0A2B6D]">Consent to audit</span>
         </span>
         <span
-          className="rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0A2B6D]"
+          className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
           style={GRADIENT_BORDER_STYLE}
         >
           <span style={{ color: '#5A00D6' }}>◉</span>{' '}

@@ -64,7 +64,7 @@ export default function ProviderKpiWidget() {
               <div key={k.id} className="rounded-xl border border-border/60 bg-muted/30 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-bold leading-snug">{k.title}</p>
-                  <Badge variant="outline" className={`shrink-0 text-[10px] ${statusTone(k.status)}`}>{k.status}</Badge>
+                  <Badge variant="outline" className={`shrink-0 text-[11px] ${statusTone(k.status)}`}>{k.status}</Badge>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-foreground/10">
                   <div className={`h-full rounded-full transition-all duration-700 ${TONE_BAR[k.status] || 'bg-indigo-500'}`} style={{ width: `${pct}%` }} />

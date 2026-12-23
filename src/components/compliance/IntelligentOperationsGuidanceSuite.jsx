@@ -278,7 +278,7 @@ export default function IntelligentOperationsGuidanceSuite() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
               <Compass className="h-3.5 w-3.5 text-[#00C6FF]" />
               <span>Intelligent Operations, Guidance &amp; Continuous Success Standard</span>
             </div>
@@ -367,11 +367,11 @@ export default function IntelligentOperationsGuidanceSuite() {
                 >
                   <div>
                     <div className="text-lg font-extrabold text-[#0A2B6D] tabular-nums">{item.value}</div>
-                    <div className="text-[10.5px] font-bold text-[#0A2B6D] leading-snug">{item.label}</div>
+                    <div className="text-[11px] font-bold text-[#0A2B6D] leading-snug">{item.label}</div>
                   </div>
                   <Link
                     to={item.to}
-                    className="mt-2 inline-flex items-center justify-between rounded-md bg-[#0A2B6D] px-2 py-1 text-[10px] font-extrabold text-white hover:bg-[#5A00D6]"
+                    className="mt-2 inline-flex items-center justify-between rounded-md bg-[#0A2B6D] px-2 py-1 text-[11px] font-extrabold text-white hover:bg-[#5A00D6]"
                   >
                     <span style={{ color: '#FFFFFF' }}>{item.action}</span>
                     <ArrowUpRight className="h-3 w-3 text-white" />
@@ -418,7 +418,7 @@ export default function IntelligentOperationsGuidanceSuite() {
                 className="flex flex-col justify-between rounded-xl border-2 border-[#0A2B6D] bg-white p-3.5"
               >
                 <div>
-                  <Badge className="bg-[#5A00D6] text-white text-[10px]">{card.count}</Badge>
+                  <Badge className="bg-[#5A00D6] text-white text-[11px]">{card.count}</Badge>
                   <h4 className="mt-2 font-editorial text-sm font-extrabold text-[#0A2B6D]">{card.title}</h4>
                   <p className="mt-1 text-xs text-[#0A2B6D]/80">{card.desc}</p>
                 </div>
@@ -452,14 +452,14 @@ export default function IntelligentOperationsGuidanceSuite() {
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-extrabold text-[#0A2B6D]">{t.title}</div>
-                      <div className="text-[10px] font-semibold text-muted-foreground">
+                      <div className="text-[11px] font-semibold text-muted-foreground">
                         {t.module || 'Operations'} · Due: {t.due_date || 'Today'} · Owner: {t.assigned_to || 'Assigned'}
                       </div>
                     </div>
                     <Button
                       size="sm"
                       onClick={() => handleOneClickCompleteTask(t)}
-                      className="h-7 shrink-0 bg-[#0A2B6D] px-2.5 text-[10px] font-extrabold text-white"
+                      className="h-7 shrink-0 bg-[#0A2B6D] px-2.5 text-[11px] font-extrabold text-white"
                     >
                       <CheckCircle2 className="mr-1 h-3 w-3" /> Complete
                     </Button>
@@ -501,7 +501,7 @@ export default function IntelligentOperationsGuidanceSuite() {
                 {counter.value}
               </div>
               <div className="mt-1 text-xs font-extrabold text-[#0A2B6D]">{counter.label}</div>
-              <div className="mt-2 text-[10px] font-bold text-[#5A00D6]">Click to resolve →</div>
+              <div className="mt-2 text-[11px] font-bold text-[#5A00D6]">Click to resolve →</div>
             </Link>
           ))}
         </div>

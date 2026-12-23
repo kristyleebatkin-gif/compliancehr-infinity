@@ -75,7 +75,7 @@ export default function NewLinkDialog({ open, onOpenChange, recordsByType, tenan
         <div className="space-y-2">
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">From type</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">From type</p>
               <Select value={form.from_type} onValueChange={(value) => set({ from_type: value, from_id: '' })}>
                 <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -85,7 +85,7 @@ export default function NewLinkDialog({ open, onOpenChange, recordsByType, tenan
               {recordSelect(form.from_type, form.from_id, (value) => set({ from_id: value }), 'Choose the record')}
             </div>
             <div className="space-y-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">To type</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">To type</p>
               <Select value={form.to_type} onValueChange={(value) => set({ to_type: value, to_id: '' })}>
                 <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -97,7 +97,7 @@ export default function NewLinkDialog({ open, onOpenChange, recordsByType, tenan
           </div>
 
           <div className="space-y-1">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Relationship</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Relationship</p>
             <Select value={form.relationship} onValueChange={(value) => set({ relationship: value })}>
               <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -107,7 +107,7 @@ export default function NewLinkDialog({ open, onOpenChange, recordsByType, tenan
           </div>
 
           <div className="space-y-1">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Why this link exists</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5A00D6]">Why this link exists</p>
             <textarea aria-label="e.g. Policy 4.2 is the procedure this control relies on."
               className="min-h-[64px] w-full rounded-md border border-slate-200 p-2 text-xs font-semibold text-[#0A2B6D]"
               value={form.reason}

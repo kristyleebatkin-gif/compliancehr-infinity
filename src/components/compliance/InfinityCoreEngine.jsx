@@ -388,7 +388,7 @@ export default function InfinityCoreEngine({ compact = false }) {
               </span>
             </h2>
 
-            <p className="mx-auto max-w-3xl text-center text-[10px] sm:text-xs font-extrabold">
+            <p className="mx-auto max-w-3xl text-center text-[11px] sm:text-xs font-extrabold">
               <span style={{ color: '#0072FF' }}>Complete Control.</span>{' '}
               <span style={{ color: '#5A00D6' }}>Greater Confidence.</span>{' '}
               <span style={{ color: '#FF2E9A' }}>Brighter Success.</span>
@@ -402,7 +402,7 @@ export default function InfinityCoreEngine({ compact = false }) {
               style={{ background: TOP_BORDER_GRADIENT }}
             >
               <span
-                className="gradient-brand flex h-[16px] w-full items-center justify-center gap-1 rounded-full px-2 text-[7px] sm:text-[7.5px] font-extrabold tracking-wide text-white whitespace-nowrap"
+                className="gradient-brand flex h-[16px] w-full items-center justify-center gap-1 rounded-full px-2 text-[11px] sm:text-[11px] font-extrabold tracking-wide text-white whitespace-nowrap"
                 style={{ background: getHeaderView(4), color: '#FFFFFF' }}
               >
                 <Cpu className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -421,7 +421,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                   type="button"
                   onClick={handleRunCoreSweep}
                   disabled={sweeping}
-                  className="gradient-brand flex h-[16px] w-full items-center justify-center gap-0.5 rounded-full px-1.5 text-[7px] sm:text-[7.5px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
+                  className="gradient-brand flex h-[16px] w-full items-center justify-center gap-0.5 rounded-full px-1.5 text-[11px] sm:text-[11px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
                   style={{ background: getHeaderView(0), color: '#FFFFFF' }}
                 >
                   <RefreshCw className={`h-2 w-2 shrink-0 text-white ${sweeping ? 'animate-spin' : ''}`} style={{ color: '#FFFFFF' }} />
@@ -439,7 +439,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                   type="button"
                   onClick={handleLogDiagnosticTask}
                   disabled={creatingTask}
-                  className="gradient-brand flex h-[16px] w-full items-center justify-center gap-0.5 rounded-full px-1.5 text-[7px] sm:text-[7.5px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
+                  className="gradient-brand flex h-[16px] w-full items-center justify-center gap-0.5 rounded-full px-1.5 text-[11px] sm:text-[11px] font-extrabold text-white transition-all hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
                   style={{ background: getHeaderView(2), color: '#FFFFFF' }}
                 >
                   <ClipboardCheck className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -456,7 +456,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="gradient-brand flex h-[16px] w-full items-center justify-center gap-0.5 rounded-full px-1.5 text-[7px] sm:text-[7.5px] font-extrabold text-white transition-all hover:opacity-95 whitespace-nowrap"
+                  className="gradient-brand flex h-[16px] w-full items-center justify-center gap-0.5 rounded-full px-1.5 text-[11px] sm:text-[11px] font-extrabold text-white transition-all hover:opacity-95 whitespace-nowrap"
                   style={{ background: getHeaderView(6), color: '#FFFFFF' }}
                 >
                   <Download className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -480,7 +480,7 @@ export default function InfinityCoreEngine({ compact = false }) {
             <button
               type="button"
               onClick={() => setStatusBanner('')}
-              className="rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#0A2B6D]"
+              className="rounded-full border border-[#0A2B6D] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
             >
               Dismiss
             </button>
@@ -523,7 +523,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                     <span className="block truncate text-[6.5px] font-extrabold uppercase text-[#0A2B6D] leading-tight">
                       {stat.label}
                     </span>
-                    <div className="font-editorial text-[10.5px] font-extrabold leading-none text-[#0A2B6D]">
+                    <div className="font-editorial text-[11px] font-extrabold leading-none text-[#0A2B6D]">
                       {stat.value}
                     </div>
                     <div className="truncate text-[6px] font-extrabold text-[#0A2B6D] leading-tight">
@@ -546,7 +546,7 @@ export default function InfinityCoreEngine({ compact = false }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search functions, workflows, validation gates & smart-fill engines…"
-              className="h-7 w-full rounded-full bg-white pl-8 pr-3 text-center text-[10px] sm:text-xs font-extrabold text-[#0A2B6D] placeholder:text-[#0A2B6D]/70 focus:outline-none"
+              className="h-7 w-full rounded-full bg-white pl-8 pr-3 text-center text-[11px] sm:text-xs font-extrabold text-[#0A2B6D] placeholder:text-[#0A2B6D]/70 focus:outline-none"
             />
           </div>
 
@@ -560,7 +560,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActivePillar(tab.id)}
-                  className={`gradient-brand flex h-[20px] w-full items-center justify-center gap-1 rounded-full px-2 text-center text-[8.5px] font-extrabold text-white transition-all whitespace-nowrap ${
+                  className={`gradient-brand flex h-[20px] w-full items-center justify-center gap-1 rounded-full px-2 text-center text-[11px] font-extrabold text-white transition-all whitespace-nowrap ${
                     active ? 'ring-2 ring-[#0A2B6D]' : ''
                   }`}
                   style={{ background: getHeaderView(idx), color: '#FFFFFF' }}
@@ -588,7 +588,7 @@ export default function InfinityCoreEngine({ compact = false }) {
               style={{ background: getHeaderView(0), color: '#FFFFFF' }}
             >
               <Zap className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-              <span className="text-[8px] sm:text-[9.5px] font-extrabold uppercase tracking-wide text-white leading-tight" style={{ color: '#FFFFFF' }}>
+              <span className="text-[11px] sm:text-[11px] font-extrabold uppercase tracking-wide text-white leading-tight" style={{ color: '#FFFFFF' }}>
                 SUB-ENGINE 1 · AI &amp; AUTOMATION COMMAND HUB · 104 FUNCTIONS &amp; 65 LIVE WORKFLOWS
               </span>
             </div>
@@ -612,7 +612,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                     </div>
 
                     {/* Section 2: Lined-Up Title Box (Pure White) */}
-                    <div className="flex h-full items-center justify-center rounded border border-[#0A2B6D]/20 bg-white px-1 text-center text-[7px] font-extrabold leading-tight text-[#0A2B6D] line-clamp-2">
+                    <div className="flex h-full items-center justify-center rounded border border-[#0A2B6D]/20 bg-white px-1 text-center text-[11px] font-extrabold leading-tight text-[#0A2B6D] line-clamp-2">
                       {pipe.title}
                     </div>
 
@@ -648,11 +648,11 @@ export default function InfinityCoreEngine({ compact = false }) {
               className="gradient-brand flex flex-col items-center justify-center rounded-[10px] px-2.5 py-0.5 text-center text-white leading-tight"
               style={{ background: getHeaderView(1), color: '#FFFFFF' }}
             >
-              <span className="inline-flex items-center gap-1 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wide text-white" style={{ color: '#FFFFFF' }}>
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-[11px] font-extrabold uppercase tracking-wide text-white" style={{ color: '#FFFFFF' }}>
                 <ShieldCheck className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
                 <span style={{ color: '#FFFFFF' }}>SUB-ENGINE 2 · REAL-TIME COMPLIANCE, RISK &amp; ROSTER</span>
               </span>
-              <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wide text-white" style={{ color: '#FFFFFF' }}>
+              <span className="text-[11px] sm:text-[11px] font-extrabold uppercase tracking-wide text-white" style={{ color: '#FFFFFF' }}>
                 VALIDATION ENGINE · 6 LIVE VALIDATION GATES
               </span>
             </div>
@@ -676,7 +676,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                     </div>
 
                     {/* Section 2: Lined-Up Gate Title Box (Pure White) */}
-                    <div className="flex h-full items-center justify-center rounded border border-[#0A2B6D]/20 bg-white px-1 text-center text-[7px] font-extrabold leading-tight text-[#0A2B6D] line-clamp-2">
+                    <div className="flex h-full items-center justify-center rounded border border-[#0A2B6D]/20 bg-white px-1 text-center text-[11px] font-extrabold leading-tight text-[#0A2B6D] line-clamp-2">
                       {gate.name}
                     </div>
 
@@ -713,7 +713,7 @@ export default function InfinityCoreEngine({ compact = false }) {
               style={{ background: getHeaderView(2), color: '#FFFFFF' }}
             >
               <Sparkles className="h-2.5 w-2.5 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-              <span className="text-[8px] sm:text-[9.5px] font-extrabold uppercase tracking-wide text-white leading-tight" style={{ color: '#FFFFFF' }}>
+              <span className="text-[11px] sm:text-[11px] font-extrabold uppercase tracking-wide text-white leading-tight" style={{ color: '#FFFFFF' }}>
                 SUB-ENGINE 3 · SMART-FILL DOCUMENT, AUDIT &amp; PREDICTIVE ALERT ENGINE · 100+ DOCS
               </span>
             </div>
@@ -737,7 +737,7 @@ export default function InfinityCoreEngine({ compact = false }) {
                     </div>
 
                     {/* Section 2: Lined-Up Engine Title Box (Pure White) */}
-                    <div className="flex h-full items-center justify-center rounded border border-[#0A2B6D]/20 bg-white px-1 text-center text-[7px] font-extrabold leading-tight text-[#0A2B6D] line-clamp-2">
+                    <div className="flex h-full items-center justify-center rounded border border-[#0A2B6D]/20 bg-white px-1 text-center text-[11px] font-extrabold leading-tight text-[#0A2B6D] line-clamp-2">
                       {eng.title}
                     </div>
 

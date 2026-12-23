@@ -81,7 +81,7 @@ export default function CommSharedTodo() {
               {tasks.map((t) => (
                 <div key={t.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/15 bg-[#081018] px-2.5 py-1 text-xs text-white">
                   <span className="truncate font-bold text-white">{t.title}</span>
-                  <span className="shrink-0 rounded bg-[#A855F7]/30 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="shrink-0 rounded bg-[#A855F7]/30 px-1.5 py-0.5 text-[11px] font-bold text-white">
                     {t.status}
                   </span>
                 </div>

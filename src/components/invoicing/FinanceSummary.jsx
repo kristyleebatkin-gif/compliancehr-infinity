@@ -128,7 +128,7 @@ export default function FinanceSummary() {
                   <p className={`text-sm font-semibold ${['Income', 'Payment'].includes(r.record_type) ? 'text-emerald-600' : 'text-rose-600'}`}>
                     {['Income', 'Payment'].includes(r.record_type) ? '+' : '-'}{money(r.amount)}
                   </p>
-                  <Badge variant="outline" className={`text-[10px] ${statusTone(r.status)}`}>{r.status}</Badge>
+                  <Badge variant="outline" className={`text-[11px] ${statusTone(r.status)}`}>{r.status}</Badge>
                 </div>
               </div>
             ))}

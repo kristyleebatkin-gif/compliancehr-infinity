@@ -54,7 +54,7 @@ export default function CommTaskDash() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-extrabold leading-4 text-white">{stats[key]}</p>
-                  <p className="text-[10px] font-bold leading-tight text-slate-300 break-words">{label}</p>
+                  <p className="text-[11px] font-bold leading-tight text-slate-300 break-words">{label}</p>
                 </div>
               </div>
             ))}
@@ -65,7 +65,7 @@ export default function CommTaskDash() {
               {upNext.map((t) => (
                 <div key={t.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#081018] px-2.5 py-1 text-[11px] text-white">
                   <span className="truncate font-bold">{t.title}</span>
-                  <span className="shrink-0 text-[10px] text-slate-300">{t.due_date}</span>
+                  <span className="shrink-0 text-[11px] text-slate-300">{t.due_date}</span>
                 </div>
               ))}
             </div>

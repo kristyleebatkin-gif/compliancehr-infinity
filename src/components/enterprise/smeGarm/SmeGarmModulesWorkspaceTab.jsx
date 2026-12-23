@@ -86,7 +86,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 1 · Constitutional Governance Authority
               </div>
               <h3 className="text-base font-black text-white">
@@ -119,10 +119,10 @@ export default function SmeGarmModulesWorkspaceTab({
                 style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.2)' }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                  <span className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                     {card.owner}
                   </span>
-                  <span className="rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+                  <span className="rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
                     {card.status}
                   </span>
                 </div>
@@ -143,7 +143,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 2 · Chief Risk Officer &amp; Three Lines Assurance
               </div>
               <h3 className="text-base font-black text-white">
@@ -193,7 +193,7 @@ export default function SmeGarmModulesWorkspaceTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-white">
               <thead>
-                <tr className="border-b border-slate-700 text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                <tr className="border-b border-slate-700 text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                   <th className="py-2 pr-3">ID &amp; Risk Title</th>
                   <th className="py-2 pr-3">Owner</th>
                   <th className="py-2 pr-3">I × L = Score</th>
@@ -214,7 +214,7 @@ export default function SmeGarmModulesWorkspaceTab({
                       <td className="py-2.5 pr-3 text-slate-300">{r.owner}</td>
                       <td className="py-2.5 pr-3">
                         <span
-                          className="rounded px-2 py-0.5 text-[10px] font-black text-slate-950"
+                          className="rounded px-2 py-0.5 text-[11px] font-black text-slate-950"
                           style={{ backgroundColor: band.color }}
                         >
                           {r.impact} × {r.likelihood} = {score} ({band.rating})
@@ -242,7 +242,7 @@ export default function SmeGarmModulesWorkspaceTab({
                   className="rounded-xl border p-3"
                   style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.2)' }}
                 >
-                  <div className="flex items-center justify-between text-[10px] font-black">
+                  <div className="flex items-center justify-between text-[11px] font-black">
                     <span style={{ color: '#39E6FF' }}>{a.line}</span>
                     <span style={{ color: '#22C55E' }}>{a.rating}</span>
                   </div>
@@ -274,7 +274,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#22C55E' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#22C55E' }}>
                 Core Module 3 · Formula: Benefit Achievement % = (Current − Baseline) ÷ (Target − Baseline)
               </div>
               <h3 className="text-base font-black text-white">
@@ -297,10 +297,10 @@ export default function SmeGarmModulesWorkspaceTab({
                   style={{ backgroundColor: '#1E293B', borderColor: 'rgba(34,197,94,0.3)' }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                    <span className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                       {b.id} · {b.strategicObjective}
                     </span>
-                    <span className="rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+                    <span className="rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
                       {b.status}
                     </span>
                   </div>
@@ -310,19 +310,19 @@ export default function SmeGarmModulesWorkspaceTab({
                   </div>
                   <div className="mt-2 grid grid-cols-4 gap-2 rounded-lg p-2 text-center text-xs" style={{ backgroundColor: '#081018' }}>
                     <div>
-                      <div className="text-[9px] text-slate-400">Baseline</div>
+                      <div className="text-[11px] text-slate-400">Baseline</div>
                       <div className="font-black text-white">{b.baseline}</div>
                     </div>
                     <div>
-                      <div className="text-[9px] text-slate-400">Current</div>
+                      <div className="text-[11px] text-slate-400">Current</div>
                       <div className="font-black" style={{ color: '#39E6FF' }}>{b.current}</div>
                     </div>
                     <div>
-                      <div className="text-[9px] text-slate-400">Target</div>
+                      <div className="text-[11px] text-slate-400">Target</div>
                       <div className="font-black" style={{ color: '#22C55E' }}>{b.target}</div>
                     </div>
                     <div>
-                      <div className="text-[9px] text-slate-400">Achievement</div>
+                      <div className="text-[11px] text-slate-400">Achievement</div>
                       <div className="font-black" style={{ color: '#FBBF24' }}>{achievement}%</div>
                     </div>
                   </div>
@@ -345,7 +345,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 4 · Formula: Organisation Health Index = Weighted Average (100% Weight)
               </div>
               <h3 className="text-base font-black text-white">
@@ -353,7 +353,7 @@ export default function SmeGarmModulesWorkspaceTab({
               </h3>
             </div>
             <div className="rounded-xl border px-4 py-2 text-right" style={{ backgroundColor: '#1E293B', borderColor: '#22C55E' }}>
-              <div className="text-[10px] font-black uppercase" style={{ color: '#22C55E' }}>
+              <div className="text-[11px] font-black uppercase" style={{ color: '#22C55E' }}>
                 Organisation Health Index
               </div>
               <div className="text-xl font-black text-white">{orgHealthIndex} / 100</div>
@@ -369,11 +369,11 @@ export default function SmeGarmModulesWorkspaceTab({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-white">{dim.label}</span>
-                  <span className="rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: '#081018', color: '#39E6FF' }}>
+                  <span className="rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: '#081018', color: '#39E6FF' }}>
                     Weight: {Math.round(dim.weight * 100)}%
                   </span>
                 </div>
-                <div className="mt-1 text-[10px] text-slate-300">Owner: {dim.owner}</div>
+                <div className="mt-1 text-[11px] text-slate-300">Owner: {dim.owner}</div>
                 <div className="mt-2 flex items-center justify-between">
                   <input
                     type="range"
@@ -401,7 +401,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 5 · Formula: Ω∞ Readiness = Average Readiness Domain Scores
               </div>
               <h3 className="text-base font-black text-white">
@@ -412,7 +412,7 @@ export default function SmeGarmModulesWorkspaceTab({
               className="rounded-xl border px-4 py-2 text-right"
               style={{ backgroundColor: '#1E293B', borderColor: omegaBand.color }}
             >
-              <div className="text-[10px] font-black uppercase" style={{ color: omegaBand.color }}>
+              <div className="text-[11px] font-black uppercase" style={{ color: omegaBand.color }}>
                 {omegaBand.label}
               </div>
               <div className="text-xl font-black text-white">{omegaReadinessIndex} / 100</div>
@@ -431,13 +431,13 @@ export default function SmeGarmModulesWorkspaceTab({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-white">{dom.label}</span>
                     <span
-                      className="rounded px-2 py-0.5 text-[10px] font-black"
+                      className="rounded px-2 py-0.5 text-[11px] font-black"
                       style={{ backgroundColor: b.badgeBg, color: b.color }}
                     >
                       {b.label}
                     </span>
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-300">
+                  <div className="mt-1 text-[11px] text-slate-300">
                     Owner: {dom.owner} · Control: {dom.control}
                   </div>
                   <div className="mt-2 flex items-center justify-between">
@@ -468,7 +468,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 6 · Risks · Assumptions · Issues · Dependencies
               </div>
               <h3 className="text-base font-black text-white">
@@ -501,10 +501,10 @@ export default function SmeGarmModulesWorkspaceTab({
                 style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.2)' }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                  <span className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                     {item.id} · {item.type}
                   </span>
-                  <span className="rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: '#081018', color: '#FBBF24' }}>
+                  <span className="rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: '#081018', color: '#FBBF24' }}>
                     {item.severity} · {item.status}
                   </span>
                 </div>
@@ -529,7 +529,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 7 · LQI = 20% Completeness + 20% Accuracy + 15% Currency + 15% Traceability + 10% Ownership + 10% Evidence + 10% Assurance
               </div>
               <h3 className="text-base font-black text-white">
@@ -537,7 +537,7 @@ export default function SmeGarmModulesWorkspaceTab({
               </h3>
             </div>
             <div className="rounded-xl border px-4 py-2 text-right" style={{ backgroundColor: '#1E293B', borderColor: '#39E6FF' }}>
-              <div className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                 Lineage Quality Index (LQI)
               </div>
               <div className="text-xl font-black text-white">{lqiScore}% (Target &gt;90%)</div>
@@ -556,7 +556,7 @@ export default function SmeGarmModulesWorkspaceTab({
               { key: 'assurance', label: 'Assurance (10%)' },
             ].map((f) => (
               <div key={f.key} className="rounded-lg border p-2.5" style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.2)' }}>
-                <div className="text-[10px] font-black text-slate-200">{f.label}</div>
+                <div className="text-[11px] font-black text-slate-200">{f.label}</div>
                 <input
                   type="number"
                   min="50"
@@ -581,11 +581,11 @@ export default function SmeGarmModulesWorkspaceTab({
                   className="rounded-lg border p-2.5"
                   style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.25)' }}
                 >
-                  <div className="text-[9px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                  <div className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                     Stage {p.stage}
                   </div>
                   <div className="mt-0.5 text-xs font-black text-white">{p.name}</div>
-                  <div className="mt-1 text-[10px] text-slate-300">{p.detail}</div>
+                  <div className="mt-1 text-[11px] text-slate-300">{p.detail}</div>
                 </div>
               ))}
             </div>
@@ -601,8 +601,8 @@ export default function SmeGarmModulesWorkspaceTab({
                 {MICROSOFT_FABRIC_MODEL.factTables.map((ft) => (
                   <div key={ft.name} className="rounded-lg border p-2.5" style={{ backgroundColor: '#1E293B', borderColor: 'rgba(255,255,255,0.1)' }}>
                     <div className="text-xs font-black" style={{ color: '#39E6FF' }}>{ft.name}</div>
-                    <div className="text-[10px] text-slate-300">{ft.grain}</div>
-                    <div className="mt-1 text-[10px] font-bold" style={{ color: '#22C55E' }}>
+                    <div className="text-[11px] text-slate-300">{ft.grain}</div>
+                    <div className="mt-1 text-[11px] font-bold" style={{ color: '#22C55E' }}>
                       {ft.rows} rows · {ft.owner}
                     </div>
                   </div>
@@ -636,7 +636,7 @@ export default function SmeGarmModulesWorkspaceTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-white">
                 <thead>
-                  <tr className="border-b border-slate-700 text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                  <tr className="border-b border-slate-700 text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                     <th className="py-2 pr-3">Lineage Domain</th>
                     <th className="py-2 pr-3">Operational Source</th>
                     <th className="py-2 pr-3">Fabric Fact &amp; Dimensions</th>
@@ -671,7 +671,7 @@ export default function SmeGarmModulesWorkspaceTab({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+              <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
                 Core Module 8 · 25-Slide Constitutional Board Pack &amp; Speaker Note Standard
               </div>
               <h3 className="text-base font-black text-white">
@@ -730,10 +730,10 @@ export default function SmeGarmModulesWorkspaceTab({
               { pack: 'Executive Dashboard Pack', slides: 'Slides 5, 14, 20–22, 25', audience: 'CEO & Executive Team', status: 'DirectLake Synced' },
             ].map((p) => (
               <div key={p.pack} className="rounded-xl border p-3.5" style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.2)' }}>
-                <div className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>{p.audience}</div>
+                <div className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>{p.audience}</div>
                 <div className="mt-1 text-sm font-black text-white">{p.pack}</div>
                 <div className="mt-1 text-xs text-slate-300">{p.slides}</div>
-                <div className="mt-2 inline-block rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+                <div className="mt-2 inline-block rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
                   {p.status}
                 </div>
               </div>
@@ -749,7 +749,7 @@ export default function SmeGarmModulesWorkspaceTab({
           style={{ backgroundColor: '#162235', borderColor: 'rgba(57,230,255,0.25)' }}
         >
           <div>
-            <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
+            <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#39E6FF' }}>
               Core Module 9 · AI Registry · AI Risk Register · Explainability · AI Assurance · AI Lineage
             </div>
             <h3 className="text-base font-black text-white">
@@ -761,10 +761,10 @@ export default function SmeGarmModulesWorkspaceTab({
             {AI_GOVERNANCE_SEED.map((ai) => (
               <div key={ai.id} className="rounded-xl border p-3.5" style={{ backgroundColor: '#1E293B', borderColor: 'rgba(57,230,255,0.22)' }}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>
+                  <span className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>
                     {ai.id} · {ai.riskTier}
                   </span>
-                  <span className="rounded px-2 py-0.5 text-[10px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+                  <span className="rounded px-2 py-0.5 text-[11px] font-black" style={{ backgroundColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
                     AI Readiness: {ai.readinessScore}%
                   </span>
                 </div>
@@ -788,10 +788,10 @@ export default function SmeGarmModulesWorkspaceTab({
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
               {DELIVERY_ROADMAP_6_PHASES.map((ph) => (
                 <div key={ph.phase} className="rounded-xl border p-3" style={{ backgroundColor: '#1E293B', borderColor: 'rgba(34,197,94,0.3)' }}>
-                  <div className="text-[10px] font-black uppercase" style={{ color: '#39E6FF' }}>{ph.phase}</div>
+                  <div className="text-[11px] font-black uppercase" style={{ color: '#39E6FF' }}>{ph.phase}</div>
                   <div className="mt-0.5 text-xs font-black text-white">{ph.title}</div>
-                  <div className="mt-1 text-[10px] font-bold" style={{ color: '#22C55E' }}>{ph.status}</div>
-                  <div className="mt-1 text-[10px] text-slate-300">{ph.deliverables}</div>
+                  <div className="mt-1 text-[11px] font-bold" style={{ color: '#22C55E' }}>{ph.status}</div>
+                  <div className="mt-1 text-[11px] text-slate-300">{ph.deliverables}</div>
                 </div>
               ))}
             </div>
@@ -807,12 +807,12 @@ export default function SmeGarmModulesWorkspaceTab({
                 <div key={r.id} className="rounded-lg border p-2.5" style={{ backgroundColor: '#1E293B', borderColor: 'rgba(255,255,255,0.1)' }}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-white">{r.label}</span>
-                    <span className="text-[9px] font-black" style={{ color: '#39E6FF' }}>{r.clearance}</span>
+                    <span className="text-[11px] font-black" style={{ color: '#39E6FF' }}>{r.clearance}</span>
                   </div>
-                  <div className="mt-0.5 text-[9px] font-mono text-slate-400">{r.entraGroup}</div>
+                  <div className="mt-0.5 text-[11px] font-mono text-slate-400">{r.entraGroup}</div>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {r.permissions.map((perm) => (
-                      <span key={perm} className="rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold text-slate-200">
+                      <span key={perm} className="rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-bold text-slate-200">
                         {perm}
                       </span>
                     ))}

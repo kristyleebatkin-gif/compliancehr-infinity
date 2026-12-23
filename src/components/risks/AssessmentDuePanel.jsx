@@ -49,9 +49,9 @@ export default function AssessmentDuePanel({ risks, canEdit, onUpdate, onEdit })
                     {r.assessment_type} assessment · every {r.assessment_type === 'Home' ? 'month' : '3 months'} · last assessed {r.last_assessed_date || 'never'}
                   </p>
                 </div>
-                <Badge variant="outline" className="text-[10px]">{r.assessment_type}</Badge>
+                <Badge variant="outline" className="text-[11px]">{r.assessment_type}</Badge>
                 <span className="text-xs font-medium text-muted-foreground">Due {r.next_due_date || 'set date'}</span>
-                <Badge variant="outline" className={`text-[10px] ${state.cls}`}>{state.label}</Badge>
+                <Badge variant="outline" className={`text-[11px] ${state.cls}`}>{state.label}</Badge>
                 {canEdit && <div className="module-action-bar flex flex-wrap gap-1">
                   {onEdit && <Button size="sm" variant="outline" onClick={() => onEdit(r)}>Edit assessment</Button>}
                   <Button size="sm" variant="outline" onClick={() => markAssessed(r)}><CheckCircle2 className="h-3.5 w-3.5" />Mark assessed today</Button>

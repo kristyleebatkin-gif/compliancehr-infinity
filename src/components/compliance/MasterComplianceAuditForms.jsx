@@ -162,7 +162,7 @@ function ComplianceHrInfinityLogoEmblem({ ringClass = 'ring-purple-200/80' }) {
       <div className="mt-0.5 font-editorial text-xs font-extrabold tracking-tight text-[#0A2B6D]">
         Compliance<span className="text-[#5A00D6]">HR</span> Infinity
       </div>
-      <div className="text-[7.5px] font-extrabold text-[#5A00D6]">
+      <div className="text-[11px] font-extrabold text-[#5A00D6]">
         Complete Control. Greater Confidence. Brighter Success.
       </div>
     </div>
@@ -315,7 +315,7 @@ export function SingleMasterComplianceAuditForm({
 
           {/* 17 AUDIT CATEGORIES | 356 CHECKPOINTS Pill Bar */}
           <div
-            className={`mt-1 inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-3 py-0.5 text-[8.5px] font-black uppercase tracking-wider shadow-sm ${theme.pillBarText}`}
+            className={`mt-1 inline-flex flex-wrap items-center justify-center gap-2 rounded-full px-3 py-0.5 text-[11px] font-black uppercase tracking-wider shadow-sm ${theme.pillBarText}`}
             style={{ background: theme.pillBarGradient }}
           >
             <span className="inline-flex items-center gap-1">
@@ -340,7 +340,7 @@ export function SingleMasterComplianceAuditForm({
         {/* TWO-COLUMN DOCUMENT METADATA TABLE */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           {/* Left Metadata Box */}
-          <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} ${theme.cardTint} text-[8px]`}>
+          <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} ${theme.cardTint} text-[11px]`}>
             {[
               { icon: FileText, label: 'Document number:', key: 'docNumber' },
               { icon: Layers, label: 'Version:', key: 'version' },
@@ -366,7 +366,7 @@ export function SingleMasterComplianceAuditForm({
                       type="text"
                       value={meta[row.key]}
                       onChange={(e) => setMeta({ ...meta, [row.key]: e.target.value })}
-                      className="w-full bg-transparent text-[8px] font-bold text-blue-950 focus:outline-none"
+                      className="w-full bg-transparent text-[11px] font-bold text-blue-950 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -375,7 +375,7 @@ export function SingleMasterComplianceAuditForm({
           </div>
 
           {/* Right Metadata Box */}
-          <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} ${theme.cardTint} text-[8px]`}>
+          <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} ${theme.cardTint} text-[11px]`}>
             {[
               { icon: Building2, label: 'Business name:', key: 'businessName' },
               { icon: UserCheck, label: 'Edition / ABN:', key: 'abn', placeholder: 'Enter ABN…' },
@@ -402,7 +402,7 @@ export function SingleMasterComplianceAuditForm({
                       value={meta[row.key]}
                       placeholder={row.placeholder || ''}
                       onChange={(e) => setMeta({ ...meta, [row.key]: e.target.value })}
-                      className="w-full bg-transparent text-[8px] font-bold text-blue-950 placeholder:text-purple-400 focus:outline-none"
+                      className="w-full bg-transparent text-[11px] font-bold text-blue-950 placeholder:text-purple-400 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -414,7 +414,7 @@ export function SingleMasterComplianceAuditForm({
         {/* ==================== PURPOSE SECTION ==================== */}
         <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} ${theme.cardTint}`}>
           <div
-            className={`flex items-center gap-2 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
+            className={`flex items-center gap-2 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
             style={{ background: theme.sectionRibbon }}
           >
             <span
@@ -445,7 +445,7 @@ export function SingleMasterComplianceAuditForm({
         {/* ==================== HOW TO USE THIS CHECKLIST ==================== */}
         <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} ${theme.cardTint}`}>
           <div
-            className={`flex items-center gap-2 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
+            className={`flex items-center gap-2 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
             style={{ background: theme.sectionRibbon }}
           >
             <span
@@ -467,7 +467,7 @@ export function SingleMasterComplianceAuditForm({
               ].map((step, i) => (
                 <li key={i} className="flex items-center gap-1.5">
                   <span
-                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[7px] font-black ${theme.stepBadgeBg}`}
+                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${theme.stepBadgeBg}`}
                   >
                     {i + 1}
                   </span>
@@ -484,7 +484,7 @@ export function SingleMasterComplianceAuditForm({
         {/* ==================== COMPLIANCE STATUS KEY ==================== */}
         <div className={`overflow-hidden rounded-lg border ${theme.cardBorder} bg-white`}>
           <div
-            className={`flex items-center gap-2 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
+            className={`flex items-center gap-2 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
             style={{ background: theme.sectionRibbon }}
           >
             <span
@@ -495,7 +495,7 @@ export function SingleMasterComplianceAuditForm({
             </span>
             COMPLIANCE STATUS KEY
           </div>
-          <div className="grid grid-cols-3 divide-x divide-purple-200 text-[7.5px]">
+          <div className="grid grid-cols-3 divide-x divide-purple-200 text-[11px]">
             <div className="flex items-center">
               <span className="bg-emerald-100 px-2 py-1 font-black text-emerald-950">Yes</span>
               <span className="px-1.5 py-0.5 font-semibold leading-tight text-blue-950">
@@ -527,7 +527,7 @@ export function SingleMasterComplianceAuditForm({
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/40">
                 <Users className="h-3 w-3 text-white" />
               </span>
-              <span className="truncate text-[8.5px] font-black uppercase tracking-wider">
+              <span className="truncate text-[11px] font-black uppercase tracking-wider">
                 {category.title}
               </span>
             </div>
@@ -640,7 +640,7 @@ export function SingleMasterComplianceAuditForm({
                           value={st.evidence || ''}
                           onChange={(e) => updateCell(r.no, 'evidence', e.target.value)}
                           placeholder="Evidence…"
-                          className="w-full bg-transparent text-[7px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
+                          className="w-full bg-transparent text-[11px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
                         />
                       </td>
                       <td className="border-r border-purple-200/70 px-1 py-0.5">
@@ -649,7 +649,7 @@ export function SingleMasterComplianceAuditForm({
                           value={st.action || ''}
                           onChange={(e) => updateCell(r.no, 'action', e.target.value)}
                           placeholder="Action…"
-                          className="w-full bg-transparent text-[7px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
+                          className="w-full bg-transparent text-[11px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
                         />
                       </td>
                       {!compact && (
@@ -660,7 +660,7 @@ export function SingleMasterComplianceAuditForm({
                               value={st.person || ''}
                               onChange={(e) => updateCell(r.no, 'person', e.target.value)}
                               placeholder="Owner…"
-                              className="w-full bg-transparent text-[7px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
+                              className="w-full bg-transparent text-[11px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
                             />
                           </td>
                           <td className="border-r border-purple-200/70 px-1 py-0.5">
@@ -669,7 +669,7 @@ export function SingleMasterComplianceAuditForm({
                               value={st.targetDate || ''}
                               onChange={(e) => updateCell(r.no, 'targetDate', e.target.value)}
                               placeholder="dd/mm/yy"
-                              className="w-full bg-transparent text-[7px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
+                              className="w-full bg-transparent text-[11px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
                             />
                           </td>
                           <td className="px-1 py-0.5">
@@ -678,7 +678,7 @@ export function SingleMasterComplianceAuditForm({
                               value={st.completedDate || ''}
                               onChange={(e) => updateCell(r.no, 'completedDate', e.target.value)}
                               placeholder="dd/mm/yy"
-                              className="w-full bg-transparent text-[7px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
+                              className="w-full bg-transparent text-[11px] font-semibold text-blue-950 placeholder:text-purple-300 focus:outline-none"
                             />
                           </td>
                         </>
@@ -766,10 +766,10 @@ export function SingleMasterComplianceAuditForm({
 
           {/* Document Footer Line + Page 1 of 11 Badge */}
           <div className="flex items-center justify-between gap-2 pt-0.5">
-            <span className="rounded bg-white/85 px-1.5 py-0.5 text-[7px] font-extrabold text-blue-950 shadow-sm">
+            <span className="rounded bg-white/85 px-1.5 py-0.5 text-[11px] font-extrabold text-blue-950 shadow-sm">
               {meta.docNumber} &nbsp;|&nbsp; Version {meta.version} &nbsp;|&nbsp; {meta.issueDate}
             </span>
-            <span className={`rounded-full px-2.5 py-0.5 text-[7.5px] font-extrabold shadow ${theme.pagePillBg}`}>
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold shadow ${theme.pagePillBg}`}>
               Page {category.page} of 11
             </span>
           </div>
@@ -780,18 +780,18 @@ export function SingleMasterComplianceAuditForm({
       <div className="px-2 pb-2 pt-1 bg-white">
         <div className={`overflow-hidden rounded-lg border-2 ${theme.outerBorder} ${theme.cardTint}`}>
           <div
-            className={`flex items-center justify-between gap-2 px-2 py-0.5 text-[8.5px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
+            className={`flex items-center justify-between gap-2 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider ${theme.sectionRibbonText}`}
             style={{ background: theme.sectionRibbon }}
           >
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3 w-3 text-white" />
               AUDITOR &amp; MANAGEMENT SIGN-OFF, SUMMARY &amp; NEXT REVIEW VERIFICATION
             </span>
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[7px] font-extrabold text-white">
+            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-extrabold text-white">
               Verified 2026 Audit Record
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 text-[7.5px] font-bold text-[#0A2B6D]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 text-[11px] font-bold text-[#0A2B6D]">
             <div className="rounded border border-[#0A2B6D]/30 bg-white px-2 py-1">
               <div className="text-[6.8px] font-extrabold uppercase text-[#5A00D6]">Lead Auditor / Reviewer</div>
               <div className="font-extrabold text-[#0A2B6D]">{meta.approvedBy}</div>
@@ -850,7 +850,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
               style={{ boxShadow: '0 0 6px 2px #FFFFFF, 0 0 8px 2px #00C6FF' }}
             />
             <ClipboardList className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
-            <span className="truncate text-[7.5px] sm:text-[8.5px] font-extrabold tracking-wide text-white" style={{ color: '#FFFFFF' }}>
+            <span className="truncate text-[11px] sm:text-[11px] font-extrabold tracking-wide text-white" style={{ color: '#FFFFFF' }}>
               Master Compliance Audit Checklist · 17 Categories · 356 Mandatory Checkpoints · 11 Pages
             </span>
           </div>
@@ -880,7 +880,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
                   <button
                     type="button"
                     onClick={() => setDisplayMode(btn.id)}
-                    className={`gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[7.5px] font-extrabold text-white transition-all ${
+                    className={`gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white transition-all ${
                       active ? 'ring-1 ring-[#0A2B6D] shadow-sm' : 'opacity-95 hover:opacity-100'
                     }`}
                     style={{ background: getHeaderView(idx + 1), color: '#FFFFFF' }}
@@ -902,7 +902,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
                 <button
                   type="button"
                   onClick={() => setExpanded((v) => !v)}
-                  className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[7.5px] font-extrabold text-white shadow-sm transition-all hover:opacity-95"
+                  className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white shadow-sm transition-all hover:opacity-95"
                   style={{ background: getHeaderView(4), color: '#FFFFFF' }}
                 >
                   <CheckCircle2 className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -954,7 +954,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
       {expanded && (
         <>
           <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl border border-[#0A2B6D] bg-white px-2 py-1">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#0A2B6D] mr-1">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D] mr-1">
               Audit Category / Page Checks:
             </span>
             <div className="flex flex-wrap items-center justify-center gap-1">
@@ -966,7 +966,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
                     key={cat.number}
                     type="button"
                     onClick={() => setCategoryIndex(idx)}
-                    className={`rounded-full border px-2 py-0 text-[8.5px] font-extrabold transition-all ${
+                    className={`rounded-full border px-2 py-0 text-[11px] font-extrabold transition-all ${
                       active ? 'ring-1 ring-[#0A2B6D] shadow-2xs' : ''
                     }`}
                     style={
@@ -1018,7 +1018,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
       {/* 50% Smaller Bottom Summary Box of Master Audit Checklist */}
       <div className="grid w-full grid-cols-1 sm:grid-cols-3 gap-1">
         <div
-          className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[7.5px] font-extrabold text-white"
+          className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white"
           style={{ background: getHeaderView(1), color: '#FFFFFF' }}
         >
           <ClipboardList className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -1028,7 +1028,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
         </div>
 
         <div
-          className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[7.5px] font-extrabold text-white"
+          className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white"
           style={{ background: getHeaderView(2), color: '#FFFFFF' }}
         >
           <CheckCircle2 className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />
@@ -1040,7 +1040,7 @@ export default function MasterComplianceAuditForms({ compact = false, defaultVie
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[7.5px] font-extrabold text-white transition-all hover:opacity-95"
+          className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white transition-all hover:opacity-95"
           style={{ background: getHeaderView(5), color: '#FFFFFF' }}
         >
           <ShieldCheck className="h-2 w-2 shrink-0 text-white" style={{ color: '#FFFFFF' }} />

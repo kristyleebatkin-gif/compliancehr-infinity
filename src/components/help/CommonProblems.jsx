@@ -23,7 +23,7 @@ export default function CommonProblems() {
           <div className="rounded-md bg-brand/10 p-1"><Lightbulb className="h-3.5 w-3.5 text-brand" /></div>
           <p className="text-xs font-bold">The 10 most common problems — and how to fix them</p>
         </div>
-        <p className="mt-1 text-[10px] leading-snug text-muted-foreground">Worked answers for the issues we see most often. Still stuck? The AI troubleshooter or Technical support tab is the next step.</p>
+        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">Worked answers for the issues we see most often. Still stuck? The AI troubleshooter or Technical support tab is the next step.</p>
         <div className="mt-2 grid items-start gap-1.5 sm:grid-cols-2">
           {COMMON_PROBLEMS.map((p, i) => (
             <div key={p.problem} className="rounded-lg border border-border/60 bg-card px-2 py-1.5">
@@ -41,7 +41,7 @@ export default function CommonProblems() {
                   ))}
                 </ul>
               )}
-              <Badge variant="secondary" className="mt-0.5 ml-6 text-[9px] leading-3">{p.tag}</Badge>
+              <Badge variant="secondary" className="mt-0.5 ml-6 text-[11px] leading-3">{p.tag}</Badge>
             </div>
           ))}
         </div>

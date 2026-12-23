@@ -521,7 +521,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
               </span>
             </h2>
 
-            <p className="mx-auto max-w-4xl text-center text-[8.5px] sm:text-[9.5px] font-extrabold leading-tight text-[#0A2B6D]">
+            <p className="mx-auto max-w-4xl text-center text-[11px] sm:text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
               Every module below shows: (1) What is the Topic, (2) What is Inside, (3) Its 2026 Smart-Fill Compliant Document, and (4) The Easiest 1-Click Way to Complete Any Related Task.
             </p>
           </div>
@@ -537,7 +537,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
               <button
                 type="button"
                 onClick={() => openSmartFillDoc(MODULE_DIRECTORY[13])}
-                className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[8px] font-extrabold text-white transition-all hover:opacity-95"
+                className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white transition-all hover:opacity-95"
                 style={{ background: getHeaderView(4), color: '#FFFFFF' }}
               >
                 <Wand2 className="h-2.5 w-2.5 text-white" style={{ color: '#FFFFFF' }} />
@@ -553,7 +553,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
               }}
             >
               <div
-                className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[8px] font-extrabold text-white"
+                className="gradient-brand flex min-h-[18px] w-full items-center justify-center gap-1 rounded-full px-2 py-0 text-[11px] font-extrabold text-white"
                 style={{ background: getHeaderView(2), color: '#FFFFFF' }}
               >
                 <ShieldCheck className="h-2.5 w-2.5 text-white" style={{ color: '#FFFFFF' }} />
@@ -579,7 +579,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search screens, topics, 2026 Smart-Fill documents, or audit tasks…"
-              className="h-6 w-full rounded-full bg-white pl-8 pr-3 text-center text-[9.5px] font-extrabold text-[#0A2B6D] placeholder:text-[#0A2B6D]/70 focus:outline-none"
+              className="h-6 w-full rounded-full bg-white pl-8 pr-3 text-center text-[11px] font-extrabold text-[#0A2B6D] placeholder:text-[#0A2B6D]/70 focus:outline-none"
             />
           </div>
 
@@ -609,7 +609,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
                   <button
                     type="button"
                     onClick={() => setSelectedGroup(grp)}
-                    className="gradient-brand flex h-[18px] w-full items-center justify-center rounded-full px-1 text-center text-[7.5px] font-extrabold text-white transition-all hover:opacity-95 whitespace-nowrap"
+                    className="gradient-brand flex h-[18px] w-full items-center justify-center rounded-full px-1 text-center text-[11px] font-extrabold text-white transition-all hover:opacity-95 whitespace-nowrap"
                     style={{ background: getHeaderView(idx), color: '#FFFFFF' }}
                   >
                     <span className="truncate text-center font-extrabold text-white" style={{ color: '#FFFFFF' }}>
@@ -632,7 +632,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
           >
             <div className="flex items-center gap-1.5">
               <Wand2 className="h-4 w-4 text-white" />
-              <span className="font-body text-[10px] font-black uppercase tracking-wider text-white">
+              <span className="font-body text-[11px] font-black uppercase tracking-wider text-white">
                 2026 Smart-Fill Compliant Document Studio · {activeDocModule.label} ({smartForm.docCode})
               </span>
             </div>
@@ -640,21 +640,21 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-full bg-white/20 px-2 py-0.5 font-body text-[7.5px] font-extrabold text-white hover:bg-white/30"
+                className="rounded-full bg-white/20 px-2 py-0.5 font-body text-[11px] font-extrabold text-white hover:bg-white/30"
               >
                 Print / Save PDF
               </button>
               <button
                 type="button"
                 onClick={() => setActiveDocModule(null)}
-                className="rounded-full bg-white px-2 py-0.5 font-body text-[7.5px] font-black text-blue-950"
+                className="rounded-full bg-white px-2 py-0.5 font-body text-[11px] font-black text-blue-950"
               >
                 Close Studio
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-1.5 text-[8px]">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-1.5 text-[11px]">
             <div>
               <label className="font-extrabold text-blue-950">2026 Document Title</label>
               <input aria-label="2026 Document Title"
@@ -704,7 +704,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5 text-[8px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5 text-[11px]">
             <div>
               <label className="font-extrabold text-blue-950">Smart-Filled Executive Summary</label>
               <textarea aria-label="Smart-Filled Executive Summary"
@@ -739,7 +739,7 @@ export default function ScreenByScreenMasterAudit2026({ compact = false }) {
               type="button"
               disabled={savingDoc}
               onClick={handleSaveSmartDoc}
-              className="inline-flex items-center gap-1 rounded-lg px-3 py-1 font-body text-[8.5px] font-black text-white shadow-sm"
+              className="inline-flex items-center gap-1 rounded-lg px-3 py-1 font-body text-[11px] font-black text-white shadow-sm"
               style={{ background: HEADER_GRADIENT }}
             >
               <CheckCircle2 className="h-3 w-3" />

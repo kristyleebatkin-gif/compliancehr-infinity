@@ -303,12 +303,12 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
           <h3 className="text-xs font-black uppercase tracking-wider text-orange-900">
             Section 11 — 5×5 Inherent &amp; Residual Risk Governance (Eliminate · Minimise · Isolate · Training · Compliance)
           </h3>
-          <p className="text-[10px] font-semibold text-orange-800">
+          <p className="text-[11px] font-semibold text-orange-800">
             High and Critical risks automatically link to Individual (3-monthly) and Home (monthly) review schedules and closed-loop Continuous Improvement actions.
           </p>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="rounded-full bg-[#ea580c] px-2.5 py-0.5 text-[10px] font-black text-white">
+          <span className="rounded-full bg-[#ea580c] px-2.5 py-0.5 text-[11px] font-black text-white">
             {counts.High + counts.Critical} High / Critical Risks
           </span>
         </div>
@@ -426,8 +426,8 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
               <div />
               {CONSEQUENCES.map((c, i) => (
                 <div key={c} className="rounded-md bg-muted/60 px-1 py-1.5 text-center">
-                  <div className="text-[10px] font-bold text-foreground/40">{i + 1}</div>
-                  <div className="text-[10px] font-semibold text-foreground/70">{c}</div>
+                  <div className="text-[11px] font-bold text-foreground/40">{i + 1}</div>
+                  <div className="text-[11px] font-semibold text-foreground/70">{c}</div>
                 </div>
               ))}
             </div>
@@ -436,8 +436,8 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
               return (
                 <div key={l} className="mt-1 grid grid-cols-[120px_repeat(5,1fr)] gap-1">
                   <div className="flex flex-col items-end justify-center rounded-md bg-muted/60 px-2 py-1.5 text-right">
-                    <div className="text-[10px] font-bold text-foreground/40">{likelihoodScore}</div>
-                    <div className="text-[10px] font-semibold text-foreground/70">{l}</div>
+                    <div className="text-[11px] font-bold text-foreground/40">{likelihoodScore}</div>
+                    <div className="text-[11px] font-semibold text-foreground/70">{l}</div>
                   </div>
                   {CONSEQUENCES.map((c) => {
                     const ci = CONSEQUENCES.indexOf(c);
@@ -447,7 +447,7 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
                     return (
                       <div key={c} className={`flex h-14 flex-col items-center justify-center rounded-md ${matrixCell[rating]}`}>
                         <span className="text-[11px] font-bold">{count > 0 ? count : ''}</span>
-                        <span className="text-[9px] font-semibold opacity-70">{score} · {rating}</span>
+                        <span className="text-[11px] font-semibold opacity-70">{score} · {rating}</span>
                       </div>
                     );
                   })}
@@ -455,9 +455,9 @@ function Risks({ profile, profileKind, embedded = false } = {}) {
               );
             })}
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-foreground/40">Legend</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/40">Legend</span>
               {RATINGS.map((r) => (
-                <div key={r} className={`rounded-md px-2.5 py-1 text-[10px] font-bold ${matrixCell[r]}`}>{r}</div>
+                <div key={r} className={`rounded-md px-2.5 py-1 text-[11px] font-bold ${matrixCell[r]}`}>{r}</div>
               ))}
             </div>
           </div>
