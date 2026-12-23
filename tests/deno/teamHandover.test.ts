@@ -111,3 +111,21 @@ Deno.test('AT22-HO: echoed full create or acknowledgement payload is not indepen
   assertEquals(ack.status,502);assertEquals(ack.body.ok,undefined);
   assertEquals(f.rows.TeamLeaderHandover[0].acknowledged_at,undefined);
 });
+
+Deno.test('AT22 Handover staged server contract requires version and exact authenticated scope before any read',async()=>{
+  const {canonicalTeamHandoverResponse,TEAM_HANDOVER_CONTRACT}=await import('../../base44/shared/teamHandoverContract.ts');
+  for(const body of [request('list'),request('list',{contract:TEAM_HANDOVER_CONTRACT,tenant_id:'foreign'})]){
+    const f=fixture();f.base.auth={isAuthenticated:async()=>true,me:async()=>actor};
+    const result=await canonicalTeamHandoverResponse(f.base,new Request('https://example.test',{method:'POST',body:JSON.stringify(body)}),now);
+    assertEquals(result.status,body.contract?403:400);assertEquals(f.calls.length,0);assertEquals(f.writes.length,0);
+  }
+});
+Deno.test('AT22 Handover staged authenticated server receipts carry version and exact scope; uncertain write is not success',async()=>{
+  const {canonicalTeamHandoverResponse,TEAM_HANDOVER_CONTRACT}=await import('../../base44/shared/teamHandoverContract.ts');
+  const f=fixture();f.base.auth={isAuthenticated:async()=>true,me:async()=>actor};
+  const makeRequest=()=>new Request('https://example.test',{method:'POST',body:JSON.stringify(request('send',{contract:TEAM_HANDOVER_CONTRACT,note:'Synthetic note',recipientId:recipient.id}))});
+  const result=await canonicalTeamHandoverResponse(f.base,makeRequest(),now);
+  assertEquals(result.status,201);const receipt=await result.json();assertEquals(receipt.scope,{tenant_id:tenant,actor_id:actor.id,role:actor.role});assertEquals(receipt.contract,TEAM_HANDOVER_CONTRACT);assertEquals(receipt.outcome,'recorded_for_recipient');
+  f.entities.TeamLeaderHandover.create=async()=>({id:'unknown'});
+  const unknown=await canonicalTeamHandoverResponse(f.base,makeRequest(),now);assertEquals(unknown.status,502);assertEquals((await unknown.json()).ok,undefined);
+});
