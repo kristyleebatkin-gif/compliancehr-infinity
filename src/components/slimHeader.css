@@ -1,17 +1,17 @@
 .slim-header { display: flex; align-items: center; gap: .5rem; padding: .35rem .75rem; background: #fff; color: #0A2B6D; }
 .slim-header-brand { display: flex; flex-shrink: 0; align-items: center; gap: .6rem; }
 .slim-header-logo { width: 5.2rem; height: 2.8rem; flex-shrink: 0; object-fit: cover; object-position: 50% 41%; }
-.slim-header-name { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #0072FF; white-space: nowrap; }
-.slim-header-name b { font-weight: 800; background: linear-gradient(90deg, #0072FF, #5A00D6 55%, #D9006C); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.slim-header-name { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #0064E0; white-space: nowrap; }
+.slim-header-name b { font-weight: 800; background: linear-gradient(90deg, #0064E0, #5A00D6 55%, #D9006C); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .slim-header-links { flex-shrink: 0; display: flex; align-items: center; gap: .35rem; margin-left: auto; }
 .slim-header-item { position: relative; display: inline-flex; min-height: 2.75rem; min-width: 2.75rem; align-items: center; justify-content: center; gap: .4rem; border-radius: .85rem; padding: 0 .75rem; font-size: .875rem; font-weight: 700; color: #0A2B6D; white-space: nowrap; transition: background-color .15s ease; }
 .slim-header-item:hover { background: #E3F1FF; }
-.slim-header-item:focus-visible { outline: 3px solid #0072FF; outline-offset: 1px; }
+.slim-header-item:focus-visible { outline: 3px solid #0064E0; outline-offset: 1px; }
 .slim-header-item svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
 .slim-header-item[aria-current="page"] { background: #0A2B6D; color: #fff; }
-.slim-header-search { flex: 1 1 11rem; max-width: 22rem; justify-content: flex-start; margin-left: .75rem; border: 1px solid #B7D6FF; background: #F4F9FF; }
-.slim-header-more { background: linear-gradient(120deg, #0072FF, #5A00D6 65%, #C4146B); color: #fff; }
-.slim-header-more:hover { background: linear-gradient(120deg, #0072FF, #5A00D6 65%, #C4146B); filter: brightness(1.12); }
+.slim-header-search { flex: 1 1 11rem; max-width: 22rem; justify-content: flex-start; margin-left: .75rem; border: 1px solid #668BB9; background: #F4F9FF; }
+.slim-header-more { background: linear-gradient(120deg, #0064E0, #5A00D6 65%, #C4146B); color: #fff; }
+.slim-header-more:hover { background: linear-gradient(120deg, #0064E0, #5A00D6 65%, #C4146B); filter: none; }
 .slim-header-count { display: grid; min-width: 1.25rem; height: 1.25rem; place-items: center; border-radius: 999px; background: #B4114F; padding: 0 .3rem; font-size: .75rem; color: #fff; }
 .workspace-unpinned-navigation[hidden] { display: none; }
 @media (max-width: 1179px) { .slim-header-wide { display: none; } }
