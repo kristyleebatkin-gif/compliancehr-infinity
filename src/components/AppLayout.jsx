@@ -1,3 +1,4 @@
+import '@/components/module/workspaceSurface.css';
 import '@/components/dashboard/dashboardWorkspace.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, Outlet, Navigate } from 'react-router-dom';
@@ -300,10 +301,7 @@ export default function AppLayout() {
 
         <main
           id="main-workspace-content"
-          className="relative z-0 flex-1 overflow-x-hidden pb-20 lg:pb-6"
-          style={{
-            background: 'linear-gradient(165deg, #0A2B6D 0%, #0A2B6D 55%, #5A00D6 100%)',
-          }}
+          className="workspace-surface relative z-0 flex-1 overflow-x-hidden pb-20 lg:pb-6"
         >
           <div className={location.pathname === '/staff' || location.pathname.startsWith('/staff/') ? 'mx-auto max-w-[1440px] px-3 empty:hidden' : 'mx-auto max-w-[1440px] px-3 pt-2 empty:hidden'}>
             <PendingApprovalNotice />
@@ -332,7 +330,7 @@ export default function AppLayout() {
                 key={item.path}
                 to={item.path}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-xs font-bold transition-colors ${
+                className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-xs font-bold transition-colors ${
                   active ? 'text-[#0072FF]' : 'text-[#0A2B6D]/75'
                 }`}
               >
@@ -343,7 +341,7 @@ export default function AppLayout() {
           })}
           <button
             onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMobileOpen(true); }}
-            className="flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-xs font-bold text-[#0A2B6D]"
+            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-xs font-bold text-[#0A2B6D]"
           >
             <MoreHorizontal className="h-5 w-5" />
             More
