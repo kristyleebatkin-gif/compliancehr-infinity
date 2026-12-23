@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PageHeader from '@/components/PageHeader';
+import ParticipantJourneyChecklist from '@/components/profile/ParticipantJourneyChecklist';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import PortalInviteButton from '@/components/profile/PortalInviteButton';
 import ProfileLoadState from '@/components/profile/ProfileLoadState';
@@ -31,6 +32,7 @@ export default function OurParticipantDetail({ backTo = '/our-participants', bac
           <PortalInviteButton kind="participant" profile={participant} />
         </div>
       </div>
+      {role !== ROLES.SUPPORT && <ParticipantJourneyChecklist participantId={role === ROLES.PARTICIPANT ? '' : participant.id} />}
       <Universal360ProfileFramework initialType="participant" focusRecord={participant} compact />
       <CompleteProfile13SectionNavigator kind="participant" profile={participant} />
       <OurProfileWorkspace key={participant.id} profile={participant} kind="participant" onUpdated={refresh} header={<ProfileHeader profile={participant} kind="participant" onUpdated={refresh} />} />

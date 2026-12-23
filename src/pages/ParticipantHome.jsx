@@ -66,8 +66,9 @@ export default function ParticipantHome({ me }) {
       const prof = profilePage.status === 'fulfilled' ? (profilePage.value.items || [])[0] || null : null;
       setProfile(prof);
       if (prof) {
-        const goalPage = await base44.entities.Goal.filter({ participant_name: prof.full_name }, { sort: '-created_date', limit: 20 });
-        setGoals(goalPage.items || []);
+        // Goals are read through the server, which only ever returns the signed-in participant's own.
+        const { data } = await base44.functions.invoke('participantJourney', {});
+        setGoals(data?.goals || []);
       }
     } catch (e) { console.error(e); }
     setLoading(false);

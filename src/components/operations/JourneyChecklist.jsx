@@ -12,7 +12,7 @@ const PILLS = {
 };
 
 /** Stages of steps, each opening the right screen. Status comes from records already on file. */
-export default function JourneyChecklist({ title, stages, action, payload = {}, onLoaded }) {
+export default function JourneyChecklist({ title, stages, action, payload = {} }) {
   const { user } = useRole();
   const query = useQuery({
     queryKey: ['journey', action, payload, user?.id, user?.tenant_id],
@@ -21,7 +21,6 @@ export default function JourneyChecklist({ title, stages, action, payload = {}, 
     queryFn: async () => {
       const { data } = await base44.functions.invoke(action, payload);
       if (!Array.isArray(data?.steps)) throw new Error(data?.error || 'The checklist could not be loaded.');
-      onLoaded?.(data);
       return Object.fromEntries(data.steps.map((step) => [step.key, step]));
     },
   });

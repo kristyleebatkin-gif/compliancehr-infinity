@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PageHeader from '@/components/PageHeader';
+import WorkerJourney from '@/components/operations/WorkerJourney';
+import { HR_ROLES, hasAnyRole } from '@/lib/roleMatrix';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import PortalInviteButton from '@/components/profile/PortalInviteButton';
 import ProfileLoadState from '@/components/profile/ProfileLoadState';
@@ -29,6 +31,7 @@ export default function OurEmployeeDetail({ backTo = '/our-employees', backLabel
         <Button variant="ghost" size="sm" asChild><Link to={backTo}><ArrowLeft className="h-4 w-4" />Back to {backLabel}</Link></Button>
         <PortalInviteButton kind="staff" profile={employee} />
       </div>
+      {hasAnyRole(user, HR_ROLES) && <WorkerJourney staffId={employee.id} />}
       <Universal360ProfileFramework initialType="employee" focusRecord={employee} compact />
       <CompleteProfile13SectionNavigator kind="staff" profile={employee} />
       <OurProfileWorkspace key={employee.id} profile={employee} kind="staff" matchEmployeeLayout onUpdated={refresh} header={<ProfileHeader profile={employee} kind="staff" onUpdated={refresh} />} />

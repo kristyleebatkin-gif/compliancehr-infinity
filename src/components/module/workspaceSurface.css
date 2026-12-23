@@ -38,8 +38,8 @@ html:not(.dark) .workspace-surface .text-warning { color: #934500; }
 .worker-step-icon { background: color-mix(in srgb, var(--stage) 14%, white); color: var(--stage); }
 
 /* Dark mode: white cards keep navy words, so nothing disappears. */
-.dark .workspace-surface :is([class~="bg-white"], [class*="bg-slate-50"], [class*="bg-purple-50"], [class*="bg-blue-50"], [class*="bg-[#F0F7FF]"], [class*="bg-[#F8FAFC]"], .module-shell-tiles > *) {
+.dark .workspace-surface :is(.bg-white, .bg-slate-50, .bg-purple-50, .bg-blue-50, [class~="bg-[#F0F7FF]"], [class~="bg-[#F8FAFC]"], .module-shell-toolbar, .module-shell-tiles > *) {
   --foreground: 220 83% 23%; --muted-foreground: 220 58% 27%; --card: 0 0% 100%; --card-foreground: 220 83% 23%; --background: 210 40% 98%;
   --popover: 0 0% 100%; --muted: 210 40% 96%; --secondary: 210 40% 96%; --accent: 210 40% 96%; --border: 214 32% 91%; --input: 214 32% 88%;
 }
-.dark .workspace-surface :is([class~="bg-white"], [class*="bg-slate-50"], [class*="bg-purple-50"], [class*="bg-blue-50"], [class*="bg-[#F0F7FF]"], [class*="bg-[#F8FAFC]"]):not([class*="text-"]) { color: #0A2B6D; }
+.dark .workspace-surface :is(.bg-white, .bg-slate-50, .bg-purple-50, .bg-blue-50, [class~="bg-[#F0F7FF]"], [class~="bg-[#F8FAFC]"], .module-shell-toolbar):not([class*="text-"]) { color: #0A2B6D; }

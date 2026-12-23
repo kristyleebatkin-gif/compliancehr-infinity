@@ -1,4 +1,5 @@
 import React from 'react';
+import ParticipantJourneyChecklist from '@/components/profile/ParticipantJourneyChecklist';
 import DashboardTile from './DashboardTile';
 import { useRole } from '@/lib/useRole';
 import {
@@ -20,7 +21,8 @@ export default function ParticipantDashboard() {
   const { can } = useRole();
   const visibleModules = MODULES.filter((module) => can(module.navKey));
   return (
-    <div>
+    <div className="space-y-4">
+      <ParticipantJourneyChecklist />
       <div className="mb-3 text-base font-semibold text-[#0A2B6D]">Your Portal</div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {visibleModules.map((module) => <DashboardTile key={module.title} {...module} />)}
