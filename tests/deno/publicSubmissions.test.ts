@@ -17,3 +17,10 @@ Deno.test('walkthrough routing uses only the active ComplianceHR sales organisat
   assertEquals(pickWalkthroughBusiness(['other']), null);
   assertEquals(pickWalkthroughBusiness([]), null);
 });
+Deno.test('public complaint and volunteer forms cannot skip the human check', async () => {
+  const { verifyPublicAbuseControls } = await import('../../base44/functions/publicSubmissions/entry.ts');
+  const h = (ip: string) => new Headers({ 'x-forwarded-for': ip });
+  if (verifyPublicAbuseControls({ kind: 'complaint' }, h('10.0.0.1')).allowed) throw new Error('missing challenge was accepted');
+  if (!verifyPublicAbuseControls({ kind: 'complaint', challenge_a: 2, challenge_b: 3, captcha_answer: '5' }, h('10.0.0.2')).allowed) throw new Error('correct answer refused');
+  if (!verifyPublicAbuseControls({ kind: 'walkthrough' }, h('10.0.0.3')).allowed) throw new Error('walkthrough form has no challenge field and must still work');
+});
