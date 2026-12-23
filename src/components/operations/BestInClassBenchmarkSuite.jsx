@@ -323,7 +323,7 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
               className="h-7 bg-amber-300 px-2.5 text-[11px] font-black text-blue-950 hover:bg-amber-200"
             >
               <Database className="mr-1 h-3 w-3" />
-              {seeding ? 'Loading Pack...' : 'Load 2026 NDIS/SCHADS Benchmark Data Pack'}
+              {seeding ? 'Loading Pack...' : 'Load benchmark data pack (review required)'}
             </Button>
             <Button
               size="sm"
@@ -413,18 +413,18 @@ export default function BestInClassBenchmarkSuite({ onRefresh }) {
           </div>
         </div>
 
-        {/* Pillar 2: SCHADS Award Labour Cost & NDIS Margin Forecaster (Lumary / Deputy Standard) */}
+        {/* Pillar 2: SCHADS Award Labour Cost & NDIS Margin Forecaster (Illustrative only) */}
         <div className="rounded-xl border-2 border-[#5A00D6] bg-indigo-50/40 p-2.5 space-y-2" style={{ borderTopWidth: '4px' }}>
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-xs font-black uppercase text-indigo-950">
-                2. SCHADS Award Labour Cost &amp; NDIS Margin Forecaster
+                2. Illustrative Labour Cost &amp; NDIS Margin Forecaster
               </h3>
               <p className="text-[11px] font-semibold text-purple-800">
-                Single-source SCHADS penalty multipliers (Sat 1.5x, Sun 2.0x, PH 2.5x, Evening 1.25x, Casual +25%, Super 12%)
+                Illustrative assumptions only — not current verified SCHADS rates, payroll entitlements or approved claims. Do not use to pay staff.
               </p>
             </div>
-            <Badge className="bg-[#5A00D6] text-white text-[11px]">Lumary / Deputy Standard</Badge>
+            <Badge className="bg-[#5A00D6] text-white text-[11px]">Illustrative only</Badge>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">

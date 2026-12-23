@@ -215,7 +215,7 @@ export default function MarketingSafeShowcase({ embedded = false }) {
                   {
                     title: '100-Point Staff & Participant Readiness',
                     sub: 'Automated 90, 60 & 30-Day Expiry Protection',
-                    detail: 'Never miss an NDIS Worker Screening, Blue Card, First Aid, CPR or Plan Review date.',
+                    detail: 'Track recorded worker screening, Blue Card, First Aid, CPR and plan review dates; verify reminders and source evidence.',
                     points: [
                       'Daily automated compliance expiry scanner',
                       'Roster gatekeeper blocks expired worker shifts',

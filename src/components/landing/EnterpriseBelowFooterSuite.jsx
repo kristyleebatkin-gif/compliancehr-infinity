@@ -16,23 +16,23 @@ const ATTESTATION_BADGES = [
     icon: Building2,
   },
   {
-    title: 'Zero-Trust Row-Level Security',
-    detail: '15-Role Access Matrix · Explicit Participant Audit Consent Gate',
+    title: 'Tenant Access Controls',
+    detail: 'Role-Based Access · Native isolation verification pending',
     icon: Lock,
   },
   {
     title: 'AI Governance & MCP Protocol',
-    detail: 'Read-Only OAuth 2.0 MCP Server · 7-Point Copilot Verification',
+    detail: 'OAuth MCP Server · Cross-channel scope verification pending',
     icon: Cpu,
   },
   {
-    title: 'Immutable Evidence Ledger',
-    detail: 'Server-Verified Audit Trail · 7-Year Statutory Retention',
+    title: 'Evidence and Audit Records',
+    detail: 'Recorded Evidence · Retention and integrity verification pending',
     icon: FileCheck2,
   },
   {
-    title: 'PRODA & Single Touch Payroll Ready',
-    detail: 'Automated Line-Item Claim Exports & Shift-to-Invoice Reconciliation',
+    title: 'Invoice Review & Payroll Records',
+    detail: 'Internal invoice review exports · No certified PRODA or STP submission',
     icon: Layers,
   },
 ];
@@ -45,7 +45,7 @@ const TECHNOLOGY_QUICK_MODULES = [
   { label: '60s Frontline Hub', path: '/frontline-hub' },
   { label: '7-Point AI Copilot Suite', path: '/assistant' },
   { label: 'Governance Layer', path: '/governance' },
-  { label: 'PRODA Invoicing Centre', path: '/invoicing' },
+  { label: 'NDIS Invoicing Centre', path: '/invoicing' },
 ];
 
 export default function EnterpriseBelowFooterSuite({ onBookDemo }) {

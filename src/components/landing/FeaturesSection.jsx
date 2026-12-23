@@ -127,7 +127,7 @@ const FEATURES = [
         desc: 'NDIS invoices from rostered shifts, price-guide items and payroll reports.',
         functions: [
           'Shift-to-Invoice NDIS Price Guide builder',
-          'Automated Staff Payslips & Pay Runs',
+          'Historical Payroll Records & Approved Input Review',
           'AI Receipt Scanner & Bank Reconciliation',
         ],
       },
@@ -136,7 +136,7 @@ const FEATURES = [
         functions: [
           'NDIS Support Catalogue Item Suggest',
           '3-Way PO, Invoice & Receipt Match',
-          '1-Click Email Payslips & Branded Quotes',
+          'Historical Payslip Review & Branded Quotes',
         ],
       },
     ],

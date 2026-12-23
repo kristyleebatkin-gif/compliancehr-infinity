@@ -17,9 +17,9 @@ export default function InvoiceNavigation() {
         <PieChart className="h-3.5 w-3.5" />
         Finance Summary
       </TabsTrigger>
-      <TabsTrigger value="proda-xero" data-hint="Bulk PRODA CSV & Xero sync">
+      <TabsTrigger value="proda-xero" data-hint="Internal invoice line review; approved integration not connected">
         <Sparkles className="h-3.5 w-3.5" />
-        PRODA, Xero &amp; SCHADS Suite
+        Finance Review &amp; Planning
       </TabsTrigger>
     </TabsList>
   );
