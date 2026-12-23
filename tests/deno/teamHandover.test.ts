@@ -100,3 +100,14 @@ Deno.test('acknowledgement evidence rejects future, invalid and ambiguous timest
   }
   assertEquals(handoverAcknowledgement({},now),'awaiting');
 });
+
+Deno.test('AT22-HO: echoed full create or acknowledgement payload is not independent persisted evidence',async()=>{
+  const f=fixture(undefined,undefined,[handover('one')]);
+  f.entities.TeamLeaderHandover.create=async(payload)=>({...payload,id:'not-stored',tenant_id:tenant});
+  const send=await teamHandoverCommand(f.base,actor,request('send',{note:'Mock',recipientId:recipient.id}),now);
+  assertEquals(send.status,502);assertEquals(send.body.ok,undefined);
+  f.entities.TeamLeaderHandover.update=async(id,payload)=>({...handover(id),...payload});
+  const ack=await teamHandoverCommand(f.base,recipient,request('acknowledge',{id:'one'}),now);
+  assertEquals(ack.status,502);assertEquals(ack.body.ok,undefined);
+  assertEquals(f.rows.TeamLeaderHandover[0].acknowledged_at,undefined);
+});

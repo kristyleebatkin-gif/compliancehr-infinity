@@ -62,10 +62,11 @@ const missing = (error) => error?.status === 404 || error?.response?.status === 
 const get = (dao, id) => dao.get(id).catch(error => { if (missing(error)) return null; throw error; });
 
 async function confirmedWrite(dao, result, match) {
-  if (match(result)) return result;
+  // An echoed payload is not independent evidence of persistence. A partial
+  // receipt may identify the record, but only an exact readback confirms it.
   if (!validId(result?.id)) return null;
   const loaded = await get(dao, result.id);
-  return match(loaded) ? loaded : null;
+  return loaded?.id === result.id && match(loaded) ? loaded : null;
 }
 
 // Testable server command. The caller's business is set by perBusiness; no caller-supplied

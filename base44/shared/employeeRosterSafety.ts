@@ -10,7 +10,7 @@ const validId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0
 const exactTenant = (r: any, tenantId: string) => r?.tenant_id === tenantId;
 const present = (v: unknown) => v !== null && v !== undefined && v !== '';
 const isoInstant = (v: unknown): number | null => {
-  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(v) || !dateValid(v.slice(0, 10))) return null;
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(v) || !dateValid(v.slice(0, 10))) return null;
   const n = Date.parse(v);
   return Number.isFinite(n) ? n : null;
 };
@@ -126,9 +126,12 @@ async function listShifts(e: any, tenant: string, staff: any, body: any, now: nu
   const candidates = supplied.filter((s: any) => ownShift(s, staff, tenant) && dateValid(s.date) && s.date >= from && s.date <= to &&
     (!present(participant_id) || s.participant_id === participant_id));
   const ids = [...new Set<string>(candidates.map((s: any) => s.participant_id))];
-  const persons: any[] = ids.length ? pageItems(await e.ParticipantProfile.filter(
-    { tenant_id: tenant, id: { $in: ids } }, { limit: PAGE_SIZE+1, fields: PERSON_FIELDS }), PAGE_SIZE+1) : [];
-  if (persons.some(person => !exactTenant(person, tenant) || !ids.includes(person.id))) return unknownRead();
+  const personPage = ids.length ? await e.ParticipantProfile.filter(
+    { tenant_id: tenant, id: { $in: ids } }, { limit: PAGE_SIZE+1, fields: PERSON_FIELDS }) : { items: [], has_more: false };
+  const persons = pageItems(personPage, PAGE_SIZE+1);
+  // All requested IDs fit on one page; a continued result is not complete proof.
+  if (personPage.has_more === true || personPage.next_cursor ||
+      persons.some((person: any) => !exactTenant(person, tenant) || !ids.includes(person.id))) return unknownRead();
   const items = [];
   for (const shift of candidates) {
     const person = persons.find(p => p.id === shift.participant_id);
