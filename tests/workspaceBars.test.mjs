@@ -92,8 +92,8 @@ test('unified remote shares the branded header width and separates three section
  const header=read('src/components/AppLayout.jsx');
  assert.match(bars,/className="workspace-unpinned-navigation workspace-header-width"/);
  assert.match(bars,/aria-label="Workspace navigation remote"/);
- assert.match(header,/className="workspace-header-width bg-white/);
- assert.match(header,/className="workspace-header-width bg-workspace-navy/);
+ assert.match(read('src/components/SlimHeaderBar.jsx'),/className="slim-header workspace-header-width"/);
+ assert.match(header,/<WorkspaceNavigationBars/);
  assert.match(css,/\.workspace-header-width\s*\{[^}]*max-width:1440px/);
  assert.match(css,/\.workspace-unpinned-navigation\s*\{[^}]*border-radius:1.15rem;[^}]*background:linear-gradient/);
  assert.match(css,/\.workspace-unpinned-navigation > \.workspace-remote \+ \.workspace-remote\s*\{[^}]*border-top:/);
@@ -106,9 +106,7 @@ test('embedded and tablet workspaces keep the full navigation width and use comp
  const css=read('src/components/workspaceRemote.css');
  assert.match(layout,/hidden w-80 shrink-0 flex-col bg-workspace-navy lg:flex lg:self-start/);
  assert.match(layout,/aria-label="Mobile workspace navigation"[^>]*lg:hidden/);
- assert.match(layout,/inline-flex min-w-0 max-w-full flex-col items-center text-center/);
- assert.match(layout,/logoClassName="w-64 max-w-full/);
- assert.match(layout,/BrandSlogan[^\n]*flex-wrap whitespace-normal/);
+ assert.match(layout,/min-w-0 flex-1 flex-col items-center gap-0\.5/);
  assert.match(css,/\.workspace-unpinned-navigation\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
  assert.match(css,/\.workspace-remote-grid > \*\s*\{min-width:0;max-width:100%/);
  assert.match(css,/\.workspace-remote-filters\s*\{[^}]*min-width:0;max-width:min\(100%,54rem\)/);
@@ -189,17 +187,17 @@ test('workspace view selectors occupy the trailing shortcut heading; equal tile 
 });
 
 
-test('header-height compact navigation measures the real brand header and does not clip overflow',()=>{
+test('every page opens with one slim bar; the full controls stay closed until asked for',()=>{
  const layout=read('src/components/AppLayout.jsx');
  const bars=read('src/components/WorkspaceNavigationBars.jsx');
- const css=read('src/components/workspaceRemote.css');
- assert.match(layout,/brandHeaderElement.getBoundingClientRect\(\).height/);
- assert.match(layout,/observer\?\.observe\(brandHeaderElement\)/);
- assert.match(layout,/headerHeight=\{compactHeader\?0:brandHeaderHeight\}/);
- assert.match(bars,/--workspace-header-height/);
- assert.match(css,/min-height:var\(--workspace-header-height,0px\)/);
- assert.match(css,/@media \(max-width:639px\), \(pointer:coarse\) \{\s*\.workspace-unpinned-navigation \{min-height:0/);
- assert.doesNotMatch(css,/max-height:|overflow:\s*hidden|line-clamp:/);
+ const slim=read('src/components/SlimHeaderBar.jsx');
+ assert.doesNotMatch(layout,/BrandLogoLockup|compactHeader/);
+ assert.match(bars,/defaultOpen=false/);
+ assert.match(bars,/hidden=\{!open\}/);
+ assert.match(slim,/aria-expanded=\{controlsOpen\}/);
+ assert.match(slim,/can\(link\.key\)/);
+ assert.match(read('src/pages/SecondScreen.jsx'),/<WorkspaceNavigationBars defaultOpen/);
+ assert.doesNotMatch(read('src/components/slimHeader.css'),/position:\s*(sticky|fixed)/);
 });
 
 test('grouped module pages maintain all permitted entries and All Modules expands without paging',()=>{

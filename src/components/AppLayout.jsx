@@ -8,15 +8,13 @@ import { useRole } from '@/lib/useRole';
 import { canAccessNav, ROLES } from '@/lib/roles';
 import { MODULE_DIRECTORY as PRIMARY_NAV } from '@/lib/moduleDirectory';
 import { moduleKeyColour } from '@/components/dashboard/dashboardModuleColours';
-import { ChevronDown, MoreHorizontal, ShieldQuestion,
+import { MoreHorizontal, ShieldQuestion,
   LayoutDashboard, Users, Heart, GraduationCap, ShieldCheck,
 } from 'lucide-react';
 import WorkspaceNavigationBars from '@/components/WorkspaceNavigationBars';
 import { matchesModulePath } from '@/lib/navigationPreferences';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import ObsidianSidebarRemote from '@/components/ObsidianSidebarRemote';
-import BrandLogoLockup from '@/components/common/BrandLogoLockup';
-import BrandSlogan from '@/components/common/BrandSlogan';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import PendingApprovalNotice from '@/components/users/PendingApprovalNotice';
 import ModuleDocsFooter from '@/components/ModuleDocsFooter';
@@ -36,15 +34,12 @@ export default function AppLayout() {
   const { role, navRole, user } = useRole();
   const { toast } = useToast();
   const menuTriggerRef = useRef(null);
-  const [brandHeaderElement,setBrandHeaderElement]=useState(null);
-  const [brandHeaderHeight,setBrandHeaderHeight]=useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('ch-theme') === 'dark');
   const [workspaceView, setWorkspaceView] = useState(() => localStorage.getItem('chr-workspace-view-mode') || 'both');
-  const [compactHeader, setCompactHeader] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
 
   useEffect(() => {
@@ -60,23 +55,6 @@ export default function AppLayout() {
     };
   }, []);
 
-
-  useEffect(()=>{
-    if(!brandHeaderElement)return;
-    const update=()=>setBrandHeaderHeight(Math.ceil(brandHeaderElement.getBoundingClientRect().height));
-    update();
-    const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
-    observer?.observe(brandHeaderElement);
-    window.addEventListener('resize',update);
-    return ()=>{observer?.disconnect();window.removeEventListener('resize',update);};
-  },[brandHeaderElement]);
-
-  const toggleCompactHeader = () => {
-    setCompactHeader((prev) => {
-      const next = !prev;
-      return next;
-    });
-  };
 
   const switchWorkspaceView = (mode) => {
     setWorkspaceView(mode);
@@ -264,37 +242,7 @@ export default function AppLayout() {
                 'linear-gradient(120deg, #00C6FF 0%, #0072FF 25%, #5A00D6 55%, #FF2E9A 100%)',
             }}
           />
-          {/* Top section above the dashboard */}
-          {compactHeader ? (
-            <div className="workspace-header-width bg-workspace-navy px-3 py-1 sm:px-6 lg:px-8">
-              <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
-                <Link to="/dashboard" className="flex items-center gap-1.5 text-xs font-extrabold">
-                  <span style={{ color: '#00C6FF' }}>Compliance</span>
-                  <span style={{ color: '#FF2E9A' }}>HR Infinity</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={toggleCompactHeader}
-                  className="inline-flex h-[24px] items-center gap-1 rounded-md px-3 text-[10px] font-extrabold text-white shadow-2xs transition"
-                  style={{ backgroundColor: '#FF2E9A' }}
-                >
-                  <ChevronDown className="h-3 w-3" />
-                  <span>Expand Header</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div ref={setBrandHeaderElement} className="workspace-header-width bg-white px-2 pt-1 pb-0.5 sm:px-4 lg:px-6 transition-all duration-200">
-              <div className="flex w-full min-w-0 flex-col items-center justify-end gap-0">
-                <Link to="/dashboard" className="inline-flex min-w-0 max-w-full flex-col items-center text-center transition">
-                  <BrandLogoLockup size="lg" theme="light" lightBackground showSlogan={false} tightGap cropLogo logoClassName="w-64 max-w-full sm:w-[26rem] md:w-[32rem] lg:w-[36rem]" />
-                </Link>
-                <BrandSlogan size="md" lightBackground className="mt-0 mb-3 flex-wrap whitespace-normal text-[11px] sm:text-sm md:text-xs md:gap-x-1 lg:text-base lg:gap-x-2 tracking-tight" />
-              </div>
-            </div>
-          )}
-
-          <WorkspaceNavigationBars headerHeight={compactHeader?0:brandHeaderHeight} workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
+          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
         </header>
 
 

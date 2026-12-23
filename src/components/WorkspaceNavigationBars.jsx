@@ -1,10 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import SlimHeaderBar from '@/components/SlimHeaderBar';
+import '@/components/slimHeader.css';
 import WorkspaceNavigationTools from '@/components/WorkspaceNavigationTools';
 import QuickAppBar from '@/components/QuickAppBar';
 import {remoteTile} from '@/components/WorkspaceRemote';
 
+// A slim bar on every page. "All controls" opens the full remote beneath it.
 // One shared remote with three independently labelled sections, including standalone dashboards.
-export default function WorkspaceNavigationBars({headerHeight,workspaceView,onSwitchWorkspaceView,unread,darkMode,onToggleTheme,onOpenMenu,menuOpen,onSecurityPin,onScreensaver,viewOptions,viewActions}) {
+export default function WorkspaceNavigationBars({defaultOpen=false,workspaceView,onSwitchWorkspaceView,unread,darkMode,onToggleTheme,onOpenMenu,menuOpen,onSecurityPin,onScreensaver,viewOptions,viewActions}) {
+  const [open,setOpen]=useState(defaultOpen);
+  const {pathname}=useLocation();
+  useEffect(()=>{setOpen(defaultOpen);},[pathname,defaultOpen]);
   const viewControls = (onSwitchWorkspaceView || viewOptions) ? <>
     {onSwitchWorkspaceView && <label className={remoteTile('indigo')+' workspace-remote-select'}>
       <span>Workspace view</span>
@@ -14,8 +21,11 @@ export default function WorkspaceNavigationBars({headerHeight,workspaceView,onSw
     </label>}
     {viewOptions}
   </> : null;
-  return <div className="workspace-unpinned-navigation workspace-header-width" role="region" aria-label="Workspace navigation remote" style={headerHeight>0?{'--workspace-header-height':headerHeight+'px'}:undefined}>
+  return <>
+  <SlimHeaderBar controlsOpen={open} onToggleControls={()=>setOpen(value=>!value)} onOpenMenu={onOpenMenu} menuOpen={menuOpen}/>
+  <div id="workspace-controls" hidden={!open} className="workspace-unpinned-navigation workspace-header-width" role="region" aria-label="Workspace navigation remote">
     <WorkspaceNavigationTools unread={unread} darkMode={darkMode} onToggleTheme={onToggleTheme} onOpenMenu={onOpenMenu} menuOpen={menuOpen} onSecurityPin={onSecurityPin} onScreensaver={onScreensaver} viewControls={viewControls} viewActions={viewActions}/>
     <QuickAppBar/>
-  </div>;
+  </div>
+  </>;
 }
