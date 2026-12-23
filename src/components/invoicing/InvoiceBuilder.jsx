@@ -7,11 +7,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Loader2, Plus, Search, Trash2, Users, Clock, Eye, Save } from 'lucide-react';
+import { Loader2, Plus, Search, Trash2, Users, Eye, Save } from 'lucide-react';
 import { format } from 'date-fns';
 import InvoicePreview from '@/components/invoicing/InvoicePreview';
 import AiItemSuggest from '@/components/invoicing/AiItemSuggest';
 import financeDocumentDefaults from '@/components/invoicing/financeDocumentDefaults';
+import AddDeliveredShifts from '@/components/invoicing/AddDeliveredShifts';
+import { fetchAllRecords } from '@/lib/csvExport';
+import { invoicedShiftIds } from '@/lib/invoiceFromShifts';
 import SupportLineFields from '@/components/invoicing/SupportLineFields';
 import { loadCompanyBranding } from '@/lib/companyBranding';
 import { SUPPORT_ITEMS, PRICE_GUIDE_VERSION, PRICE_GUIDE_NOTE, lineAmount } from '@/lib/ndisPriceGuide';
@@ -121,6 +124,11 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
     setSaving(true);
     try {
       const { lines, payment_terms_days: _terms, ...fields } = form;
+      if (lines.some((line) => line.shift_id)) {
+        const billed = invoicedShiftIds(await fetchAllRecords(base44.entities.Invoice, { participant_id: form.participant_id }));
+        const repeat = lines.find((line) => billed.has(line.shift_id));
+        if (repeat) throw new Error(`The shift on ${repeat.service_date} is already on another invoice. Remove that line first.`);
+      }
       const created = await base44.entities.Invoice.create({ ...fields, status: 'Draft', line_items: JSON.stringify(lines), subtotal: total, amount: total });
       if (!created?.id) throw new Error('Creation not confirmed. Reload the register before retrying.');
       toast({ title: 'Invoice draft saved', description: 'No shifts marked invoiced; no PDF filed as an issued invoice. Review and approve separately.' });
@@ -179,10 +187,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
             </div>
           </section>
 
-          <section className="rounded-xl border border-warning/30 bg-warning/5 p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold"><Clock className="h-4 w-4" />Verify delivered supports</div>
-            <p className="mt-1 text-sm text-muted-foreground">Legacy roster entries are name-linked, not participant-ID linked. Enter confirmed delivered services below using approved timesheets and applicable agreed rates. Saving a draft does not mark shifts invoiced.</p>
-          </section>
+          <AddDeliveredShifts participantId={form.participant_id} currentLines={form.lines} onAdd={(lines) => setForm((current) => ({ ...current, lines: [...current.lines, ...lines] }))} />
 
           {/* Supports & lines */}
           <section className="rounded-xl border border-border/60 p-4">
@@ -209,7 +214,7 @@ export default function InvoiceBuilder({ open, onClose, onSaved }) {
                 </div>
               </div>
             )}
-            {form.lines.length === 0 && <div className="py-3 text-center text-xs text-muted-foreground">No lines yet. Choose a reference support code or add a verified service manually.</div>}
+            {form.lines.length === 0 && <div className="py-3 text-center text-xs text-muted-foreground">No lines yet. Add delivered shifts above, or add a line yourself.</div>}
             <div className="space-y-2">
               {form.lines.map((line, index) => (
                 <div key={index} className="grid items-end gap-2 rounded-lg border border-border/60 p-2 sm:grid-cols-12">

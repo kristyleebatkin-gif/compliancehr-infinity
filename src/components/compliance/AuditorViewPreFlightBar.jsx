@@ -21,10 +21,10 @@ export default function AuditorViewPreFlightBar({
     async function loadConsentCoverage() {
       try {
         const [partDocsRes, certsRes, docCtrlRes, consentsRes] = await Promise.all([
-          base44.entities.ParticipantDocument.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.Certificate.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.DocumentControl.filter({}, { limit: 100 }).catch(() => ({ items: [] })),
-          base44.entities.InformationSharingConsent.filter({ status: 'Active' }, { limit: 100 }).catch(() => ({ items: [] })),
+          base44.entities.ParticipantDocument.filter({}, { limit: 100 }),
+          base44.entities.Certificate.filter({}, { limit: 100 }),
+          base44.entities.DocumentControl.filter({}, { limit: 100 }),
+          base44.entities.InformationSharingConsent.filter({ status: 'Active' }, { limit: 100 }),
         ]);
         if (cancelled) return;
 
@@ -46,7 +46,7 @@ export default function AuditorViewPreFlightBar({
         });
       } catch (e) {
         console.error(e);
-        if (!cancelled) setStats((s) => ({ ...s, loading: false }));
+        if (!cancelled) setStats((s) => ({ ...s, loading: false, failed: true }));
       }
     }
     loadConsentCoverage();

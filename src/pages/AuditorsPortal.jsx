@@ -73,11 +73,11 @@ export default function AuditorsPortal({ embedded = false } = {}) {
   const load = async () => {
     const today2 = today;
     const [auditsPage, openActions, overdueActions, totalActions, obsPage] = await Promise.all([
-      base44.entities.Audit.filter({}, { sort: '-created_date', limit: 100 }).catch(() => ({ items: [] })),
-      base44.entities.AuditAction.count({ status: 'Open' }).catch(() => 0),
-      base44.entities.AuditAction.count({ due_date: { $lt: today2 }, status: { $nin: ['Completed', 'Cancelled'] } }).catch(() => 0),
-      base44.entities.AuditAction.count({}).catch(() => 0),
-      base44.entities.AuditorObservation.filter({}, { sort: '-created_date', limit: 100 }).catch(() => ({ items: [] })),
+      base44.entities.Audit.filter({}, { sort: '-created_date', limit: 100 }).catch(() => ({ items: [], failed: true })),
+      base44.entities.AuditAction.count({ status: 'Open' }).catch(() => null),
+      base44.entities.AuditAction.count({ due_date: { $lt: today2 }, status: { $nin: ['Completed', 'Cancelled'] } }).catch(() => null),
+      base44.entities.AuditAction.count({}).catch(() => null),
+      base44.entities.AuditorObservation.filter({}, { sort: '-created_date', limit: 100 }).catch(() => ({ items: [], failed: true })),
     ]);
     const audits = auditsPage.items || [];
     const obs = obsPage.items || [];
@@ -87,6 +87,8 @@ export default function AuditorsPortal({ embedded = false } = {}) {
       overdueActions,
       totalActions,
       observations: obs,
+      auditsFailed: Boolean(auditsPage.failed),
+      observationsFailed: Boolean(obsPage.failed),
     });
     setObservations(obs);
   };
@@ -121,12 +123,12 @@ export default function AuditorsPortal({ embedded = false } = {}) {
         subtitle="Review audit information permitted by your role. Auditors can submit observations; access to source records depends on the record's consent and permission rules."
         moduleKey="auditor-portal"
         small={data ? [
-          ['Audits on record', audits.length],
+          ['Audits on record', data.auditsFailed ? null : audits.length],
           ['Open corrective actions', data.openActions],
           ['Overdue actions', data.overdueActions],
-          ['Auditor observations', data.observations.length],
+          ['Auditor observations', data.observationsFailed ? null : data.observations.length],
         ].map(([label, value]) => (
-          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value}</p></div>
+          <div key={label}><p className="text-[11px] font-semibold uppercase tracking-wide">{label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{value ?? 'Not loaded'}</p></div>
         )) : undefined}
       />
 
@@ -258,12 +260,13 @@ function CorrectiveActions() {
   useEffect(() => {
     base44.entities.AuditAction.filter({}, { sort: '-created_date', limit: 100 })
       .then((page) => setRows(page.items || []))
-      .catch(() => setRows([]));
+      .catch(() => setRows('failed'));
   }, []);
 
   if (rows === null) {
     return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   }
+  if (rows === 'failed') return <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">Corrective actions could not be loaded. Refresh the page to try again.</p>;
   if (rows.length === 0) {
     return <EmptyState modulePath="/auditor-portal" icon={ClipboardCheck} title="No corrective actions" message="Actions raised from audits and checklists appear here with live status." />;
   }

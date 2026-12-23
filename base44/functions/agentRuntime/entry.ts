@@ -172,7 +172,7 @@ async function runAgent(base44: any, tenantId: string, agent: any, user: any) {
       status: 'Awaiting review',
       interaction_id: interaction.id,
       source_ids: item.source_ids,
-      source_snapshot: snapshot.sources.filter(source => item.source_ids.includes(source.id)),
+      source_snapshot: { sources: snapshot.sources.filter(source => item.source_ids.includes(source.id)) },
       standard_refs: (item.standard_refs || []).join(', ').slice(0, 400),
       control_refs: (item.control_refs || []).slice(0, 400).join(', '),
       traceability: 'Autonomous pass over the assurance registers; human review required before any action.',
