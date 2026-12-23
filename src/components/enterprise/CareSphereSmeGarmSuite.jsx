@@ -1,3 +1,4 @@
+import ExampleFiguresNotice from '@/components/enterprise/ExampleFiguresNotice';
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Presentation, Layers, LayoutDashboard,
@@ -126,6 +127,7 @@ export default function CareSphereSmeGarmSuite() {
       className="preserve-island-theme overflow-hidden rounded-2xl border shadow-2xl"
       style={{ backgroundColor: '#081018', borderColor: '#39E6FF', color: '#FFFFFF' }}
     >
+      <ExampleFiguresNotice />
       <div
         className="h-1.5 w-full"
         style={{ background: 'linear-gradient(90deg, #0072FF 0%, #A855F7 50%, #FF2E9A 100%)' }}

@@ -62,7 +62,7 @@ export function exportBoardPackPdf({
 
     doc.setFontSize(10);
     doc.setTextColor(34, 197, 94);
-    doc.text(slide.metricSummary, 42, 80);
+    doc.text(`Example, not your result: ${slide.metricSummary}`, 42, 80);
 
     // Constitutional Telemetry Strip
     doc.setFillColor(30, 41, 59);
@@ -70,7 +70,7 @@ export function exportBoardPackPdf({
     doc.setFontSize(9);
     doc.setTextColor(57, 230, 255);
     doc.text(
-      `LIVE TELEMETRY: GEI 91.4  |  OHI ${orgHealthIndex}  |  Ω∞ READINESS ${omegaReadinessIndex} (Ω∞ READY)  |  BRI 88.6% ($4.82M)  |  ASSURANCE 94.1%  |  LQI ${lqiScore}%`,
+      `EXAMPLE FIGURES, NOT YOUR RESULTS: GEI 91.4  |  OHI ${orgHealthIndex}  |  Ω∞ READINESS ${omegaReadinessIndex} (Ω∞ READY)  |  BRI 88.6% ($4.82M)  |  ASSURANCE 94.1%  |  LQI ${lqiScore}%`,
       42,
       130
     );
@@ -132,7 +132,7 @@ export function exportBoardPackPdf({
     doc.text(closingLines.slice(0, 2), 28, pageHeight - 20);
   });
 
-  doc.save('CareSphere_SME_GARM_25_Slide_Board_Pack.pdf');
+  doc.save('EXAMPLE_CareSphere_SME_GARM_25_Slide_Board_Pack.pdf');
 }
 
 export function exportBoardPackWord({
@@ -163,7 +163,7 @@ export function exportBoardPackWord({
     <h1>CareSphere Senior Master Enterprise Governance, Assurance & Readiness Management System (SME-GARM)</h1>
     <p><strong>Constitutional Principle:</strong> ${CONSTITUTIONAL_PRINCIPLE}</p>
     <p><strong>Output Standard:</strong> ${MANDATORY_OUTPUT_PILLARS.join(' | ')}</p>
-    <p><strong>Live Composite Indices:</strong> GEI: 91.4 | Organisation Health: ${orgHealthIndex} | Ω∞ Readiness: ${omegaReadinessIndex} (Ω∞ Ready) | LQI: ${lqiScore}%</p>
+    <p><strong>Example figures, not your results:</strong> GEI: 91.4 | Organisation Health: ${orgHealthIndex} | Ω∞ Readiness: ${omegaReadinessIndex} (Ω∞ Ready) | LQI: ${lqiScore}%</p>
   </div>
 
   <h2>Executive KPI Scorecard</h2>
@@ -184,7 +184,7 @@ export function exportBoardPackWord({
     (s) => `
     <div class="slide">
       <h3>Slide ${s.slide}: ${s.title} (${s.committee})</h3>
-      <p><strong>Key Metric:</strong> ${s.metricSummary}</p>
+      <p><strong>Example metric, not your result:</strong> ${s.metricSummary}</p>
       <div class="note-label">What the Board Needs to Know</div>
       <p>${s.whatBoardNeedsToKnow}</p>
       <div class="note-label">Why It Matters</div>
@@ -201,7 +201,7 @@ export function exportBoardPackWord({
 </html>`;
 
   const blob = new Blob([html], { type: 'application/msword;charset=utf-8' });
-  triggerDownload(blob, 'CareSphere_SME_GARM_Board_Pack.doc');
+  triggerDownload(blob, 'EXAMPLE_CareSphere_SME_GARM_Board_Pack.doc');
 }
 
 export function exportBoardPackPowerPoint({
@@ -236,7 +236,7 @@ export function exportBoardPackPowerPoint({
       <div class="top">
         <div class="eyebrow">CareSphere SME-GARM · Slide ${s.slide} of 25 · ${s.committee}</div>
         <h1>${s.title}</h1>
-        <div class="metric">${s.metricSummary} | OHI ${orgHealthIndex} | Ω∞ ${omegaReadinessIndex} | LQI ${lqiScore}%</div>
+        <div class="metric">EXAMPLE FIGURES, NOT YOUR RESULTS: ${s.metricSummary} | OHI ${orgHealthIndex} | Ω∞ ${omegaReadinessIndex} | LQI ${lqiScore}%</div>
       </div>
       <div class="grid">
         <div class="card">
@@ -263,7 +263,7 @@ export function exportBoardPackPowerPoint({
 </html>`;
 
   const blob = new Blob([deckHtml], { type: 'application/vnd.ms-powerpoint;charset=utf-8' });
-  triggerDownload(blob, 'CareSphere_SME_GARM_25_Slide_Deck.ppt');
+  triggerDownload(blob, 'EXAMPLE_CareSphere_SME_GARM_25_Slide_Deck.ppt');
 }
 
 export function exportPowerBiSemanticModel({
@@ -273,6 +273,7 @@ export function exportPowerBiSemanticModel({
 } = {}) {
   const payload = {
     version: '1.0',
+    notice: 'Example figures only. Not calculated from business records.',
     platform: 'CareSphere SME-GARM Microsoft Fabric & Power BI DirectLake Semantic Model',
     outputQualityStandard: MANDATORY_OUTPUT_PILLARS,
     constitutionalPrinciple: CONSTITUTIONAL_PRINCIPLE,
@@ -297,5 +298,5 @@ export function exportPowerBiSemanticModel({
   };
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-  triggerDownload(blob, 'CareSphere_Fabric_PowerBI_SemanticModel.pbids.json');
+  triggerDownload(blob, 'EXAMPLE_CareSphere_Fabric_PowerBI_SemanticModel.pbids.json');
 }

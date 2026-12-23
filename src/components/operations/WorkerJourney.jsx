@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, BadgeCheck, BookOpenCheck, CalendarDays, CalendarOff, Car, CheckCircle2, ChevronRight, ClipboardCheck, ClipboardList,
-  FileSignature, FolderOpen, GraduationCap, HandHeart, Handshake, HeartHandshake, IdCard, ListTodo, MessageCircle, NotebookPen, Phone,
+  FileSignature, FolderOpen, GraduationCap, HandHeart, Handshake, HeartHandshake, IdCard, ListTodo, MessageCircle, MessageSquareHeart, NotebookPen, Phone,
   RefreshCw, Route, Scale, ShieldAlert, ShieldCheck, Star, Target, TrendingUp, UserRound, Users, Wallet,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -49,6 +49,7 @@ const STAGES = [
     ['development', 'Personal and professional development', TrendingUp, '/training'],
     ['review', '12-month file review', Star, `${PROFILE}?module=files`],
     ['learn', 'Policies and guides', BookOpenCheck, '/documents'],
+    ['feedback', 'Feedback and complaints', MessageSquareHeart, '/feedback'],
     ['contact', 'Contact management', Phone, `${PROFILE}?module=personnel`],
   ] },
 ];

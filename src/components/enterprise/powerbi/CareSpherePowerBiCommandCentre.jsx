@@ -1,3 +1,4 @@
+import ExampleFiguresNotice from '@/components/enterprise/ExampleFiguresNotice';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Shield, Compass, Activity, Cpu, AlertTriangle, CheckCircle2,
@@ -124,6 +125,7 @@ export default function CareSpherePowerBiCommandCentre() {
         fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
+      <ExampleFiguresNotice />
       <div
         className={
           isPresentationMode
@@ -141,7 +143,7 @@ export default function CareSpherePowerBiCommandCentre() {
             CareSphere Executive Command Centre · Page {currentPageMeta.pageNum} of 12 ({currentPageMeta.shortLabel})
           </h1>
           <span className="text-[11px] font-bold text-[#39E6FF] break-words">
-            Power BI 16:9 Widescreen · {reportingPeriod} · Last Refresh: {lastRefresh} · RAG: GREEN (Ω∞ READY)
+            Power BI 16:9 Widescreen · {reportingPeriod} · Example data, not live
           </span>
         </div>
 

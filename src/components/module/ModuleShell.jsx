@@ -53,12 +53,12 @@ function ScopedModuleShell({
   const isVisible = (key) => (!layout ? true : layout.sections.find((section) => section.key === key)?.visible !== false);
 
   const toolbar = (actions || search) ? (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
       {search && (
         <div
           role="search"
           aria-label={`${title || 'Module'} search and filters`}
-          className="module-shell-search min-w-0 flex-1"
+          className="module-shell-search min-w-0 flex-1 lg:min-w-[18rem]"
         >
           {search}
         </div>
