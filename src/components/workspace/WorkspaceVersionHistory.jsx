@@ -1,4 +1,3 @@
-import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, GitCompare, RotateCcw } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -55,7 +54,6 @@ export default function WorkspaceVersionHistory({ open, onOpenChange, workspace,
     const requestId = requestRef.current;
     const forScope = scope;
     setBusy(true);
-    try {
     const response = await workspace.restore(versionNumber, workspace.version || 0);
     if (!contextRef.current.open || contextRef.current.scope !== forScope || requestRef.current !== requestId) return;
     setBusy(false);
@@ -66,7 +64,6 @@ export default function WorkspaceVersionHistory({ open, onOpenChange, workspace,
     } else {
       setMessage({ tone: 'error', text: response.message });
     }
-  } catch (error) { notifySaveError(error); } finally { setBusy(false); }
   };
 
   const itemFor = (value) => result.items.find((item) => String(item.version) === String(value));

@@ -1,4 +1,3 @@
-import { notifySaveError } from '@/lib/appFeedback';
 import React, { useEffect, useState } from 'react';
 import { Save, RotateCcw, History, PanelRight, ChevronUp, ChevronDown, Loader2, AlertTriangle, LayoutGrid } from 'lucide-react';
 import { WORKSPACE_VIEW_STATES, defaultWorkspaceLayout, moveSection, sectionLabel, setSectionVisible, isBuiltViewState } from '@/lib/workspaceLayout';
@@ -28,7 +27,6 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
 
   const save = async () => {
     setSaving(true);
-    try {
     const result = await workspace.save(working, workspace.version || 0, 'Layout saved');
     setSaving(false);
     if (result.ok) {
@@ -39,12 +37,10 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
     } else {
       setFeedback({ tone: 'error', text: result.message });
     }
-  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const reset = async () => {
     setSaving(true);
-    try {
     const result = await workspace.reset(workspace.version || 0);
     setSaving(false);
     if (result.ok) {
@@ -54,7 +50,6 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
     } else {
       setFeedback({ tone: 'error', text: result.message });
     }
-  } catch (error) { notifySaveError(error); } finally { setSaving(false); }
   };
 
   const move = (key, direction) => update(moveSection(working, key, direction));
@@ -138,7 +133,7 @@ export default function WorkspaceLayoutBar({ workspaceKey, workspaceLabel, avail
                   >
                     <span className={section.visible ? 'text-white' : 'text-white/60 line-through'}>{sectionLabel(section.key)}</span>
                   </button>
-                  {!available && <span className="pr-1 text-[11px] font-semibold text-white/70">not on this page</span>}
+                  {!available && <span className="pr-1 text-[10px] font-semibold text-white/70">not on this page</span>}
                   <button type="button" onClick={() => move(section.key, 'up')} disabled={index === 0} aria-label={`Move ${sectionLabel(section.key)} up`} className="min-h-9 min-w-8 rounded text-white disabled:opacity-30">
                     <ChevronUp className="mx-auto h-4 w-4" />
                   </button>
