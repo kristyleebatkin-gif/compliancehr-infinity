@@ -1,8 +1,8 @@
 // Works out where one worker is up to, using only records already on file.
 // "Done" means a current record exists. It does not judge whether the record is genuine or sufficient.
 
-const text = (v: unknown) => String(v ?? '').trim();
-const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+export const text = (v: unknown) => String(v ?? '').trim();
+export const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 
 const NEEDED: Record<string, [string, RegExp][]> = {
   intake: [
@@ -29,7 +29,7 @@ const NEEDED: Record<string, [string, RegExp][]> = {
 const IDENTITY = /100 points|passport|birth certificate|medicare|driver'?s? licen[cs]e/i;
 const PARTICIPANT_TRAINING = /participant.specific/i;
 
-function checkItems(items: [string, RegExp][], records: any[], today: string) {
+export function checkItems(items: [string, RegExp][], records: any[], today: string) {
   const missing: string[] = [], expired: string[] = [], soon: string[] = [];
   for (const [label, pattern] of items) {
     const found = records.filter((r) => pattern.test(r.label));
