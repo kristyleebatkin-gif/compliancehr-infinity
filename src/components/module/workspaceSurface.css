@@ -19,3 +19,6 @@ html:not(.dark) .workspace-surface .module-shell-tiles > * .text-2xl { color: va
 html:not(.dark) .workspace-surface .text-teal { color: #00667D; }
 html:not(.dark) .workspace-surface .text-safe { color: #0A6B48; }
 html:not(.dark) .workspace-surface .text-warning { color: #934500; }
+
+/* Navy table heads keep their white words. */
+.workspace-surface .app-dashboard-canvas thead[class*="text-white"] th { color: #fff !important; background-color: transparent !important; }

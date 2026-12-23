@@ -215,7 +215,7 @@ export default function SmeGarmBoardDashboardTab({
                   >
                     <div className="flex items-center justify-between text-[11px] font-black">
                       <span style={{ color: band.color }}>Score {score}</span>
-                      <span className="text-slate-400">I{impact}×L{likelihood}</span>
+                      <span className="text-white">I{impact}×L{likelihood}</span>
                     </div>
                     {matchingRisks.length > 0 ? (
                       <div className="flex flex-wrap gap-1 pt-1">
