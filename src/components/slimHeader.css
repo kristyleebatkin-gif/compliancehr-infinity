@@ -1,5 +1,5 @@
 .slim-header { display: flex; align-items: center; gap: .5rem; padding: .35rem .75rem; background: #fff; color: #0A2B6D; }
-.slim-header-brand { display: flex; min-width: 0; align-items: center; gap: .6rem; }
+.slim-header-brand { display: flex; flex-shrink: 0; align-items: center; gap: .6rem; }
 .slim-header-logo { width: 5.2rem; height: 2.8rem; flex-shrink: 0; object-fit: cover; object-position: 50% 41%; }
 .slim-header-name { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #0072FF; white-space: nowrap; }
 .slim-header-name b { font-weight: 800; background: linear-gradient(90deg, #0072FF, #5A00D6 55%, #D9006C); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -21,7 +21,8 @@
   .slim-header-item > span, .slim-header-more > svg:last-child { display: none; }
   .slim-header-search { flex: 0 0 auto; margin-left: auto; border: 0; background: transparent; }
   .slim-header-links { margin-left: 0; gap: .15rem; }
-  .slim-header-logo { width: 3.4rem; height: 2.2rem; }
+  .slim-header-name { display: none; }
+  .slim-header-logo { width: 4.8rem; height: 2.6rem; }
   .slim-header-count { position: absolute; top: .1rem; right: 0; }
 }
-@media (max-width: 400px) { .slim-header-name { font-size: .85rem; } .slim-header-logo { width: 2.6rem; height: 1.9rem; } .slim-header-brand { gap: .3rem; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .slim-header-name { display: none; } }
