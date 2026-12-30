@@ -3,11 +3,10 @@
 // scopedEntities(entities, tenantId) wraps an SDK entities client (user or service role) so that:
 //   - list / filter / count only see that business's records
 //     (shared-with-copies types also see the "shared" master copies)
-//   - create / bulkCreate / upsert stamp the business on new records
+//   - create / bulkCreate / upsert stamp the business and reject a mismatched tenant
 //   - get returns null for another business's record
 //   - update / bulkUpdate / delete refuse another business's record and never move a record
-//     to another business (tenant_id is stripped from changes)
-//   - updateMany only reaches this business's records
+//   - updateMany and deleteMany only reach this business's records; deleteMany requires a filter
 // Shared library and platform types (except User) pass through unchanged.
 //
 // forEachTenant(base44, fn) runs a scheduled job once per active business with a scoped client,
@@ -60,16 +59,46 @@ export function canWrite(name: string, record: any, tenantId: string) {
   return tenantOf(record) === tenantId;
 }
 
+function assertTenantMatches(name: string, data: any, tenantId: string) {
+  if (data && typeof data === 'object' && (
+    Object.keys(data).some((key) => key.startsWith('tenant_id.')) ||
+    (Object.prototype.hasOwnProperty.call(data, 'tenant_id') && data.tenant_id !== tenantId)
+  )) throw new CrossBusinessError(name);
+}
+
 function stamp(name: string, data: any, tenantId: string) {
   const kind = scopeKind(name);
   if (kind === 'none' || kind === 'user') return data;
+  assertTenantMatches(name, data, tenantId);
   return { ...(data || {}), tenant_id: tenantId };
 }
 
-function stripTenant(name: string, changes: any) {
+function stripTenant(name: string, changes: any, tenantId: string) {
   if (scopeKind(name) === 'none' || !changes || typeof changes !== 'object') return changes;
+  assertTenantMatches(name, changes, tenantId);
   const { tenant_id: _ignored, ...rest } = changes;
   return rest;
+}
+
+function safeBulkChanges(name: string, changes: any, tenantId: string) {
+  if (!changes || typeof changes !== 'object') return changes;
+  return Object.fromEntries(Object.entries(changes).map(([op, value]: [string, any]) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return [op, value];
+    if (Object.keys(value).some((key) => key.startsWith('tenant_id.')) ||
+        (op === '$rename' && Object.values(value).some((key) => key === 'tenant_id' || (typeof key === 'string' && key.startsWith('tenant_id.'))))) {
+      throw new CrossBusinessError(name);
+    }
+    if (op !== '$set' && Object.prototype.hasOwnProperty.call(value, 'tenant_id')) throw new CrossBusinessError(name);
+    return [op, stripTenant(name, value, tenantId)];
+  }));
+}
+
+function requireDeleteFilter(query: any) {
+  if (!query || typeof query !== 'object' || Array.isArray(query) || !Object.keys(query).length) {
+    const error = new Error('A non-empty filter is required for deleteMany.');
+    (error as any).status = 400;
+    throw error;
+  }
 }
 
 export class CrossBusinessError extends Error {
@@ -78,7 +107,6 @@ export class CrossBusinessError extends Error {
 }
 
 function scopedDao(name: string, dao: any, tenantId: string) {
-  if (scopeKind(name) === 'none') return dao;
   const fetchOwn = async (id: string, forWrite: boolean) => {
     const rec = await dao.get(id);
     if (!rec) return null;
@@ -88,6 +116,10 @@ function scopedDao(name: string, dao: any, tenantId: string) {
   };
   return new Proxy(dao, {
     get(target, prop, receiver) {
+      if (scopeKind(name) === 'none' && prop !== 'deleteMany') {
+        const value = Reflect.get(target, prop, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      }
       switch (prop) {
         case 'filter':
           return (query: any, ...rest: any[]) => target.filter(scopeFilter(name, query, tenantId), ...rest);
@@ -110,21 +142,26 @@ function scopedDao(name: string, dao: any, tenantId: string) {
             target.upsert(Array.isArray(rows) ? rows.map((r) => stamp(name, r, tenantId)) : stamp(name, rows, tenantId), ...rest);
         case 'update':
           return async (id: string, changes: any, ...rest: any[]) => {
+            const safe = stripTenant(name, changes, tenantId);
             await fetchOwn(id, true);
-            return target.update(id, stripTenant(name, changes), ...rest);
+            return target.update(id, stamp(name, safe, tenantId), ...rest);
           };
         case 'bulkUpdate':
           return async (rows: any[], ...rest: any[]) => {
-            for (const r of rows || []) await fetchOwn(r.id, true);
-            return target.bulkUpdate((rows || []).map((r) => stripTenant(name, r)), ...rest);
+            const safeRows = (rows || []).map((r) => stamp(name, stripTenant(name, r, tenantId), tenantId));
+            for (const r of safeRows) await fetchOwn(r.id, true);
+            return target.bulkUpdate(safeRows, ...rest);
           };
         case 'updateMany':
           return (query: any, changes: any, ...rest: any[]) => {
             const ownOnly = scopeKind(name) === 'copies' ? { ...(query || {}), tenant_id: tenantId } : scopeFilter(name, query, tenantId);
-            const safe = changes && typeof changes === 'object'
-              ? Object.fromEntries(Object.entries(changes).map(([op, v]) => [op, stripTenant(name, v)]))
-              : changes;
-            return target.updateMany(ownOnly, safe, ...rest);
+            return target.updateMany(ownOnly, safeBulkChanges(name, changes, tenantId), ...rest);
+          };
+        case 'deleteMany':
+          return (query: any, ...rest: any[]) => {
+            requireDeleteFilter(query);
+            const ownOnly = scopeKind(name) === 'copies' ? { ...query, tenant_id: tenantId } : scopeFilter(name, query, tenantId);
+            return target.deleteMany(ownOnly, ...rest);
           };
         case 'delete':
           return async (id: string, ...rest: any[]) => {

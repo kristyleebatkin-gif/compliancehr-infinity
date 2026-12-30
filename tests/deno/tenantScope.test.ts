@@ -23,6 +23,7 @@ function fakeDao(rows: any[]) {
     async bulkUpdate(cs: any[]) { return cs.map((c) => Object.assign(rows.find((x) => x.id === c.id), c)); },
     async updateMany(q: any, c: any) { const hit = rows.filter((r) => matches(r, q)); hit.forEach((r) => Object.assign(r, c.$set || {})); return { updated: hit.length }; },
     async delete(id: string) { rows.splice(rows.findIndex((r) => r.id === id), 1); return true; },
+    async deleteMany(q: any) { const hits = rows.filter((r) => matches(r, q)); for (const row of hits) rows.splice(rows.indexOf(row), 1); return { deleted: hits.length }; },
   };
 }
 
@@ -53,10 +54,11 @@ Deno.test('get hides another business record', async () => {
   assertEquals(await e.TodoTask.get('t2'), null);
 });
 
-Deno.test('creates are stamped with the business, even if the caller asks for another', async () => {
+Deno.test('creates are stamped with the business and reject mismatched tenants', async () => {
   const w = world();
   const e = scopedEntities(w, A);
-  const one = await e.TodoTask.create({ title: 'new', tenant_id: B });
+  await assertRejects(async () => e.TodoTask.create({ title: 'new', tenant_id: B }), CrossBusinessError);
+  const one = await e.TodoTask.create({ title: 'new' });
   assertEquals(one.tenant_id, A);
   const many = await e.TodoTask.bulkCreate([{ title: 'x' }, { title: 'y' }]);
   assertEquals(many.map((r: any) => r.tenant_id), [A, A]);
@@ -70,7 +72,8 @@ Deno.test('another business record cannot be changed or deleted, and records can
   await assertRejects(() => e.TodoTask.update('t2', { title: 'hijack' }), CrossBusinessError);
   await assertRejects(() => e.TodoTask.delete('t2'), CrossBusinessError);
   await assertRejects(() => e.TodoTask.bulkUpdate([{ id: 't2', title: 'x' }]), CrossBusinessError);
-  await e.TodoTask.update('t1', { title: 'ok', tenant_id: B });
+  await assertRejects(() => e.TodoTask.update('t1', { title: 'wrong', tenant_id: B }), CrossBusinessError);
+  await e.TodoTask.update('t1', { title: 'ok' });
   assertEquals(w.TodoTask.rows.find((r: any) => r.id === 't1'), { id: 't1', tenant_id: A, title: 'ok' });
   assertEquals(w.TodoTask.rows.find((r: any) => r.id === 't2')?.title, 'B task');
 });
@@ -86,9 +89,22 @@ Deno.test('shared master copies are readable but not writable by a business', as
 Deno.test('updateMany only reaches the business and never re-tags', async () => {
   const w = world();
   const e = scopedEntities(w, A);
-  const res = await e.TodoTask.updateMany({}, { $set: { title: 'bulk', tenant_id: B } });
+  await assertRejects(async () => e.TodoTask.updateMany({}, { $set: { title: 'wrong', tenant_id: B } }), CrossBusinessError);
+  await assertRejects(async () => e.TodoTask.updateMany({}, { $unset: { tenant_id: '' } }), CrossBusinessError);
+  await assertRejects(async () => e.TodoTask.updateMany({}, { $rename: { title: 'tenant_id' } }), CrossBusinessError);
+  const res = await e.TodoTask.updateMany({}, { $set: { title: 'bulk' } });
   assertEquals(res.updated, 1);
   assertEquals(w.TodoTask.rows.map((r: any) => [r.id, r.tenant_id, r.title]), [['t1', A, 'bulk'], ['t2', B, 'B task']]);
+});
+
+Deno.test('deleteMany requires a filter and stays within the business', async () => {
+  const w = world();
+  const e = scopedEntities(w, A);
+  await assertRejects(async () => e.TodoTask.deleteMany({}));
+  await assertRejects(async () => e.LegalRequirement.deleteMany({}));
+  assertEquals(await e.TodoTask.deleteMany({ title: 'B task' }), { deleted: 0 });
+  assertEquals(await e.TodoTask.deleteMany({ title: 'A task' }), { deleted: 1 });
+  assertEquals(w.TodoTask.rows.map((r: any) => r.id), ['t2']);
 });
 
 Deno.test('forEachTenant runs once per active business, and one failure does not stop the rest', async () => {

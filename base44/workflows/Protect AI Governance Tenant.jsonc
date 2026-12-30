@@ -1,0 +1,39 @@
+{
+  "description": "Prevents an existing AI governance record from being moved to another business before an update proceeds.",
+  "trigger": {
+    "condition": "${ .trigger.data.operation == \"update\" and (.trigger.data.entity_name | IN(\"AiWorkforceModel\", \"AiWorkforceAgent\", \"AiPromptVersion\", \"AiTool\", \"AiAgentToolAssignment\", \"AiDecisionRecord\", \"AiDecisionReview\", \"AiAuditRecord\")) }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "entity_before_write"
+    }
+  },
+  "name": "Protect AI Governance Tenant",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "protect_ai_governance_tenant",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_tenant": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": "${ (.trigger.data.existing.tenant_id // \"\") == \"\" or (.trigger.data.existing.tenant_id // \"\") == (.trigger.data.proposed.tenant_id // \"\") }",
+              "reason": "An AI governance record cannot be moved to another business."
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Protect business ownership",
+            "description": "Allow updates only when the existing business remains unchanged"
+          }
+        }
+      }
+    ]
+  }
+}
