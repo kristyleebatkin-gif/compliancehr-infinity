@@ -10,7 +10,7 @@ export default function UniversalRecordIntelligenceHub() {
         icon={GitBranch}
         moduleKey="communications"
         title="Universal Record Intelligence, Communications & Data Routing Engine"
-        subtitle="Single-entry enterprise intelligence: every document, note, call, email, SMS, assessment, review, incident, risk and attachment is automatically analysed, classified, linked, routed, stored and exportable."
+        subtitle="Review draft text for possible follow-ups, then use authorised record workflows. No automatic routing or export from this preview."
       />
       <UniversalRecordIntelligenceRoutingSuite />
     </div>

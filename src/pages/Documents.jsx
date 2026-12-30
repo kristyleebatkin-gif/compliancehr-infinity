@@ -271,7 +271,7 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
             </TabsTrigger>
           )}
           {!profile && (
-            <TabsTrigger value="record-intelligence" data-hint="Automated Classification, Cross-Module Linking & Routing">
+            <TabsTrigger value="record-intelligence" data-hint="Keyword review and authorised register destinations">
               <Sparkles className="h-3.5 w-3.5" />
               Record Intelligence &amp; Routing
             </TabsTrigger>
