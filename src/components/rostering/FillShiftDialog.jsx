@@ -30,9 +30,9 @@ export default function FillShiftDialog({ open, onOpenChange, shift, staff, assi
       const status = assess(name, current);
       if (status.problem) throw new Error(`${status.problem}.`);
       const existing = current.shifts.find(s => s.id === shift.id);
-      if (!existing || existing.employee_name || existing.status === 'Cancelled' || existing.start_time !== shift.start_time || existing.end_time !== shift.end_time) throw new Error('Shift has changed. Close and reopen to review.');
+      if (!existing || existing.employee_name || existing.staff_profile_id || existing.status !== 'Scheduled' || existing.date !== shift.date || existing.participant_id !== shift.participant_id || existing.start_time !== shift.start_time || existing.end_time !== shift.end_time) throw new Error('Shift has changed. Close and reopen to review.');
       const staff_profile_id=await resolveRosterRecipient(base44.entities.StaffProfile,name,getClientTenantContext().tenantId);
-      if (staff_profile_id !== status.staff_profile_id || getClientTenantContext().tenantId !== current.tenantId) throw new Error('Worker identity or business scope changed. Reopen and review.');
+      if (staff_profile_id !== status.staff_profile_id || getClientTenantContext().tenantId !== current.tenantId || getClientTenantContext().user?.id !== current.actorId || getClientTenantContext().user?.role !== current.role) throw new Error('Worker identity or business scope changed. Reopen and review.');
       const receipt = await base44.entities.Shift.update(shift.id, { employee_name: name, staff_profile_id, staff_confirmation: 'Pending Confirmation' });
       if (receipt?.id !== shift.id || receipt.employee_name !== name || receipt.staff_profile_id !== staff_profile_id) throw new Error('Assignment not confirmed; refresh the roster.');
       await onFilled(); onOpenChange(false);

@@ -60,7 +60,7 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
       }
       if (status !== UNCHANGED) changes.status = status;
       const chosen = shifts.filter((s) => selected.has(s.id));
-      const candidates = chosen.filter(s => changes.employee_name || (s.status === 'Cancelled' && changes.status === 'Scheduled' && changes.employee_name !== '' && s.employee_name));
+      const candidates = chosen.filter(s => changes.employee_name || (['Cancelled','Missed','Completed'].includes(s.status) && ['Scheduled','In Progress'].includes(changes.status) && changes.employee_name !== '' && s.employee_name));
       if (candidates.length && changes.status !== 'Cancelled') {
         const days = candidates.map((s) => s.date).filter(Boolean).sort();
         const { unassigned } = splitAssignable(candidates.map((s) => ({ ...s, ...changes })), await readAssignmentContext(days[0], days[days.length - 1]).then((c) => ({ ...c, shifts: c.shifts.filter((s) => !selected.has(s.id)) })));
