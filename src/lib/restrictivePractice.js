@@ -13,15 +13,16 @@ export function rpFlags(record, todayIso) {
   const flags = [];
   const status = record?.authorisation_status;
   const expiry = isoDay(record?.authorisation_expiry);
-  if (status === 'Unauthorised' || (!status && !record?.authorisation_reference)) flags.push({ key: 'unauthorised', label: 'Unauthorised use', tone: 'critical' });
+  if (status === 'Unauthorised') flags.push({ key: 'unauthorised', label: 'Recorded as unauthorised', tone: 'critical' });
+  if (!status) flags.push({ key: 'unknown', label: 'Authorisation not recorded', tone: 'warning' });
   if (status === 'Pending') flags.push({ key: 'pending', label: 'Authorisation pending', tone: 'warning' });
   if (expiry) {
     const left = daysBetween(todayIso, expiry);
     if (left < 0) flags.push({ key: 'expired', label: `Authorisation expired ${-left}d ago`, tone: 'critical' });
     else if (left <= 30) flags.push({ key: 'expiring', label: `Authorisation expires in ${left}d`, tone: 'warning' });
   }
-  if ((record?.sector || 'NDIS') === 'NDIS' && !record?.behaviour_support_plan_reference) flags.push({ key: 'no-bsp', label: 'No behaviour support plan', tone: 'warning' });
-  if (!record?.reported_to_regulator) flags.push({ key: 'unreported', label: 'Not reported', tone: 'warning' });
+  if ((record?.sector || 'NDIS') === 'NDIS' && !record?.behaviour_support_plan_reference) flags.push({ key: 'no-bsp', label: 'No BSP reference recorded', tone: 'warning' });
+  if (!record?.reported_to_regulator) flags.push({ key: 'unreported', label: 'No report recorded', tone: 'warning' });
   if (!String(record?.reduction_actions || '').trim()) flags.push({ key: 'no-reduction', label: 'No reduction plan', tone: 'info' });
   return flags;
 }

@@ -15,7 +15,7 @@ const TONE = { critical: 'bg-rose-100 text-rose-800', warning: 'bg-amber-100 tex
 const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Brisbane' }).format(new Date());
 const EMPTY = {
   participant_name: '', sector: 'NDIS', restrictive_practice_category: '', restrictive_practice_type: '', record_date: '',
-  practice_duration_minutes: '', authorisation_status: 'Authorised', authorisation_reference: '', authorisation_expiry: '',
+  practice_duration_minutes: '', authorisation_status: 'Pending', authorisation_reference: '', authorisation_expiry: '',
   behaviour_support_plan_reference: '', reduction_actions: '', reported_to_regulator: false, reported_date: '', notes: '',
 };
 
@@ -62,7 +62,7 @@ export default function RestrictivePracticeRegister() {
         status: 'Current',
         practice_duration_minutes: form.practice_duration_minutes === '' ? undefined : Number(form.practice_duration_minutes),
         authorisation_expiry: form.authorisation_expiry || undefined,
-        reported_date: form.reported_to_regulator ? (form.reported_date || today) : undefined,
+        reported_date: form.reported_to_regulator ? (form.reported_date || undefined) : undefined,
       });
       toast({ title: 'Restrictive practice recorded' });
       setOpen(false);
@@ -77,7 +77,7 @@ export default function RestrictivePracticeRegister() {
 
   const markReported = async (record) => {
     try {
-      await base44.entities.ParticipantSafeguardRecord.update(record.id, { reported_to_regulator: true, reported_date: today });
+      await base44.entities.ParticipantSafeguardRecord.update(record.id, { reported_to_regulator: true });
       await load();
     } catch (e) {
       toast({ title: 'Not updated', description: e?.message, variant: 'destructive' });
@@ -87,10 +87,10 @@ export default function RestrictivePracticeRegister() {
   const set = (key) => (e) => setForm({ ...form, [key]: e?.target ? e.target.value : e });
   const tiles = [
     ['Uses this month', summary.this_month],
-    ['Unauthorised', summary.unauthorised],
+    ['Recorded unauthorised', summary.unauthorised],
     ['Authorisation expired', summary.expired],
     ['Expiring in 30 days', summary.expiring],
-    ['Not reported', summary.unreported],
+    ['No report recorded', summary.unreported],
   ];
 
   return (
@@ -102,6 +102,8 @@ export default function RestrictivePracticeRegister() {
         </div>
         <Button size="sm" onClick={() => setOpen(true)}><Plus className="h-3.5 w-3.5" />Record a use</Button>
       </div>
+
+      <p role="note" className="rounded-lg border border-warning bg-card p-3 text-sm text-card-foreground">This register does not verify training, behaviour support plans or state authorisation, create incidents, or notify a regulator. Record every actual use promptly, even when authorisation or training is uncertain, and seek an immediate qualified safety and reporting review. An emergency label does not determine reportability.</p>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {tiles.map(([label, value]) => (
@@ -120,7 +122,7 @@ export default function RestrictivePracticeRegister() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-muted-foreground"><tr><th className="p-2">Date</th><th>Participant</th><th>Category</th><th>Authorisation</th><th>Flags</th><th /></tr></thead>
+                <thead className="text-left text-xs text-muted-foreground"><tr><th className="p-2">Date</th><th>Participant</th><th>Category</th><th>Recorded authorisation</th><th>Flags</th><th /></tr></thead>
                 <tbody>
                   {records.map((r) => {
                     const flags = rpFlags(r, today);
@@ -130,8 +132,8 @@ export default function RestrictivePracticeRegister() {
                         <td className="p-2">{r.participant_name || '—'}<div className="text-[11px] text-muted-foreground">{r.sector || 'NDIS'}</div></td>
                         <td className="p-2">{r.restrictive_practice_category || r.restrictive_practice_type || '—'}{r.practice_duration_minutes ? <div className="text-[11px] text-muted-foreground">{r.practice_duration_minutes} min</div> : null}</td>
                         <td className="p-2">{r.authorisation_status || '—'}<div className="text-[11px] text-muted-foreground">{r.authorisation_reference || 'No reference'}{r.authorisation_expiry ? ` · to ${r.authorisation_expiry}` : ''}</div></td>
-                        <td className="p-2"><div className="flex flex-wrap gap-1">{flags.length ? flags.map((f) => <span key={f.key} className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE[f.tone]}`}>{f.label}</span>) : <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Complete</span>}</div></td>
-                        <td className="p-2 text-right">{!r.reported_to_regulator && <Button size="sm" variant="outline" onClick={() => markReported(r)}>Mark reported</Button>}</td>
+                        <td className="p-2"><div className="flex flex-wrap gap-1">{flags.length ? flags.map((f) => <span key={f.key} className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE[f.tone]}`}>{f.label}</span>) : <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">No recorded flags</span>}</div></td>
+                        <td className="p-2 text-right">{!r.reported_to_regulator && <Button size="sm" variant="outline" onClick={() => markReported(r)}>Record as reported</Button>}</td>
                       </tr>
                     );
                   })}
@@ -164,7 +166,7 @@ export default function RestrictivePracticeRegister() {
             </div>
             <div className="grid gap-1.5"><Label>What was used</Label><Input aria-label="What was used" value={form.restrictive_practice_type} onChange={set('restrictive_practice_type')} placeholder="e.g. PRN medication for behaviour, locked kitchen" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5"><Label>Authorisation</Label>
+              <div className="grid gap-1.5"><Label>Recorded authorisation (not verified)</Label>
                 <Select value={form.authorisation_status} onValueChange={set('authorisation_status')}><SelectTrigger aria-label="Authorisation"><SelectValue /></SelectTrigger><SelectContent>{['Authorised', 'Pending', 'Unauthorised'].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
               </div>
               <div className="grid gap-1.5"><Label>Authorisation expires</Label><Input aria-label="Authorisation expires" type="date" value={form.authorisation_expiry} onChange={set('authorisation_expiry')} /></div>
@@ -175,6 +177,8 @@ export default function RestrictivePracticeRegister() {
             </div>
             <div className="grid gap-1.5"><Label>Reduction and elimination actions</Label><Textarea aria-label="Reduction and elimination actions" rows={2} value={form.reduction_actions} onChange={set('reduction_actions')} /></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.reported_to_regulator} onChange={(e) => setForm({ ...form, reported_to_regulator: e.target.checked })} />Already reported to the NDIS Commission / aged care regulator</label>
+            {form.reported_to_regulator && <div className="grid gap-1.5"><Label htmlFor="rp-reported-date">Date reported (if known)</Label><Input id="rp-reported-date" type="date" value={form.reported_date} onChange={set('reported_date')} /></div>}
+            <p className="text-xs text-muted-foreground">Recording a report here does not send it or verify a regulator receipt.</p>
             <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={2} value={form.notes} onChange={set('notes')} /></div>
           </div>
           <DialogFooter>
