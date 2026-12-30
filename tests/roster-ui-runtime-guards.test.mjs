@@ -117,7 +117,7 @@ for(const kind of ['full','today']) {
     assert.match(h.container.querySelector('[role=alert]').textContent,/attendance action could not be confirmed/);
     const confirmed={...scheduled,staff_confirmation:'Confirmed'};
     h.setState({refetch:async()=>({data:h.data([confirmed]),isError:false})});await act(async()=>selectButton(h.container,label).click());
-    assert.equal(h.container.querySelector('[role=alert]'),null);
+    assert.equal(Boolean(h.container.querySelector('[role=alert]')),false,h.container.querySelector('[role=alert]')?.textContent);
     assert.equal(h.calls.filter(x=>x.body.action==='confirm').length,3);
     h.setState({data:h.data([{...scheduled,staff_confirmation:'Declined',start_time:'88:99'}])});await h.render();
     assert.equal(selectButton(h.container,label),undefined);
