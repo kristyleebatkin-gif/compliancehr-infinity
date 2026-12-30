@@ -1,3 +1,11 @@
+const DOCUMENT_MANAGERS = new Set(['admin','Provider Administrator','Compliance Manager','Compliance Administrator','Management','Quality & Improvement Manager']);
+export function documentControlScope(user) {
+  const top=user?.tenant_id,nested=user?.data?.tenant_id,tenantId=top||nested;
+  if (!user?.id || !tenantId || (top&&nested&&top!==nested) || user.account_status!=='Active' || user.access_approved!==true ||
+      user.platform_access_scope==='metadata_owner' || user.data?.platform_access_scope==='metadata_owner')return null;
+  return {id:user.id,tenantId,role:user.role,canManage:DOCUMENT_MANAGERS.has(user.role)};
+}
+export const sameDocumentScope=(a,b)=>Boolean(a&&b&&a.id===b.id&&a.tenantId===b.tenantId&&a.role===b.role);
 export const canEditDocumentDraft = record => !record || record.status === 'Draft';
 export function countVersionAcknowledgements(document, rows, tenantId) {
   if (!Array.isArray(rows) || !tenantId || !document?.id || !document.version || document.tenant_id !== tenantId) return null;

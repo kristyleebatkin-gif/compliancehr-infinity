@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DOCUMENT_CATEGORIES } from '@/lib/governanceFramework';
 import { Loader2 } from 'lucide-react';
-import { canEditDocumentDraft, documentDraftPayload } from '@/lib/documentControlSafety';
+import { canEditDocumentDraft, documentDraftPayload, documentControlScope, sameDocumentScope } from '@/lib/documentControlSafety';
 
 const EMPTY = {
   title: '', document_id: '', version: 'v1.0', status: 'Draft', document_category: 'Policy',
@@ -16,7 +16,7 @@ const EMPTY = {
   superseded_version: '', change_summary: '', file_url: '', notes: '',
 };
 
-export default function DocumentControlForm({ open, onOpenChange, record, onSaved }) {
+export default function DocumentControlForm({ open, onOpenChange, record, scope, onSaved }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -38,14 +38,16 @@ export default function DocumentControlForm({ open, onOpenChange, record, onSave
     setSaving(true);
     setError('');
     try {
+      const actor = await base44.auth.me();
+      if(!scope?.canManage||!sameDocumentScope(scope,documentControlScope(actor)))throw new Error('Document access changed.');
       const current = record?.id ? await base44.entities.DocumentControl.get(record.id) : null;
-      if (record?.id && (!current || current.status !== 'Draft' || current.version !== record.version ||
+      if (record?.id && (!current || current.tenant_id!==scope.tenantId || current.status !== 'Draft' || current.version !== record.version ||
         current.document_id !== record.document_id || current.updated_date !== record.updated_date)) {
         throw new Error('The document version has changed or is locked. Close and refresh the register.');
       }
       const payload = documentDraftPayload(form, record);
       if (record?.id) await base44.entities.DocumentControl.update(record.id, payload);
-      else await base44.entities.DocumentControl.create(payload);
+      else await base44.entities.DocumentControl.create({...payload,tenant_id:scope.tenantId});
       await onSaved();
       onOpenChange(false);
     } catch (err) {
