@@ -35,7 +35,7 @@ export function screeningProblem(shift: ScreeningShift, { tenantId, today, staff
   const latest = records.filter(row => row.record_date === last);
   if (latest.length !== 1) return 'Conflicting worker screening records need review';
   const record = latest[0];
-  if (record.staff_name !== shift.employee_name || !['Verified','Current'].includes(record.status || '') || !nonempty(record.reviewer) ||
+  if (!validDay(record.record_date) || record.staff_name !== shift.employee_name || !['Verified','Current'].includes(record.status || '') || !nonempty(record.reviewer) ||
       !nonempty(record.verification_source) || !nonempty(record.verification_reference) ||
       !validDay(record.verification_date) || record.verification_date > today ||
       record.verification_date > shift.date || record.verification_date > record.record_date ||

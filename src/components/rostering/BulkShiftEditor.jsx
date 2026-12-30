@@ -60,14 +60,27 @@ export default function BulkShiftEditor({ open, onOpenChange, staff = [], onChan
       }
       if (status !== UNCHANGED) changes.status = status;
       const chosen = shifts.filter((s) => selected.has(s.id));
+      const tenantId = getClientTenantContext().tenantId;
+      if (!tenantId || chosen.length !== selected.size || chosen.some(s => s.tenant_id !== tenantId)) throw new Error('Selected shift scope could not be confirmed. Reload before editing.');
       const candidates = chosen.filter(s => changes.employee_name || (['Cancelled','Missed','Completed'].includes(s.status) && ['Scheduled','In Progress'].includes(changes.status) && changes.employee_name !== '' && s.employee_name));
       if (candidates.length && changes.status !== 'Cancelled') {
         const days = candidates.map((s) => s.date).filter(Boolean).sort();
-        const { unassigned } = splitAssignable(candidates.map((s) => ({ ...s, ...changes })), await readAssignmentContext(days[0], days[days.length - 1]).then((c) => ({ ...c, shifts: c.shifts.filter((s) => !selected.has(s.id)) })));
+        const context = await readAssignmentContext(days[0], days[days.length - 1]);
+        if (context.tenantId !== tenantId || candidates.some(candidate => {
+          const actual = context.shifts.find(row => row.id === candidate.id);
+          return !actual || ['employee_name','staff_profile_id','participant_id','date','start_time','end_time','status','updated_date'].some(key => actual[key] !== candidate[key]);
+        })) throw new Error('Selected shifts changed. Reload before editing.');
+        const { unassigned } = splitAssignable(candidates.map(s => ({ ...s, ...changes })), { ...context, shifts:context.shifts.filter(s => !selected.has(s.id)) });
         if (unassigned.length) throw new Error(`Nothing was changed. ${unassigned.slice(0, 3).map((u) => `${u.shift.date}: ${u.reason}`).join('. ')}.`);
       }
       const updates = Array.from(selected).map((id) => ({ id, ...changes }));
+      if (getClientTenantContext().tenantId !== tenantId) throw new Error('Business scope changed. Reload before editing.');
       await base44.entities.Shift.bulkUpdate(updates);
+      // A bulk response is not proof all changes persisted. Check each record independently; never automatically retry.
+      const actual = await Promise.all(updates.map(change => base44.entities.Shift.get(change.id)));
+      if (getClientTenantContext().tenantId !== tenantId || actual.some((row,i) => !row || row.tenant_id !== tenantId ||
+          Object.entries(updates[i]).some(([key,value]) => row[key] !== value)))
+        throw new Error('Not all bulk changes could be confirmed. Reload and reconcile before retrying.');
       toast({ title: `${updates.length} shift(s) updated` });
       await load();
       onChanged?.();
