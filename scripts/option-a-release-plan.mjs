@@ -48,7 +48,13 @@ export async function buildBoundaryInventory(){
  }
  const mcp=JSON.parse(await read('base44/mcp/config.json'));
  const configured=mcp.tools?.entity_overrides||{};
- const entities=[...BUSINESS_OWNED_ENTITIES,...SHARED_WITH_COPIES_ENTITIES,...SHARED_LIBRARY_ENTITIES,...PLATFORM_ENTITIES].sort().map(entity=>({entity,ownerRawMode:BUSINESS_OWNED_ENTITIES.includes(entity)||PLATFORM_ENTITIES.includes(entity)?'deny raw':SHARED_WITH_COPIES_ENTITIES.includes(entity)?'verified master only':'verified shared publication only',mcpRead:configured[entity]?.operations?.includes('read')?'explicit read':configured[entity]?'other configured':'not explicit: verify default',nativeTest:'NOT RUN'}));
+ const entities=[...BUSINESS_OWNED_ENTITIES,...SHARED_WITH_COPIES_ENTITIES,...SHARED_LIBRARY_ENTITIES,...PLATFORM_ENTITIES].sort().map(entity=>{
+  const operations=configured[entity]?.operations;
+  const mcpRead=Array.isArray(operations)&&operations.includes('read')?'explicit read':
+   Array.isArray(operations)&&operations.length===0?'explicit empty operations: runtime not verified':
+   configured[entity]?'other configured':'not explicit: verify default';
+  return {entity,ownerRawMode:BUSINESS_OWNED_ENTITIES.includes(entity)||PLATFORM_ENTITIES.includes(entity)?'deny raw':SHARED_WITH_COPIES_ENTITIES.includes(entity)?'verified master only':'verified shared publication only',mcpRead,nativeTest:'NOT RUN'};
+ });
  return {policy:'POL-2026-12-23-OPT-A',scope:'static source inventory, no native authorization claim',functions,workflows,entities};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)process.stdout.write(JSON.stringify(await buildBoundaryInventory(),null,2)+'\n');

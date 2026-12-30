@@ -2016,487 +2016,487 @@
     {
       "entity": "AccessReview",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AccountInvitation",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ActionReport",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiAgent",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiAgentToolAssignment",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiAuditRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiDecisionRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiDecisionReview",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiGovernanceRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiInteraction",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiModel",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiPrompt",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiPromptVersion",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiRecommendation",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiReviewDecision",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiTool",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiWorkforceAgent",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AiWorkforceModel",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AlliedHealthReferral",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Announcement",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ApprovalChain",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ApprovalRequest",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ArchivedUser",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Asset",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AssetComplianceReview",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AssetDisposal",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AssetMaintenance",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AssuranceEvidence",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AssuranceFinding",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Audit",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuditAction",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuditChecklistFile",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuditEvidenceFile",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuditLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuditReport",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuditorObservation",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AuthorityDeclaration",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AutomationEventType",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AutomationFlow",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AutomationSubscription",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "AutonomousAssessment",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BankRule",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BankStatementLine",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BirthdayShoutoutLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BoardResolution",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BuddyShift",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BusinessDetails",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BusinessDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "BusinessProject",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CalendarFeed",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CapabilityMaturityAssessment",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CarePlan",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Certificate",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Checklist",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ChecklistDocument",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Chemical",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CommunicationEntry",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CommunicationLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CommunityEvent",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CommunityProgram",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CommunityReferralService",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CompanyDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "CompanySafeDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Complaint",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ComplianceChecklistEntry",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ComplianceControl",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ComplianceDeadlineReminder",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ComplianceGapAnalysis",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ComplianceIssue",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Contact",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ControlTestingResult",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DataBreach",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DecisionEvidence",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DecisionOutcome",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DecisionRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DigitalTwinModel",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DigitalTwinScenario",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DocumentAcknowledgement",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "DocumentControl",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmergencyDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmergencyDrill",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
@@ -2508,313 +2508,313 @@
     {
       "entity": "EmployeeConsent",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmployeeDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmployeeEmploymentContract",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmployeeLeaderboardSettings",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmployeeMilestone",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmployeePerformanceAppraisal",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EmployeePositionDescription",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EnterpriseCapability",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EnterprisePortfolio",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EquipmentManual",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Event",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "EventDeliveryAttempt",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ExecutiveScoreConfig",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ExecutiveScoreSnapshot",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Feedback",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "FinanceRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "FormSubmission",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "FormTemplate",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "FormsLibraryDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Goal",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GoalProgressNote",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GovernanceControlRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GovernanceObject",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GraphEntity",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GraphOntology",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GraphRelationship",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "GraphTaxonomy",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "HRDocumentTemplate",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "HelpDeskTicket",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "HrTemplate",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ImprovementAction",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ImprovementReview",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ImprovementSource",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Incident",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "InformationSharingConsent",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "InsurancePolicy",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Intake",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "IntakeCase",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "IntakeDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "IntegrationConnector",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "IntegrationMessage",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "InternalAudit",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Investigation",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Invoice",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "InvoiceTemplateSettings",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "IssueConcernBarrier",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "KPI",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "KeyBusinessContact",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "KnowledgeLink",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Lead",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "LeaseRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "LeaveRequest",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
@@ -2826,55 +2826,55 @@
     {
       "entity": "MSDSRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Meeting",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "MeetingActionRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "MeetingAttendanceRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "MeetingRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ModuleDailyStatus",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "NDISAuditRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "NDISAuditReminderLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "NDISComplianceDeadline",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
@@ -2892,13 +2892,13 @@
     {
       "entity": "NDISRegistrationGroup",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "NDISRegistrationProfile",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
@@ -2910,205 +2910,205 @@
     {
       "entity": "Notification",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "OrchestrationRule",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantFolderAudit",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantFolderChecklist",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantFormEntry",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantGoalProgress",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantProfile",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantReview",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantSafeguardRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ParticipantShiftDetail",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "PayRun",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "PayrollChangeLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Payslip",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "PerformanceReview",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Policy",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "PolicyAcknowledgement",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ProfilePortalInvitation",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ProgressSnapshot",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Provider",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ProviderInvoice",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "PurchaseOrder",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "PushLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "QualityItem",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Quote",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Receipt",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Referral",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ReferralIntakeLink",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Register",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "RegisterNote",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "RegulatoryStandard",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "RemediationPlan",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "RemoteAccessSession",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Risk",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
@@ -3120,31 +3120,31 @@
     {
       "entity": "RosterSignOff",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "RosterTeam",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "RosterValidationRule",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "SafetyCheck",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "SafetyDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
@@ -3156,325 +3156,325 @@
     {
       "entity": "SatisfactionSurvey",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ServiceEvidenceLink",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Shift",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ShiftNote",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "ShiftPatternTemplate",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "SimulationRun",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffAvailability",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffFormEntry",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffGoal",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffLetter",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffMedicalProfile",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffPayrollDetail",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffProfile",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StaffTrainingAudit",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StatusLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StrategyAuditRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StrategyBenefit",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StrategyObjective",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "StudioItem",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "SuggestedAction",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Supplier",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "SupportLetter",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Survey",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TakeFive",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TaskCompetitionSettings",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TaskCompletionRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TaskCompletionReport",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TeamLeaderHandover",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Tenant",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TenantMembership",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TodoTask",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TrainingCompletion",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TrainingModule",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TrainingTemplate",
       "ownerRawMode": "verified master only",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TransformationProgram",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "TransformationRoadmap",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "User",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VehicleSafetyCheck",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VisitorLog",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VisualBoard",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VisualRoutine",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "Volunteer",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VolunteerDocument",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VolunteerInterest",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VolunteerPlacement",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "VolunteerTraining",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkflowDefinition",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkflowEvent",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkflowInstance",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkflowVersion",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkforceAssuranceRecord",
       "ownerRawMode": "deny raw",
-      "mcpRead": "explicit read",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkspacePreference",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkspacePreferenceVersion",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     },
     {
       "entity": "WorkspaceSecurityPin",
       "ownerRawMode": "deny raw",
-      "mcpRead": "not explicit: verify default",
+      "mcpRead": "explicit empty operations: runtime not verified",
       "nativeTest": "NOT RUN"
     }
   ]

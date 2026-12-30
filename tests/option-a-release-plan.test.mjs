@@ -39,6 +39,13 @@ test('inventory covers source functions, scheduled/record workflows and all enti
  const governanceHook=inv.workflows.find(w=>w.name==='Protect AI Governance Tenant');
  assert.deepEqual(governanceHook,{name:'Protect AI Governance Tenant',trigger:'hook',hookType:'entity_before_write',functionTargets:[],tenantJobBinding:'NOT VERIFIED',status:'OPEN'});
  assert.ok(inv.functions.every(f=>f.nativeTest==='NOT RUN'));assert.ok(inv.entities.every(e=>e.nativeTest==='NOT RUN'));assert.ok(inv.workflows.every(w=>w.tenantJobBinding==='NOT VERIFIED'));
+ const config=JSON.parse(read('base44/mcp/config.json')).tools.entity_overrides;
+ for(const entity of inv.entities){
+  const ops=config[entity.entity]?.operations;
+  if(Array.isArray(ops)&&ops.length===0)assert.equal(entity.mcpRead,'explicit empty operations: runtime not verified');
+  if(Array.isArray(ops)&&ops.includes('read'))assert.equal(entity.mcpRead,'explicit read');
+  assert.equal(entity.nativeTest,'NOT RUN');
+ }
  assert.deepEqual(JSON.parse(read('docs/specifications/option-a-boundary-inventory.json')),inv);
 });
 test('slim header critical color endpoint contrast meets source target; not device/gradient conformance',()=>{
