@@ -64,6 +64,9 @@ export default function PublicComplaint() {
             <span>Back to website</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
+          <div className="mt-6 text-left">
+            <NdisComplaintReferral attributionNotice="Your submission included your name and was not anonymous." />
+          </div>
         </div>
       </PublicPageShell>
     );

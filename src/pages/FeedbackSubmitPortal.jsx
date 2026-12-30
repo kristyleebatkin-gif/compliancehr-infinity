@@ -65,6 +65,9 @@ export default function FeedbackSubmitPortal() {
             <Link to="/my-work" className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted">Back to My Work</Link>
           </div>
         </div>
+        <div className="mt-4 text-left">
+          <NdisComplaintReferral attributionNotice="Your submission was linked to your signed-in account and was not anonymous." />
+        </div>
       </div>
     );
   }
