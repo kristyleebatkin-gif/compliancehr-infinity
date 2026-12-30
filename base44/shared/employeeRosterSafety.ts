@@ -2,6 +2,7 @@
 // employeeRoster entry point until linked-ID reconciliation and a coordinated
 // hosted backend/client release have been approved. No legacy name fallback.
 import { hasApprovedAccess, normalizeRole } from './roleMatrix.ts';
+import { screeningProblem } from './workerScreeningContract.ts';
 import { auDate, dateValid } from './personalReminders.ts';
 
 export const EMPLOYEE_ROSTER_CONTRACT = 'canonical-roster-v1';
@@ -94,17 +95,31 @@ function canFinish(shift: any, now: number) {
   const start = isoInstant(shift.clock_in);
   return shift.status === 'In Progress' && start !== null && start <= now && !present(shift.clock_out);
 }
-function permissions(shift: any, staff: any, person: any, now: number) {
+// Candidate runtime: a complete tenant/person-scoped evidence read. Unavailable
+// evidence grants no new attendance/confirmation action; valid clock-out remains possible.
+async function screeningContext(e: any, tenant: string, staff: any, now: number) {
+  try {
+    const page = await e.WorkforceAssuranceRecord.filter({tenant_id:tenant,staff_id:staff.id,record_type:'Screening Verification',screening_type:'NDIS Worker Screening'}, {
+      limit:100, fields:['id','tenant_id','staff_id','staff_name','record_type','screening_type','record_date','verification_date','verification_source','verification_reference','reviewer','expiry_date','status'],
+    });
+    const rows = pageItems(page,100);
+    if (page.has_more || page.next_cursor || rows.some((row: any) => row.tenant_id !== tenant || row.staff_id !== staff.id ||
+      row.record_type !== 'Screening Verification' || row.screening_type !== 'NDIS Worker Screening')) return null;
+    return {tenantId:tenant,today:auDate(now),staffProfiles:[staff],screening:rows};
+  } catch {return null;}
+}
+function permissions(shift: any, staff: any, person: any, now: number, screening: any) {
   // Never block valid clock-out because screening/competence/approval is unknown
   // or because the linked participant was deactivated during an ongoing shift.
   // This is attendance evidence only, not authorisation of care or pay approval.
   if (canFinish(shift, now)) return ['finish'];
   if (staff.status !== 'Active' || !isApprovedParticipant(person) || shift.status !== 'Scheduled' ||
-      present(shift.clock_in) || present(shift.clock_out) || shift.staff_confirmation === 'Declined') return [];
+      present(shift.clock_in) || present(shift.clock_out) || shift.staff_confirmation === 'Declined' ||
+      !screening || screeningProblem(shift,screening)) return [];
   return shift.staff_confirmation === 'Confirmed' ? ['start'] : ['confirm','start'];
 }
-function safeShift(shift: any, staff: any, person: any, now: number) {
-  const allowed = permissions(shift, staff, person, now);
+function safeShift(shift: any, staff: any, person: any, now: number, screening: any) {
+  const allowed = permissions(shift, staff, person, now, screening);
   const restricted = !isApprovedParticipant(person) || staff.status === 'Inactive';
   if (restricted && !allowed.includes('finish')) return null;
   // Redact participant metadata if only historical clock-out access is retained.
@@ -132,11 +147,12 @@ async function listShifts(e: any, tenant: string, staff: any, body: any, now: nu
   // All requested IDs fit on one page; a continued result is not complete proof.
   if (personPage.has_more === true || personPage.next_cursor ||
       persons.some((person: any) => !exactTenant(person, tenant) || !ids.includes(person.id))) return unknownRead();
+  const screening = await screeningContext(e,tenant,staff,now);
   const items = [];
   for (const shift of candidates) {
     const person = persons.find(p => p.id === shift.participant_id);
     if (!participantMatches(shift, person, tenant)) continue;
-    const row = safeShift(shift, staff, person, now);
+    const row = safeShift(shift, staff, person, now, screening);
     if (row) items.push(row);
   }
   return { items, has_more: page.has_more === true, next_cursor: page.has_more === true ? page.next_cursor : null,
@@ -149,11 +165,12 @@ async function recordAttendance(e: any, tenant: string, staff: any, body: any, n
   if (!ownShift(shift, staff, tenant) || shift.id !== body.shift_id) return denied();
   const person = await findOrNull(e.ParticipantProfile, shift.participant_id);
   if (!participantMatches(shift, person, tenant)) return denied();
+  const screening = body.action === 'finish' ? null : await screeningContext(e,tenant,staff,now);
   if (body.action === 'confirm' && shift.status === 'Scheduled' && shift.staff_confirmation === 'Confirmed' &&
-      staff.status === 'Active' && isApprovedParticipant(person) && !present(shift.clock_in) && !present(shift.clock_out)) {
+      staff.status === 'Active' && isApprovedParticipant(person) && screening && !screeningProblem(shift,screening) && !present(shift.clock_in) && !present(shift.clock_out)) {
     return { success:true, shift_id:shift.id, already_recorded:true };
   }
-  if (!permissions(shift, staff, person, now).includes(body.action)) return refuse(409, 'This action is not available for the shift. Record actual work details and contact your coordinator if correction is required.');
+  if (!permissions(shift, staff, person, now, screening).includes(body.action)) return refuse(409, 'This action is not available for the shift. Record actual work details and contact your coordinator if correction is required.');
   // A changed record must not be overwritten by an older clock action. Verify
   // both conditional update response and re-read; no automatic retry.
   if (isoInstant(shift.updated_date) === null) return uncertain();
