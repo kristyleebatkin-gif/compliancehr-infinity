@@ -8,7 +8,8 @@ export function legacyRosterUiScope(user) {
   if (user?.role !== 'Employee' || user.account_status !== 'Active' || user.access_approved !== true ||
       !validId(user.id) || conflict(user, 'tenant_id') || conflict(user, 'personal_staff_profile_id')) return null;
   const tenantId = user.tenant_id || user.data?.tenant_id;
-  const profileId = user.personal_staff_profile_id || user.data?.personal_staff_profile_id || '';
+  const rawProfileId = user.personal_staff_profile_id || user.data?.personal_staff_profile_id || '';
+  const profileId = rawProfileId === '__unlinked__' ? '' : rawProfileId;
   // Legacy API can verify an employee by email when the stable profile link is absent.
   // Do not add a frontend-only requirement that prevents access before migration.
   return validId(tenantId) && (!profileId || validId(profileId)) ? { userId: user.id, tenantId, profileId } : null;

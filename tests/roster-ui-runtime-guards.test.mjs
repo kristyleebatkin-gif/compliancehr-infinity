@@ -86,10 +86,10 @@ function harness(t,kind) {
     '@/lib/useRole':{useRole:()=>({user:current})},
     '@/api/base44Client':{getClientTenantContext:()=>({user:current}),base44:{functions:{invoke:async(name,body)=>{calls.push({name,body});return response;}}}},
     '@tanstack/react-query':{useInfiniteQuery:o=>(options=o,state),useQuery:o=>(options=o,state)},
-    '@/components/PageHeader':{default:()=>null},
+    '@/components/PageHeader':()=>null,
     '@/components/ui/input':{Input:p=>React.createElement('input',p)},
-    '@/components/employee/EmployeeParticipantSelect':{default:()=>null},
-    '@/components/employee/EmployeeShiftCard':{default:card()},
+    '@/components/employee/EmployeeParticipantSelect':()=>null,
+    '@/components/employee/EmployeeShiftCard':card(),
     'react-router-dom':{Link:({to,children,...p})=>React.createElement('a',{href:to,...p},children)},
     'lucide-react':new Proxy({},{get:()=>()=>null}),
   });
