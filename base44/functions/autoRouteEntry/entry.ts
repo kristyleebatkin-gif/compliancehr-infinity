@@ -190,7 +190,7 @@ export default perBusiness(async function(req) {
     if (route.notify && event === 'create' && (!route.notifyWhen || route.notifyWhen(rec))) {
       try {
         notified = (await notifyRoutedManagement(base44.asServiceRole, entity, recordId, route.notifyType,
-          `${entity.replace(/([a-z])([A-Z])/g, '$1 $2')} auto-routed: ${title}${person ? ` (${person})` : ''}`)) > 0;
+          `${entity.replace(/([a-z])([A-Z])/g, '$1 $2')} auto-routed: ${title}${person ? ` (${person})` : ''}`, base44.businessId)) > 0;
       } catch (e) { console.error('Notification failed', e.message); }
     }
 
