@@ -1610,4 +1610,3 @@ Canonical acceptance register updated with staged calendar-month review/receipt 
 - [ ] Execute actual app-wide synthetic acceptance, cross-device durable handover and receipts, incident/shift-note/scheduler/provider evidence; confirm external independent human reviews; release and rollback gates. No live scheduling changes, notification sends, publication or sign-off claimed.
 
 Canonical H31 detail: `docs/specifications/Enterprise_NDIS_Aged_Care_Acceptance_Register_2026-12-22.md`.
-
