@@ -5,10 +5,18 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { analyzeNoteForHighValueTriggers } from '@/lib/automaticTaskCompletionEngine';
 import { createShiftNoteReviewActions } from '@/lib/shiftNoteReviewActions';
+import { actorScope, requireSameActor } from '@/lib/workflowUiReceipts';
 
 export async function processShiftNoteAutoTriggersOnSave(values) {
   const analysis = analyzeNoteForHighValueTriggers([values.noteText, values.issuesText].filter(Boolean).join('\n'));
-  return createShiftNoteReviewActions({ ...values, entities: base44.entities, analysis });
+  if (!values.autoCreateActions && !values.autoCreateRisks) return { risksCreated: 0, actionsCreated: 0, shiftTasksClosed: 0, failures: [] };
+  try {
+    const scope = values.scope || actorScope(await base44.auth.me());
+    const verifyScope = values.verifyScope || (() => requireSameActor(base44, scope));
+    return await createShiftNoteReviewActions({ ...values, entities: base44.entities, analysis, scope, verifyScope });
+  } catch {
+    return { risksCreated: 0, actionsCreated: 0, shiftTasksClosed: 0, failures: ['Follow-ups withheld because the source or workspace could not be verified.'] };
+  }
 }
 
 export default function ShiftNoteAutoDetectionPanel({

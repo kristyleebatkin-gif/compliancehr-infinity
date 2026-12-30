@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, NotebookPen, Paperclip, X } from 'lucide-react';
 import { NOTE_TYPES, SHIFT_TYPES, NOTE_TIPS, loadManagementEmails, openAttachment, exportCsv } from '@/lib/commTypes';
 import { routeDiaryEntry } from '@/lib/commRouting';
+import { actorScope, requireSameActor, sameActor, UNCONFIRMED_WRITE } from '@/lib/workflowUiReceipts';
+import { readScopedRecord, confirmScopedCreate, confirmScopedUpdate, emailSubmissionOutcome } from '@/lib/shiftNoteReviewActions';
 import { useRole } from '@/lib/useRole';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { validRosterRange } from '@/lib/rostering';
@@ -34,6 +36,10 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
   const [saveWarning, setSaveWarning] = useState('');
   const [archiving, setArchiving] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uncertainPrimary, setUncertainPrimary] = useState(false);
+  const saveLock = useRef(false);
+  const visibleScope = useRef(null);
+  visibleScope.current = actorScope(user);
   const [files, setFiles] = useState([]);
   const [managementCopy, setManagementCopy] = useState(false);
   const [managerOptions, setManagerOptions] = useState([]);
@@ -119,14 +125,18 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
     if (!canArchive || note.lifecycle_status === 'Archived' || !window.confirm('Archive this shift note? It will remain in history. Linked service evidence may require manager review.')) return;
     setArchiving(note.id);
     try {
-      const updated = await base44.entities.CommunicationEntry.update(note.id, { lifecycle_status: 'Archived', archived_at: new Date().toISOString() });
-      if (!updated?.id || updated.lifecycle_status !== 'Archived') throw new Error('Archive write was not confirmed. Refresh before retrying.');
+      const scope = actorScope(user);
+      const verifyScope = () => requireSameActor(base44, scope);
+      await confirmScopedUpdate({ dao: base44.entities.CommunicationEntry, scope, verifyScope, id: note.id,
+        before: { entry_kind: 'Shift Note', person_name: note.person_name, body: note.body },
+        values: { lifecycle_status: 'Archived', archived_at: new Date().toISOString() } });
       toast({ title: 'Note archived', description: 'Kept in note history. Review linked service evidence if applicable.' });
       await load();
     } catch (error) { toast({ title: 'Archive not confirmed', description: error.message, variant: 'destructive' }); }
     finally { setArchiving(''); }
   };
   const save = async () => {
+    if (saveLock.current || uncertainPrimary) return;
     if (!form.participant_name || !validRosterRange(form.date, form.date) || !form.body.trim()) {
       toast({ title: 'Participant, date and what happened are required', variant: 'destructive' });
       return;
@@ -146,22 +156,36 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       return;
     }
     const goalName = goalRecord?.goal || '';
-    setSaving(true);
+    saveLock.current = true; setSaving(true);
     setSaveWarning('');
-    let savedRecord;
+    let savedRecord; let attemptedPrimary = false;
+    const scope = actorScope(user);
+    const verifyScope = async () => {
+      if (!sameActor(scope, visibleScope.current)) throw new Error(UNCONFIRMED_WRITE);
+      await requireSameActor(base44, scope);
+    };
+    const clearConfirmedDraft = () => {
+      if (!sameActor(scope, visibleScope.current)) return;
+      setForm(emptyForm()); setFiles([]); setManagementCopy(false); setSelectedManagers([]); setAutoCreateActions(false); setAutoCreateRisks(false);
+    };
     try {
-      const user = await base44.auth.me();
-      if (!user?.id) throw new Error('Sign in before recording a note.');
+      await verifyScope();
+      const me = await base44.auth.me();
+      const participant = participants.find(p => p.full_name === form.participant_name);
+      await readScopedRecord(base44.entities.ParticipantProfile, participant.id, scope, verifyScope, { full_name: form.participant_name });
+      if (goalRecord) await readScopedRecord(base44.entities.Goal, goalRecord.id, scope, verifyScope, { participant_name: form.participant_name, goal: goalName });
       const uploaded = [];
       for (const file of files.slice(0, 5)) {
+        await verifyScope();
         const res = await base44.integrations.Core.UploadPrivateFile({ file });
         if (!res?.file_uri) throw new Error('Attachment upload could not be confirmed. Review files before saving again.');
         uploaded.push({ name: file.name, uri: res.file_uri });
       }
       const emails = managementCopy ? selectedManagers.filter(email => managerOptions.some(m => m.email.trim().toLowerCase() === email)) : [];
-      if (managementCopy && !emails.length) throw new Error('The selected management recipients could not be confirmed.');
+      if (managementCopy && (!emails.length || emails.length !== selectedManagers.length || new Set(emails).size !== emails.length || emails.length > 25 ||
+        emails.some(email => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))) throw new Error('All selected management recipients must be confirmed.');
       const subject = `${form.note_type} - ${form.participant_name} - ${form.date}`;
-      const record = await base44.entities.CommunicationEntry.create({
+      const values = {
         entry_kind: 'Shift Note',
         person_type: 'Participant',
         person_name: form.participant_name,
@@ -182,33 +206,43 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         send_copy_emails: emails,
         management_copy: emails.length > 0,
         email_sent: false,
-        sender_name: user?.full_name || '',
-        sender_email: user?.email || '',
+        sender_name: me?.full_name || '',
+        sender_email: me?.email || '',
         module: 'Communications',
-      });
-      if (!record?.id) throw new Error('The note write was not confirmed. Check the diary before retrying.');
+      };
+      await verifyScope();
+      attemptedPrimary = true;
+      const record = await confirmScopedCreate({ dao: base44.entities.CommunicationEntry, values, scope, verifyScope });
       savedRecord = record;
       const extraParts = [];
-      const routing = await routeDiaryEntry(record);
+      const noteIdentity = { entry_kind: 'Shift Note', person_name: record.person_name, body: record.body };
+      const routing = await routeDiaryEntry(record, { scope, verifyScope });
       if (routing?.failures?.length) extraParts.push(...routing.failures);
-      if (goalRecord) {
+      const unlinkedActionsAllowed = routing?.registerCreated === true;
+      if (goalRecord && !unlinkedActionsAllowed) extraParts.push('Goal progress withheld because prior downstream routing cannot be ruled out; review the goal');
+      if (goalRecord && unlinkedActionsAllowed) {
         try {
-          const progress = await base44.entities.GoalProgressNote.create({
+          // No source-note ID exists on GoalProgressNote. Only this one attempt is
+          // permitted after confirming the new source; never retry an uncertain write.
+          await readScopedRecord(base44.entities.Goal, goalRecord.id, scope, verifyScope, { participant_name: form.participant_name, goal: goalName });
+          await confirmScopedCreate({ dao: base44.entities.GoalProgressNote, scope, verifyScope, values: {
             goal_id: goalRecord.id,
             participant_name: form.participant_name,
             entry_type: form.note_type === 'Progress Reports' ? 'Progress Report' : 'Progress Note',
             notes: form.body,
-            recorded_by: user?.full_name || '',
+            recorded_by: me?.full_name || '',
             recorded_date: form.date,
-          });
-          if (!progress?.id) throw new Error('Goal progress write unconfirmed');
-          await base44.entities.CommunicationEntry.update(record.id, { goal_note_created: true });
-          extraParts.push('Goal progress recorded');
+          } });
+          extraParts.push('Goal progress record confirmed; source linkage requires manual review');
+          try {
+            await confirmScopedUpdate({ dao: base44.entities.CommunicationEntry, scope, verifyScope, id: record.id, before: noteIdentity, values: { goal_note_created: true } });
+          } catch { extraParts.push('Goal record confirmed, but its source-note marker could not be confirmed'); }
         } catch {
-          extraParts.push('Goal progress could not be confirmed');
+          extraParts.push('Goal progress could not be confirmed; review the goal before creating another entry');
         }
       }
-      if (emails.length) {
+      if (emails.length && !unlinkedActionsAllowed) extraParts.push('Email submission withheld because prior downstream routing cannot be ruled out; review the note history');
+      if (emails.length && unlinkedActionsAllowed) {
         try {
           const detail = [
             `Type: ${form.note_type}`, `Participant: ${form.participant_name}`,
@@ -221,50 +255,56 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             form.incident_report && `Incident report: ${form.incident_report}`,
             '', form.body, form.issues_concerns && `Issues or concerns: ${form.issues_concerns}`,
           ].filter(Boolean).join('\n');
+          await verifyScope();
+          if (detail.trim().length > 10000 || subject.trim().length > 200) throw new Error('Message exceeds the email function limits.');
           const response = await base44.functions.invoke('sendProfessionalEmail', { recipients: emails, subject, body: detail, date: form.date });
-          const result = response?.data;
-          if (result?.ok === true && result.sent === emails.length && result.failed?.length === 0) {
-            await base44.entities.CommunicationEntry.update(record.id, { email_sent: true });
+          await verifyScope();
+          const outcome = emailSubmissionOutcome(response, emails);
+          if (outcome === 'all_reported') {
+            extraParts.push('Email function reported all submissions; provider delivery is not verified');
+            try {
+              await confirmScopedUpdate({ dao: base44.entities.CommunicationEntry, scope, verifyScope, id: record.id, before: noteIdentity, values: { email_sent: true } });
+            } catch { extraParts.push('Email submission marker could not be confirmed'); }
           } else {
-            extraParts.push('Some or all management email copies could not be confirmed');
+            extraParts.push('Some or all email submissions could not be confirmed; delivery is unverified');
           }
         } catch {
-          extraParts.push('Management email copy could not be confirmed');
+          extraParts.push('Management email submission could not be confirmed; check before sending again');
         }
       }
       const autoRes = await processShiftNoteAutoTriggersOnSave({
         noteText: form.body,
         issuesText: form.issues_concerns,
         participantName: form.participant_name,
-        staffName: user?.full_name || form.staff_involved?.[0] || '',
+        staffName: me?.full_name || form.staff_involved?.[0] || '',
         entryDate: form.date,
-        noteId: record.id,
+        noteId: record.id, scope, verifyScope,
         autoCreateActions,
         autoCreateRisks,
       });
-      if (autoRes.actionsCreated > 0) extraParts.push(`${autoRes.actionsCreated} follow-up action(s) auto-created`);
-      if (autoRes.risksCreated > 0) extraParts.push(`${autoRes.risksCreated} risk(s) auto-recorded`);
+      if (autoRes.actionsCreated > 0) extraParts.push(`${autoRes.actionsCreated} follow-up record(s) confirmed`);
+      if (autoRes.risksCreated > 0) extraParts.push(`${autoRes.risksCreated} risk record(s) confirmed for review`);
       if (autoRes.failures?.length) extraParts.push(...autoRes.failures);
       toast({
         title: `${form.note_type} recorded`,
         description: extraParts.length > 0 ? extraParts.join(' · ') : 'The communication note was saved.',
       });
-      setSaveWarning(extraParts.filter(p => /not confirmed|could not|withheld|failed/i.test(p)).join(' · '));
-      setForm(emptyForm());
-      setFiles([]);
-      setManagementCopy(false);
-      setSelectedManagers([]); setAutoCreateActions(false); setAutoCreateRisks(false);
-      await load();
-    } catch (error) {
+      setSaveWarning(extraParts.filter(p => /not confirmed|could not|withheld|failed|review|not verified|unverified|already/i.test(p)).join(' · '));
+      clearConfirmedDraft();
+      if (sameActor(scope, visibleScope.current)) await load();
+    } catch {
       if (savedRecord?.id) {
-        setSaveWarning('Note saved, but a follow-up step was not confirmed. Review note ' + savedRecord.id + ' before retrying any linked action.');
-        setForm(emptyForm()); setFiles([]); setManagementCopy(false); setSelectedManagers([]); setAutoCreateActions(false); setAutoCreateRisks(false);
-        await load();
+        setSaveWarning('The primary note was confirmed, but a follow-up step was not confirmed. Review the existing note and linked records; do not resubmit the whole note.');
+        clearConfirmedDraft();
+        if (sameActor(scope, visibleScope.current)) await load();
       } else {
-        toast({ title: 'Save not confirmed', description: error.message + ' Check the diary before retrying.', variant: 'destructive' });
+        setUncertainPrimary(attemptedPrimary);
+        const message = attemptedPrimary ? UNCONFIRMED_WRITE + ' No related actions were attempted. Reconcile the existing note before reopening this screen.' : 'The workspace, recipient selection, goal or attachment could not be verified. The draft is retained; no note write was attempted.';
+        setSaveWarning(message);
+        toast({ title: 'Save not confirmed', description: message, variant: 'destructive' });
       }
     } finally {
-      setSaving(false);
+      saveLock.current = false; setSaving(false);
     }
   };
 
@@ -274,7 +314,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       {Object.values(readErrors).some(Boolean) && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/40 p-3 text-sm"><span>Some shift-note records or directories could not be fully loaded. Counts and exports may be unavailable.</span><Button variant="outline" size="sm" onClick={load}>Retry</Button></div>}
       <div className="rounded-2xl border border-border/60 bg-card p-5">
         <div className="mb-4 flex items-center gap-2 text-sm font-extrabold"><NotebookPen className="h-4 w-4 text-brand" />Enter Shift Notes</div>
-        <div className="grid gap-3 md:grid-cols-2">
+        <fieldset disabled={saving} className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="note-participant">Participant *</Label>
             <select id="note-participant" value={form.participant_name} onChange={(e) => { setGoals([]); setGoalsStatus('idle'); setAutoCreateActions(false); setAutoCreateRisks(false); setForm(previous => ({ ...previous, participant_name: e.target.value, goal: '' })); }} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
@@ -366,8 +406,8 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             <Checkbox checked={managementCopy} onCheckedChange={(v) => { setManagementCopy(Boolean(v)); setSelectedManagers([]); }} />
             Send a note copy to selected management contacts
           </label>
-          {managementCopy && <div className="md:col-span-2 rounded-lg border p-3 space-y-2"><p className="text-sm font-medium">Choose recipients</p>{managerLoading ? <p role="status" className="text-xs text-muted-foreground">Loading contacts…</p> : managerOptions.length ? managerOptions.map(manager => { const email = manager.email.trim().toLowerCase(); return <label key={email} className="flex flex-wrap items-center gap-2 text-sm"><Checkbox checked={selectedManagers.includes(email)} onCheckedChange={checked => setSelectedManagers(prev => checked ? [...new Set([...prev, email])] : prev.filter(item => item !== email))} />{manager.name} <span className="text-xs text-muted-foreground">{email}</span></label>; }) : <p role="alert" className="text-xs text-destructive">No management contacts could be confirmed. Turn off the copy or review the directory.</p>}<p className="text-xs text-muted-foreground">The full note will be emailed only to the selected contacts. Confirm they are authorised to receive it.</p></div>}
-        </div>
+          {managementCopy && <div className="md:col-span-2 rounded-lg border p-3 space-y-2"><p className="text-sm font-medium">Choose recipients</p>{managerLoading ? <p role="status" className="text-xs text-muted-foreground">Loading contacts…</p> : managerOptions.length ? managerOptions.map(manager => { const email = manager.email.trim().toLowerCase(); return <label key={email} className="flex flex-wrap items-center gap-2 text-sm"><Checkbox checked={selectedManagers.includes(email)} onCheckedChange={checked => setSelectedManagers(prev => checked ? [...new Set([...prev, email])] : prev.filter(item => item !== email))} />{manager.name} <span className="text-xs text-muted-foreground">{email}</span></label>; }) : <p role="alert" className="text-xs text-destructive">No management contacts could be confirmed. Turn off the copy or review the directory.</p>}<p className="text-xs text-muted-foreground">A full-note submission will be requested only for the selected contacts. Confirm they are authorised to receive it; provider delivery is not verified.</p></div>}
+        </fieldset>
         <div className="mt-4 rounded-lg border border-brand/20 bg-accent/40 p-3 text-xs text-accent-foreground">
           <p className="font-semibold">Writer tips</p>
           <p className="mt-1">{NOTE_TIPS[form.note_type] || NOTE_TIPS['Shift Note']}</p>
@@ -380,7 +420,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
               medication_supervised: n.medication_supervised, note: n.body,
             })))}>Export</Button>
           )}
-          <Button onClick={save} disabled={saving || loading || Boolean(readErrors.participants)}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <NotebookPen className="h-4 w-4" />}{form.note_type === 'Shift Note' ? 'Record shift note' : `Record ${form.note_type.toLowerCase()}`}</Button>
+          <Button onClick={save} disabled={saving || uncertainPrimary || loading || Boolean(readErrors.participants)}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <NotebookPen className="h-4 w-4" />}{form.note_type === 'Shift Note' ? 'Record shift note' : `Record ${form.note_type.toLowerCase()}`}</Button>
         </div>
       </div>
 
@@ -432,8 +472,8 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
                 {(Number(n.travel_km) > 0 || n.travel_location) && <span>Travel: {n.travel_km || 0} km{n.travel_location ? ` at ${n.travel_location}` : ''}</span>}
                 {n.issues_concerns && <span>Issues: {n.issues_concerns}</span>}
                 {n.incident_report && <span>Incident: {n.incident_report}</span>}
-                {n.goal_note_created && <span className="text-safe">Goal progress note recorded</span>}{n.goal && !n.goal_note_created && <span>Goal progress write not confirmed</span>}
-                {n.management_copy && <span>{n.email_sent ? 'Management email confirmed' : 'Management email delivery not confirmed'}</span>}
+                {n.goal_note_created && <span className="text-safe">Goal progress marker recorded; review the linked goal</span>}{n.goal && !n.goal_note_created && <span>Goal progress write not confirmed</span>}
+                {n.management_copy && <span>{n.email_sent ? 'Management email submission marked; delivery not verified' : 'Management email submission not confirmed'}</span>}
               </div>
               {attachments.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">

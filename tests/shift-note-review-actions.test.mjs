@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createShiftNoteReviewActions } from '../src/lib/shiftNoteReviewActions.js';
 import fs from 'node:fs';
 
+const scope = { id: 'worker-a', tenantId: 'tenant-a', role: 'Employee' };
 const sample = {
+  scope, verifyScope: async () => {},
   noteId: 'confirmed-note', participantName: 'Mock person', staffName: 'Mock worker',
   noteText: 'Private narrative that must remain on the source note', entryDate: '2026-12-20',
   now: new Date('2026-12-20T23:00:00Z'), newId: () => 'unique-fixture',
@@ -12,9 +14,16 @@ const sample = {
 };
 const fixtures = (riskResult, taskResult) => {
   const writes = [], forbidden = () => { throw Error('Must not auto-update or sign off existing task'); };
+  const makeDao = (type, receipt) => {
+    const records = new Map();
+    return { create: async values => { writes.push([type, values]); if (receipt instanceof Error) throw receipt;
+      if (receipt?.id) records.set(receipt.id, { ...values, tenant_id: scope.tenantId, id: receipt.id });
+      return receipt;
+    }, get: async id => records.get(id), filter: async query => ({ items: [...records.values()].filter(row => Object.entries(query).every(([key,value]) => row[key] === value)), has_more: false }), update: forbidden };
+  };
   return { writes, entities: {
-    Risk: { create: async values => { writes.push(['Risk', values]); if (riskResult instanceof Error) throw riskResult; return riskResult; }, update: forbidden },
-    TodoTask: { create: async values => { writes.push(['TodoTask', values]); if (taskResult instanceof Error) throw taskResult; return taskResult; }, update: forbidden, filter: forbidden },
+    CommunicationEntry: { get: async id => ({ id, tenant_id: scope.tenantId, entry_kind: 'Shift Note', person_type: 'Participant', person_name: sample.participantName, body: sample.noteText, entry_date: sample.entryDate }) },
+    Risk: makeDao('Risk', riskResult), TodoTask: makeDao('TodoTask', taskResult),
   } };
 };
 test('requires both a confirmed note identifier and participant before creating suggested follow-ups', async () => {
@@ -57,5 +66,28 @@ test('note screen retains regulated note history, requires selected email recipi
   assert.match(source, /lifecycle_status: 'Archived'/);
   assert.match(source, /selectedManagers\.length/);
   assert.match(source, /n\.email_sent/);
-  assert.match(source, /if \(!progress\?\.id\)/);
+  assert.match(source, /await confirmScopedCreate\(\{ dao: base44\.entities\.GoalProgressNote/);
+  assert.match(source, /await confirmScopedUpdate/);
+  assert.match(source, /uncertainPrimary/);
+  assert.doesNotMatch(source, /Management email confirmed'/);
+});
+test('repeated suggestion request on the same source does not create duplicate risks or tasks',async()=>{
+  const f=fixtures({id:'risk'}, {id:'task'});
+  const first=await createShiftNoteReviewActions({...sample,entities:f.entities});
+  assert.equal(first.risksCreated+first.actionsCreated,2);
+  const second=await createShiftNoteReviewActions({...sample,entities:f.entities});
+  assert.equal(second.risksCreated+second.actionsCreated,0);
+  assert.equal(f.writes.length,2);
+  assert.equal(second.failures.length,2);
+});
+test('unknown/mismatched persisted source or echoed downstream receipt cannot confirm review actions',async()=>{
+  const f=fixtures({id:'risk'}, {id:'task'});
+  f.entities.CommunicationEntry.get=async id=>({id,tenant_id:'different',entry_kind:'Shift Note',person_type:'Participant',person_name:sample.participantName,body:sample.noteText,entry_date:sample.entryDate});
+  let r=await createShiftNoteReviewActions({...sample,entities:f.entities});
+  assert.equal(r.risksCreated+r.actionsCreated,0); assert.equal(f.writes.length,0);
+  const g=fixtures({id:'risk'}, {id:'task'});
+  g.entities.Risk.get=async()=>undefined;
+  r=await createShiftNoteReviewActions({...sample,entities:g.entities});
+  assert.equal(r.risksCreated,0); assert.equal(r.actionsCreated,1);
+  assert.equal(g.writes.length,2);
 });
