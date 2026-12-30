@@ -46,4 +46,3 @@ export function screeningProblem(shift: ScreeningShift, { tenantId, today, staff
     return 'Worker screening expires before the shift is complete';
   return null;
 }
-
