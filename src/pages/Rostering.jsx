@@ -201,7 +201,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
       const scopedData = { ...data, ...scope };
       Object.assign(scopedData, await confirmedRosterRecipients(base44,scopedData,getClientTenantContext().tenantId));
       // Correcting notes or status on an existing assignment is not a new assignment.
-      const sameAssignment = editingShift && ['employee_name', 'date', 'start_time', 'end_time'].every((k) => (editingShift[k] || '') === (scopedData[k] || ''));
+      const sameAssignment = editingShift && !(editingShift.status === 'Cancelled' && scopedData.status !== 'Cancelled') && ['employee_name', 'staff_profile_id', 'participant_id', 'date', 'start_time', 'end_time'].every((k) => (editingShift[k] || '') === (scopedData[k] || ''));
       if (scopedData.employee_name && scopedData.status !== 'Cancelled' && !sameAssignment) {
         const dates = editingShift ? [scopedData.date] : expandRecurrence(scopedData, scopedData.repeat_rule, scopedData.repeat_until);
         const context = await readAssignmentContext(dates[0], dates[dates.length - 1]);
@@ -477,10 +477,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
           open={Boolean(fillShift)}
           onOpenChange={(o) => { if (!o) setFillShift(null); }}
           shift={fillShift || {}}
-          shifts={fillData.shifts}
-          availability={fillData.availability}
-          leaves={fillData.leaves}
-          screening={fillData.screening}
+          assignmentContext={fillData}
           recheck={() => readAssignmentContext(fillShift.date)}
           staff={staff}
           onFilled={refresh}

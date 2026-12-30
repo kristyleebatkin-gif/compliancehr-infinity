@@ -9,17 +9,19 @@ import { assignmentProblem } from '@/lib/rosterBulkSafety';
 
 // Suggests active staff for an unassigned shift, excluding staff marked
 // unavailable that day (or overlapping hours) and staff with a clashing shift.
-export default function FillShiftDialog({ open, onOpenChange, shift, shifts, staff, availability, leaves, screening, recheck, onFilled }) {
+export default function FillShiftDialog({ open, onOpenChange, shift, staff, assignmentContext, recheck, onFilled }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(null);
 
   useEffect(() => { if (!open) setSaving(null); }, [open]);
 
   const assess = (name, context) => {
-    const problem = assignmentProblem({ ...shift, employee_name: name }, { shifts: context.shifts || [], availability: context.availability || [], leaves: context.leaves || [], screening: context.screening || [] });
-    return { name, problem };
+    const profiles = (context.staffProfiles || []).filter(person => person.full_name === name);
+    const staff_profile_id = profiles.length === 1 ? profiles[0].id : '';
+    const problem = assignmentProblem({ ...shift, employee_name: name, staff_profile_id }, context);
+    return { name, staff_profile_id, problem };
   };
-  const suggestions = (staff || []).map(name => assess(name, { shifts, availability, leaves, screening })).sort((a, b) => Number(Boolean(a.problem)) - Number(Boolean(b.problem)));
+  const suggestions = (staff || []).map(name => assess(name, assignmentContext)).sort((a, b) => Number(Boolean(a.problem)) - Number(Boolean(b.problem)));
 
   const assign = async (name) => {
     setSaving(name); setError('');
@@ -30,6 +32,7 @@ export default function FillShiftDialog({ open, onOpenChange, shift, shifts, sta
       const existing = current.shifts.find(s => s.id === shift.id);
       if (!existing || existing.employee_name || existing.status === 'Cancelled' || existing.start_time !== shift.start_time || existing.end_time !== shift.end_time) throw new Error('Shift has changed. Close and reopen to review.');
       const staff_profile_id=await resolveRosterRecipient(base44.entities.StaffProfile,name,getClientTenantContext().tenantId);
+      if (staff_profile_id !== status.staff_profile_id || getClientTenantContext().tenantId !== current.tenantId) throw new Error('Worker identity or business scope changed. Reopen and review.');
       const receipt = await base44.entities.Shift.update(shift.id, { employee_name: name, staff_profile_id, staff_confirmation: 'Pending Confirmation' });
       if (receipt?.id !== shift.id || receipt.employee_name !== name || receipt.staff_profile_id !== staff_profile_id) throw new Error('Assignment not confirmed; refresh the roster.');
       await onFilled(); onOpenChange(false);
@@ -48,7 +51,7 @@ export default function FillShiftDialog({ open, onOpenChange, shift, shifts, sta
           </p>
         </DialogHeader>
         {error && <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-        <p className="text-xs text-muted-foreground">Leave, availability, clashes and worker screening are checked. You still decide on skills, fatigue and fit.</p>
+        <p className="text-xs text-muted-foreground">Leave, availability, clashes and linked worker screening verification are checked. If verification is missing, review the assurance register. You still decide on skills, fatigue and fit.</p>
         <div className="max-h-72 space-y-2 overflow-y-auto">
           {suggestions.map(({ name, problem }) => (
             <div key={name} className="flex items-center justify-between gap-3 rounded-lg border p-3">
