@@ -1610,3 +1610,11 @@ Canonical acceptance register updated with staged calendar-month review/receipt 
 - [ ] Execute actual app-wide synthetic acceptance, cross-device durable handover and receipts, incident/shift-note/scheduler/provider evidence; confirm external independent human reviews; release and rollback gates. No live scheduling changes, notification sends, publication or sign-off claimed.
 
 Canonical H31 detail: `docs/specifications/Enterprise_NDIS_Aged_Care_Acceptance_Register_2026-12-22.md`.
+
+## 31 December 2026 — Claude summary H31-R2 controlled repair and reconciliation
+
+- [x] Verbatim independent summary retained, linked and reconciled in `docs/specifications/Enterprise_NDIS_Aged_Care_Acceptance_Register_2026-12-22.md` H31-R2.
+- [x] Retired fixed-recipient incident alert explicitly inactive with inert definition; main/studio hosted readback, no matching QA/lab alert, zero recorded retired-workflow runs. Current scoped in-app alert content/recipient and dedup guards source tested; external routing, acceptance and forensic gate open.
+- [x] Regenerated Option A inventory for 69 source workflows; native status NOT VERIFIED. Internal NDIS manifest source-tested; explicit missing/unverified list and hash, no personal export. Document editor now draft-only and version-specific acknowledgement counts, no fabricated fallback or historic mutation; pending governed approval/archive/revision held.
+- [x] Exact source 9f5d29ac583dc86e27a2ba612a4e7d455278f0e7, restore 6b35318393c4ca79de91e680: 837/837 source tests (388 Node + 449 Deno), lint/type checks/build passed. Initial inventory failure repaired; no app publish, real customer record access or outbound sends.
+- [ ] RL-07 native UPDATE parity and actual owner/editor separation, production tenant job binding, F01 successor email/forensic, F02 atomic linking/15m-24h-48h actual hosted cadence, F03 end-to-end receipts, IMPL-01 entity screening, IMPL-02 immutable vault and governed release, IMPL-03 auditor-ready evidence, DEC-01–14 decisions, independent regulatory/commercial/accessibility approval remain OPEN/BLOCKED. See H31-R2 for exact findings, limits and owners.
