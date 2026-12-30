@@ -904,3 +904,126 @@ export function createTenantScopedEntitiesProxy(rawEntities, contextResolver, pr
     },
   });
 }
+// H31-R4: formal tenant governance designation, deliberately separate from the
+// existing application access roles. This staged policy must not grant navigation,
+// native entity access, membership or approval authority by itself.
+export const GOVERNANCE_APPROVER_POLICY_VERSION = 'director-manager-2026-12-31-v1';
+export const GOVERNANCE_APPROVER_TIERS = Object.freeze({ DIRECTOR: 'Tenant Director', MANAGER: 'Tenant Manager' });
+export const GOVERNANCE_APPROVAL_THRESHOLDS = Object.freeze({
+  ROUTINE: 'routine',
+  CRITICAL: 'critical',
+  DIRECTOR_REQUIRED: 'director_required',
+});
+export const GOVERNANCE_APPROVER_MODEL = Object.freeze({
+  release_state: 'staged',
+  minimum_directors_per_tenant: 1,
+  minimum_managers_per_tenant: 1,
+  platform_owner_tenant_authority: false,
+  routine: Object.freeze([Object.freeze(['Tenant Manager'])]),
+  critical: Object.freeze([
+    Object.freeze(['Tenant Manager','Tenant Manager']),
+    Object.freeze(['Tenant Manager','Tenant Director']),
+    Object.freeze(['Tenant Director','Tenant Manager']),
+  ]),
+  director_required: Object.freeze([Object.freeze(['Tenant Director','Tenant Manager'])]),
+});
+
+// These are explicit review-addendum overrides. Other domain classification must
+// come from a versioned, authoritative policy; unknown is not routine by default.
+export const GOVERNANCE_APPROVAL_DOMAIN_FLOORS = Object.freeze({
+  major_nonconformance_close: 'director_required',
+  complaint_anonymity_exception: 'director_required',
+  critical_safety_configuration: 'director_required',
+  critical_mass_record_operation: 'director_required',
+  platform_owner_access_scope_change: 'director_required',
+  ndis_key_personnel_change: 'director_required',
+  registration_group_change: 'director_required',
+  regulator_finding_acceptance: 'director_required',
+  organisation_restructure: 'director_required',
+  manager_conduct_complaint_close: 'director_required',
+  policy_retirement: 'critical',
+  audit_register_delete: 'critical',
+  template_refork_losing_edits: 'critical',
+  multi_participant_regulatory_change: 'critical',
+});
+const GOV_LEVELS = Object.freeze(['routine','critical','director_required']);
+const govId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+const govTenant = value => govId(value) && !['shared','__metadata_owner__','__platform_owner__'].includes(value);
+const govInstant = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) &&
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+const govHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+
+/**
+ * Pure candidate criteria ONLY. Not an authorization/commit function.
+ * Both decision and evidence must come from a future trusted server projection,
+ * not browser request data. The adapter must independently prove native scope,
+ * authority and natural-person identity, audit append-only receipts, classify
+ * the versioned action and atomically revalidate at application time.
+ */
+export function assessGovernanceApprovalCriteria(decision, evidence, evaluatedAt) {
+  const blocked = reason => ({ state: 'blocked', reason, policy_version: GOVERNANCE_APPROVER_POLICY_VERSION });
+  if (!govInstant(evaluatedAt) || !govTenant(decision?.tenant_id) || !govId(decision?.decision_id) ||
+      !govId(decision?.initiator_person_id) || !govHash(decision?.snapshot_sha256) ||
+      !govId(decision?.action_key) || !govId(decision?.classification_revision) ||
+      decision?.classification_verified !== true || decision?.status !== 'pending' ||
+      decision?.policy_version !== GOVERNANCE_APPROVER_POLICY_VERSION ||
+      !GOV_LEVELS.includes(decision?.threshold) || !Array.isArray(evidence)) return blocked('decision_scope_or_classification_unverified');
+  // The brief contains competing material-price approver definitions; don't
+  // infer the price threshold, override unapproved policy or implement Gemini scope.
+  if (decision.action_key === 'material_price_guide_change' || decision.action_key === 'active_template_fork_retirement')
+    return blocked('domain_policy_requires_review');
+  const floor = Object.hasOwn(GOVERNANCE_APPROVAL_DOMAIN_FLOORS,decision.action_key) ?
+    GOVERNANCE_APPROVAL_DOMAIN_FLOORS[decision.action_key] : decision.threshold;
+  const threshold = GOV_LEVELS[Math.max(GOV_LEVELS.indexOf(floor),GOV_LEVELS.indexOf(decision.threshold))];
+  if (decision.action_key === 'major_nonconformance_close' &&
+      (!govId(decision.remediator_person_id) || !govId(decision.verifier_person_id) ||
+      decision.remediator_person_id === decision.verifier_person_id)) return blocked('independent_issue_verifier_required');
+  const combinations = GOVERNANCE_APPROVER_MODEL[threshold];
+  const required = combinations[0].length;
+  if (evidence.length > required) return blocked('unexpected_approval_count');
+  const actorIds = new Set(), personIds = new Set(), receiptIds = new Set(), authorityIds = new Set();
+  const tiers = [];
+  let priorAt = '';
+  for (let index = 0; index < evidence.length; index++) {
+    const row = evidence[index], principal = row?.principal, receipt = row?.receipt;
+    // Verified, refreshed server-side authority evidence is required; raw app
+    // role strings, names, email aliases or membership alone are never enough.
+    if (!principal || !receipt || principal.tenant_id !== decision.tenant_id ||
+        principal.scope !== 'tenant' || principal.account_status !== 'Active' ||
+        principal.access_approved !== true || principal.membership_status !== 'Active' ||
+        principal.designation_status !== 'Active' || principal.identity_verified !== true ||
+        principal.authority_verified !== true || principal.verified_at !== evaluatedAt ||
+        principal.platform_access_scope === 'metadata_owner' ||
+        !govId(principal.user_id) || !govId(principal.person_id) || !govId(principal.membership_id) ||
+        !govId(principal.authority_id) || !govId(principal.authority_revision) ||
+        !Object.values(GOVERNANCE_APPROVER_TIERS).includes(principal.designation))
+      return blocked('approver_authority_not_verified');
+    if (receipt.source_verified !== true || receipt.status !== 'approved' ||
+        !govId(receipt.receipt_id) || receipt.tenant_id !== decision.tenant_id ||
+        receipt.decision_id !== decision.decision_id || receipt.snapshot_sha256 !== decision.snapshot_sha256 ||
+        receipt.policy_version !== decision.policy_version || receipt.classification_revision !== decision.classification_revision ||
+        receipt.action_key !== decision.action_key || receipt.threshold !== threshold ||
+        receipt.user_id !== principal.user_id || receipt.person_id !== principal.person_id ||
+        receipt.membership_id !== principal.membership_id || receipt.authority_id !== principal.authority_id ||
+        receipt.authority_revision !== principal.authority_revision || receipt.designation !== principal.designation ||
+        receipt.slot !== (index === 0 ? 'primary' : 'co_approver') ||
+        !govInstant(receipt.approved_at) || receipt.approved_at > evaluatedAt || receipt.approved_at < priorAt)
+      return blocked('receipt_not_bound_to_current_decision');
+    if (actorIds.has(principal.user_id) || personIds.has(principal.person_id) ||
+        authorityIds.has(principal.authority_id) || receiptIds.has(receipt.receipt_id))
+      return blocked('distinct_natural_persons_required');
+    if (index > 0 && principal.person_id === decision.initiator_person_id)
+      return blocked('initiator_cannot_co_approve');
+    if (decision.action_key === 'major_nonconformance_close' && principal.person_id === decision.remediator_person_id)
+      return blocked('remediator_cannot_approve_closure');
+    actorIds.add(principal.user_id); personIds.add(principal.person_id);
+    authorityIds.add(principal.authority_id); receiptIds.add(receipt.receipt_id);
+    tiers.push(principal.designation); priorAt = receipt.approved_at;
+  }
+  if (!combinations.some(roles => tiers.every((tier,index) => roles[index] === tier))) return blocked('required_designations_not_satisfied');
+  return {
+    state: tiers.length === required ? 'staged_criteria_satisfied' : 'awaiting_approvals',
+    threshold, required, received: tiers.length, policy_version: GOVERNANCE_APPROVER_POLICY_VERSION,
+    production_authorization: false,
+  };
+}
