@@ -13,7 +13,8 @@ export function auditSummaryScope(user) {
   const top = user?.tenant_id;
   const nested = user?.data?.tenant_id;
   const tenantId = top || nested;
-  if (user?.account_status !== 'Active' || user?.access_approved !== true || !REVIEW_ROLES.has(user?.role) ||
+  if (user?.platform_access_scope === 'metadata_owner' || user?.data?.platform_access_scope === 'metadata_owner' ||
+      user?.account_status !== 'Active' || user?.access_approved !== true || !REVIEW_ROLES.has(user?.role) ||
       typeof id !== 'string' || !id.trim() || typeof tenantId !== 'string' || !tenantId.trim() ||
       (top && nested && top !== nested)) return null;
   return { id, tenantId, role: user.role };
@@ -44,24 +45,28 @@ function reviewQueries(now) {
   ];
 }
 
-// Confirm that every bounded query is fully enumerated within the recorded
-// authorised tenant, and that its count agrees with the read. Do not return any
-// personal titles, names, references, files, or row IDs to the export.
+// Confirm exact, bounded register coverage using only ID/tenant metadata.
+export async function verifiedAuditRegisterCount(entities, scope, ensureCurrentScope, entityName, filters = {}) {
+  if (!scope?.tenantId || typeof ensureCurrentScope !== 'function' || !ensureCurrentScope()) throw new Error('Review access cannot be verified.');
+  const dao = entities[entityName];
+  const query = { ...filters, tenant_id: scope.tenantId };
+  const count = await dao.count(query);
+  if (!Number.isSafeInteger(count) || count < 0 || count > PAGE_SIZE * MAX_PAGES) throw new Error('Register count is unavailable or exceeds the safe review limit.');
+  const result = await readDashboardCollection(async options => {
+    if (!ensureCurrentScope()) throw new Error('Review access changed.');
+    return dao.filter(query, { ...options, sort: 'id', fields: ['id', 'tenant_id'] });
+  }, { pageSize: PAGE_SIZE, maxPages: MAX_PAGES });
+  if (result.error || result.items.length !== count || result.items.some(row => row.tenant_id !== scope.tenantId)) throw new Error('Register read not fully confirmed for this business.');
+  if (!ensureCurrentScope()) throw new Error('Review access changed.');
+  return count;
+}
+
+// Existing internal summary remains all-or-nothing and aggregate only.
 export async function collectAuditReviewSummary(entities, scope, ensureCurrentScope, now = new Date()) {
   if (!scope?.tenantId || typeof ensureCurrentScope !== 'function') throw new Error('Review access cannot be verified.');
   const rows = [];
   for (const [metric, entityName, filters, selection] of reviewQueries(now)) {
-    if (!ensureCurrentScope()) throw new Error('Review access changed.');
-    const dao = entities[entityName];
-    const query = { ...filters, tenant_id: scope.tenantId };
-    const count = await dao.count(query);
-    if (!Number.isSafeInteger(count) || count < 0 || count > PAGE_SIZE * MAX_PAGES) throw new Error('Register count is unavailable or exceeds the safe review limit.');
-    const result = await readDashboardCollection(async options => {
-      if (!ensureCurrentScope()) throw new Error('Review access changed.');
-      return dao.filter(query, { ...options, sort: 'id', fields: ['id', 'tenant_id'] });
-    }, { pageSize: PAGE_SIZE, maxPages: MAX_PAGES });
-    if (result.error || result.items.length !== count || result.items.some(row => row.tenant_id !== scope.tenantId)) throw new Error('Register read not fully confirmed for this business.');
-    if (!ensureCurrentScope()) throw new Error('Review access changed.');
+    const count = await verifiedAuditRegisterCount(entities, scope, ensureCurrentScope, entityName, filters);
     rows.push({ metric, selection, count, generatedAt: now.toISOString(), limitation: AUDIT_REVIEW_LIMITATION });
   }
   // LegalRequirement is deliberately excluded because its existing schema is

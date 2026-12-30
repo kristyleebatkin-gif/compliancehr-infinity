@@ -1,118 +1,75 @@
-import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useEffect, useRef, useState } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { AUDIT_PACK_SECTIONS, AUDIT_PACK_COLUMNS } from '@/lib/governanceFramework';
-import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
+import { useRole } from '@/lib/useRole';
+import { auditSummaryScope, auditScopeMatches } from '@/lib/auditReviewSummary';
+import { internalNdisAuditManifest, MANIFEST_LIMITATION, MANIFEST_COLUMNS } from '@/lib/ndisAuditManifest';
+import { downloadCsv } from '@/lib/csvExport';
 import { Download, Loader2, ShieldCheck } from 'lucide-react';
 
-const keyOf = (sectionKey, source) => `${sectionKey}|${source.entity}|${source.label}`;
+function downloadManifest(manifest) {
+  const blob = new Blob([JSON.stringify(manifest,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'Internal-NDIS-Manifest-NOT-AUDIT-PACK-' + manifest.payload.generatedAt.slice(0,10) + '.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function NdisAuditPack() {
-  const [counts, setCounts] = useState(null);
-  const [building, setBuilding] = useState(false);
-  const [packedAt, setPackedAt] = useState(null);
-  const [error, setError] = useState('');
+  const { user, can } = useRole();
+  const scope = can('compliance') && can('governance') ? auditSummaryScope(user) : null;
+  const latest = useRef(scope);
+  latest.current = scope;
+  const mounted = useRef(false);
+  const busy = useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const [saved,setSaved] = useState(null);
+  const [building,setBuilding] = useState(false);
+  const [error,setError] = useState('');
+  const manifest = saved && auditScopeMatches(saved.scope,scope) ? saved.manifest : null;
 
-  useEffect(() => {
-    let active = true;
-    const sources = AUDIT_PACK_SECTIONS.flatMap((section) => section.sources.map((source) => ({ section, source })));
-    Promise.all(sources.map(({ source }) => base44.entities[source.entity].count({}).catch(() => null)))
-      .then((values) => {
-        if (!active) return;
-        setCounts(Object.fromEntries(sources.map(({ section, source }, index) => [keyOf(section.key, source), values[index]])));
-      });
-    return () => { active = false; };
-  }, []);
-
-  const readySources = counts
-    ? Object.values(counts).filter((value) => Number(value) > 0).length
-    : 0;
-  const totalSources = AUDIT_PACK_SECTIONS.reduce((sum, section) => sum + section.sources.length, 0);
-
-  const buildPack = async () => {
-    setBuilding(true);
-    setError('');
+  const execute = async (action) => {
+    if (!scope || busy.current) return;
+    busy.current=true;setBuilding(true);setError('');
+    const current = () => mounted.current && auditScopeMatches(scope,latest.current) &&
+      auditScopeMatches(scope,auditSummaryScope(getClientTenantContext().user));
     try {
-      const grouped = await Promise.all(
-        AUDIT_PACK_SECTIONS.map(async (section) => {
-          const lists = await Promise.all(
-            section.sources.map(async (source) => {
-              const records = await fetchAllRecords(base44.entities[source.entity], {}, '-created_date');
-              return records.map((record) => ({
-                section: section.key,
-                category: source.label,
-                record: record[source.title] || record.title || record.id,
-                detail: source.meta ? record[source.meta] || '' : '',
-                status: record.status || '',
-                created: (record.created_date || '').slice(0, 10),
-              }));
-            })
-          );
-          return lists.flat();
-        })
-      );
-      const rows = grouped.flat();
-      if (rows.length === 0) {
-        setError('There are no records to pack yet. Record evidence in the modules above and generate the pack again.');
-        return;
+      const actor=await base44.auth.me();
+      if (!current() || !auditScopeMatches(scope,auditSummaryScope(actor))) throw new Error('Review access changed.');
+      if (action==='build') {
+        setSaved(null);
+        const generated=await internalNdisAuditManifest(base44.entities,scope,current);
+        const finalActor=await base44.auth.me();
+        if (!current() || !auditScopeMatches(scope,auditSummaryScope(finalActor))) throw new Error('Review access changed.');
+        setSaved({scope,manifest:generated});
+      } else if (manifest && current()) {
+        if (action==='json') downloadManifest(manifest);
+        if (action==='csv') downloadCsv('Internal-NDIS-Register-Review-NOT-AUDIT-PACK-'+manifest.payload.generatedAt.slice(0,10)+'.csv',MANIFEST_COLUMNS,manifest.payload.registers);
       }
-      downloadCsv(`ndis-audit-pack-${new Date().toISOString().slice(0, 10)}.csv`, AUDIT_PACK_COLUMNS, rows);
-      setPackedAt(new Date());
-    } catch (err) {
-      setError(err?.message || 'The audit pack could not be generated.');
-    } finally {
-      setBuilding(false);
-    }
+    } catch {
+      if (mounted.current) {setSaved(null);setError('Review or download could not be confirmed. Refresh and retry with an approved provider or compliance administrator account.');}
+    } finally {busy.current=false;if(mounted.current)setBuilding(false);}
   };
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#0A2B6D] bg-[#F5F0FF] p-3.5">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#5A00D6]">One Click NDIS Audit Pack</p>
-          <p className="mt-1 max-w-3xl text-xs font-semibold text-[#0A2B6D]">
-            Six evidence domains, {totalSources} source registers. The pack exports every record in each domain with
-            its category, status and recorded date, ready to hand to an NDIS auditor.
-          </p>
-          <p className="mt-1 text-[11px] font-bold text-[#0A2B6D]">
-            Readiness: {readySources} of {totalSources} sources hold records
-            {packedAt ? ` · last pack generated ${packedAt.toLocaleString()}` : ''}
-          </p>
-        </div>
-        <Button onClick={buildPack} disabled={building}>
-          {building ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-          Generate audit pack
-        </Button>
-      </div>
-
-      {error && <p className="rounded-xl border-2 border-[#FF2E9A] bg-white px-3 py-2 text-xs font-semibold text-[#FF2E9A]">{error}</p>}
-
-      <div className="grid gap-2.5 md:grid-cols-2">
-        {AUDIT_PACK_SECTIONS.map((section) => (
-          <div key={section.key} className="rounded-xl border-2 border-[#0A2B6D] bg-white p-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0A2B6D]">
-                <ShieldCheck className="h-3.5 w-3.5 text-white" />
-              </span>
-              <p className="text-sm font-extrabold text-[#0A2B6D]">{section.key}</p>
-            </div>
-            <p className="mt-1 text-[11px] font-medium text-[#0A2B6D]">{section.blurb}</p>
-            <div className="mt-2 space-y-1">
-              {section.sources.map((source) => {
-                const value = counts ? counts[keyOf(section.key, source)] : undefined;
-                return (
-                  <div key={source.label} className="flex items-center justify-between gap-2 rounded-lg bg-[#F5F0FF] px-2 py-1">
-                    <span className="min-w-0 truncate text-[11px] font-bold text-[#0A2B6D]">{source.label}</span>
-                    <span className="shrink-0 text-[11px] font-extrabold tabular-nums text-[#5A00D6]">
-                      {counts === null ? '…' : (value === null || value === undefined ? '—' : value)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+  return <section className="space-y-3">
+    <div className="rounded-xl border bg-card p-4 space-y-3">
+      <div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary" /><h2 className="font-semibold">Internal NDIS evidence register review</h2></div>
+      <p className="text-sm text-muted-foreground">{MANIFEST_LIMITATION}</p>
+      {!scope && <p role="alert" className="text-sm">Active, approved governance and compliance access within a verified business is required.</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={()=>execute('build')} disabled={!scope||building}>{building?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:<ShieldCheck className="mr-2 h-4 w-4"/>}Check source registers</Button>
+        <Button variant="outline" onClick={()=>execute('json')} disabled={!manifest||building}><Download className="mr-2 h-4 w-4"/>Download checksum manifest</Button>
+        <Button variant="outline" onClick={()=>execute('csv')} disabled={!manifest||building}><Download className="mr-2 h-4 w-4"/>Download printable register list (CSV)</Button>
       </div>
     </div>
-  );
+    {manifest && <div className="rounded-xl border bg-card p-4 space-y-3">
+      <p className="text-sm font-medium">{manifest.payload.registers.length} expected source registers · {manifest.payload.missingOrUnverified.length} empty or unverified</p>
+      <p className="text-xs text-muted-foreground">Generated {manifest.payload.generatedAt}. The SHA-256 checksum verifies the manifest payload, not the underlying records or compliance.</p>
+      <div className="overflow-x-auto"><table className="w-full text-sm text-left"><caption className="sr-only">Scoped NDIS evidence source register coverage</caption><thead><tr className="border-b"><th scope="col" className="p-2">Domain</th><th scope="col" className="p-2">Register</th><th scope="col" className="p-2">Coverage</th><th scope="col" className="p-2">Count</th></tr></thead><tbody>
+        {manifest.payload.registers.map(row=><tr key={row.section+'|'+row.category} className="border-b"><td className="p-2">{row.section}</td><td className="p-2">{row.category}</td><td className="p-2">{row.state}</td><td className="p-2">{row.count??'Not verified'}</td></tr>)}
+      </tbody></table></div>
+    </div>}
+  </section>;
 }
