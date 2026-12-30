@@ -211,7 +211,7 @@ function Feedback({ profile, profileKind, embedded = false } = {}) {
                     {i.subject}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {i.submitted_by ? `From ${i.submitted_by}` : 'Anonymous'}
+                    {i.submitted_by ? `From ${i.submitted_by}` : 'No submitter name recorded'}
                     {i.received_date ? ` · received ${format(new Date(i.received_date), 'd MMM yyyy')}` : ''}
                   </p>
                 </button>

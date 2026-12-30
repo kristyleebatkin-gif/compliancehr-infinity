@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, MessageCircleWarning, ShieldCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
 import PublicPageShell from '@/components/landing/PublicPageShell';
+import NdisComplaintReferral from '@/components/feedback/NdisComplaintReferral';
 
 // Public complaint form: anyone visiting the provider's site can raise a
 // complaint without logging in. Creates the record through publicSubmissions.
@@ -88,6 +89,7 @@ export default function PublicComplaint() {
       </div>
 
       <div className="mt-5 space-y-4">
+        <NdisComplaintReferral attributionNotice="This form requires your name and is not anonymous." />
         <div>
           <Label htmlFor="pc-name">Your name *</Label>
           <Input id="pc-name" className="mt-1.5 bg-white" value={form.complainant_name} onChange={set('complainant_name')} />

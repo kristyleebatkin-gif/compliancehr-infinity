@@ -27,7 +27,7 @@ export default function FeedbackDetailDialog({ item, onClose }) {
             {item.rating ? <Badge variant="outline">{item.rating}/5</Badge> : null}
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-            <p className="text-muted-foreground">Submitted by</p><p>{item.submitted_by || 'Anonymous'}</p>
+            <p className="text-muted-foreground">Submitted by</p><p>{item.submitted_by || 'No name recorded'}</p>
             <p className="text-muted-foreground">Contact details</p><p>{item.contact_details || '-'}</p>
             <p className="text-muted-foreground">Received via</p><p>{item.received_via || '-'}</p>
             <p className="text-muted-foreground">Assigned to</p><p>{item.assigned_to || '-'}</p>

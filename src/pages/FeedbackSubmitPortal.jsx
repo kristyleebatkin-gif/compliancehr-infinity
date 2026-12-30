@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import PageHeader from '@/components/PageHeader';
 import { Field, TextInput, Select, TextArea } from '@/components/Field';
 import { CheckCircle2, ThumbsUp } from 'lucide-react';
+import NdisComplaintReferral from '@/components/feedback/NdisComplaintReferral';
 
 const TYPES = ['Feedback', 'Complaint'];
 const RATINGS = ['1', '2', '3', '4', '5'];
@@ -76,6 +77,7 @@ export default function FeedbackSubmitPortal() {
         subtitle="Tell us what is working well, or raise a complaint. Every submission goes to the Feedback & Complaints register for review."
       />
 
+      <NdisComplaintReferral attributionNotice="This form records your signed-in account and is not anonymous." />
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-5 md:p-6">
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
