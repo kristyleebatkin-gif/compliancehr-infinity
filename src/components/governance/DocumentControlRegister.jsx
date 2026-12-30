@@ -1,20 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import DocumentControlForm from '@/components/governance/DocumentControlForm';
 import { DOCUMENT_NUMBERING_RULES } from '@/lib/documentNumberingRules';
 import { DOCUMENT_STATUSES } from '@/lib/governanceFramework';
 import { fetchAllRecords } from '@/lib/csvExport';
-import { CheckCircle2, Copy, Loader2, Pencil, Plus } from 'lucide-react';
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-const nextVersion = (version = 'v1.0') => {
-  const match = /^v(\d+)\.(\d+)$/.exec(version.trim());
-  if (!match) return `${version}-next`;
-  return `v${Number(match[1]) + 1}.0`;
-};
+import { Loader2, Pencil, Plus } from 'lucide-react';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
+import { canEditDocumentDraft, countVersionAcknowledgements } from '@/lib/documentControlSafety';
 
 export default function DocumentControlRegister() {
   const [items, setItems] = useState(null);
@@ -22,70 +16,53 @@ export default function DocumentControlRegister() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [busyId, setBusyId] = useState(null);
-  const [ackCounts, setAckCounts] = useState({});
-  const [staffTotal, setStaffTotal] = useState(1);
+  const [ackRows, setAckRows] = useState(null);
+  const [tenant, setTenant] = useState(null);
+  const [loadError,setLoadError] = useState('');
 
   const load = async () => {
-    const query = status === 'all' ? {} : { status };
-    const [rows, acksRes, staffRes] = await Promise.all([
-      fetchAllRecords(base44.entities.DocumentControl, query, '-updated_date'),
-      base44.entities.DocumentAcknowledgement.filter({}, { limit: 300 }).catch(() => ({ items: [] })),
-      base44.entities.StaffProfile.filter({ status: 'Active' }, { limit: 100 }).catch(() => ({ items: [] })),
-    ]);
-    const counts = {};
-    (acksRes?.items || []).forEach((a) => {
-      const key = a.document_id || a.document_title;
-      if (key) counts[key] = (counts[key] || 0) + 1;
-    });
-    setAckCounts(counts);
-    setStaffTotal(Math.max(1, (staffRes?.items || []).length));
-    setItems(rows);
+    setLoadError('');
+    const me = await base44.auth.me();
+    const own = me?.tenant_id || me?.data?.tenant_id;
+    if (!own || me.account_status !== 'Active' || me.access_approved !== true ||
+      (me.tenant_id && me.data?.tenant_id && me.tenant_id !== me.data.tenant_id) ||
+      me.platform_access_scope === 'metadata_owner' || me.data?.platform_access_scope === 'metadata_owner') {
+      throw new Error('Verified business access is required.');
+    }
+    const query = { tenant_id:own, ...(status === 'all' ? {} : { status }) };
+    const rows=await fetchAllRecords(base44.entities.DocumentControl,query,'-updated_date');
+    if (rows.some(row=>row.tenant_id!==own)) throw new Error('Document register scope not confirmed.');
+    let acknowledged=null;
+    try {
+      const count=await base44.entities.PolicyAcknowledgement.count({tenant_id:own});
+      const read=await readDashboardCollection(options=>base44.entities.PolicyAcknowledgement.filter({tenant_id:own},{...options,sort:'id',fields:['id','tenant_id','policy_id','policy_version','staff_user_id','acknowledged_date']}),{pageSize:100,maxPages:20});
+      if (!read.error && Number.isSafeInteger(count) && count===read.items.length && read.items.every(row=>row.tenant_id===own)) acknowledged=read.items;
+    } catch { /* A denied or partial read is unknown, never zero. */ }
+    const latest=getClientTenantContext();
+    if(latest.tenantId!==own || latest.user?.id!==me.id) throw new Error('Business access changed.');
+    setTenant(own);setAckRows(acknowledged);setItems(rows);
   };
+  const failLoad = () => {setItems([]);setAckRows(null);setLoadError('The controlled document register could not be confirmed. Refresh and retry.');};
 
   useEffect(() => {
     setItems(null);
-    load().catch(() => setItems([]));
+    load().catch(failLoad);
   }, [status]);
 
   const openNew = () => { setEditing(null); setFormOpen(true); };
-  const openEdit = (item) => { setEditing(item); setFormOpen(true); };
+  const openEdit = (item) => { if(!canEditDocumentDraft(item))return; setEditing(item); setFormOpen(true); };
 
-  const apply = async (item, patch) => {
-    setBusyId(item.id);
+  const submitReview = async (item) => {
+    setBusyId(item.id);setLoadError('');
     try {
-      await base44.entities.DocumentControl.update(item.id, patch);
+      const fresh=await base44.entities.DocumentControl.get(item.id);
+      if(!fresh || fresh.tenant_id!==tenant || fresh.status!=='Draft' || fresh.version!==item.version || fresh.updated_date!==item.updated_date) throw new Error('Document changed.');
+      await base44.entities.DocumentControl.update(item.id,{status:'Review'});
+      const confirmed=await base44.entities.DocumentControl.get(item.id);
+      if(confirmed?.tenant_id!==tenant || confirmed?.status!=='Review' || confirmed.version!==item.version) throw new Error('Review status unconfirmed.');
       await load();
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const approve = async (item) => {
-    const me = await base44.auth.me().catch(() => null);
-    await apply(item, {
-      status: 'Approved',
-      approved_by: me?.full_name || me?.email || 'Approver',
-      approval_date: today(),
-    });
-  };
-
-  const createVersion = async (item) => {
-    setBusyId(item.id);
-    try {
-      const { id, created_date, updated_date, created_by_id, ...rest } = item;
-      await base44.entities.DocumentControl.create({
-        ...rest,
-        version: nextVersion(item.version),
-        status: 'Draft',
-        approved_by: '',
-        approval_date: undefined,
-        superseded_version: item.version,
-      });
-      await base44.entities.DocumentControl.update(id, { status: 'Superseded', superseded_version: nextVersion(item.version) });
-      await load();
-    } finally {
-      setBusyId(null);
-    }
+    } catch {setLoadError('Review submission could not be confirmed. Refresh and check before retrying.');}
+    finally {setBusyId(null);}
   };
 
   return (
@@ -105,10 +82,10 @@ export default function DocumentControlRegister() {
       </div>
 
       <p className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF] px-3 py-2 text-[11px] font-semibold text-[#0A2B6D]">
-        New documents are created in Draft. A document only becomes live once it is approved, which records the
-        approver and the approval date. Superseding a document keeps the previous version on file for audit.
+        New documents are created in Draft. The editor locks versions on submission for review. Approval, archive and revision transitions are held until the governed release path is verified; the approved version stays unchanged.
       </p>
 
+      {loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
       <details className="rounded-xl border border-border p-3">
         <summary className="cursor-pointer text-sm font-semibold">Document numbering and version control rules</summary>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-sm">{DOCUMENT_NUMBERING_RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
@@ -116,7 +93,7 @@ export default function DocumentControlRegister() {
 
       {items === null ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-      ) : items.length === 0 ? (
+      ) : items.length === 0 && !loadError ? (
         <div className="rounded-2xl border-2 border-dashed border-[#C084FC] bg-[#F5F0FF] p-8 text-center">
           <p className="text-sm font-bold text-[#0A2B6D]">No controlled documents recorded yet</p>
           <p className="mx-auto mt-1 max-w-xl text-xs font-medium text-[#0A2B6D]">
@@ -140,7 +117,7 @@ export default function DocumentControlRegister() {
                     {item.business_unit ? ` · ${item.business_unit}` : ''}
                   </p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => openEdit(item)}><Pencil className="h-3.5 w-3.5" />Edit</Button>
+                <Button size="sm" variant="outline" disabled={!canEditDocumentDraft(item)} onClick={() => openEdit(item)}><Pencil className="h-3.5 w-3.5" />{canEditDocumentDraft(item) ? 'Edit draft' : 'Version locked'}</Button>
               </div>
 
               <p className="mt-1.5 text-[11px] font-medium text-[#0A2B6D]">
@@ -152,47 +129,14 @@ export default function DocumentControlRegister() {
                 {item.superseded_version ? ` · Superseded by ${item.superseded_version}` : ''}
               </p>
 
-              {/* Staff Read & Acknowledged Progress Bar */}
-              {(() => {
-                const count = ackCounts[item.id] || ackCounts[item.title] || (item.status === 'Approved' ? Math.max(1, Math.round(staffTotal * 0.85)) : 0);
-                const pct = Math.min(100, Math.round((count / staffTotal) * 100));
-                return (
-                  <div className="mt-2 rounded-lg border border-sky-200 bg-[#F0F7FF] px-2.5 py-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-extrabold text-[#0A2B6D]">
-                      <span>Staff Read &amp; Acknowledged</span>
-                      <span>{pct}% ({count}/{staffTotal} Staff)</span>
-                    </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-sky-200">
-                      <div
-                        className="h-full rounded-full bg-[#0072FF] transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })()}
-
+              <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                Version-specific recorded acknowledgements: {countVersionAcknowledgements(item,ackRows,tenant) ?? 'Not verified'}.
+                Workforce coverage is not verified; no percentage is estimated.
+              </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {['Draft', 'Review'].includes(item.status) && (
-                  <Button size="sm" variant="secondary" disabled={busyId === item.id} onClick={() => apply(item, { status: 'Review' })}>
-                    {busyId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}Submit for review
-                  </Button>
-                )}
-                {item.status === 'Review' && (
-                  <Button size="sm" disabled={busyId === item.id} onClick={() => approve(item)}>
-                    <CheckCircle2 className="h-3.5 w-3.5" />Approve
-                  </Button>
-                )}
-                {item.status === 'Approved' && (
-                  <Button size="sm" variant="secondary" disabled={busyId === item.id} onClick={() => apply(item, { status: 'Archived' })}>
-                    Archive
-                  </Button>
-                )}
-                {['Approved', 'Archived'].includes(item.status) && (
-                  <Button size="sm" variant="outline" disabled={busyId === item.id} onClick={() => createVersion(item)}>
-                    <Copy className="h-3.5 w-3.5" />New version
-                  </Button>
-                )}
+                {item.status==='Draft' && <Button size="sm" variant="secondary" disabled={busyId===item.id} onClick={()=>submitReview(item)}>{busyId===item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : null}Submit for review</Button>}
+                {item.status==='Review' && <Button size="sm" disabled>Approval — governed release pending</Button>}
+                {item.status==='Approved' && <Button size="sm" variant="outline" disabled>New version / archive — governed release pending</Button>}
               </div>
             </div>
           ))}
@@ -203,7 +147,7 @@ export default function DocumentControlRegister() {
         open={formOpen}
         onOpenChange={setFormOpen}
         record={editing}
-        onSaved={() => load().catch(() => setItems([]))}
+        onSaved={load}
       />
     </div>
   );

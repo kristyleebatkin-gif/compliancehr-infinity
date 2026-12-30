@@ -1,4 +1,3 @@
-import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -7,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DOCUMENT_CATEGORIES, DOCUMENT_STATUSES } from '@/lib/governanceFramework';
-import { Loader2, Trash2 } from 'lucide-react';
+import { DOCUMENT_CATEGORIES } from '@/lib/governanceFramework';
+import { Loader2 } from 'lucide-react';
+import { canEditDocumentDraft, documentDraftPayload } from '@/lib/documentControlSafety';
 
 const EMPTY = {
   title: '', document_id: '', version: 'v1.0', status: 'Draft', document_category: 'Policy',
@@ -34,18 +34,16 @@ export default function DocumentControlForm({ open, onOpenChange, record, onSave
       setError('A document title and document ID are required.');
       return;
     }
+    if (!canEditDocumentDraft(record)) {setError('This version is locked in the document editor.');return;}
     setSaving(true);
     setError('');
     try {
-      const payload = {
-        ...form,
-        approval_date: form.approval_date || undefined,
-        review_date: form.review_date || undefined,
-      };
-      delete payload.id;
-      delete payload.created_date;
-      delete payload.updated_date;
-      delete payload.created_by_id;
+      const current = record?.id ? await base44.entities.DocumentControl.get(record.id) : null;
+      if (record?.id && (!current || current.status !== 'Draft' || current.version !== record.version ||
+        current.document_id !== record.document_id || current.updated_date !== record.updated_date)) {
+        throw new Error('The document version has changed or is locked. Close and refresh the register.');
+      }
+      const payload = documentDraftPayload(form, record);
       if (record?.id) await base44.entities.DocumentControl.update(record.id, payload);
       else await base44.entities.DocumentControl.create(payload);
       await onSaved();
@@ -57,31 +55,17 @@ export default function DocumentControlForm({ open, onOpenChange, record, onSave
     }
   };
 
-  const remove = async () => { if (!(await confirmDelete('this controlled document'))) return;
-    if (!record?.id) return;
-    setSaving(true);
-    try {
-      await base44.entities.DocumentControl.delete(record.id);
-      await onSaved();
-      onOpenChange(false);
-    } catch (err) {
-      setError(err?.message || 'The document could not be deleted.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const field = (label, key, type = 'text') => (
     <div className="space-y-1">
       <Label className="text-xs font-bold">{label}</Label>
-      <Input type={type} value={form[key] || ''} onChange={(event) => set(key)(event.target.value)} />
+      <Input disabled={saving || !canEditDocumentDraft(record) || Boolean(record?.id && ['document_id','version'].includes(key))} type={type} value={form[key] || ''} onChange={(event) => set(key)(event.target.value)} />
     </div>
   );
 
   const choice = (label, key, options) => (
     <div className="space-y-1">
       <Label className="text-xs font-bold">{label}</Label>
-      <Select value={form[key]} onValueChange={set(key)}>
+      <Select disabled={saving || !canEditDocumentDraft(record)} value={form[key]} onValueChange={set(key)}>
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>{options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
       </Select>
@@ -99,34 +83,29 @@ export default function DocumentControlForm({ open, onOpenChange, record, onSave
           {field('Document Title', 'title')}
           {field('Document ID', 'document_id')}
           {field('Version', 'version')}
-          {choice('Status', 'status', DOCUMENT_STATUSES)}
+          <div className="text-sm">Status: {record?.status || 'Draft'}</div>
           {choice('Document Category', 'document_category', DOCUMENT_CATEGORIES)}
           {field('Business Unit', 'business_unit')}
           {field('Document Owner', 'owner')}
-          {field('Approved By', 'approved_by')}
-          {field('Approval Date', 'approval_date', 'date')}
           {field('Review Date', 'review_date', 'date')}
-          {field('Superseded Version', 'superseded_version')}
           {field('Document Link', 'file_url')}
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Change Summary</Label>
-            <Textarea aria-label="Change Summary" rows={2} value={form.change_summary} onChange={(event) => set('change_summary')(event.target.value)} />
+            <Textarea aria-label="Change Summary" disabled={saving || !canEditDocumentDraft(record)} rows={2} value={form.change_summary} onChange={(event) => set('change_summary')(event.target.value)} />
           </div>
           <div className="space-y-1 sm:col-span-2">
             <Label className="text-xs font-bold">Notes</Label>
-            <Textarea aria-label="Notes" rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
+            <Textarea aria-label="Notes" disabled={saving || !canEditDocumentDraft(record)} rows={2} value={form.notes} onChange={(event) => set('notes')(event.target.value)} />
           </div>
         </div>
 
         {error && <p className="mt-2 text-sm font-semibold text-[#FF2E9A]">{error}</p>}
 
         <DialogFooter className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          {record?.id
-            ? <Button variant="outline" onClick={remove} disabled={saving}><Trash2 className="h-4 w-4" />Delete</Button>
-            : <span />}
+          <span className="text-xs text-muted-foreground">Released and historical versions cannot be changed or deleted in this editor.</span>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-            <Button onClick={save} disabled={saving}>
+            <Button onClick={save} disabled={saving || !canEditDocumentDraft(record)}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {record?.id ? 'Save document' : 'Create in draft'}
             </Button>
