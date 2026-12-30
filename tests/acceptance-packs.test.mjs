@@ -11,6 +11,8 @@ const day='2026-12-23';
 test('AT04-IE01: retired fixed-recipient incident workflow cannot trigger; successor has tenant and exact record context (static)',()=>{
   const retired=JSON.parse(read('base44/workflows/High Severity Incident Alert.jsonc'));
   assert.equal(retired.trigger.condition,'${ false }');
+  assert.deepEqual(retired.definition.do, [{retired_no_action:{wait:'PT1S',then:'end','x-base44':{title:'Retired — no action',description:'No notification or record access'}}}]);
+  assert.doesNotMatch(JSON.stringify(retired.definition), /send_email|incident_description|trigger.data|@/);
   const routed=JSON.parse(read('base44/workflows/Auto Route Incidents.jsonc'));
   assert.equal(routed.trigger.config.entity_name,'Incident');
   const args=routed.definition.do[0].route_entry.with.args;

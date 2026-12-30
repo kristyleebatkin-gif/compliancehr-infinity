@@ -44,7 +44,7 @@ export async function buildBoundaryInventory(){
  const workflows=[];
  for(const file of(await files('base44/workflows/')).filter(f=>f.endsWith('.jsonc'))){
   const w=JSON.parse(await read('base44/workflows/'+file));const targets=new Set();calls(w.definition,targets);
-  workflows.push({name:w.name,trigger:w.trigger?.config?.trigger_type||'unknown',functionTargets:[...targets].sort(),tenantJobBinding:'NOT VERIFIED',status:'OPEN'});
+  workflows.push({name:w.name,trigger:w.trigger?.config?.trigger_type||'unknown',...(w.trigger?.config?.hook_type?{hookType:w.trigger.config.hook_type}:{}),functionTargets:[...targets].sort(),tenantJobBinding:'NOT VERIFIED',status:'OPEN'});
  }
  const mcp=JSON.parse(await read('base44/mcp/config.json'));
  const configured=mcp.tools?.entity_overrides||{};

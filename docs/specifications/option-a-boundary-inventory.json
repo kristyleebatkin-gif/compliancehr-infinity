@@ -1860,6 +1860,14 @@
       "status": "OPEN"
     },
     {
+      "name": "Protect AI Governance Tenant",
+      "trigger": "hook",
+      "hookType": "entity_before_write",
+      "functionTargets": [],
+      "tenantJobBinding": "NOT VERIFIED",
+      "status": "OPEN"
+    },
+    {
       "name": "Register Reminders",
       "trigger": "scheduled",
       "functionTargets": [

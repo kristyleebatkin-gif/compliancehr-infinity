@@ -1,6 +1,6 @@
 {
   "name": "High Severity Incident Alert",
-  "description": "Retired fixed-recipient email. Incident alerts are handled by the organisation-scoped Auto Route: Incidents workflow.",
+  "description": "Retired and intentionally inert; incident alerts use organisation-scoped Auto Route: Incidents. No email or record access.",
   "trigger": {
     "config": {
       "trigger_type": "entity",
@@ -20,29 +20,12 @@
     },
     "do": [
       {
-        "email_safety_officer": {
-          "call": "send_email",
-          "with": {
-            "template_name": "IncidentAlert",
-            "to": "kristyleebatkin@live.com.au",
-            "description": "Alerts the safety officer about the high-severity incident with its details and a link",
-            "variables": {
-              "incident_title": "${ .trigger.data.title }",
-              "incident_id": "${ .trigger.data.incident_id }",
-              "severity": "${ .trigger.data.severity }",
-              "category": "${ .trigger.data.category }",
-              "location": "${ .trigger.data.location }",
-              "reported_by": "${ .trigger.data.reported_by }",
-              "date_occurred": "${ .trigger.data.date_occurred }",
-              "time_occurred": "${ .trigger.data.time_occurred }",
-              "description": "${ .trigger.data.description }",
-              "incident_url": "https://polite-safe-hire-flow.base44.app/incidents/${ .trigger.entity_id }"
-            }
-          },
+        "retired_no_action": {
+          "wait": "PT1S",
           "then": "end",
           "x-base44": {
-            "title": "Email the safety officer",
-            "description": "Incident alert"
+            "title": "Retired — no action",
+            "description": "No notification or record access"
           }
         }
       }

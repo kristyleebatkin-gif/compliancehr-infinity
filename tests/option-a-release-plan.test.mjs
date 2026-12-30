@@ -35,7 +35,9 @@ test('tenant job plan denies browser/admin fanout, arbitrary target, stale bindi
 });
 test('inventory covers source functions, scheduled/record workflows and all entities; every runtime check open',async()=>{
  const inv=await buildBoundaryInventory();
- assert.equal(inv.entities.length,244);assert.ok(inv.functions.length>100);assert.equal(inv.workflows.length,68);
+ assert.equal(inv.entities.length,244);assert.ok(inv.functions.length>100);assert.equal(inv.workflows.length,readdirSync(new URL('../base44/workflows/',import.meta.url)).filter(x=>x.endsWith('.jsonc')).length);
+ const governanceHook=inv.workflows.find(w=>w.name==='Protect AI Governance Tenant');
+ assert.deepEqual(governanceHook,{name:'Protect AI Governance Tenant',trigger:'hook',hookType:'entity_before_write',functionTargets:[],tenantJobBinding:'NOT VERIFIED',status:'OPEN'});
  assert.ok(inv.functions.every(f=>f.nativeTest==='NOT RUN'));assert.ok(inv.entities.every(e=>e.nativeTest==='NOT RUN'));assert.ok(inv.workflows.every(w=>w.tenantJobBinding==='NOT VERIFIED'));
  assert.deepEqual(JSON.parse(read('docs/specifications/option-a-boundary-inventory.json')),inv);
 });
