@@ -24,7 +24,7 @@ const exactField = (value, field) => {
 // UI cache and response guard; native RLS and the server remain the actual data boundary.
 export function profileQuickScope(user, profile, kind, personal) {
   if (!validId(user?.id) || user.account_status !== 'Active' || user.access_approved !== true ||
-      !user.role || !['staff','participant'].includes(kind) || !validId(profile?.id)) return null;
+      !user.role || user.role === 'Platform Owner' || !['staff','participant'].includes(kind) || !validId(profile?.id)) return null;
   const actorTenant = exactField(user, 'tenant_id'), profileTenant = exactField(profile, 'tenant_id');
   if (actorTenant === null || !validId(profileTenant)) return null;
   // Preserve the existing non-personal native admin register's own explicit profile
