@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { addDays, format } from 'date-fns';
 import { CalendarCheck2, CheckCircle2, Clock3, MapPin, PenLine, PlayCircle, RefreshCw, StopCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { useRole } from '@/lib/useRole';
+import { ATTENDANCE_UNCONFIRMED, ROSTER_UNAVAILABLE, legacyRosterUiScope, sameLegacyRosterScope, legacyRosterActionAllowed, invokeLegacyRoster, requireLegacyRosterPage, legacyAttendanceReadback } from '@/lib/legacyRosterUiSafety';
 
 const iso = (date) => format(date, 'yyyy-MM-dd');
-const clock = (value) => /^\d{2}:\d{2}$/.test(value || '') ? format(new Date(`2000-01-01T${value}:00`), 'h:mm a') : 'Time not set';
+const clock = (value) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value || '') ? format(new Date(`2000-01-01T${value}:00`), 'h:mm a') : 'Time not set';
 const dayLabel = (date, today) => date === today ? 'Today' : format(new Date(date + 'T00:00:00'), 'EEE d MMM');
 
 const TONES = {
@@ -35,12 +36,12 @@ function ShiftCard({ shift, today, busy, onAction }) {
       )}
       {shift.notes && <p className="mt-2 whitespace-pre-wrap rounded-2xl bg-white/15 p-3 text-sm">{shift.notes}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        {shift.status === 'Scheduled' && isToday && <button type="button" disabled={busy} className={`${big} bg-white text-[#0A2B6D]`} onClick={() => onAction('start', shift.id)}><PlayCircle className="h-6 w-6" aria-hidden="true" />Start shift</button>}
-        {shift.status === 'In Progress' && <button type="button" disabled={busy} className={`${big} bg-white text-[#0A2B6D]`} onClick={() => onAction('finish', shift.id)}><StopCircle className="h-6 w-6" aria-hidden="true" />Finish shift</button>}
+        {legacyRosterActionAllowed(shift, 'start') && isToday && <button type="button" disabled={busy} className={`${big} bg-white text-[#0A2B6D]`} onClick={() => onAction('start', shift.id)}><PlayCircle className="h-6 w-6" aria-hidden="true" />Start shift</button>}
+        {legacyRosterActionAllowed(shift, 'finish') && <button type="button" disabled={busy} className={`${big} bg-white text-[#0A2B6D]`} onClick={() => onAction('finish', shift.id)}><StopCircle className="h-6 w-6" aria-hidden="true" />Finish shift</button>}
         {shift.status !== 'Scheduled' && <Link to="/communications" className={`${big} border-2 border-white text-white`}><PenLine className="h-6 w-6" aria-hidden="true" />Write shift note</Link>}
         {shift.status === 'Scheduled' && (shift.staff_confirmation === 'Confirmed'
           ? <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><CheckCircle2 className="h-5 w-5" aria-hidden="true" />You confirmed this shift</span>
-          : <button type="button" disabled={busy} className={`${big} border-2 border-white text-white`} onClick={() => onAction('confirm', shift.id)}><CheckCircle2 className="h-6 w-6" aria-hidden="true" />I can do this shift</button>)}
+          : shift.staff_confirmation === 'Declined' ? <span className="inline-flex min-h-11 items-center text-sm font-semibold">You declined this shift</span> : legacyRosterActionAllowed(shift, 'confirm') && <button type="button" disabled={busy} className={`${big} border-2 border-white text-white`} onClick={() => onAction('confirm', shift.id)}><CheckCircle2 className="h-6 w-6" aria-hidden="true" />I can do this shift</button>)}
       </div>
     </li>
   );
@@ -48,44 +49,59 @@ function ShiftCard({ shift, today, busy, onAction }) {
 
 export default function MyShiftsToday() {
   const { user } = useRole();
+  const scope = legacyRosterUiScope(user);
+  if (!scope) return <p role="alert">Active, approved employee access is required to view your shifts.</p>;
+  return <ScopedMyShiftsToday scope={scope} key={JSON.stringify(scope)} />;
+}
+
+function ScopedMyShiftsToday({ scope }) {
   const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
   const [error, setError] = useState('');
   const today = iso(new Date());
+  const currentUser = () => getClientTenantContext().user;
+  const currentScope = () => sameLegacyRosterScope(scope, legacyRosterUiScope(currentUser()));
   const query = useQuery({
-    queryKey: ['my-shifts-week', user?.id, user?.tenant_id, today],
-    enabled: Boolean(user?.id),
+    queryKey: ['my-shifts-week', scope.userId, scope.tenantId, scope.profileId, today],
     retry: false,
-    queryFn: async () => {
-      const { data } = await base44.functions.invoke('employeeRoster', { action: 'list', from: iso(addDays(new Date(), -1)), to: iso(addDays(new Date(), 7)) });
-      if (!Array.isArray(data?.items)) throw new Error(data?.error || 'Your shifts could not be loaded.');
-      return data;
-    },
+    queryFn: () => invokeLegacyRoster(base44, scope, currentUser, 'list', { from: iso(addDays(new Date(), -1)), to: iso(addDays(new Date(), 7)) }),
   });
+  let shifts = [], pageInvalid = false;
+  if (query.data) {
+    try { shifts = requireLegacyRosterPage(query.data).items.filter(s => s.status !== 'Cancelled' && (s.date >= today || s.status === 'In Progress')); }
+    catch { pageInvalid = true; }
+  }
   const act = async (action, shiftId) => {
-    setBusy(true); setError('');
+    if (lock.current || !currentScope()) return;
+    const selected = shifts.find(s => s.id === shiftId);
+    if (query.isError || pageInvalid || !legacyRosterActionAllowed(selected, action) || (action === 'start' && selected.date !== today)) {
+      setError(ATTENDANCE_UNCONFIRMED); return;
+    }
+    lock.current = true; setBusy(true); setError('');
     try {
-      const { data } = await base44.functions.invoke('employeeRoster', { action, shift_id: shiftId });
-      if (data?.success !== true) throw new Error(data?.error);
-      await query.refetch();
-    } catch (failure) {
-      setError(failure?.response?.data?.error || failure?.message || 'That was not recorded. Write down the time and call your coordinator.');
-    } finally { setBusy(false); }
+      await invokeLegacyRoster(base44, scope, currentUser, action, { shift_id: shiftId });
+      const loaded = await query.refetch();
+      if (!currentScope()) return;
+      if (loaded.isError || !legacyAttendanceReadback(requireLegacyRosterPage(loaded.data).items, shiftId, action)) throw new Error(ATTENDANCE_UNCONFIRMED);
+    } catch {
+      if (currentScope()) setError(ATTENDANCE_UNCONFIRMED);
+    } finally {
+      lock.current = false; if (currentScope()) setBusy(false);
+    }
   };
-  const shifts = (query.data?.items || []).filter((s) => s.status !== 'Cancelled' && (s.date >= today || s.status === 'In Progress'));
-  const message = query.error?.response?.data?.error || query.error?.message;
 
   return (
     <section aria-labelledby="my-shifts-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h2 id="my-shifts-heading" className="flex items-center gap-2 text-xl font-extrabold text-foreground"><CalendarCheck2 className="h-6 w-6 text-[#5A00D6] dark:text-white" aria-hidden="true" />My shifts</h2>
-        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-foreground" onClick={() => query.refetch()} disabled={query.isFetching}><RefreshCw className="h-4 w-4" aria-hidden="true" />Refresh</button>
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-foreground" onClick={() => query.refetch()} disabled={busy || query.isFetching}><RefreshCw className="h-4 w-4" aria-hidden="true" />Refresh</button>
       </div>
       {error && <p role="alert" className="rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-base font-semibold text-red-900">{error}</p>}
-      {query.isPending ? <p role="status" className="rounded-3xl border border-border bg-card p-6 text-base">Loading your shifts…</p>
-        : query.isError ? <p role="alert" className="rounded-3xl border border-border bg-card p-6 text-base">{message}</p>
-          : !shifts.length ? <p className="rounded-3xl border border-border bg-card p-6 text-base">No shifts for the next 7 days. New shifts will show here.</p>
+      {query.isError || pageInvalid ? <p role="alert" className="rounded-3xl border border-border bg-card p-6 text-base">{ROSTER_UNAVAILABLE}</p>
+        : query.isPending ? <p role="status" className="rounded-3xl border border-border bg-card p-6 text-base">Loading your shifts…</p>
+          : !shifts.length ? <p className="rounded-3xl border border-border bg-card p-6 text-base">{query.data?.has_more ? 'No shifts on this page. See all your shifts to check the remaining results.' : 'No shifts for the next 7 days. New shifts will show here.'}</p>
             : <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{shifts.map((shift) => <ShiftCard key={shift.id} shift={shift} today={today} busy={busy} onAction={act} />)}</ul>}
-      {query.data?.has_more && <Link className="inline-flex min-h-11 items-center font-semibold underline" to="/rostering">See all my shifts</Link>}
+      {!query.isError && !pageInvalid && query.data?.has_more && <Link className="inline-flex min-h-11 items-center font-semibold underline" to="/rostering">See all my shifts</Link>}
     </section>
   );
 }
