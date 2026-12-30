@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useRole } from '@/lib/useRole';
+import { actorScope } from '@/lib/workflowUiReceipts';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -132,7 +133,13 @@ function Field({ id, field, label, type = 'text', form, setForm }) {
  * New durable source-linked review queues belong to CR-GEM-10, not this preview.
  */
 export default function UniversalRecordIntelligenceRoutingSuite() {
-  const { can } = useRole();
+  const { user, can } = useRole();
+  const scope = actorScope(user);
+  if (!scope) return <p role="alert" className="text-sm text-muted-foreground">An active, approved workspace is required for record review.</p>;
+  return <RecordReviewPreview key={JSON.stringify(scope)} can={can} />;
+}
+
+function RecordReviewPreview({ can }) {
   const [activeTab, setActiveTab] = useState('analyzer');
   const [recordForm, setRecordForm] = useState({ ...EMPTY_RECORD });
   const [callForm, setCallForm] = useState({ ...EMPTY_CALL });
