@@ -1,0 +1,123 @@
+// Frontend evidence checks for existing legacy endpoints. These do not replace
+// native authorization, prove delivery, authorize migration, or make writes atomic.
+export const UNCONFIRMED_WRITE = 'The action may already be recorded, but the write could not be independently confirmed. Your draft is retained where applicable; check existing records before repeating the action.';
+export const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(value);
+const fail = () => { throw new Error(UNCONFIRMED_WRITE); };
+const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
+const validStamp = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+  && validDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value)) && Date.parse(value) <= Date.now();
+const sameValue = (actual, expected, normalise) => normalise ? (actual ?? '') === (expected ?? '') : actual === expected;
+export function actorScope(user) {
+  const top = user?.tenant_id; const nested = user?.data?.tenant_id;
+  if (top && nested && top !== nested) return null;
+  if (!validId(user?.id) || !validId(top || nested) || !user?.role || user.account_status !== 'Active' || user.access_approved !== true) return null;
+  return { id: user.id, tenantId: top || nested, role: user.role };
+}
+export const sameActor = (a, b) => Boolean(a && b && a.id === b.id && a.tenantId === b.tenantId && a.role === b.role);
+export async function requireSameActor(client, scope) {
+  if (!scope || !sameActor(scope, actorScope(await client.auth.me()))) fail();
+}
+export function functionData(response) {
+  const data = response?.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data) || response?.error || response?.status >= 400 || data.error) fail();
+  return data;
+}
+export function validatePage(page) {
+  if (!page || !Array.isArray(page.items) || page.error || typeof page.has_more !== 'boolean' ||
+      (page.has_more && (typeof page.next_cursor !== 'string' || !page.next_cursor)) ||
+      page.items.some(row => !validId(row?.id)) || new Set(page.items.map(row => row.id)).size !== page.items.length) fail();
+  return page;
+}
+export async function findScopedRecord(readPage, id) {
+  if (!validId(id)) fail();
+  let cursor = null;
+  const visited = new Set();
+  for (let i = 0; i < 10; i++) {
+    const page = validatePage(await readPage(cursor));
+    const match = page.items.find(row => row.id === id);
+    if (match) return match;
+    if (!page.has_more || visited.has(page.next_cursor)) fail();
+    visited.add(page.next_cursor); cursor = page.next_cursor;
+  }
+  return fail();
+}
+export function assertExactRecord(record, expected, optional = []) {
+  if (!record || !validId(record.id) || Object.entries(expected).some(([key, value]) => !sameValue(record[key], value, optional.includes(key)))) fail();
+  return record;
+}
+export async function readEmployeeGoalList(client, scope, participantId, participantName, cursor) {
+  if (!scope || !validId(participantId) || !participantName) fail();
+  await requireSameActor(client, scope);
+  const page = validatePage(functionData(await client.functions.invoke('employeeGoals', { action: 'list', participant_id: participantId, cursor })));
+  if (page.items.some(row => row.tenant_id !== scope.tenantId || row.participant_name !== participantName)) fail();
+  await requireSameActor(client, scope);
+  return page;
+}
+export async function confirmEmployeeGoalCreate(client, scope, participantId, participantName, draft) {
+  if (!validId(participantId) || !participantName || typeof draft.goal !== 'string' || !draft.goal.trim() || !Number.isFinite(Number(draft.progress)) ||
+      Number(draft.progress) < 0 || Number(draft.progress) > 100 || !['In Progress', 'Achieved', 'On Hold'].includes(draft.status)) fail();
+  await requireSameActor(client, scope);
+  const data = functionData(await client.functions.invoke('employeeGoals', { action: 'create', participant_id: participantId, values: draft }));
+  if (!validId(data.goal?.id)) fail();
+  await requireSameActor(client, scope);
+  const saved = await findScopedRecord(cursor => readEmployeeGoalList(client, scope, participantId, participantName, cursor), data.goal.id);
+  assertExactRecord(saved, {
+    id: data.goal.id, tenant_id: scope.tenantId, participant_name: participantName, goal: draft.goal.trim(),
+    category: draft.category || '', support_needed: draft.support_needed || '', target_date: draft.target_date || '',
+    progress: draft.status === 'Achieved' ? 100 : Number(draft.progress), status: Number(draft.progress) === 100 ? 'Achieved' : draft.status, admin_approved: false
+  }, ['category', 'support_needed', 'target_date']);
+  await requireSameActor(client, scope);
+  return saved;
+}
+export async function confirmEmployeeGoalProgress(client, scope, participantId, goal, value) {
+  if (!validId(participantId) || !validId(goal?.id) || !goal.participant_name || goal.tenant_id !== scope?.tenantId || !Number.isFinite(value) || value < 0 || value > 100) fail();
+  await requireSameActor(client, scope);
+  const data = functionData(await client.functions.invoke('employeeGoals', { action: 'progress', participant_id: participantId, goal_id: goal.id, values: { progress: value } }));
+  if (data.success !== true) fail();
+  await requireSameActor(client, scope);
+  const saved = await findScopedRecord(cursor => readEmployeeGoalList(client, scope, participantId, goal.participant_name, cursor), goal.id);
+  assertExactRecord(saved, { id: goal.id, tenant_id: scope.tenantId, participant_name: goal.participant_name, goal: goal.goal, progress: value,
+    status: value === 100 ? 'Achieved' : goal.status === 'Achieved' ? 'In Progress' : goal.status });
+  await requireSameActor(client, scope);
+  return saved;
+}
+const handoverRoles = ['Team Leader', 'Administration', 'Management', 'Provider Administrator', 'admin'];
+function validHandover(item, scope, day) {
+  return validId(item?.id) && item.handover_date === day && validId(item.sender_id) && validId(item.recipient_id)
+    && item.sender_id !== item.recipient_id && (item.sender_id === scope.id || item.recipient_id === scope.id)
+    && typeof item.body === 'string' && Boolean(item.body.trim()) && item.body.length <= 3000
+    && (!item.acknowledged_at || validStamp(item.acknowledged_at));
+}
+export async function readLegacyHandoverList(client, scope, day) {
+  if (!scope || !handoverRoles.includes(scope.role) || !validDate(day)) fail();
+  await requireSameActor(client, scope);
+  const data = functionData(await client.functions.invoke('teamLeaderHandover', { tenant_id: scope.tenantId, action: 'list', day }));
+  if (data.actorId !== scope.id || !Array.isArray(data.items) || !Array.isArray(data.recipients) ||
+    data.items.some(item => !validHandover(item, scope, day)) ||
+    new Set(data.items.map(item => item.id)).size !== data.items.length ||
+    data.recipients.some(r => !validId(r?.id) || r.id === scope.id || !handoverRoles.includes(r.role) || typeof r.name !== 'string') ||
+    new Set(data.recipients.map(r => r.id)).size !== data.recipients.length) fail();
+  // Legacy endpoint strips tenant from its returned rows and may cap the list.
+  // A correct same-actor list containing the exact persisted receipt is evidence
+  // of that record only, not completeness, recipient delivery or native RLS.
+  await requireSameActor(client, scope);
+  return data;
+}
+export async function confirmLegacyHandover(client, scope, day, action, fields) {
+  if (!scope || !handoverRoles.includes(scope.role) || !validDate(day) || !['send', 'acknowledge'].includes(action)) fail();
+  if (action === 'send' && (!validId(fields.recipientId) || fields.recipientId === scope.id || typeof fields.note !== 'string' || !fields.note.trim() || fields.note.trim().length > 3000)) fail();
+  if (action === 'acknowledge' && !validId(fields.id)) fail();
+  await requireSameActor(client, scope);
+  const body = action === 'send' ? { recipientId: fields.recipientId, note: fields.note } : { id: fields.id };
+  const response = functionData(await client.functions.invoke('teamLeaderHandover', { tenant_id: scope.tenantId, action, day, ...body }));
+  const item = response.item;
+  if (!validHandover(item, scope, day)) fail();
+  if (action === 'send' && (item.sender_id !== scope.id || item.recipient_id !== fields.recipientId || item.body !== fields.note.trim() || item.acknowledged_at)) fail();
+  if (action === 'acknowledge' && (item.id !== fields.id || item.recipient_id !== scope.id || !validStamp(item.acknowledged_at))) fail();
+  const data = await readLegacyHandoverList(client, scope, day);
+  const saved = data.items.find(row => row.id === item.id);
+  assertExactRecord(saved, { id: item.id, handover_date: day, body: item.body, sender_id: item.sender_id, recipient_id: item.recipient_id });
+  if ((saved.acknowledged_at || '') !== (item.acknowledged_at || '')) fail();
+  return saved;
+}
