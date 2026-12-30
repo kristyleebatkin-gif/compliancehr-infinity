@@ -1,13 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { actorScope, requireSameActor, UNCONFIRMED_WRITE } from '@/lib/workflowUiReceipts';
+import { confirmScopedCreate, readScopedRecord } from '@/lib/shiftNoteReviewActions';
+import { readDashboardCollection } from '@/lib/dashboardRecords';
 import {
   Zap, CheckCircle2, ShieldAlert, Send, Clock, HeartHandshake,
 } from 'lucide-react';
 
 export default function Frontline60SecondFieldBar() {
   const [participants, setParticipants] = useState([]);
-  const [goals, setGoals] = useState([]);
+  const [directoryError, setDirectoryError] = useState('');
+  const directoryScope = useRef(null);
+  const saveLock = useRef(false);
+  const [uncertainSave, setUncertainSave] = useState(false);
   const [preShiftChecks, setPreShiftChecks] = useState({
     ppeAndEnvironmentSafe: false,
     consentAndSupportPlanRead: false,
@@ -28,17 +34,19 @@ export default function Frontline60SecondFieldBar() {
     let cancelled = false;
     async function loadData() {
       try {
-        const [partRes, goalRes] = await Promise.all([
-          base44.entities.ParticipantProfile.filter({}, { limit: 50 }).catch(() => ({ items: [] })),
-          base44.entities.ParticipantGoalProgress.filter({}, { limit: 50 }).catch(() => ({ items: [] })),
-        ]);
+        const scope = actorScope(await base44.auth.me());
+        if (!scope) throw new Error('Your approved workspace could not be verified.');
+        await requireSameActor(base44, scope);
+        const page = await readDashboardCollection(options => base44.entities.ParticipantProfile.filter(
+          { tenant_id: scope.tenantId }, { fields: ['id', 'full_name', 'tenant_id'], sort: 'full_name', ...options }),
+          { pageSize: 50, maxPages: 1 });
+        await requireSameActor(base44, scope);
         if (cancelled) return;
-        const pList = partRes?.items || [];
-        const gList = goalRes?.items || [];
-        setParticipants(pList);
-        setGoals(gList);
-      } catch (e) {
-        console.error(e);
+        if (page.error || page.items.some(row => row.tenant_id !== scope.tenantId)) throw new Error('Participant directory could not be verified. Open the full shift-note workspace.');
+        directoryScope.current = scope;
+        setParticipants(page.items);
+      } catch {
+        if (!cancelled) setDirectoryError('Participant directory could not be verified. Open the full shift-note workspace.');
       }
     }
     loadData();
@@ -54,25 +62,35 @@ export default function Frontline60SecondFieldBar() {
 
   const handleQuickLog = async (e) => {
     e.preventDefault();
-    if (submitting) return;
-    if (!form.note_summary.trim() || !participants.some((p) => p.full_name === form.participant_name.trim())) {
-      setSaveError('Choose the participant from the list, then write what happened.');
+    if (saveLock.current || uncertainSave) return;
+    const matches = participants.filter(p => p.full_name === form.participant_name.trim());
+    if (directoryError || !directoryScope.current || !form.note_summary.trim() || matches.length !== 1) {
+      setSaveError('Choose one uniquely matched participant from the verified list, then write what happened.');
       return;
     }
     setSaveError('');
+    saveLock.current = true;
     setSubmitting(true);
     setSavedBanner('');
+    let attemptedWrite = false;
     try {
-      const me = await base44.auth.me().catch(() => null);
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const timeStr = new Date().toTimeString().slice(0, 5);
-
-      await base44.entities.CommunicationEntry.create({
+      const scope = directoryScope.current;
+      const verifyScope = () => requireSameActor(base44, scope);
+      await verifyScope();
+      const me = await base44.auth.me();
+      await readScopedRecord(base44.entities.ParticipantProfile, matches[0].id, scope, verifyScope,
+        { full_name: form.participant_name.trim() });
+      const now = new Date();
+      const todayStr = now.toLocaleDateString('en-CA', { timeZone: 'Australia/Brisbane' });
+      const timeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Australia/Brisbane', hour: '2-digit', minute: '2-digit' });
+      const goalContext = form.goal.trim();
+      attemptedWrite = true;
+      await confirmScopedCreate({ dao: base44.entities.CommunicationEntry, scope, verifyScope, values: {
         entry_kind: 'Shift Note',
         person_type: 'Participant',
         person_name: form.participant_name.trim(),
         note_type: '60-Second Rapid Field Shift Note',
-        goal: form.goal.trim() || undefined,
+        goal: goalContext,
         medication_supervised: form.medication_supervised,
         subject: `Rapid Shift Note — ${form.participant_name.trim()} (${todayStr})`,
         body: form.note_summary.trim(),
@@ -81,16 +99,20 @@ export default function Frontline60SecondFieldBar() {
         entry_time: timeStr,
         sender_name: me?.full_name || 'Support Worker',
         sender_email: me?.email || '',
-        lifecycle_status: 'Delivered',
-        goal_note_created: Boolean(form.goal),
-      });
-
-      setForm((f) => ({ ...f, note_summary: '', incident_occurred: false }));
-      setSavedBanner('Shift note saved.');
-    } catch (err) {
-      console.error(err);
-      setSaveError('Your note did not save. It is still here, so check your connection and try again.');
+        // Goal context is free text, not a confirmed goal or progress write.
+        goal_note_created: false,
+      } });
+      setForm((f) => ({ ...f, goal: '', note_summary: '', incident_occurred: false }));
+      setSavedBanner(goalContext ? 'Shift note saved. Goal progress update not confirmed; review the linked participant goal in the full workspace.' : 'Shift note saved.');
+    } catch {
+      if (attemptedWrite) {
+        setUncertainSave(true);
+        setSaveError(UNCONFIRMED_WRITE);
+      } else {
+        setSaveError('The participant or workspace could not be verified. Your draft has not been submitted.');
+      }
     } finally {
+      saveLock.current = false;
       setSubmitting(false);
     }
   };
@@ -118,7 +140,7 @@ export default function Frontline60SecondFieldBar() {
               </span>
             </div>
             <p className="text-xs font-semibold text-white/85">
-              Complete your 3-point pre-shift safety check and submit a goal-linked shift note in under 60 seconds.
+              Record a rapid shift note with optional goal context. Confirm goal progress in the full shift-note workspace.
             </p>
           </div>
         </div>
@@ -175,7 +197,7 @@ export default function Frontline60SecondFieldBar() {
               type="text"
               list="rapid-participants-list"
               value={form.participant_name}
-              onChange={(e) => setForm((f) => ({ ...f, participant_name: e.target.value }))}
+              onChange={(e) => setForm((f) => ({ ...f, participant_name: e.target.value, goal: '' }))}
               placeholder="Participant name…"
               className="h-9 w-full rounded-lg border border-sky-200 bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#0A2B6D]"
             />
@@ -188,21 +210,16 @@ export default function Frontline60SecondFieldBar() {
 
           <div className="md:col-span-3">
             <label className="block text-[11px] font-extrabold text-[#0A2B6D] mb-1">
-              Linked NDIS / Care Goal
+              Goal context (optional)
             </label>
-            <input aria-label="Linked NDIS / Care Goal"
+            <input aria-label="Goal context (optional)"
               type="text"
-              list="rapid-goals-list"
               value={form.goal}
               onChange={(e) => setForm((f) => ({ ...f, goal: e.target.value }))}
-              placeholder="Goal progressed today…"
+              placeholder="Goal worked on today…"
               className="h-9 w-full rounded-lg border border-sky-200 bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#0A2B6D]"
             />
-            <datalist id="rapid-goals-list">
-              {goals.map((g) => (
-                <option key={g.id} value={g.goal_title || g.title} />
-              ))}
-            </datalist>
+            <p className="text-[11px] text-muted-foreground">Context only; this does not update the goal register.</p>
           </div>
 
           <div className="md:col-span-4">
@@ -222,7 +239,7 @@ export default function Frontline60SecondFieldBar() {
           <div className="md:col-span-2">
             <button
               type="submit"
-              disabled={submitting || !allPreShiftChecked}
+              disabled={submitting || uncertainSave || Boolean(directoryError) || !allPreShiftChecked}
               className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#0A2B6D] px-3 text-xs font-extrabold text-white transition hover:bg-[#0072FF] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5 text-[#00C6FF]" />
@@ -231,6 +248,7 @@ export default function Frontline60SecondFieldBar() {
           </div>
         </form>
 
+        {directoryError && <p role="alert" className="text-xs font-semibold text-rose-800">{directoryError}</p>}
         {saveError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-800">{saveError}</p>}
         {savedBanner && (
           <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-900">
