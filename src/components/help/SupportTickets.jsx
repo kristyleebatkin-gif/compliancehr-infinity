@@ -1,5 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useRole } from '@/lib/useRole';
+import { actorScope, sameActor } from '@/lib/workflowUiReceipts';
+import { readMySupportTickets } from '@/lib/supportTicketRead';
 import { useLegacyEmailOperation } from '@/lib/useLegacyEmailOperation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,28 +29,43 @@ const PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 
 export default function SupportTickets() {
   const { toast } = useToast();
-  const [tickets, setTickets] = useState([]);
-  const [ticketsUnavailable, setTicketsUnavailable] = useState(false);
+  const { user } = useRole();
+  const scope = actorScope(user);
+  const current = useRef(null);
+  current.current = scope;
+  const generation = useRef(0);
+  const [listing, setListing] = useState(null);
+  const listingMatches = sameActor(scope, listing?.scope) && user?.email === listing?.email;
+  const tickets = listingMatches ? listing.items : [];
+  const ticketsUnavailable = !listingMatches || listing.unavailable;
+  const hasMore = listingMatches && listing.hasMore;
   const supportRequest = useLegacyEmailOperation();
   const [form, setForm] = useState({ subject: '', module: 'General', description: '', priority: 'Medium' });
-  const [user, setUser] = useState(null);
-
-  const load = useCallback(async (currentUser) => {
+  const actorId = scope?.id;
+  const tenantId = scope?.tenantId;
+  const role = scope?.role;
+  const email = user?.email;
+  const load = useCallback(async () => {
+    const captured = current.current;
+    const token = ++generation.current;
+    setListing(null);
+    if (!captured) return;
     try {
-      const page = await base44.entities.HelpDeskTicket.filter(
-        { requested_email: currentUser.email },
-        { sort: '-created_date', limit: 30 },
-      );
-      if (!Array.isArray(page?.items)) throw new Error('Incomplete ticket response');
-      setTickets(page.items); setTicketsUnavailable(false);
-    } catch (error) {
-      setTickets([]); setTicketsUnavailable(true); console.error(error);
+      const result = await readMySupportTickets(base44, captured, () => current.current);
+      if (token === generation.current && sameActor(captured, current.current)) {
+        setListing({ ...result, scope: captured, email, unavailable: false });
+      }
+    } catch {
+      if (token === generation.current && sameActor(captured, current.current)) {
+        setListing({ items: [], scope: captured, email, unavailable: true });
+      }
     }
-  }, []);
+  }, [email]);
 
   useEffect(() => {
-    base44.auth.me().then((me) => { setUser(me); load(me); }).catch((e) => { setTicketsUnavailable(true); console.error(e); });
-  }, [load]);
+    load();
+    return () => { generation.current++; };
+  }, [load, actorId, tenantId, role]);
 
   const submit = async () => {
     if (!form.subject.trim() || !form.description.trim() || form.subject.trim().length > 200 || form.description.trim().length > 4000) return;
@@ -60,7 +78,7 @@ export default function SupportTickets() {
         tenant_id: scope.tenantId,
       }), 'ok', 'A saved support ticket is not independently confirmed. Check your support requests before reopening this form.');
     if (warning) toast(warning);
-    if (warning && user) await load(user);
+    if (warning) await load();
 
   };
 
@@ -101,9 +119,9 @@ export default function SupportTickets() {
 
       <Card>
         <CardContent className="p-5">
-          <p className="font-semibold">My support requests ({ticketsUnavailable ? '—' : tickets.length})</p>
-          {ticketsUnavailable ? <p role="alert" className="mt-3 text-sm text-muted-foreground">Support requests unavailable. Review the connection before submitting again.</p> : tickets.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">No requests yet. Raise one on the left if the self-help guides did not solve it.</p>
+          <p className="font-semibold">My support requests ({ticketsUnavailable ? '—' : hasMore ? '30+' : tickets.length})</p>
+          {ticketsUnavailable ? <p role="alert" className="mt-3 text-sm text-muted-foreground">Support requests unavailable or ownership unconfirmed. Review with your administrator before submitting again.</p> : tickets.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">No matching requests in the current workspace.</p>
           ) : (
             <div className="mt-3 space-y-2">
               {tickets.map((t) => (
