@@ -1660,3 +1660,11 @@ Canonical H31 detail: `docs/specifications/Enterprise_NDIS_Aged_Care_Acceptance_
 
 - [x] RL-07 vendor escalation sent 31 Dec 2026, 17:11 AEST, to published Base44/Wix security-program contact; verified Outlook sent item. No production/customer data or credentials transmitted.
 - [ ] Await vendor response/reference and verify supported native remediation, then replay independent direct-channel acceptance matrix; release hold remains.
+
+## 31 December 2026 — H31-R9 direct Claude reconciliation and messaging receipt safeguard
+
+- [x] Verified direct Claude API; independently reconciled retained reviewer summary and H31 repair evidence using Opus 5.6 (broad response partial), Sonnet 5.6 (complete bounded summary), app engineering specialist and Opus 5.6 targeted review of new repair. No customer data or credentials sent. Canonical crosswalk, 60 candidate local Pack 3 slots and provisional IF-10 recorded in acceptance register; original exact pass-1 rows/slots not present and remain OPEN.
+- [x] Fresh baseline 858/858 at b8395627aff75dbba0d74b68fed0fcc6c958d1ef; restore 6b36141bed7b883bce94280d. F02-R2-MSG-01 employee message form verifies exact primary persisted receipt, retains/locks uncertain draft, removes inbox delivery claim, and separates UI refresh from recording. 17 focused tests; 865/865 (414 Node +451 Deno), lint/both typechecks/build/diff pass at 4d8a2c8842fb9312c60dd10f83c09d90dc97a450; restore 6b3615337c4b96f2b4753470.
+- [ ] Claude targeted review: source mitigation conditional; next backend test-scope work must prove persistence-before-external-effect or recoverable, durable idempotency across lost response/reload, direct function actor/tenant/recipient authorization, actual provider/recipient evidence. Full authenticated synthetic UAT and all other F/IMPL/DEC/M/P gates remain OPEN; no release.
+- [x] Wix/HackerOne automated 17:11:48 AEST intake response observed in Outlook; prompted owner to read privacy terms and use private submission invitation. No portal submission, ticket/reference or platform fix confirmed. Do not copy private invitation to app or outside services; native parity release BLOCKED until independently verified.
+
