@@ -23,7 +23,7 @@ const equalEvidence=(a:Data,b:Data)=>exact(a,EVIDENCE_KEYS)&&exact(b,EVIDENCE_KE
 function validEvidence(v:unknown,b:Binding,attempt:string,account:string,original:Original,now:number):v is Evidence{
  return object(v)&&exact(v,EVIDENCE_KEYS)&&matches(v,b)&&v.attempt_id===attempt&&id(v.review_id)&&id(v.reviewer_id)&&v.reviewer_id!==b.actor_id&&
   typeof v.sequence==='number'&&Number.isSafeInteger(v.sequence)&&v.sequence>=1&&v.original_outcome===original&&v.provider_account_id===account&&v.provider_key===b.fingerprint&&
-  id(v.lookup_id)&&id(v.evidence_ref)&&stamp(v.lookup_observed_at)&&stamp(v.reviewed_at)&&v.lookup_observed_at<=v.reviewed_at&&v.reviewed_at<=now&&
+  id(v.lookup_id)&&id(v.evidence_ref)&&stamp(v.lookup_observed_at)&&stamp(v.reviewed_at)&&v.lookup_observed_at<=v.reviewed_at&&v.reviewed_at-v.lookup_observed_at<=300000&&v.reviewed_at<=now&&
   (v.outcome==='accepted'?id(v.receipt_id):(v.outcome==='rejected'||v.outcome==='unknown')&&v.receipt_id==='');
 }
 async function context(request:unknown,trusted:unknown,now:number){
@@ -44,12 +44,13 @@ async function context(request:unknown,trusted:unknown,now:number){
  if(!intent||await dispatchFingerprint(intent,binding.actor_id,binding.tenant_id,primary.recipient_emails)!==binding.fingerprint)return null;
  if(!object(originalOutcome)||originalOutcome.source!=='independent-original-outcome-read'||originalOutcome.complete!==true||!matches(originalOutcome,binding)||
   originalOutcome.attempt_id!==attempt)return null;
- const original=originalOutcome.state;
+ if(originalOutcome.state!=='absent'&&originalOutcome.state!=='unknown')return null;
+ const original:Original=originalOutcome.state;
  if(original==='absent'){if(originalOutcome.record!==null)return null;}
  else if(original==='unknown'){
   const observed=originalOutcome.record;
   if(!object(observed)||!matches(observed,binding)||observed.attempt_id!==attempt||observed.outcome!=='unknown'||observed.receipt_id!=='')return null;
- }else return null; // known original definitive outcome is not rewritten or reconciled here
+ } // known original definitive outcome is not rewritten or reconciled here
  if(!object(providerAccount)||providerAccount.source!=='independent-provider-account-binding'||!matches(providerAccount,binding)||
   providerAccount.attempt_id!==attempt||!id(providerAccount.account_id)||providerAccount.idempotency_key!==binding.fingerprint)return null;
  const account=providerAccount.account_id;
@@ -58,12 +59,12 @@ async function context(request:unknown,trusted:unknown,now:number){
   history.revision!==history.entries.length)return null;
  const entries:Evidence[]=[];
  for(const [index,e] of history.entries.entries()){
-  if(!validEvidence(e,binding,attempt,account,original,now)||e.sequence!==index+1||entries.some(prior=>prior.review_id===e.review_id))return null;
+  if(!validEvidence(e,binding,attempt,account,original,now)||e.sequence!==index+1||entries.some(prior=>prior.review_id===e.review_id||prior.lookup_id===e.lookup_id||prior.reviewed_at>e.reviewed_at))return null;
   entries.push(e);
  }
  // A known definitive reviewed result is final for this inactive policy.
  if(entries.slice(0,-1).some(e=>e.outcome!=='unknown'))return null;
- return {binding,attempt,reviewer_id:reviewer.id,original,account,entries,revision:entries.length};
+ return {binding,attempt,reviewer_id:reviewer.id,reviewer_verified_at:reviewer.verified_at,original,account,entries,revision:entries.length};
 }
 export async function planEmployeeCommunicationReconciliation(request:unknown,trusted:unknown,now:number){
  try{
@@ -100,7 +101,7 @@ export async function confirmEmployeeCommunicationReconciliation(request:unknown
   if(plan.state!=='eligible-append-only-review')return uncertain();
   const before=await context(request,pre,reviewedAt),after=await context(request,post,now);
   if(!before||!after||!Object.entries(before.binding).every(([k,v])=>Object.entries(after.binding).some(([kk,vv])=>k===kk&&v===vv))||
-   after.attempt!==before.attempt||after.reviewer_id!==before.reviewer_id||after.account!==before.account||after.original!==before.original||
+   after.attempt!==before.attempt||after.reviewer_id!==before.reviewer_id||after.reviewer_verified_at<reviewedAt||after.account!==before.account||after.original!==before.original||
    after.revision!==plan.expected_history_revision+1||before.entries.some((e,i)=>!equalEvidence(e,after.entries[i]))||
    !equalEvidence(plan.evidence,after.entries[after.entries.length-1]))return uncertain();
   // A provider status review is evidence about this attempt, never delivery.

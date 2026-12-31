@@ -25,7 +25,7 @@ type Fixture=Awaited<ReturnType<typeof fixture>>;
 async function post(pre:Fixture){
  const p=await plan(request,pre,now);assert(p.state==='eligible-append-only-review');
  const value=structuredClone(pre);
- value.history.entries.push(p.evidence);value.history.revision++;
+ value.history.entries.push(p.evidence);value.history.revision++;value.reviewer.verified_at=now;
  return {p,value};
 }
 Deno.test('reconciliation exact provider acceptance yields evidence proposal then separate confirmed historical review, never delivered',async()=>{
@@ -121,7 +121,7 @@ Deno.test('write echo, missing appended record, changed receipt, extra concurren
 });
 Deno.test('current post-grant, exact scope, unchanged prior history and time order required',async()=>{
  const f=await fixture();const {value}=await post(f);
- for(const change of [{active:false},{id:'other-reviewer'},{expires_at:now+1},{tenant_id:'other'}]){
+ for(const change of [{active:false},{id:'other-reviewer'},{expires_at:now+1},{tenant_id:'other'},{verified_at:now-1}]){
   const bad=structuredClone(value);Object.assign(bad.reviewer,change);assertEquals(await confirm(request,f,bad,now,now+1),uncertain);
  }
  assertEquals(await confirm(request,f,value,now,now-1),uncertain);
