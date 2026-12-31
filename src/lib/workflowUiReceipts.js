@@ -121,3 +121,63 @@ export async function confirmLegacyHandover(client, scope, day, action, fields) 
   if ((saved.acknowledged_at || '') !== (item.acknowledged_at || '')) fail();
   return saved;
 }
+
+// F-02 / R2: a resolved legacy communication response is not proof of receipt.
+// Read back the exact sent record through the current authorized actor. This
+// establishes record persistence only, never recipient inbox or email delivery.
+function normalizedRecipients(values, allowDuplicates = false) {
+  if (!Array.isArray(values) || !values.length || values.length > 25 ||
+      values.some(value => typeof value !== 'string' || !value.trim() || value.length > 320)) fail();
+  const normalized = values.map(value => value.trim().toLowerCase());
+  const unique = [...new Set(normalized)].sort();
+  if (!allowDuplicates && unique.length !== normalized.length) fail();
+  return unique;
+}
+const safeVideoInvite = value => typeof value === 'string' &&
+  /^https:\/\/meet\.jit\.si\/chr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+export async function confirmEmployeeMessage(client, scope, draft) {
+  const { action, subject, body, recipients, emailCopy, emailMode, replyTo } = draft || {};
+  if (!scope || !['message', 'video', 'reply'].includes(action) ||
+      typeof subject !== 'string' || !subject.trim() || subject.trim().length > 200 ||
+      typeof body !== 'string' || body.trim().length > 10000 || (action !== 'video' && !body.trim()) ||
+      typeof emailCopy !== 'boolean' || typeof emailMode !== 'boolean') fail();
+  if (action === 'reply' && (!validId(replyTo?.id) || replyTo.tenant_id !== scope.tenantId ||
+      typeof replyTo.sender_email !== 'string' || emailCopy)) fail();
+  const expectedRecipients = normalizedRecipients(action === 'reply' ? [replyTo.sender_email] : recipients, true);
+  const expectedParent = action === 'reply' ? replyTo.id : '';
+  const expectedKind = action === 'video' ? 'Video Call' : emailCopy ? 'Email' : 'Message';
+  await requireSameActor(client, scope);
+  let data;
+  try {
+    data = functionData(await client.functions.invoke('employeeCommunications', {
+      action, ...(action === 'reply' ? { parent_id: expectedParent } : {}),
+      values: { subject: subject.trim(), body: body.trim(), recipients: expectedRecipients, email_copy: emailCopy, email_mode: emailMode },
+    }));
+    if (!validId(data.record?.id) || (action === 'video' && !safeVideoInvite(data.record.body))) fail();
+    await requireSameActor(client, scope);
+    const saved = await findScopedRecord(async cursor => {
+      await requireSameActor(client, scope);
+      const page = validatePage(functionData(await client.functions.invoke('employeeCommunications', { action: 'list', view: 'sent', cursor })));
+      if (page.items.some(row => row.tenant_id !== scope.tenantId)) fail();
+      await requireSameActor(client, scope);
+      return page;
+    }, data.record.id);
+    assertExactRecord(saved, {
+      id: data.record.id, tenant_id: scope.tenantId, employee_author_id: scope.id,
+      entry_kind: expectedKind, subject: subject.trim(), body: action === 'video' ? data.record.body : body.trim(),
+      parent_id: expectedParent,
+    }, ['parent_id']);
+    if (JSON.stringify(normalizedRecipients(saved.recipient_emails)) !== JSON.stringify(expectedRecipients)) fail();
+    await requireSameActor(client, scope);
+    // Provider response flags are not recipient delivery receipts.
+    const emailRequested = emailCopy && action !== 'reply';
+    return {
+      record: saved,
+      emailRequested,
+      emailFailureReported: emailRequested && Array.isArray(data.email?.failed) && data.email.failed.length > 0,
+    };
+  } catch {
+    fail();
+  }
+}
+
