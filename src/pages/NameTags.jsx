@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useLegacyEmailOperation } from '@/lib/useLegacyEmailOperation';
 import { logUserAction } from '@/lib/actionLog';
 import PageHeader from '@/components/PageHeader';
 import EmptyState from '@/components/EmptyState';
@@ -26,7 +27,7 @@ export default function NameTags({ embedded = false, profile: selectedProfile } 
   const [saved, setSaved] = useState([]);
   const [loading, setLoading] = useState(true);
   const [making, setMaking] = useState(false);
-  const [emailing, setEmailing] = useState(false);
+  const badgeEmail = useLegacyEmailOperation();
 
   const isManager = !selectedProfile && MANAGEMENT.includes(me?.role);
 
@@ -81,16 +82,9 @@ export default function NameTags({ embedded = false, profile: selectedProfile } 
 
   const emailTag = async () => {
     if (!profile?.id) return;
-    setEmailing(true);
-    try {
-      const res = await base44.functions.invoke('sendNameTagEmail', { staff_id: profile.id });
-      if (res.data?.success) toast({ title: `Name tag emailed to ${res.data.sent_to}` });
-      else toast({ title: 'Could not email name tag', description: res.data?.error, variant: 'destructive' });
-    } catch (error) {
-      toast({ title: 'Could not email name tag', description: error.message, variant: 'destructive' });
-    } finally {
-      setEmailing(false);
-    }
+    const warning = await badgeEmail.request(profile.id, scope => base44.functions.invoke('sendNameTagEmail', { staff_id: profile.id, tenant_id: scope.tenantId }), 'success');
+    if (warning) toast(warning);
+
   };
 
   const viewSaved = async (doc) => {
@@ -126,9 +120,10 @@ export default function NameTags({ embedded = false, profile: selectedProfile } 
                 <Button className="justify-start" disabled={making} onClick={makeTag}>
                   {making ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Make name tag
                 </Button>
-                <Button variant="outline" className="justify-start" disabled={emailing} onClick={emailTag}>
-                  {emailing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Email name tag
+                <Button variant="outline" className="justify-start" disabled={badgeEmail.blocked(profile.id)} onClick={emailTag}>
+                  {badgeEmail.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Email name tag
                 </Button>
+                {badgeEmail.notice(profile.id) && <p role="status" className="text-xs text-muted-foreground">{badgeEmail.notice(profile.id)}</p>}
               </div>
             </div>
           ) : (

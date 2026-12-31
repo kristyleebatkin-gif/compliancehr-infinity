@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useLegacyEmailOperation } from '@/lib/useLegacyEmailOperation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,17 +17,15 @@ const blank = { topic: '', module: '', description: '', timing: '', error_messag
 export default function TechSupportForm() {
   const { toast } = useToast();
   const [form, setForm] = useState(blank);
-  const [saving, setSaving] = useState(false);
+  const supportRequest = useLegacyEmailOperation();
 
   useEffect(() => {
     base44.auth.me().then((me) => setForm((f) => ({ ...f, contact: me?.email || '' }))).catch(() => {});
   }, []);
 
   const submit = async () => {
-    if (!form.topic || !form.module || !form.description.trim()) return;
-    setSaving(true);
-    try {
-      await base44.functions.invoke('techSupportRequest', {
+    if (!form.topic || !form.module || !form.description.trim() || form.description.trim().length > 4000 || `${form.topic} (${form.module})`.length > 200) return;
+    const warning = await supportRequest.request('request', scope => base44.functions.invoke('techSupportRequest', {
         kind: 'tech_support',
         subject: `${form.topic} (${form.module})`,
         module: form.module,
@@ -40,15 +39,13 @@ export default function TechSupportForm() {
           Urgency: form.urgency,
           'Contact for follow-up': form.contact,
         },
-      });
-      setForm({ ...blank, contact: form.contact });
-      toast({ title: 'Technical support request sent', description: 'Your answers were emailed to the support desk, which will follow up using the contact details provided.' });
-    } finally {
-      setSaving(false);
-    }
+        tenant_id: scope.tenantId,
+      }), 'ok', 'A saved support ticket is not independently confirmed. Check your support requests before reopening this form.');
+    if (warning) toast(warning);
+
   };
 
-  const ready = form.topic && form.module && form.description.trim();
+  const ready = form.topic && form.module && form.description.trim() && form.description.trim().length <= 4000;
 
   return (
     <Card className="overflow-hidden border-sky-300/50 shadow-panel">
@@ -58,7 +55,7 @@ export default function TechSupportForm() {
           <div className="rounded-xl bg-white/15 p-2.5"><Headset className="h-6 w-6" /></div>
           <div>
             <p className="text-lg font-bold">Technical support</p>
-            <p className="text-xs text-sky-200">Complete the questions below and they are emailed straight to the support desk. Everything marked * is needed so we can help fast.</p>
+            <p className="text-xs text-sky-200">Request technical support. Do not include passwords, participant or employee records, or other sensitive information. Delivery and ticket creation require confirmation.</p>
           </div>
         </div>
       </div>
@@ -106,9 +103,10 @@ export default function TechSupportForm() {
             <Input aria-label="Contact for follow-up" value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="Email or phone for the reply" />
           </div>
           <div className="md:col-span-2">
-            <Button onClick={submit} disabled={saving || !ready} className="bg-sky-600 text-white hover:bg-sky-700">
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Send to support desk
+            <Button onClick={submit} disabled={supportRequest.blocked('request') || !ready} className="bg-sky-600 text-white hover:bg-sky-700">
+              {supportRequest.busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Send to support desk
             </Button>
+            {supportRequest.notice('request') && <p role="status" className="mt-2 text-sm text-muted-foreground">{supportRequest.notice('request')}</p>}
           </div>
         </div>
       </CardContent>

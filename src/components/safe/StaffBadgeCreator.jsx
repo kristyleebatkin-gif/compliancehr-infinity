@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useLegacyEmailOperation } from '@/lib/useLegacyEmailOperation';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,7 @@ export default function StaffBadgeCreator() {
   const [staffId, setStaffId] = useState('');
   const [branding, setBranding] = useState(getCompanyBranding());
   const [saving, setSaving] = useState(false);
+  const badgeEmail = useLegacyEmailOperation();
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
@@ -79,16 +81,9 @@ export default function StaffBadgeCreator() {
 
   const emailTag = async () => {
     if (!selected?.id) return;
-    setSaving(true);
-    try {
-      const res = await base44.functions.invoke('sendNameTagEmail', { staff_id: selected.id });
-      if (res.data?.success) toast({ title: `Name tag emailed to ${res.data.sent_to}` });
-      else toast({ title: 'Could not email name tag', description: res.data?.error, variant: 'destructive' });
-    } catch (error) {
-      toast({ title: 'Could not email name tag', description: error.message, variant: 'destructive' });
-    } finally {
-      setSaving(false);
-    }
+    const warning = await badgeEmail.request(selected.id, scope => base44.functions.invoke('sendNameTagEmail', { staff_id: selected.id, tenant_id: scope.tenantId }), 'success');
+    if (warning) toast(warning);
+
   };
 
   return (
@@ -130,9 +125,10 @@ export default function StaffBadgeCreator() {
             <Button size="sm" variant="outline" disabled={!selected} onClick={downloadTag}>
               <Download className="h-3.5 w-3.5" />Download
             </Button>
-            <Button size="sm" variant="outline" disabled={!selected} onClick={emailTag}>
+            <Button size="sm" variant="outline" disabled={!selected || saving || badgeEmail.blocked(selected?.id)} onClick={emailTag}>
               <Mail className="h-3.5 w-3.5" />Email
             </Button>
+            {selected && badgeEmail.notice(selected.id) && <p role="status" className="basis-full text-xs text-muted-foreground">{badgeEmail.notice(selected.id)}</p>}
           </div>
         </div>
 

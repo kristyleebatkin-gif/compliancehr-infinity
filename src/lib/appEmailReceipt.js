@@ -1,11 +1,11 @@
 // The current sendAppEmail endpoint returns operation completion only.
 // There is no authoritative provider receipt/status contract, including for legacy ok:true.
 // Treat every response or exception as unverified; never infer non-delivery from a timeout.
-export async function observeAppEmailRequest(invoke) {
+export async function observeAppEmailRequest(invoke, successField = 'ok') {
   try {
     const response = await invoke();
     const data = response?.data;
-    const returned = data?.ok === true && !data.error;
+    const returned = ['ok', 'success'].includes(successField) && data?.[successField] === true && !data.error && !response?.error && !(response?.status >= 400);
     return { kind: returned ? 'request-returned-unverified' : 'outcome-unknown', deliveryConfirmed: false, autoRetry: false };
   } catch {
     return { kind: 'outcome-unknown', deliveryConfirmed: false, autoRetry: false };

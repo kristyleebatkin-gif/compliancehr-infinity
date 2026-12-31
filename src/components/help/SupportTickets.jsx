@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useLegacyEmailOperation } from '@/lib/useLegacyEmailOperation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,7 +27,8 @@ const PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 export default function SupportTickets() {
   const { toast } = useToast();
   const [tickets, setTickets] = useState([]);
-  const [saving, setSaving] = useState(false);
+  const [ticketsUnavailable, setTicketsUnavailable] = useState(false);
+  const supportRequest = useLegacyEmailOperation();
   const [form, setForm] = useState({ subject: '', module: 'General', description: '', priority: 'Medium' });
   const [user, setUser] = useState(null);
 
@@ -36,9 +38,10 @@ export default function SupportTickets() {
         { requested_email: currentUser.email },
         { sort: '-created_date', limit: 30 },
       );
-      setTickets(page.items);
+      if (!Array.isArray(page?.items)) throw new Error('Incomplete ticket response');
+      setTickets(page.items); setTicketsUnavailable(false);
     } catch (error) {
-      console.error(error);
+      setTickets([]); setTicketsUnavailable(true); console.error(error);
     }
   }, []);
 
@@ -47,22 +50,18 @@ export default function SupportTickets() {
   }, [load]);
 
   const submit = async () => {
-    if (!form.subject.trim()) return;
-    setSaving(true);
-    try {
-      await base44.functions.invoke('techSupportRequest', {
+    if (!form.subject.trim() || !form.description.trim() || form.subject.trim().length > 200 || form.description.trim().length > 4000) return;
+    const warning = await supportRequest.request('request', scope => base44.functions.invoke('techSupportRequest', {
         kind: 'support_ticket',
         subject: form.subject,
         module: form.module === 'General' ? '' : form.module,
         description: form.description,
         priority: form.priority,
-      });
-      setForm({ subject: '', module: 'General', description: '', priority: 'Medium' });
-      await load(user);
-      toast({ title: 'Support request logged', description: 'Your ticket is in the queue - a response will appear against it here.' });
-    } finally {
-      setSaving(false);
-    }
+        tenant_id: scope.tenantId,
+      }), 'ok', 'A saved support ticket is not independently confirmed. Check your support requests before reopening this form.');
+    if (warning) toast(warning);
+    if (warning && user) await load(user);
+
   };
 
   return (
@@ -73,7 +72,7 @@ export default function SupportTickets() {
             <div className="rounded-lg bg-brand/10 p-2"><LifeBuoy className="h-4 w-4 text-brand" /></div>
             <p className="font-semibold">Raise a support request</p>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Tell us what you need help with. Urgent issues affecting participants should use the escalation paths (000 / 13HEALTH) first.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Describe the issue without passwords, participant records, employee records or other sensitive information. Delivery and ticket creation require confirmation. Urgent issues affecting participants should use the escalation paths (000 / 13HEALTH) first.</p>
           <div className="mt-4 grid gap-3">
             <div className="grid gap-1.5"><Label>Subject *</Label><Input aria-label="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Cannot export the risk register" /></div>
             <div className="grid grid-cols-2 gap-3">
@@ -94,15 +93,16 @@ export default function SupportTickets() {
               </div>
             </div>
             <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What were you doing, and what happened?" /></div>
-            <Button onClick={submit} disabled={saving || !form.subject.trim()}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Submit request</Button>
+            <Button onClick={submit} disabled={supportRequest.blocked('request') || !form.subject.trim() || !form.description.trim() || form.subject.trim().length > 200 || form.description.trim().length > 4000}>{supportRequest.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Submit request</Button>
+            {supportRequest.notice('request') && <p role="status" className="text-sm text-muted-foreground">{supportRequest.notice('request')}</p>}
           </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="p-5">
-          <p className="font-semibold">My support requests ({tickets.length})</p>
-          {tickets.length === 0 ? (
+          <p className="font-semibold">My support requests ({ticketsUnavailable ? '—' : tickets.length})</p>
+          {ticketsUnavailable ? <p role="alert" className="mt-3 text-sm text-muted-foreground">Support requests unavailable. Review the connection before submitting again.</p> : tickets.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">No requests yet. Raise one on the left if the self-help guides did not solve it.</p>
           ) : (
             <div className="mt-3 space-y-2">
