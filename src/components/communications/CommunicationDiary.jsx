@@ -114,7 +114,7 @@ export default function CommunicationDiary() {
           {Number(entry.travel_km) > 0 && <span>Travel: {entry.travel_km} km{entry.travel_location ? ` at ${entry.travel_location}` : ''}</span>}
           {entry.medication_supervised && <span>Med supervised: {entry.medication_supervised}</span>}
           {entry.module && <span>Module: {entry.module}</span>}
-          {entry.management_copy && <span>Management emailed</span>}
+          {(entry.management_copy || entry.send_copy_emails?.length > 0 || entry.email_sent) && <span>Email copy requested or marked; delivery not verified</span>}
         </div>
         {attachments.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">

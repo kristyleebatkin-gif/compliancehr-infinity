@@ -8,7 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, Megaphone, BookMarked } from 'lucide-react';
 import { loadCommContacts, loadManagementEmails } from '@/lib/commTypes';
-import { logCommunicationRegister } from '@/lib/commRouting';
+import { useLegacyCommunicationSubmission } from '@/lib/useLegacyCommunicationSubmission';
+import { checkedEmailRecipients, communicationSubmissionMessage } from '@/lib/legacyCommunicationSubmission';
 import ContactPicker from './ContactPicker';
 import MessageTemplatePicker from './MessageTemplatePicker';
 
@@ -22,7 +23,7 @@ export default function BulkMessage() {
   const [custom, setCustom] = useState([]);
   const [form, setForm] = useState({ subject: '', message: '', date: new Date().toISOString().slice(0, 10), time: '' });
   const [emailCopies, setEmailCopies] = useState(false);
-  const [sending, setSending] = useState(false);
+  const { run, busy: sending, held, notice } = useLegacyCommunicationSubmission();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const applyTemplate = ({ subject, message }) => {
@@ -54,38 +55,29 @@ export default function BulkMessage() {
       toast({ title: 'Subject, message and recipients are required', variant: 'destructive' });
       return;
     }
-    setSending(true);
-    try {
-      const emails = recipients.map((r) => r.email).filter(Boolean);
-      if (emailCopies && emails.length) {
-        const response = await base44.functions.invoke('sendProfessionalEmail', {
-          recipients: emails, subject: form.subject, body: form.message, date: form.date,
-        });
-        if (response.data?.error) throw new Error(response.data.error);
-      }
-      const user = await base44.auth.me();
-      const record = await base44.entities.CommunicationEntry.create({
+    let emails = [];
+    if (emailCopies) {
+      try { emails = checkedEmailRecipients(recipients.map(r => r.email)); }
+      catch (error) { toast({ title: error.message, variant: 'destructive' }); return; }
+    }
+    const result = await run(async () => ({
+      values: {
         entry_kind: audience === 'Custom' ? 'Message' : 'Broadcast',
         person_type: audience.includes('Participant') ? 'Participant' : 'General',
         subject: form.subject,
         body: form.message,
         entry_date: form.date,
         entry_time: form.time || new Date().toTimeString().slice(0, 5),
-        recipients_json: JSON.stringify(recipients.map((r) => ({ name: r.name, email: r.email, type: r.type }))),
-        send_copy_emails: emailCopies ? emails : [],
-        email_sent: Boolean(emailCopies && emails.length),
-        sender_name: user?.full_name || '',
-        sender_email: user?.email || '',
+        recipients_json: JSON.stringify(recipients.map(r => ({ name: r.name, email: r.email, type: r.type }))),
         module: 'Communications',
-      });
-      await logCommunicationRegister(record);
-      toast({ title: `Message sent to ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}`, description: 'Saved in the communication diary and every recipient\'s inbox.' });
+      },
+      email: emailCopies ? { recipients: emails, subject: form.subject, body: form.message, date: form.date } : null,
+    }));
+    if (!result) return;
+    toast({ title: result.recorded ? 'Communication recorded' : 'Recording unconfirmed', description: communicationSubmissionMessage(result), ...(result.hold || !result.recorded || emailCopies || !result.registerConfirmed ? { variant: 'destructive' } : {}) });
+    if (result.recorded && !result.hold) {
       setForm({ subject: '', message: '', date: new Date().toISOString().slice(0, 10), time: '' });
       setCustom([]);
-    } catch (error) {
-      toast({ title: 'Send failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setSending(false);
     }
   };
 
@@ -93,10 +85,10 @@ export default function BulkMessage() {
     <div className="rounded-2xl border border-border/60 bg-card p-5">
       <div className="mb-1 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold"><Megaphone className="h-4 w-4 text-brand" />Bulk messages</div>
-        <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}><BookMarked className="h-3.5 w-3.5" />Use template</Button>
+        <Button variant="outline" size="sm" disabled={sending || held} onClick={() => setPickerOpen(true)}><BookMarked className="h-3.5 w-3.5" />Use template</Button>
       </div>
-      <p className="mb-4 text-xs text-muted-foreground">Send one message to a whole group or a hand-picked list. It lands in the communication diary and each recipient&apos;s profile inbox, with optional professional email copies.</p>
-      <div className="grid gap-3">
+      <p className="mb-4 text-xs text-muted-foreground">Record one message for available group contacts or a hand-picked list, with optional professional email requests (up to 25 unique addresses). Group coverage and recipient delivery are not verified.</p>
+      <fieldset disabled={sending || held} className="grid gap-3">
         <div className="flex flex-wrap gap-2">
           {GROUPS.map((g) => (
             <Button key={g} size="sm" variant={audience === g ? 'default' : 'outline'} onClick={() => setAudience(g)}>{g}</Button>
@@ -121,9 +113,11 @@ export default function BulkMessage() {
           Also email professional copies of this message to all recipients
         </label>
         <div className="flex justify-end">
-          <Button onClick={send} disabled={sending}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}Send bulk message</Button>
+          <Button onClick={send} disabled={sending || held}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}Send bulk message</Button>
         </div>
-      </div>
+      </fieldset>
+      {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
+      {held && <p role="alert" className="mt-2 text-sm text-destructive">This draft is paused. Review the communication diary and any email request before reopening the form.</p>}
       <MessageTemplatePicker open={pickerOpen} onOpenChange={setPickerOpen} onSelect={({ subject, body }) => applyTemplate({ subject, message: body })} />
     </div>
   );

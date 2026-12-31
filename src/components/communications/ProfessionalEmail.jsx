@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Mail, Paperclip, X, BookMarked } from 'lucide-react';
 import { loadCommContacts, loadManagementEmails } from '@/lib/commTypes';
-import { logCommunicationRegister } from '@/lib/commRouting';
+import { useLegacyCommunicationSubmission } from '@/lib/useLegacyCommunicationSubmission';
+import { checkedEmailRecipients, communicationSubmissionMessage } from '@/lib/legacyCommunicationSubmission';
 import ContactPicker from './ContactPicker';
 import MessageTemplatePicker from './MessageTemplatePicker';
 
@@ -18,7 +19,7 @@ export default function ProfessionalEmail() {
   const [selected, setSelected] = useState([]);
   const [manual, setManual] = useState('');
   const [files, setFiles] = useState([]);
-  const [sending, setSending] = useState(false);
+  const { run, busy: sending, held, notice } = useLegacyCommunicationSubmission();
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10), subject: '', attention: '', greeting: 'Greetings,', body: '',
   });
@@ -56,52 +57,41 @@ export default function ProfessionalEmail() {
       toast({ title: 'At least one recipient, a subject and a message are required', variant: 'destructive' });
       return;
     }
-    setSending(true);
-    try {
+    let emails;
+    try { emails = checkedEmailRecipients(recipients); }
+    catch (error) { toast({ title: error.message, variant: 'destructive' }); return; }
+    if (form.subject.trim().length > 200 || form.body.trim().length > 10000 || form.attention.trim().length > 200 || form.greeting.trim().length > 150) {
+      toast({ title: 'Review email length limits', variant: 'destructive' }); return;
+    }
+    const result = await run(async ({ verifyScope }) => {
       const uploaded = [];
       for (const file of files.slice(0, 5)) {
+        await verifyScope();
         const res = await base44.integrations.Core.UploadPrivateFile({ file });
-        if (res?.file_uri) uploaded.push({ filename: file.name, file_uri: res.file_uri });
+        if (!res?.file_uri) throw new Error('Attachment upload could not be confirmed.');
+        uploaded.push({ filename: file.name, file_uri: res.file_uri });
       }
-      const response = await base44.functions.invoke('sendProfessionalEmail', {
-        recipients,
-        subject: form.subject,
-        attention: form.attention,
-        greeting: form.greeting,
-        body: form.body,
-        date: form.date,
-        attachments: uploaded,
-      });
-      if (response.data?.error) throw new Error(response.data.error);
-      const user = await base44.auth.me();
-      const record = await base44.entities.CommunicationEntry.create({
-        entry_kind: 'Email',
-        person_type: 'General',
-        subject: form.subject,
-        attention: form.attention,
-        body: form.body,
-        entry_date: form.date,
-        entry_time: new Date().toTimeString().slice(0, 5),
-        attachments_json: JSON.stringify(uploaded.map((u) => ({ name: u.filename, uri: u.file_uri }))),
-        recipients_json: JSON.stringify(recipients.map((r) => ({ email: r }))),
-        send_copy_emails: recipients,
-        email_sent: true,
-        sender_name: user?.full_name || '',
-        sender_email: user?.email || '',
-        module: 'Communications',
-      });
-      await logCommunicationRegister(record);
-      toast({
-        title: `Email sent to ${response.data.sent} recipient${response.data.sent === 1 ? '' : 's'}`,
-        description: response.data.failed?.length ? `Could not send to: ${response.data.failed.join(', ')}` : 'A copy is saved in the communication diary and each recipient\'s inbox.',
-      });
+      return {
+        values: {
+          entry_kind: 'Email',
+          person_type: 'General',
+          subject: form.subject,
+          attention: form.attention,
+          body: form.body,
+          entry_date: form.date,
+          entry_time: new Date().toTimeString().slice(0, 5),
+          attachments_json: JSON.stringify(uploaded.map(u => ({ name: u.filename, uri: u.file_uri }))),
+          recipients_json: JSON.stringify(emails.map(email => ({ email }))),
+          module: 'Communications',
+        },
+        email: { recipients: emails, subject: form.subject, attention: form.attention, greeting: form.greeting, body: form.body, date: form.date, attachments: uploaded },
+      };
+    });
+    if (!result) return;
+    toast({ title: result.recorded ? 'Communication recorded' : 'Recording unconfirmed', description: communicationSubmissionMessage(result), variant: 'destructive' });
+    if (result.recorded && !result.hold) {
       setForm({ date: new Date().toISOString().slice(0, 10), subject: '', attention: '', greeting: 'Greetings,', body: '' });
-      setFiles([]);
-      setSelected([]);
-    } catch (error) {
-      toast({ title: 'Send failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setSending(false);
+      setFiles([]); setSelected([]); setManual('');
     }
   };
 
@@ -109,10 +99,10 @@ export default function ProfessionalEmail() {
     <div className="rounded-2xl border border-border/60 bg-card p-5">
       <div className="mb-1 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold"><Mail className="h-4 w-4 text-brand" />Send a professional email</div>
-        <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}><BookMarked className="h-3.5 w-3.5" />Use template</Button>
+        <Button variant="outline" size="sm" disabled={sending || held} onClick={() => setPickerOpen(true)}><BookMarked className="h-3.5 w-3.5" />Use template</Button>
       </div>
-      <p className="mb-4 text-xs text-muted-foreground">Every email is wrapped in the company letterhead: business name and logo header, date, subject, attention line and greeting, then a footer with the administrative team, ABN, contact details, business goal, mission, vision, values, key personnel and a confidentiality disclaimer. Attachments are uploaded to private storage and signed temporarily for mail delivery.</p>
-      <div className="grid gap-3 md:grid-cols-2">
+      <p className="mb-4 text-xs text-muted-foreground">Email requests are recorded before dispatch; a returned request does not establish delivery. Group selections use available contacts, not a verified complete directory. Each email is wrapped in the company letterhead: business name and logo header, date, subject, attention line and greeting, then a footer with the administrative team, ABN, contact details, business goal, mission, vision, values, key personnel and a confidentiality disclaimer. Attachments are uploaded to private storage and signed temporarily for mail delivery.</p>
+      <fieldset disabled={sending || held} className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-1.5 md:col-span-2">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => groupSelect('All staff')}>Select all staff</Button>
@@ -143,9 +133,11 @@ export default function ProfessionalEmail() {
             </div>
           )}
         </div>
-      </div>
+      </fieldset>
+      {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
+      {held && <p role="alert" className="mt-2 text-sm text-destructive">This draft is paused. Review the communication diary and any email request before reopening the form.</p>}
       <div className="mt-4 flex justify-end">
-        <Button onClick={send} disabled={sending}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Send email</Button>
+        <Button onClick={send} disabled={sending || held}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Send email</Button>
       </div>
       <MessageTemplatePicker open={pickerOpen} onOpenChange={setPickerOpen} onSelect={applyTemplate} />
     </div>
