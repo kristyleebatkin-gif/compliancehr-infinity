@@ -42,6 +42,18 @@ async function requireManager(client,scope) {
 export class DocumentWriteUncertain extends Error {
   constructor() {super('A document write may have been recorded, but its exact persisted version could not be verified. Do not repeat it; independently reconcile the register first.');this.name='DocumentWriteUncertain';}
 }
+async function readVisibleDocumentIdMatches(entity,scope,documentId,expectedCount) {
+  const query={tenant_id:scope.tenantId,document_id:documentId};
+  const count=await entity.count(query);
+  const list=await entity.filter(query,{limit:2});
+  const items=Array.isArray(list)?list:list?.items;
+  if(count!==expectedCount||!Array.isArray(items)||items.length!==expectedCount||list?.error||
+    (list?.has_more!==undefined&&list.has_more!==false)||
+    (list?.next_cursor!=null&&list.next_cursor!=='')||
+    items.some(row=>!validText(row?.id)||row.tenant_id!==scope.tenantId||row.document_id!==documentId)||
+    new Set(items.map(row=>row.id)).size!==items.length)rejectDraft('The visible document-ID check was conflicting or unavailable.');
+  return items;
+}
 // These checks are client-side evidence boundaries, not atomic compare-and-swap,
 // native permissions, global uniqueness, immutable storage or a durable retry lock.
 export async function confirmDocumentDraft(client,scope,record,form,{review=false}={}) {
@@ -61,12 +73,8 @@ export async function confirmDocumentDraft(client,scope,record,form,{review=fals
     } else {
       if(review||!validText(form?.title)||!validText(form?.document_id)||!validText(form?.version))rejectDraft('A document title, ID and version are required.');
       payload={...documentDraftPayload(form,null),document_id:form.document_id.trim(),version:form.version.trim(),tenant_id:scope.tenantId};
-      const query={tenant_id:scope.tenantId,document_id:payload.document_id};
-      const count=await entity.count(query);
-      const list=await entity.filter(query,{limit:1});
-      const items=Array.isArray(list)?list:list?.items;
-      if(count!==0||!Array.isArray(items)||items.length!==0||list?.error||list?.next_cursor||list?.has_more===true)
-        rejectDraft('The document ID already exists or an exact empty register check was unavailable. Use the governed revision path for existing IDs.');
+      // A zero count and empty list are only no visible duplicate, not native uniqueness.
+      await readVisibleDocumentIdMatches(entity,scope,payload.document_id,0);
       expected={...payload};
     }
     await requireManager(client,scope);
@@ -85,6 +93,11 @@ export async function confirmDocumentDraft(client,scope,record,form,{review=fals
       (previous&&Date.parse(saved.updated_date)<Date.parse(previous.updated_date)))rejectDraft();
     const fields=previous?SNAPSHOT_FIELDS:[...Object.keys(payload),'approved_by','approval_date','superseded_version'];
     if(!sameFields(saved,expected,fields))rejectDraft();
+    if(!record) {
+      await requireManager(client,scope);
+      const matches=await readVisibleDocumentIdMatches(entity,scope,payload.document_id,1);
+      if(matches[0].id!==rowId||!sameFields(matches[0],expected,fields))rejectDraft();
+    }
     await requireManager(client,scope);
     return saved;
   } catch(error) {

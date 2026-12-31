@@ -102,7 +102,7 @@ function ScopedDocumentControlRegister({scope}) {
       </div>
 
       <p className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF] px-3 py-2 text-[11px] font-semibold text-[#0A2B6D]">
-        New documents are created in Draft. The editor locks versions on submission for review. Approval, archive and revision transitions are held until the governed release path is verified; the approved version stays unchanged.
+        New documents are created in Draft. Scoped document-ID checks detect visible conflicts, not guaranteed uniqueness. The editor locks versions on submission for review. Approval, archive and revision transitions are held until the governed release path is verified; the approved version stays unchanged.
       </p>
 
       {notice && <p role="status" className="text-sm">{notice}</p>}

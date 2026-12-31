@@ -7,12 +7,12 @@ const scope=documentControlScope(manager);
 const record={id:'record-a',tenant_id:'tenant-a',title:'Synthetic draft',document_id:'POL-1',version:'v1.0',status:'Draft',document_category:'Policy',owner:'Manager',audit_consent:'Audit declined',updated_date:'2026-12-30T00:00:00Z',created_by:'manager-a',created_date:'2026-12-29T00:00:00Z'};
 const stamp='2026-12-31T00:00:00Z';
 const form={...record,title:'Updated synthetic draft',approved_by:'forged',status:'Approved',tenant_id:'wrong',version:'v9.0',document_id:'other'};
-function mock({initial=record, count=0, listing={items:[],has_more:false}, readback, createdId='new-a', actors=[], denyWrite=false, mismatchEcho=false}={}) {
+function mock({initial=record, count=0, listing={items:[],has_more:false}, postCount=1, postListing, readback, createdId='new-a', actors=[], denyWrite=false, mismatchEcho=false}={}) {
   const calls=[];let persisted=initial,written=false;
   return {calls, client:{auth:{me:async()=>actors.length?actors.shift():manager},entities:{DocumentControl:{
     get:async(id)=>{calls.push(['get',id]);return written&&readback!==undefined?readback:persisted;},
-    count:async(q)=>{calls.push(['count',q]);return count;},
-    filter:async(q,opts)=>{calls.push(['filter',q,opts]);return listing;},
+    count:async(q)=>{calls.push(['count',q]);return written?postCount:count;},
+    filter:async(q,opts)=>{calls.push(['filter',q,opts]);return written?(postListing??{items:[persisted],has_more:false}):listing;},
     update:async(id,payload)=>{calls.push(['update',id,payload]);if(denyWrite)throw Error('uncertain');written=true;persisted={...persisted,...payload,updated_date:stamp};return {id:mismatchEcho?'wrong':id};},
     create:async(payload)=>{calls.push(['create',payload]);if(denyWrite)throw Error('uncertain');written=true;persisted={...payload,id:createdId,updated_date:stamp};return {id:createdId};},
   }}}};
@@ -29,8 +29,9 @@ test('new draft requires exact tenant and document-ID zero-count and empty filte
   const {client,calls}=mock();
   const saved=await confirmDocumentDraft(client,scope,null,{title:'Synthetic new',document_id:' DOC-2 ',version:' v1.0 '});
   assert.equal(saved.id,'new-a');assert.equal(saved.document_id,'DOC-2');assert.equal(saved.version,'v1.0');assert.equal(saved.status,'Draft');
-  assert.deepEqual(calls.map(c=>c[0]),['count','filter','create','get']);
+  assert.deepEqual(calls.map(c=>c[0]),['count','filter','create','get','count','filter']);
   assert.deepEqual(calls[0][1],{tenant_id:'tenant-a',document_id:'DOC-2'});
+  assert.deepEqual(calls[4][1],calls[0][1]);
 });
 test('existing, denied, incomplete or inconsistent document-ID preflight never creates a new record',async()=>{
   for(const options of [{count:1},{count:null},{count:'0'},{listing:null},{listing:{items:[record]}},{listing:{items:[],has_more:true}},{listing:{items:[],next_cursor:'more'}},{listing:{items:[],error:'denied'}}]){
@@ -67,6 +68,19 @@ test('post-attempt denial, wrong write echo or account scope switch is uncertain
 });
 test('new write missing stable ID or divergent readback is uncertain and never replayed',async()=>{
   for(const options of [{createdId:''},{readback:null},{readback:{...record,id:'new-a',document_id:'DOC-2',status:'Approved'}}]){
+    const {client,calls}=mock(options);
+    await assert.rejects(()=>confirmDocumentDraft(client,scope,null,{title:'New',document_id:'DOC-2',version:'v1.0'}),DocumentWriteUncertain);
+    assert.equal(writes(calls).length,1);
+  }
+});
+test('post-create conflicting, hidden, partial or wrong visible matches do not confirm uniqueness or retry',async()=>{
+  const expected={id:'new-a',tenant_id:'tenant-a',status:'Draft',title:'New',document_id:'DOC-2',version:'v1.0',updated_date:stamp};
+  for(const options of [{postCount:2,postListing:{items:[expected,{...expected,id:'another'}],has_more:false}},
+    {postCount:0,postListing:{items:[],has_more:false}},
+    {postListing:{items:[{...expected,id:'another'}],has_more:false}},
+    {postListing:{items:[{...expected,tenant_id:'other'}],has_more:false}},
+    {postListing:{items:[expected],has_more:true}},
+    {postListing:{items:[expected],error:'denied'}}]){
     const {client,calls}=mock(options);
     await assert.rejects(()=>confirmDocumentDraft(client,scope,null,{title:'New',document_id:'DOC-2',version:'v1.0'}),DocumentWriteUncertain);
     assert.equal(writes(calls).length,1);
