@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { base44, getClientTenantContext } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,7 +9,7 @@ import { fetchAllRecords } from '@/lib/csvExport';
 import { Loader2, Pencil, Plus } from 'lucide-react';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { useRole } from '@/lib/useRole';
-import { canEditDocumentDraft, countVersionAcknowledgements, documentControlScope, sameDocumentScope } from '@/lib/documentControlSafety';
+import { canEditDocumentDraft, countVersionAcknowledgements, documentControlScope, sameDocumentScope, confirmDocumentDraft, DocumentWriteUncertain } from '@/lib/documentControlSafety';
 
 export default function DocumentControlRegister() {
   const {user,can}=useRole();
@@ -27,8 +27,13 @@ function ScopedDocumentControlRegister({scope}) {
   const [tenant, setTenant] = useState(null);
   const [loadError,setLoadError] = useState('');
 
+  const [notice,setNotice]=useState('');
+  const [writeBlocked,setWriteBlocked]=useState(false);
+  const blocked=useRef(false), reviewPending=useRef(false), loading=useRef(false), loadSequence=useRef(0);
+  const lockWrites=()=>{blocked.current=true;setWriteBlocked(true);};
   const load = async () => {
-    setLoadError('');
+    const seq=++loadSequence.current;loading.current=true;setItems(null);setLoadError('');
+    try {
     const me = await base44.auth.me();
     const own = me?.tenant_id || me?.data?.tenant_id;
     if (!sameDocumentScope(scope,documentControlScope(me)) || !own || me.account_status !== 'Active' || me.access_approved !== true ||
@@ -45,33 +50,38 @@ function ScopedDocumentControlRegister({scope}) {
       const read=await readDashboardCollection(options=>base44.entities.PolicyAcknowledgement.filter({tenant_id:own},{...options,sort:'id',fields:['id','tenant_id','policy_id','policy_version','staff_user_id','acknowledged_date']}),{pageSize:100,maxPages:20});
       if (!read.error && Number.isSafeInteger(count) && count===read.items.length && read.items.every(row=>row.tenant_id===own)) acknowledged=read.items;
     } catch { /* A denied or partial read is unknown, never zero. */ }
+    const confirmedActor=await base44.auth.me();
+    if(!sameDocumentScope(scope,documentControlScope(confirmedActor)))throw new Error('Business access changed.');
     const latest=getClientTenantContext();
     if(latest.tenantId!==own || latest.user?.id!==me.id) throw new Error('Business access changed.');
-    setTenant(own);setAckRows(acknowledged);setItems(rows);
+    if(seq!==loadSequence.current)return false;
+    setTenant(own);setAckRows(acknowledged);setItems(rows);return true;
+    } catch {
+      if(seq===loadSequence.current){setItems([]);setAckRows(null);setLoadError('The controlled document register could not be confirmed. Refresh and retry.');}
+      return false;
+    } finally {if(seq===loadSequence.current)loading.current=false;}
   };
-  const failLoad = () => {setItems([]);setAckRows(null);setLoadError('The controlled document register could not be confirmed. Refresh and retry.');};
 
   useEffect(() => {
-    setItems(null);
-    load().catch(failLoad);
+    load();
+    return ()=>{loadSequence.current+=1;};
   }, [status]);
 
-  const openNew = () => { if(!scope.canManage||!tenant||loadError)return;setEditing(null); setFormOpen(true); };
-  const openEdit = (item) => { if(!scope.canManage||!canEditDocumentDraft(item))return; setEditing(item); setFormOpen(true); };
-
+  const unavailable=()=>!scope.canManage||!tenant||!items||Boolean(loadError)||loading.current||blocked.current||reviewPending.current||formOpen;
+  const openNew = () => { if(unavailable())return;setEditing(null); setFormOpen(true); };
+  const openEdit = (item) => { if(unavailable()||!canEditDocumentDraft(item)||!items.some(row=>row.id===item.id))return; setEditing(item); setFormOpen(true); };
+  const onSaved=async()=>{setNotice('The exact saved draft was independently read back.');await load();};
   const submitReview = async (item) => {
-    setBusyId(item.id);setLoadError('');
+    if(unavailable()||!canEditDocumentDraft(item)||!items.some(row=>row.id===item.id))return;
+    reviewPending.current=true;setBusyId(item.id);setNotice('');
     try {
-      const actor=await base44.auth.me();
-      if(!scope.canManage||!sameDocumentScope(scope,documentControlScope(actor)))throw new Error('Review access changed.');
-      const fresh=await base44.entities.DocumentControl.get(item.id);
-      if(!fresh || fresh.tenant_id!==tenant || fresh.status!=='Draft' || fresh.version!==item.version || fresh.updated_date!==item.updated_date) throw new Error('Document changed.');
-      await base44.entities.DocumentControl.update(item.id,{status:'Review'});
-      const confirmed=await base44.entities.DocumentControl.get(item.id);
-      if(confirmed?.tenant_id!==tenant || confirmed?.status!=='Review' || confirmed.version!==item.version) throw new Error('Review status unconfirmed.');
+      await confirmDocumentDraft(base44,scope,item,null,{review:true});
+      setNotice('The exact document version was independently confirmed in Review.');
       await load();
-    } catch {setLoadError('Review submission could not be confirmed. Refresh and check before retrying.');}
-    finally {setBusyId(null);}
+    } catch(error) {
+      if(error instanceof DocumentWriteUncertain) {lockWrites();setNotice(error.message);}
+      else setNotice('Review was not submitted. Refresh the register and check the version and access.');
+    } finally {reviewPending.current=false;setBusyId(null);}
   };
 
   return (
@@ -79,7 +89,8 @@ function ScopedDocumentControlRegister({scope}) {
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#0A2B6D] bg-white p-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs font-extrabold uppercase tracking-wider text-[#5A00D6]">Document Control Register</p>
-          <Select value={status} onValueChange={setStatus}>
+          <Button size="sm" variant="outline" onClick={load} disabled={Boolean(busyId)||formOpen||items===null}>Refresh</Button>
+          <Select disabled={Boolean(busyId)||formOpen} value={status} onValueChange={setStatus}>
             <SelectTrigger className="h-8 w-[170px] text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All statuses</SelectItem>
@@ -87,13 +98,15 @@ function ScopedDocumentControlRegister({scope}) {
             </SelectContent>
           </Select>
         </div>
-        <Button size="sm" onClick={openNew} disabled={!scope.canManage||!tenant||Boolean(loadError)}><Plus className="h-4 w-4" />New controlled document</Button>
+        <Button size="sm" onClick={openNew} disabled={unavailable()}><Plus className="h-4 w-4" />New controlled document</Button>
       </div>
 
       <p className="rounded-xl border-2 border-[#0A2B6D] bg-[#F5F0FF] px-3 py-2 text-[11px] font-semibold text-[#0A2B6D]">
         New documents are created in Draft. The editor locks versions on submission for review. Approval, archive and revision transitions are held until the governed release path is verified; the approved version stays unchanged.
       </p>
 
+      {notice && <p role="status" className="text-sm">{notice}</p>}
+      {writeBlocked && <p role="alert" className="text-sm text-destructive">A write is uncertain. New edits and review submissions remain locked in this open register, even after refresh. Independently reconcile the record before reopening to make changes.</p>}
       {loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
       <details className="rounded-xl border border-border p-3">
         <summary className="cursor-pointer text-sm font-semibold">Document numbering and version control rules</summary>
@@ -109,7 +122,7 @@ function ScopedDocumentControlRegister({scope}) {
             Record each policy, procedure and form with its document ID, owner, version and review date so approval
             history and superseded versions stay auditable.
           </p>
-          <Button size="sm" className="mt-3" onClick={openNew} disabled={!scope.canManage||!tenant||Boolean(loadError)}><Plus className="h-4 w-4" />Add the first document</Button>
+          <Button size="sm" className="mt-3" onClick={openNew} disabled={unavailable()}><Plus className="h-4 w-4" />Add the first document</Button>
         </div>
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
@@ -126,7 +139,7 @@ function ScopedDocumentControlRegister({scope}) {
                     {item.business_unit ? ` · ${item.business_unit}` : ''}
                   </p>
                 </div>
-                <Button size="sm" variant="outline" disabled={!scope.canManage||!canEditDocumentDraft(item)} onClick={() => openEdit(item)}><Pencil className="h-3.5 w-3.5" />{canEditDocumentDraft(item) ? 'Edit draft' : 'Version locked'}</Button>
+                <Button size="sm" variant="outline" disabled={unavailable()||!canEditDocumentDraft(item)} onClick={() => openEdit(item)}><Pencil className="h-3.5 w-3.5" />{canEditDocumentDraft(item) ? 'Edit draft' : 'Version locked'}</Button>
               </div>
 
               <p className="mt-1.5 text-[11px] font-medium text-[#0A2B6D]">
@@ -143,7 +156,7 @@ function ScopedDocumentControlRegister({scope}) {
                 Workforce coverage is not verified; no percentage is estimated.
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {item.status==='Draft' && <Button size="sm" variant="secondary" disabled={!scope.canManage||busyId===item.id} onClick={()=>submitReview(item)}>{busyId===item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : null}Submit for review</Button>}
+                {item.status==='Draft' && <Button size="sm" variant="secondary" disabled={unavailable()||Boolean(busyId)} onClick={()=>submitReview(item)}>{busyId===item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : null}Submit for review</Button>}
                 {item.status==='Review' && <Button size="sm" disabled>Approval — governed release pending</Button>}
                 {item.status==='Approved' && <Button size="sm" variant="outline" disabled>New version / archive — governed release pending</Button>}
               </div>
@@ -157,7 +170,8 @@ function ScopedDocumentControlRegister({scope}) {
         onOpenChange={setFormOpen}
         record={editing}
         scope={scope}
-        onSaved={load}
+        onSaved={onSaved}
+        onUncertain={lockWrites}
       />
     </div>
   );
