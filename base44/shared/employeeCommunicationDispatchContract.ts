@@ -37,7 +37,7 @@ export async function evaluateEmployeeCommunicationDispatch(request: unknown, tr
     !Array.isArray(recipients) || recipients.length !== canonical.recipient_ids.length) return deny();
   if (recipients.some(r=>!obj(r) || !id(r.id) || r.tenant_id !== actor.tenant_id || !address(r.email) ||
     r.active !== true || r.grant_verified !== true || r.source !== 'server-recipient-resolution')) return deny();
-  const sorted = [...recipients].sort((a,b)=>a.id.localeCompare(b.id));
+  const sorted = [...recipients].sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   if(!same(sorted.map(r=>r.id),canonical.recipient_ids) || new Set(sorted.map(r=>r.email)).size !== sorted.length) return deny();
   const emails=sorted.map(r=>r.email);
   if (!obj(primary) || primary.source !== 'independent-storage-read' || !id(primary.id) || primary.tenant_id !== actor.tenant_id ||

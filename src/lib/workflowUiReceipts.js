@@ -252,4 +252,3 @@ export async function confirmEmployeeTeamMessage(client, scope, draft) {
   await requireSameActor(client, scope);
   return saved;
 }
-
