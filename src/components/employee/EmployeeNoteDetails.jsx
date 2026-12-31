@@ -5,11 +5,13 @@ import { useRole } from '@/lib/useRole';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { actorScope, readEmployeeGoalList } from '@/lib/workflowUiReceipts';
 import { NOTE_TYPES, SHIFT_TYPES, NOTE_TIPS, EMPLOYEE_LOG_TYPES } from '@/lib/commTypes';
-export default function EmployeeNoteDetails({ value, onChange, participantId, employeeLog }) {
+export default function EmployeeNoteDetails({ value, onChange, participantId, participantName, employeeLog }) {
   const { user } = useRole();
+  const scope = actorScope(user);
   const set = (field, content) => onChange({ ...value, [field]: content });
-  const goals = useInfiniteQuery({ queryKey: ['employee-note-goals', user.id, participantId], enabled: !!participantId && !employeeLog, initialPageParam: null, queryFn: async ({ pageParam }) => (await base44.functions.invoke('employeeGoals', { action: 'list', participant_id: participantId, cursor: pageParam })).data, getNextPageParam: (page) => page.has_more ? page.next_cursor : undefined });
+  const goals = useInfiniteQuery({ queryKey: ['employee-note-goals', scope?.id, scope?.tenantId, scope?.role, participantId, participantName], enabled: !!scope && !!participantId && !!participantName && !employeeLog, initialPageParam: null, queryFn: async ({ pageParam }) => readEmployeeGoalList(base44, scope, participantId, participantName, pageParam), getNextPageParam: (page) => page.has_more ? page.next_cursor : undefined });
   const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm';
   if (employeeLog) return <label className="block text-sm">Log category<select className={selectClass} value={value.log_type || 'General Administration'} onChange={(event) => set('log_type', event.target.value)}>{EMPLOYEE_LOG_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>;
   return <div className="grid gap-3 sm:grid-cols-2">
