@@ -1,7 +1,7 @@
 import {assertEquals} from "jsr:@std/assert";
 import {reconcileEmployeeLinkage} from "../../base44/shared/employeeGoalCommunicationLinkage.ts";
 const tenant='tenant-a', stamp='2026-12-31T00:00:01Z';
-const row=(id:string,rest:Record<string,unknown>={})=>({id,tenant_id:tenant,updated_date:stamp,...rest});
+const row=(id:string,rest:Record<string,unknown>={}):{id:string;tenant_id:string;updated_date:string;[key:string]:unknown}=>({id,tenant_id:tenant,updated_date:stamp,...rest});
 const table=(rows:ReturnType<typeof row>[])=>({complete:true,rows});
 function fixture(){
  const account=(id:string,role:string,rest:Record<string,unknown>={})=>row(id,{role,account_status:'Active',access_approved:true,...rest});
@@ -13,7 +13,7 @@ function fixture(){
  const goalNotes=[row('progress-a',{goal_id:'goal-a',participant_name:'Synthetic participant',participant_user_id:'participant-user'})];
  const communications=[row('note-a',{entry_kind:'Shift Note',person_type:'Participant',person_name:'Synthetic participant',employee_author_id:'worker-a',goal:'Synthetic goal'}),row('shout-a',{entry_kind:'Team Banter',note_type:'Shoutout',person_type:'Employee',person_name:'Other worker',employee_author_id:'worker-a'}),row('own-a',{entry_kind:'Employee Log',person_type:'Employee',person_name:'Synthetic worker',employee_author_id:'worker-a'})];
  const att=(record_kind:'Goal'|'CommunicationEntry',record_id:string,subject_kind:'ParticipantProfile'|'StaffProfile',subject_id:string,goal_id?:string)=>({tenant_id:tenant,source:'independently-reviewed-stable-reference' as const,record_kind,record_id,record_version:stamp,subject_kind,subject_id,evidence_id:'evidence-'+record_id,reviewer_id:'reviewer-a',verifier_id:'reviewer-b',...(goal_id?{goal_id}:{})});
- return {tenant,source:'trusted-complete-tenant-snapshot' as const,tables:{accounts:table(accounts),memberships:table(members),staff:table(staff),participants:table(participants),goals:table(goals),goalNotes:table(goalNotes),communications:table(communications)},attestations:[att('Goal','goal-a','ParticipantProfile','person-a'),att('CommunicationEntry','note-a','ParticipantProfile','person-a','goal-a'),att('CommunicationEntry','shout-a','StaffProfile','staff-b'),att('CommunicationEntry','own-a','StaffProfile','staff-a')]};
+ return {tenant,asOf:'2026-12-31',source:'trusted-complete-tenant-snapshot' as const,tables:{accounts:table(accounts),memberships:table(members),staff:table(staff),participants:table(participants),goals:table(goals),goalNotes:table(goalNotes),communications:table(communications)},attestations:[att('Goal','goal-a','ParticipantProfile','person-a'),att('CommunicationEntry','note-a','ParticipantProfile','person-a','goal-a'),att('CommunicationEntry','shout-a','StaffProfile','staff-b'),att('CommunicationEntry','own-a','StaffProfile','staff-a')]};
 }
 Deno.test('explicit independently attested stable IDs, same-name profiles and linked account yield candidates but no write authority',()=>{
  const input=fixture();const before=JSON.stringify(input);const result=reconcileEmployeeLinkage(input);
@@ -34,6 +34,7 @@ const variants:Array<[string,(f:ReturnType<typeof fixture>)=>void,string]>=[
  ['duplicate row',f=>{f.tables.goals.rows.push({...f.tables.goals.rows[0]})},'unavailable'],
  ['orphan attestation',f=>{f.attestations[0].record_id='missing'},'unavailable'],
  ['same reviewer twice',f=>{f.attestations[0].verifier_id=f.attestations[0].reviewer_id},'review_required'],
+ ['expired membership',f=>{f.tables.memberships.rows[0]={...f.tables.memberships.rows[0],ends_on:'2026-12-30'}},'review_required'],
  ['revoked reviewer',f=>{f.tables.accounts.rows[0]={...f.tables.accounts.rows[0],access_approved:false}},'review_required'],
  ['stale row version',f=>{f.attestations[0].record_version='2026-12-30T00:00:00Z'},'review_required'],
  ['unknown author',f=>{f.tables.communications.rows[0]={...f.tables.communications.rows[0],employee_author_id:'other'}},'review_required'],

@@ -1,6 +1,7 @@
 // Inactive, read-only migration review contract. No database, native rules,
 // app entrypoint or write adapter. Only a trusted server can establish the
 // completeness and reviewer-authority assertions used by this candidate.
+import { calendarDate } from './reviewCycleSafety.ts';
 type Row = {id:string;tenant_id?:string;data?:Record<string,unknown>;[key:string]:unknown};
 type Table = {complete:boolean;rows:Row[]};
 type Kind = 'accounts'|'memberships'|'staff'|'participants'|'goals'|'goalNotes'|'communications';
@@ -17,9 +18,9 @@ const str=(v:unknown)=>typeof v==='string'&&Boolean(v.trim());
 const field=(row:Row,k:string)=>present(row[k])&&present(row.data?.[k])&&row[k]!==row.data?.[k]?undefined:present(row[k])?row[k]:row.data?.[k];
 const distinct=(rows:Row[],pred:(r:Row)=>boolean)=>{const result=rows.filter(pred);return result.length===1?result[0]:undefined;};
 const reviewerRoles=['Management','Provider Administrator','Compliance Manager','Compliance Administrator','Quality & Improvement Manager','Administration','admin'];
-export function reconcileEmployeeLinkage(input:{tenant:string;source:'trusted-complete-tenant-snapshot';tables:Record<Kind,Table>;attestations:Attestation[]}) {
-  if(!input||!id(input.tenant)||input.source!=='trusted-complete-tenant-snapshot'||!input.tables||!Array.isArray(input.attestations))return {state:'unavailable' as const,reason:'invalid_scope'};
-  const {tenant,tables,attestations}=input;
+export function reconcileEmployeeLinkage(input:{tenant:string;asOf:string;source:'trusted-complete-tenant-snapshot';tables:Record<Kind,Table>;attestations:Attestation[]}) {
+  if(!input||!id(input.tenant)||!calendarDate(input.asOf)||input.source!=='trusted-complete-tenant-snapshot'||!input.tables||!Array.isArray(input.attestations))return {state:'unavailable' as const,reason:'invalid_scope'};
+  const {tenant,tables,attestations,asOf}=input;
   for(const k of keys) {
     const table=tables[k];
     if(table?.complete!==true||!Array.isArray(table.rows))return {state:'unavailable' as const,reason:'incomplete_snapshot',table:k};
@@ -38,7 +39,9 @@ export function reconcileEmployeeLinkage(input:{tenant:string;source:'trusted-co
     const a=distinct(accounts,r=>r.id===userId);
     if(!a||a.account_status!=='Active'||a.access_approved!==true)return undefined;
     const m=distinct(members,r=>r.user_id===userId&&r.status==='Active');
-    if(!m||m.membership_role!==a.role)return undefined;
+    if(!m||m.membership_role!==a.role||
+      (present(m.starts_on)&&(!calendarDate(m.starts_on)||String(m.starts_on)>asOf))||
+      (present(m.ends_on)&&(!calendarDate(m.ends_on)||String(m.ends_on)<asOf)))return undefined;
     return a;
   };
   const currentReviewer=(u:unknown)=>{const a=activeAccount(u);return !!a&&reviewerRoles.includes(String(a.role));};
@@ -83,7 +86,7 @@ export function reconcileEmployeeLinkage(input:{tenant:string;source:'trusted-co
     if(!parent||!target||row.participant_name!==target.full_name){issue('GoalProgressNote',row,'parent_goal_link_unverified');continue;}
     if(present(row.participant_user_id)){
       const account=activeAccount(row.participant_user_id);
-      if(!account||field(account,'personal_participant_profile_id')!==target.id||
+      if(!account||account.role!=='Participant'||field(account,'personal_participant_profile_id')!==target.id||
         accounts.filter(r=>field(r,'personal_participant_profile_id')===target.id).length!==1){issue('GoalProgressNote',row,'participant_account_conflict');continue;}
     }
     candidate('GoalProgressNote',row,'ParticipantProfile',target.id,{goal_id:parent.record_id});
@@ -100,7 +103,7 @@ export function reconcileEmployeeLinkage(input:{tenant:string;source:'trusted-co
     const match=attested('CommunicationEntry',row,kind);
     if(!match){issue('CommunicationEntry',row,'stable_reviewed_subject_link_required');continue;}
     if(row.person_name!==match.target.full_name){issue('CommunicationEntry',row,'display_label_conflict');continue;}
-    if(row.entry_kind==='Employee Log'&&(kind!=='StaffProfile'||match.target.id!==author.id)){issue('CommunicationEntry',row,'own_log_identity_conflict');continue;}
+    if((row.entry_kind==='Employee Log'&&(kind!=='StaffProfile'||match.target.id!==author.id))||(row.entry_kind==='Shift Note'&&kind==='StaffProfile'&&match.target.id!==author.id)){issue('CommunicationEntry',row,'own_log_identity_conflict');continue;}
     if(row.entry_kind==='Team Banter'&&kind!=='StaffProfile'){issue('CommunicationEntry',row,'shoutout_identity_conflict');continue;}
     let goal_id:string|undefined;
     if(present(row.goal)||present(match.a.goal_id)){
