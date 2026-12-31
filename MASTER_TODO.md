@@ -1657,3 +1657,6 @@ Canonical H31 detail: `docs/specifications/Enterprise_NDIS_Aged_Care_Acceptance_
 - [x] Two technical specialist reviews; private lab role-only native permission retest 4 PASS / 4 FAIL, both rows unchanged (checkpoint 6b35d2297af27c80ccd41fac). Strict role-only RLS is not a sufficient fix.
 - [x] Private vendor escalation packet and supported remediation criteria recorded in canonical H31-RL07. Not submitted; support sign-in required.
 - [ ] Native response parity and empty bulk-delete refusal: vendor supported fix or proven separately credentialed data boundary; verify full direct channels and authorized positive results. Retain production no-go and independent release reviews. No live data or authorization change.
+
+- [x] RL-07 vendor escalation sent 31 Dec 2026, 17:11 AEST, to published Base44/Wix security-program contact; verified Outlook sent item. No production/customer data or credentials transmitted.
+- [ ] Await vendor response/reference and verify supported native remediation, then replay independent direct-channel acceptance matrix; release hold remains.
