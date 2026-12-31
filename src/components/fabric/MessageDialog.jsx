@@ -1,5 +1,6 @@
 import React from 'react';
 import { RotateCcw, Send } from 'lucide-react';
+import { fabricStatusLabel, checkFabricAttemptHistory } from '@/lib/automationFabricReceipt';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { MiniTable, StatusBadge, TableCell, TableRow } from '@/components/fabric/fabricTableKit';
@@ -29,7 +30,7 @@ export default function MessageDialog({ open, onOpenChange, detail, loading, bus
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">Status</p>
-                <StatusBadge status={message.status} />
+                <StatusBadge status={fabricStatusLabel(message.status)} />
               </div>
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wide text-[#0A2B6D]/60">Attempts</p>
@@ -77,13 +78,14 @@ export default function MessageDialog({ open, onOpenChange, detail, loading, bus
             </div>
 
             <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-wide text-[#0A2B6D]/70">Delivery attempts</p>
+              <p className="mb-1 text-xs font-bold uppercase tracking-wide text-[#0A2B6D]/70">Recorded attempts</p>
+              <p className="mb-2 text-xs text-muted-foreground">{checkFabricAttemptHistory(message, attempts) === 'internal-attempt-recorded' ? 'Matching internal attempt evidence; external or recipient delivery is not verified.' : 'Attempt history is not independently settled. Reconcile before manual retry or replay.'}</p>
               <MiniTable
                 head={['Attempt', 'Outcome', 'Started', 'Duration', 'Reason', 'Next retry']}
                 rows={attempts.map((row) => (
                   <TableRow key={row.id}>
                     <TableCell className="text-xs font-bold text-[#0A2B6D]">{row.attempt_number}</TableCell>
-                    <TableCell><StatusBadge status={row.outcome} /></TableCell>
+                    <TableCell><StatusBadge status={fabricStatusLabel(row.outcome)} /></TableCell>
                     <TableCell className="whitespace-nowrap text-[11px] text-[#0A2B6D]">{when(row.started_at)}</TableCell>
                     <TableCell className="whitespace-nowrap text-[11px] text-[#0A2B6D]">{row.duration_ms ?? '—'} ms</TableCell>
                     <TableCell className="min-w-[160px] text-[11px] text-rose-700">{row.error_detail || row.error_code || '—'}</TableCell>

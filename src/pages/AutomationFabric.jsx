@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Send, Workflow } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { useRole } from '@/lib/useRole';
+import { actorScope, requireSameActor, functionData } from '@/lib/workflowUiReceipts';
+import { confirmFabricPublish, readFabricMessage } from '@/lib/automationFabricReceipt';
 import ModuleShell from '@/components/module/ModuleShell';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import DecisionDialog from '@/components/twin/DecisionDialog';
@@ -28,6 +31,12 @@ const EMPTY = {
 const closed = { open: false, record: null };
 
 export default function AutomationFabric() {
+  const { user } = useRole();
+  const scope = actorScope(user);
+  if (!scope) return <p role="alert">Your approved workspace could not be verified.</p>;
+  return <ScopedFabric key={JSON.stringify([scope.id,scope.tenantId,scope.role])} scope={scope} />;
+}
+function ScopedFabric({scope}) {
   const [data, setData] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -45,8 +54,10 @@ export default function AutomationFabric() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      await requireSameActor(base44,scope);
       const response = await base44.functions.invoke('automationFabric', { action: 'list' });
-      const payload = response?.data || {};
+      const payload = functionData(response);
+      await requireSameActor(base44,scope);
       if (payload.error) setError(payload.error);
       else {
         setError('');
@@ -57,7 +68,7 @@ export default function AutomationFabric() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -65,8 +76,10 @@ export default function AutomationFabric() {
     setBusy(true);
     setActionError('');
     try {
+      await requireSameActor(base44,scope);
       const response = await base44.functions.invoke('automationFabric', payload);
-      const result = response?.data || {};
+      const result = functionData(response);
+      await requireSameActor(base44,scope);
       if (result.error) {
         setActionError(result.error);
         return null;
@@ -93,8 +106,7 @@ export default function AutomationFabric() {
   const openMessage = async (row) => {
     setMessageState({ open: true, id: row.id, detail: null, loading: true });
     try {
-      const response = await base44.functions.invoke('automationFabric', { action: 'message', message_id: row.id });
-      const payload = response?.data || {};
+      const payload = await readFabricMessage(base44,scope,row.id);
       setMessageState({ open: true, id: row.id, detail: payload.error ? null : payload, loading: false });
       if (payload.error) setActionError(payload.error);
     } catch (e) {
@@ -104,8 +116,16 @@ export default function AutomationFabric() {
   };
 
   const publish = async (payload) => {
-    const result = await run({ action: 'publishEvent', ...payload });
-    return result;
+    setBusy(true); setActionError('');
+    try {
+      const eventType = data.eventTypes.find(row => row.id === payload.event_type_id);
+      const receipt = await confirmFabricPublish(base44,scope,payload,eventType);
+      await load(); // refresh is separate from the checked record
+      return receipt;
+    } catch {
+      setActionError('The event outcome could not be independently checked. Reconcile event history before retrying.');
+      return null;
+    } finally { setBusy(false); }
   };
 
   const saveEventType = async (payload) => {

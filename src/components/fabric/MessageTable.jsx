@@ -1,5 +1,6 @@
 import React from 'react';
 import { RotateCcw, Search } from 'lucide-react';
+import { fabricStatusLabel } from '@/lib/automationFabricReceipt';
 import { Button, FabricEmpty, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/fabric/fabricTableKit';
 
 const when = (value) => (value ? new Date(value).toLocaleString() : '—');
@@ -9,7 +10,7 @@ export default function MessageTable({ messages = [], onOpen, onRetry, onReplay,
   if (!messages.length) {
     return (
       <FabricEmpty
-        title="No events delivered yet"
+        title="No event records yet"
         body="Publish an event from the catalogue to see it validated, routed and recorded here. Each delivery keeps its trace ID, attempt count, backoff and failure reason, with secret-looking values already removed."
       />
     );
@@ -20,7 +21,7 @@ export default function MessageTable({ messages = [], onOpen, onRetry, onReplay,
         <TableHeader>
           <TableRow>
             <TableHead>Message</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>Recorded status</TableHead>
             <TableHead>Attempts</TableHead>
             <TableHead>Route</TableHead>
             <TableHead>Redacted</TableHead>
@@ -36,7 +37,7 @@ export default function MessageTable({ messages = [], onOpen, onRetry, onReplay,
                 <div className="text-[11px] text-[#0A2B6D]/60">{row.message_ref}</div>
                 <div className="text-[11px] text-[#0A2B6D]/50">trace {row.trace_id}</div>
               </TableCell>
-              <TableCell><StatusBadge status={row.status} /></TableCell>
+              <TableCell><StatusBadge status={fabricStatusLabel(row.status)} /></TableCell>
               <TableCell className="whitespace-nowrap text-xs font-bold text-[#0A2B6D]">
                 {row.attempts} of {row.max_attempts}
                 {row.next_attempt_at && <div className="text-[11px] font-normal text-amber-700">next {when(row.next_attempt_at)}</div>}
