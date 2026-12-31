@@ -10,7 +10,7 @@ const address = (v: unknown): v is string => typeof v === 'string' && v.length <
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const deny = () => ({allowed:false as const,state:'withheld' as const,delivered:false as const,auto_retry:false as const});
 type Intent = {action:'email-copy';command_key:string;subject:string;body:string;recipient_ids:string[]};
-function intent(value: unknown): Intent | null {
+export function canonicalEmployeeEmailIntent(value: unknown): Intent | null {
   if (!obj(value) || !exact(value,['action','command_key','subject','body','recipient_ids']) ||
     value.action !== 'email-copy' || !id(value.command_key) || !text(value.subject,200) || !text(value.body,10000) ||
     !Array.isArray(value.recipient_ids) || value.recipient_ids.length < 1 || value.recipient_ids.length > 25 ||
@@ -23,13 +23,13 @@ async function digest(value: unknown) {
 }
 // Only ordinary email-copy intents are considered, not replies/video/bulk automation.
 export async function dispatchFingerprint(request: unknown, actorId: string, tenantId: string, recipientEmails: string[]) {
-  const canonical=intent(request);
+  const canonical=canonicalEmployeeEmailIntent(request);
   if(!canonical || !id(actorId) || !id(tenantId) || recipientEmails.length !== canonical.recipient_ids.length ||
     !recipientEmails.every(address) || new Set(recipientEmails).size !== recipientEmails.length) return null;
   return await digest([canonical,actorId,tenantId,recipientEmails]);
 }
 export async function evaluateEmployeeCommunicationDispatch(request: unknown, trusted: unknown, now: number) {
-  const canonical = intent(request);
+  const canonical = canonicalEmployeeEmailIntent(request);
   if (!canonical || !obj(trusted) || !time(now)) return deny();
   const {actor,recipients,primary,reservation} = trusted;
   if (!obj(actor) || actor.source !== 'authenticated-server' || actor.active !== true || actor.approved !== true ||
