@@ -38,5 +38,5 @@ export function useLegacyCommunicationSubmission() {
       if (active.current) setBusy(false);
     }
   };
-  return { run, busy, held: held || scopeChanged, notice: scopeChanged ? 'Workspace changed. Reopen this form before recording anything.' : notice };
+  return { run, busy, held: held || scopeChanged || !current.current, notice: scopeChanged ? 'Workspace changed. Reopen this form before recording anything.' : !current.current ? 'An active, approved workspace is required.' : notice };
 }
