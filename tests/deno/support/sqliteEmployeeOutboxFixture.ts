@@ -132,14 +132,15 @@ export function createSqliteFixture(dir:string,options:Options={}){
    // Deliberately no uniqueness guard here, so tests detect duplicate invocations.
    const r=reader.prepare("SELECT r.*,p.action,p.subject,p.body,p.recipient_ids,p.recipient_emails FROM reservation r JOIN primary_intent p ON p.id=r.primary_id WHERE r.fingerprint=? AND r.attempt_id=? AND r.state='consumed'").get(key,attemptId);
    if(!r||r.tenant_id!==tenant||r.actor_id!==actor||r.command_key!==intent.command_key||r.action!==intent.action||r.subject!==intent.subject||r.body!==intent.body||r.recipient_ids!==JSON.stringify(intent.recipient_ids)||r.recipient_emails!==JSON.stringify(emails))throw Error('unbound synthetic attempt');
-   txn(writer,()=>writer.prepare('INSERT INTO provider_attempt(reservation_id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id) SELECT id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id FROM reservation WHERE id=? AND attempt_id=? AND state=\'consumed\'').run(r.id,attemptId));
+   const logged=txn(writer,()=>writer.prepare('INSERT INTO provider_attempt(reservation_id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id) SELECT id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id FROM reservation WHERE id=? AND attempt_id=? AND state=\'consumed\'').run(r.id,attemptId));
+   if(Number(logged.changes)!==1)throw Error('synthetic provider attempt not persisted');
    failAt('after-provider');
    if(fault==='provider-rejected')return {source:'verified-provider-response',status:'rejected',definitive:true};
    return {source:'verified-provider-response',status:'accepted',receipt_id:'receipt-'+attemptId};
   },
   async recordOutcome(record:Outcome){
    txn(writer,()=>{
-    const r=writer.prepare("INSERT INTO outcome SELECT id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id,?,? FROM reservation r WHERE "+where+" AND r.state='consumed' AND r.attempt_id=?").run(record.outcome,record.receipt_id,...params(record),record.attempt_id);
+    const r=writer.prepare("INSERT INTO outcome SELECT id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id,?,? FROM reservation r WHERE "+where+" AND r.state='consumed' AND r.attempt_id=? AND (SELECT COUNT(*) FROM provider_attempt a WHERE a.reservation_id=r.id AND a.attempt_id=r.attempt_id)=1").run(record.outcome,record.receipt_id,...params(record),record.attempt_id);
     if(Number(r.changes)!==1)throw Error('unbound outcome');
    });
    failAt('after-outcome');

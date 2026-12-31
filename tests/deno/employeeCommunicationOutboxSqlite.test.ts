@@ -21,7 +21,9 @@ async function prepared(){
 }
 async function reserve(dir:string):Promise<Binding>{
  const f=createSqliteFixture(dir);
- try{const row=await f.adapter.persistIntentAndReserve(await prepared());assert(row&&typeof row==='object'&&'state' in row&&row.state==='created');return row as Binding;}
+ try{const row=await f.adapter.persistIntentAndReserve(await prepared());assert(row&&typeof row==='object'&&'state' in row&&row.state==='created');const b=row as Record<string,unknown>;
+  assert(typeof b.tenant_id==='string'&&typeof b.actor_id==='string'&&typeof b.command_key==='string'&&typeof b.fingerprint==='string'&&typeof b.primary_id==='string'&&typeof b.reservation_id==='string');
+  return {tenant_id:b.tenant_id,actor_id:b.actor_id,command_key:b.command_key,fingerprint:b.fingerprint,primary_id:b.primary_id,reservation_id:b.reservation_id};}
  finally{f.close();}
 }
 type WorkerSpec={mode?:'run'|'consume';fault?:string;variant?:string;binding?:Binding};
@@ -42,7 +44,7 @@ async function children(dir:string,specs:WorkerSpec[]){
   }
   await Deno.writeTextFile(dir+'/go','go',{createNew:true});
   // Bounded worker lifetime, no daemon or background task left running.
-  let timer:number|undefined;
+  let timer:ReturnType<typeof setTimeout>|undefined;
   const result=await Promise.race([Promise.all(outputs),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('Worker completion timeout')),20000);})]).finally(()=>{if(timer!==undefined)clearTimeout(timer);});
   finished=true;
   return result.map(r=>({code:r.code,stdout:new TextDecoder().decode(r.stdout).trim(),stderr:new TextDecoder().decode(r.stderr)}));
@@ -114,11 +116,14 @@ Deno.test('SQLite exact outcome binding and append-only constraint prevent forge
   const record={...binding,attempt_id:c.attempt_id,outcome:'unknown' as const,receipt_id:''};
   await assertRejects(()=>f.adapter.recordOutcome({...record,tenant_id:'synthetic-wrong'}));
   await assertRejects(()=>f.adapter.recordOutcome({...record,attempt_id:'synthetic-wrong'}));
+  await assertRejects(()=>f.adapter.recordOutcome(record));
+  const input=await prepared();
+  await f.adapter.send(input.intent,input.emails,input.fingerprint,c.attempt_id);
   await f.adapter.recordOutcome(record);
   await assertRejects(()=>f.adapter.recordOutcome({...record,outcome:'accepted',receipt_id:'forged'}));
   assertEquals((await f.adapter.independentOutcome(binding,'synthetic-wrong')),null);
  }finally{f.close();}
- assertEquals(snapshot(dir).outcomes[0].outcome,'unknown');assertEquals(counts(dir),[1,1,0,1]);
+ assertEquals(snapshot(dir).outcomes[0].outcome,'unknown');assertEquals(counts(dir),[1,1,1,1]);
 }));
 for(const [fault,expected] of [['throw-after-persist',[1,1,0,0]],['throw-after-consume',[1,1,0,0]],['throw-after-provider',[1,1,1,1]],['throw-after-outcome',[1,1,1,1]],['revoke-before-consume',[1,1,0,0]],['revoke-after-consume',[1,1,0,0]]] as const){
  Deno.test('SQLite outbox withstands '+fault+' without automatic replay',()=>lab(async dir=>{
