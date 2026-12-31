@@ -1,7 +1,7 @@
 import {assert,assertEquals,assertRejects} from 'jsr:@std/assert';
 import {runStagedEmployeeEmailCommand} from '../../base44/shared/employeeCommunicationOutboxCandidate.ts';
 import {dispatchFingerprint} from '../../base44/shared/employeeCommunicationDispatchContract.ts';
-import {initializeLab,createSqliteFixture,snapshot,NOW,REQUEST,ACTOR,TENANT,EMAIL,type Binding} from './support/sqliteEmployeeOutboxFixture.ts';
+import {initializeLab,createSqliteFixture,snapshot,holdWriteLock,NOW,REQUEST,ACTOR,TENANT,EMAIL,type Binding} from './support/sqliteEmployeeOutboxFixture.ts';
 const workerPath=new URL('./support/sqliteEmployeeOutboxWorker.ts',import.meta.url).pathname;
 async function lab(fn:(dir:string)=>Promise<void>){
  const dir=await Deno.makeTempDir({prefix:'chr-outbox-lab-'});
@@ -138,4 +138,35 @@ Deno.test('SQLite definitive rejection recorded without claiming delivery or ret
 }));
 Deno.test('SQLite foreign resolved recipient refused before any persistence',()=>lab(async dir=>{
  assertEquals((await run(dir,'foreign-recipient')).state,'withheld');assertEquals(counts(dir),[0,0,0,0]);
+}));
+
+Deno.test('SQLite genuine busy timeout while independent connection holds writer lock fails closed before persistence/provider',()=>lab(async dir=>{
+ const f=createSqliteFixture(dir,{shortBusyTimeout:true});const release=holdWriteLock(dir);
+ try{
+  const input=await prepared();
+  await assertRejects(()=>f.adapter.persistIntentAndReserve(input),Error,'locked');
+  assertEquals((await runStagedEmployeeEmailCommand(REQUEST,f.adapter,()=>NOW)).state,'reconciliation-required');
+ }finally{release();f.close();}
+ assertEquals(counts(dir),[0,0,0,0]);
+ // Only an independently confirmed clean database permits a fresh fixture command.
+ assertEquals((await run(dir)).state,'provider-accepted-recorded');assertEquals(counts(dir),[1,1,1,1]);
+}));
+Deno.test('SQLite genuine deferred foreign-key COMMIT rejection rolls back primary and reservation without invoking provider',()=>lab(async dir=>{
+ const f=createSqliteFixture(dir,{fault:'commit-persist-fails'});
+ try{
+  const input=await prepared();
+  await assertRejects(()=>f.adapter.persistIntentAndReserve(input),Error,'FOREIGN KEY');
+  assertEquals((await runStagedEmployeeEmailCommand(REQUEST,f.adapter,()=>NOW)).state,'reconciliation-required');
+ }finally{f.close();}
+ assertEquals(counts(dir),[0,0,0,0]);
+}));
+Deno.test('SQLite genuine consume COMMIT rejection rolls back consumption; orchestrator withholds and never invokes provider',()=>lab(async dir=>{
+ assertEquals((await run(dir,'commit-consume-fails')).state,'reconciliation-required');
+ assertEquals(counts(dir),[1,1,0,0]);assertEquals(snapshot(dir).reservations[0].state,'reserved');
+ assertEquals((await run(dir)).state,'reconciliation-required');assertEquals(counts(dir),[1,1,0,0]);
+}));
+Deno.test('SQLite genuine outcome COMMIT rejection keeps consumed attempt journal but no outcome; reopen never repeats provider',()=>lab(async dir=>{
+ assertEquals((await run(dir,'commit-outcome-fails')).state,'reconciliation-required');
+ assertEquals(counts(dir),[1,1,1,0]);assertEquals(snapshot(dir).reservations[0].state,'consumed');
+ assertEquals((await run(dir)).state,'reconciliation-required');assertEquals(counts(dir),[1,1,1,0]);
 }));

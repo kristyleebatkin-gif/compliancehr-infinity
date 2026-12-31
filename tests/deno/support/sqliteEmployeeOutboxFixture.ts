@@ -60,6 +60,18 @@ const params=(b:Binding)=>[b.tenant_id,b.actor_id,b.command_key,b.fingerprint,b.
 const fields=(r:Row)=>({tenant_id:r.tenant_id,actor_id:r.actor_id,command_key:r.command_key,fingerprint:r.fingerprint,primary_id:r.primary_id,reservation_id:r.id});
 const exact=(db:DatabaseSync,b:Binding)=>db.prepare('SELECT r.* FROM reservation r WHERE '+where).get(...params(b));
 const newId=(prefix:string)=>prefix+'-'+crypto.randomUUID();
+// Test-only independent connection that keeps a genuine SQLite write lock.
+export function holdWriteLock(dir:string) {
+ const db=dbAt(dir);
+ db.exec('BEGIN IMMEDIATE');
+ return ()=>{try{db.exec('ROLLBACK');}finally{db.close();}};
+}
+// Defer one deliberately invalid synthetic FK until COMMIT. SQLite itself,
+// not a stubbed write result, rejects the commit; txn rolls everything back.
+function rejectCommit(db:DatabaseSync) {
+ db.exec('PRAGMA defer_foreign_keys=ON');
+ db.prepare("INSERT INTO outcome VALUES(?,?,?,?,?,?,?,'unknown','')").run('missing-reservation','missing-primary','synthetic-tenant','synthetic-actor','missing-key','missing-fingerprint','missing-attempt');
+}
 export function snapshot(dir:string){
  const db=dbAt(dir);try{
   return {
@@ -72,9 +84,10 @@ export function snapshot(dir:string){
   };
  }finally{db.close();}
 }
-type Options={fault?:string;tenant?:string;actor?:string;clock?:()=>number;crash?:(code:number)=>never};
+type Options={fault?:string;tenant?:string;actor?:string;clock?:()=>number;shortBusyTimeout?:boolean;crash?:(code:number)=>never};
 export function createSqliteFixture(dir:string,options:Options={}){
  const writer=dbAt(dir),reader=dbAt(dir);
+ if(options.shortBusyTimeout)writer.exec('PRAGMA busy_timeout=25');
  const fault=options.fault||'',clock=options.clock||(()=>NOW);
  const actor=options.actor||ACTOR,tenant=options.tenant||TENANT;
  let resolves=0;
@@ -98,6 +111,7 @@ export function createSqliteFixture(dir:string,options:Options={}){
     writer.prepare('INSERT INTO primary_intent VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(primaryId,input.tenantId,input.actorId,input.intent.command_key,input.fingerprint,input.intent.action,input.intent.subject,input.intent.body,JSON.stringify(input.intent.recipient_ids),JSON.stringify(input.emails),now);
     failAt('after-primary');
     writer.prepare("INSERT INTO reservation VALUES(?,?,?,?,?,?,?,?,'reserved',NULL)").run(reservationId,primaryId,input.tenantId,input.actorId,input.intent.command_key,input.fingerprint,now,now+2000);
+    if(fault==='commit-persist-fails')rejectCommit(writer);
     return {source:'transactional-intent-reservation',state:'created',tenant_id:input.tenantId,actor_id:input.actorId,command_key:input.intent.command_key,fingerprint:input.fingerprint,primary_id:primaryId,reservation_id:reservationId};
    });
    failAt('after-persist');
@@ -117,6 +131,7 @@ export function createSqliteFixture(dir:string,options:Options={}){
     const changed=writer.prepare("UPDATE reservation AS r SET state='consumed',attempt_id=? WHERE "+where+" AND state='reserved' AND attempt_id IS NULL AND reserved_at<=? AND expires_at>?").run(attempt,...params(binding),now,now);
     if(Number(changed.changes)!==1)return {state:'refused'};
     const r=exact(writer,binding);if(!r)throw Error('consumption row missing');
+    if(fault==='commit-consume-fails')rejectCommit(writer);
     return {source:'verified-atomic-consumption',...fields(r),state:r.state,attempt_id:r.attempt_id};
    });
    failAt('after-consume');
@@ -142,6 +157,7 @@ export function createSqliteFixture(dir:string,options:Options={}){
    txn(writer,()=>{
     const r=writer.prepare("INSERT INTO outcome SELECT id,primary_id,tenant_id,actor_id,command_key,fingerprint,attempt_id,?,? FROM reservation r WHERE "+where+" AND r.state='consumed' AND r.attempt_id=? AND (SELECT COUNT(*) FROM provider_attempt a WHERE a.reservation_id=r.id AND a.attempt_id=r.attempt_id)=1").run(record.outcome,record.receipt_id,...params(record),record.attempt_id);
     if(Number(r.changes)!==1)throw Error('unbound outcome');
+    if(fault==='commit-outcome-fails')rejectCommit(writer);
    });
    failAt('after-outcome');
   },
