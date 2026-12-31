@@ -51,7 +51,7 @@ export default function SupportTickets() {
     setListing(null);
     if (!captured) return;
     try {
-      const result = await readMySupportTickets(base44, captured, () => current.current);
+      const result = await readMySupportTickets(base44, captured, () => current.current, email);
       if (token === generation.current && sameActor(captured, current.current)) {
         setListing({ ...result, scope: captured, email, unavailable: false });
       }
