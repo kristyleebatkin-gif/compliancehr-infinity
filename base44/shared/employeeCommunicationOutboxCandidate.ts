@@ -13,6 +13,7 @@ export type StagedDispatchAdapter={
   persistIntentAndReserve(input:Prepared):Promise<unknown>;
   independentRead(binding:Binding):Promise<unknown>;
   atomicallyConsume(binding:Binding):Promise<unknown>;
+  independentConsumed(binding:Binding,attemptId:string):Promise<unknown>;
   send(intent:Intent,emails:string[],providerIdempotencyKey:string,attemptId:string):Promise<unknown>;
   recordOutcome(record:OutcomeRecord):Promise<unknown>;
   independentOutcome(binding:Binding,attemptId:string):Promise<unknown>;
@@ -68,6 +69,11 @@ export async function runStagedEmployeeEmailCommand(request:unknown,adapter:Stag
   const consumed=await adapter.atomicallyConsume(binding);
   if(!object(consumed)||consumed.source!=='verified-atomic-consumption'||consumed.state!=='consumed'||
     !matches(consumed,binding)||!id(consumed.attempt_id))return no('reconciliation-required');
+  const consumedRead=await adapter.independentConsumed(binding,consumed.attempt_id);
+  if(!object(consumedRead)||consumedRead.source!=='independent-consumption-read'||consumedRead.state!=='consumed'||
+    !matches(consumedRead,binding)||consumedRead.attempt_id!==consumed.attempt_id)return no('reconciliation-required');
+  const finalAuthority=await authority(intent,await adapter.resolveAuthority(intent));
+  if(!finalAuthority||finalAuthority.prepared.fingerprint!==prepared.fingerprint)return no('reconciliation-required');
   let provider:unknown;
   try {provider=await adapter.send(intent,prepared.emails,prepared.fingerprint,consumed.attempt_id);}
   catch {provider=null;}
