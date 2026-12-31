@@ -9,7 +9,7 @@ type Stored={input:Prepared;binding:Binding;consumed:boolean;outcome?:Outcome};
 function fixture(failure=''){
  const records=new Map<string,Stored>();const steps:string[]=[];let sends=0,resolves=0;
  const lookup=(b:Binding)=>records.get(b.tenant_id+':'+b.actor_id+':'+b.command_key);
- const proof=()=>({actor:{source:'authenticated-server',id:'actor-a',tenant_id:'tenant-a',active:true,approved:true,dispatch_grant_verified:failure==='revoke'&&resolves>1?false:true},recipients:[{source:'server-recipient-resolution',id:'staff-a',tenant_id:'tenant-a',email:'a@example.invalid',active:true,grant_verified:true}]});
+ const proof=()=>({actor:{source:'authenticated-server',id:'actor-a',tenant_id:'tenant-a',active:true,approved:true,dispatch_grant_verified:(failure==='revoke'&&resolves>1)||(failure==='revoke-after-consume'&&resolves>2)?false:true},recipients:[{source:'server-recipient-resolution',id:'staff-a',tenant_id:failure==='foreign-recipient'?'tenant-b':'tenant-a',email:'a@example.invalid',active:true,grant_verified:true}]});
  const adapter:StagedDispatchAdapter={
   async resolveAuthority(){steps.push('authorize');resolves++;return proof();},
   async persistIntentAndReserve(input){
@@ -42,7 +42,7 @@ function fixture(failure=''){
    steps.push('read-consumption');
    const saved=lookup(binding);
    if(!saved||!saved.consumed||failure==='missing-consumption')return null;
-   return {source:'independent-consumption-read',state:'consumed',...binding,attempt_id:attemptId};
+   return {source:'independent-consumption-read',state:'consumed',...binding,attempt_id:failure==='wrong-consumption'?'other-attempt':attemptId};
   },
   async send(_intent,_emails,key,attemptId){
    steps.push('send');sends++;
@@ -61,7 +61,7 @@ function fixture(failure=''){
   async independentOutcome(binding){
    steps.push('read-outcome');const saved=lookup(binding);
    if(!saved?.outcome||failure==='outcome-read-fails')return null;
-   return {source:failure==='outcome-write-echo'?'write-echo':'independent-outcome-read',...saved.outcome};
+   return {source:failure==='outcome-write-echo'?'write-echo':'independent-outcome-read',...saved.outcome,...(failure==='wrong-outcome'?{receipt_id:'wrong-receipt'}:{})};
   }
  };
  return {adapter,records,steps,sends:()=>sends};
@@ -83,7 +83,7 @@ Deno.test('same command key with different payload is not replayed or treated as
  const f=fixture();await run(f);assertEquals((await run(f,{...request,body:'Changed'})).state,'reconciliation-required');
  assertEquals(f.records.size,1);assertEquals(f.sends(),1);
 });
-for(const [failure,records,sends] of [['before-commit',0,0],['lost-persist-reply',1,0],['missing-read',1,0],['revoke',1,0],['expired',1,0],['consume-rejected',1,0],['lost-consume-reply',1,0],['missing-consumption',1,0],['provider-timeout',1,1],['untrusted-provider',1,1],['outcome-write-fails',1,1],['outcome-read-fails',1,1],['outcome-write-echo',1,1]] as const){
+for(const [failure,records,sends] of [['before-commit',0,0],['lost-persist-reply',1,0],['missing-read',1,0],['revoke',1,0],['revoke-after-consume',1,0],['expired',1,0],['consume-rejected',1,0],['lost-consume-reply',1,0],['missing-consumption',1,0],['wrong-consumption',1,0],['provider-timeout',1,1],['untrusted-provider',1,1],['outcome-write-fails',1,1],['outcome-read-fails',1,1],['outcome-write-echo',1,1],['wrong-outcome',1,1]] as const){
  Deno.test('staged outbox safely reconciles '+failure,async()=>{
   const f=fixture(failure);const result=await run(f);
   assertEquals(result,{state:'reconciliation-required',delivered:false,auto_retry:false});
@@ -97,3 +97,4 @@ Deno.test('definitive rejected receipt is recorded, never called delivered or au
 Deno.test('invalid or caller-supplied authority fields are withheld before adapter calls',async()=>{
  const f=fixture();assertEquals(await run(f,{...request,tenant_id:'foreign'}),{state:'withheld',delivered:false,auto_retry:false});assertEquals(f.steps,[]);
 });
+Deno.test('foreign resolved recipient is refused before any persistence',async()=>{const f=fixture('foreign-recipient');assertEquals(await run(f),{state:'withheld',delivered:false,auto_retry:false});assertEquals(f.steps,['authorize']);assertEquals(f.records.size,0);assertEquals(f.sends(),0);});
