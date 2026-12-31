@@ -180,3 +180,76 @@ export async function confirmEmployeeMessage(client, scope, draft) {
     fail();
   }
 }
+
+async function readOwnSentRecord(client, scope, id) {
+  const saved = await findScopedRecord(async cursor => {
+    await requireSameActor(client, scope);
+    const page = validatePage(functionData(await client.functions.invoke('employeeCommunications', { action: 'list', view: 'sent', cursor })));
+    if (page.items.some(row => row.tenant_id !== scope.tenantId)) fail();
+    await requireSameActor(client, scope);
+    return page;
+  }, id);
+  return assertExactRecord(saved, { id, tenant_id: scope.tenantId, employee_author_id: scope.id });
+}
+const strings = ['shift_type', 'travel_location', 'incident_report', 'issues_concerns'];
+const noteTypes = ['Shift Note', 'Employee Incident', 'Feedback Form', 'Issue or Concern Report', 'Change Request', 'Progress Notes', 'Progress Reports'];
+const namePresent = value => typeof value === 'string' && Boolean(value.trim());
+function attachmentPairs(attachments) {
+  if (!Array.isArray(attachments) || attachments.length > 5 || attachments.some(file =>
+    !namePresent(file?.name) || file.name.length > 300 || !namePresent(file?.uri) || file.uri.length > 2000)) fail();
+  return attachments.map(({ name, uri }) => ({ name, uri }));
+}
+export async function confirmEmployeeNote(client, scope, draft) {
+  const { participantId, participantName, kind, subject, body, date, details = {}, attachments = [] } = draft || {};
+  if (!scope || !['Shift Note', 'Employee Log'].includes(kind) ||
+      typeof subject !== 'string' || subject.trim().length > 200 || !namePresent(body) ||
+      body.trim().length > 10000 || !validDate(date) ||
+      (participantId && (!validId(participantId) || !namePresent(participantName) || kind !== 'Shift Note')) ||
+      (details.goal_id && (!participantId || !validId(details.goal_id) || body.trim().length > 8000)) ||
+      (details.note_type && !noteTypes.includes(details.note_type)) ||
+      (details.medication_supervised && !['Yes', 'No'].includes(details.medication_supervised))) fail();
+  if ([...strings, 'log_type'].some(field => details[field] != null &&
+      (typeof details[field] !== 'string' || details[field].length > (field === 'issues_concerns' ? 3000 : 500)))) fail();
+  const travel = Number(details.travel_km || 0);
+  if (!Number.isFinite(travel) || travel < 0 || travel > 100000) fail();
+  const expectedAttachments = attachmentPairs(attachments);
+  const values = { kind, subject: subject.trim(), body: body.trim(), date, attachments: expectedAttachments,
+    ...Object.fromEntries(strings.map(key => [key, details[key] || ''])),
+    note_type: details.note_type || '', log_type: details.log_type || '', travel_km: travel,
+    medication_supervised: details.medication_supervised || '', goal_id: details.goal_id || '' };
+  await requireSameActor(client, scope);
+  const data = functionData(await client.functions.invoke('employeeCommunications', { action: 'note', participant_id: participantId || '', values }));
+  if (!validId(data.record?.id)) fail();
+  const saved = await readOwnSentRecord(client, scope, data.record.id);
+  const person = participantId ? participantName : saved.person_name;
+  if (!namePresent(person) || !Array.isArray(saved.staff_involved) || saved.staff_involved.length !== 1 ||
+      !namePresent(saved.staff_involved[0]) || (!participantId && saved.staff_involved[0] !== person)) fail();
+  assertExactRecord(saved, { entry_kind: kind, person_type: participantId ? 'Participant' : 'Employee',
+    person_name: person, subject: values.subject || `${values.note_type || kind} - ${person}`, body: values.body,
+    entry_date: date, note_type: kind === 'Shift Note' ? values.note_type || kind : kind,
+    log_type: kind === 'Employee Log' ? values.log_type || 'General Administration' : '',
+    travel_km: travel, medication_supervised: values.medication_supervised,
+    ...Object.fromEntries(strings.map(key => [key, values[key]])) }, [...strings, 'log_type', 'medication_supervised']);
+  let actual;
+  try { actual = attachmentPairs(JSON.parse(saved.attachments_json)); } catch { fail(); }
+  if (JSON.stringify(actual) !== JSON.stringify(expectedAttachments)) fail();
+  await requireSameActor(client, scope);
+  return { record: saved, goalRequested: Boolean(details.goal_id), warningReported: Array.isArray(data.warnings) && data.warnings.length > 0 };
+}
+export async function confirmEmployeeTeamMessage(client, scope, draft) {
+  const { body, staffId, staffName } = draft || {};
+  if (!scope || !namePresent(body) || body.trim().length > 10000 ||
+      (staffId && (!validId(staffId) || !namePresent(staffName)))) fail();
+  const message = body.trim();
+  await requireSameActor(client, scope);
+  const data = functionData(await client.functions.invoke('employeeCommunications', { action: 'banter', values: { body: message, ...(staffId ? { staff_id: staffId } : {}) } }));
+  if (!validId(data.record?.id)) fail();
+  const saved = await readOwnSentRecord(client, scope, data.record.id);
+  assertExactRecord(saved, { entry_kind: 'Team Banter', person_type: staffId ? 'Employee' : 'General',
+    person_name: staffId ? staffName : '', note_type: staffId ? 'Shoutout' : '',
+    subject: staffId ? `Shoutout for ${staffName}` : message.slice(0, 80),
+    body: staffId ? `Shoutout to ${staffName}: ${message}` : message }, ['person_name', 'note_type']);
+  await requireSameActor(client, scope);
+  return saved;
+}
+
