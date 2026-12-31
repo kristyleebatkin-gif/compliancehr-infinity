@@ -42,3 +42,9 @@ test('support view guards stale render and late response, does not directly quer
  assert.match(s,/generation\.current\+\+/);
  assert.doesNotMatch(s,/HelpDeskTicket\.filter/);
 });
+
+test('context email mismatch before listing prevents request',async()=>{
+ const f=fixture();
+ await assert.rejects(readMySupportTickets(f.client,scope,()=>scope,'other@example.invalid'));
+ assert.deepEqual(f.calls,['auth']);
+});

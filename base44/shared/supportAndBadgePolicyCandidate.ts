@@ -16,7 +16,7 @@ const priorities = ['Low', 'Medium', 'High', 'Urgent'];
 
 export function canonicalSupportIntent(value: unknown) {
   if (!obj(value) || !allowedKeys(value, ['kind','command_key','subject','description','module','priority','answers']) ||
-      !['support_ticket','tech_support'].includes(String(value.kind)) || !id(value.command_key) ||
+      typeof value.kind !== 'string' || !['support_ticket','tech_support'].includes(value.kind) || !id(value.command_key) ||
       !line(value.subject,200) || !text(value.description,4000) || !line(value.module,120,true) ||
       typeof value.priority !== 'string' || !priorities.includes(value.priority)) return null;
   const answers = value.answers === undefined ? {} : value.answers;
@@ -52,6 +52,7 @@ export async function planSupportNotification(request: unknown, evidence: unknow
       ticket.source !== 'independent-ticket-read' || !id(ticket.id) || ticket.tenant_id !== actor.tenant_id ||
       ticket.requester_id !== actor.id || ticket.command_key !== intent.command_key || ticket.status !== 'Open' ||
       ticket.fingerprint !== await supportIntentFingerprint(intent,actor) ||
+      JSON.stringify(canonicalSupportIntent(ticket.intent)) !== JSON.stringify(intent) ||
       route.source !== 'verified-tenant-support-routing' || route.tenant_id !== actor.tenant_id ||
       route.active !== true || route.authorized !== true || route.reference_only !== true ||
       !id(route.id) || !email(route.email)) return null;

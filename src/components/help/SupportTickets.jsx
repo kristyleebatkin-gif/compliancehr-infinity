@@ -119,7 +119,7 @@ export default function SupportTickets() {
 
       <Card>
         <CardContent className="p-5">
-          <p className="font-semibold">My support requests ({ticketsUnavailable ? '—' : hasMore ? '30+' : tickets.length})</p>
+          <p className="font-semibold">My support requests ({ticketsUnavailable ? '—' : hasMore ? tickets.length + '+' : tickets.length})</p>
           {ticketsUnavailable ? <p role="alert" className="mt-3 text-sm text-muted-foreground">Support requests unavailable or ownership unconfirmed. Review with your administrator before submitting again.</p> : tickets.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">No matching requests in the current workspace.</p>
           ) : (
@@ -133,7 +133,7 @@ export default function SupportTickets() {
                       <Badge className={statusTone(t.status)}>{t.status}</Badge>
                     </div>
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{t.module ? `${t.module} · ` : ''}Raised {t.created_date ? format(new Date(t.created_date), 'd MMM yyyy') : ''}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t.module ? `${t.module} · ` : ''}Raised {Number.isFinite(Date.parse(t.created_date)) ? format(new Date(t.created_date), 'd MMM yyyy') : 'date unavailable'}</p>
                   {t.description && <p className="mt-1.5 text-xs text-foreground/70">{t.description}</p>}
                   {t.response && (
                     <div className="mt-2 rounded-md bg-brand/5 p-2 text-xs"><span className="font-semibold text-brand">Support response: </span>{t.response}</div>
