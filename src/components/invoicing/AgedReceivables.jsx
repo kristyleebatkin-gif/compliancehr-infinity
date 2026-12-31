@@ -73,7 +73,7 @@ export default function AgedReceivables({ invoices, onChanged }) {
   if (outstanding.length === 0) {
     return (
       <Card className="gradient-brand-soft">
-        <CardContent className="p-4 text-sm text-foreground/50">No outstanding invoices — aged receivables are all clear.</CardContent>
+        <CardContent className="p-4 text-sm text-foreground/50">No invoices in recorded issued/overdue states. Review unconfirmed issuance attempts separately.</CardContent>
       </Card>
     );
   }

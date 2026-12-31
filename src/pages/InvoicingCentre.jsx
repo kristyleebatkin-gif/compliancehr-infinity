@@ -170,6 +170,7 @@ export default function InvoicingCentre() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold">${(inv.amount || 0).toLocaleString('en-AU', { minimumFractionDigits: 2 })}</p>
                       <Badge className={statusTone(inv.status)}>{inv.status}</Badge>
+                      {inv.status === 'Approved' && inv.send_attempt_at && <Badge className="bg-warning/10 text-warning">Delivery unconfirmed · review required</Badge>}
                       {["Sent", "Paid", "Overdue"].includes(inv.status) && <InvoiceFileButton invoice={inv} business={business} onChanged={load} />}
                       <Button variant="ghost" size="icon" title="Preview" onClick={() => setPreview(inv)}><FileSpreadsheet className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" title="Download PDF" onClick={() => downloadInvoicePdf(inv, business)}><FileDown className="h-4 w-4" /></Button>

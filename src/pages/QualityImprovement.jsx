@@ -109,8 +109,10 @@ export default function QualityImprovement() {
         subject: `You are responsible for: ${item.title}`,
         body: `You have been nominated as the person responsible for the following ${item.type.toLowerCase()}.\n\nTitle: ${item.title}\nPriority: ${item.priority}\nStatus: ${item.status}\nTarget date: ${item.target_date ? format(new Date(item.target_date), 'd MMM yyyy') : 'Not set'}\n\nDetails: ${item.description || '-'}\nNotes: ${item.notes || '-'}\n\nPlease log into the portal to keep the status up to date.`,
       });
-      toast(appEmailWarning(receipt));
-      if (receipt.kind !== 'request-returned-unverified') return;
+      if (receipt.kind !== 'request-returned-unverified') {
+        toast(appEmailWarning(receipt));
+        return;
+      }
       const notification = await base44.entities.Notification.create({
         type: 'Quality Action',
         recipient: item.nominated_to,
@@ -120,8 +122,8 @@ export default function QualityImprovement() {
         linked_entity_id: item.id,
       });
       if (!notification?.id) throw new Error('In-app notification record not confirmed.');
-      toast({ title: 'In-app notification record created', description: 'Email delivery remains unconfirmed.' });
-    } catch (error) {
+      toast(appEmailWarning(receipt, 'In-app notification record created.'));
+    } catch {
       toast({ title: 'Follow-up incomplete', description: 'Review notification records and confirm email delivery before sending again.', variant: 'destructive' });
     } finally {
       setSending('');

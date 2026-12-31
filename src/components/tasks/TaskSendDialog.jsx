@@ -36,8 +36,8 @@ export default function TaskSendDialog({ open, onOpenChange, task, onSaved }) {
         subject: `Task allocated: ${task.title}${task.due_date ? ` (due ${format(new Date(task.due_date), 'd MMM yyyy')})` : ''}`,
         body: message.slice(0, 5000),
       });
-      toast(appEmailWarning(receipt));
       // The legacy endpoint cannot verify delivery. A separate in-app record is not delivery.
+      let notificationRecorded = false;
       if (alertInApp && receipt.kind === 'request-returned-unverified') {
         const notification = await base44.entities.Notification.create({
           type: 'Task Allocation',
@@ -48,14 +48,15 @@ export default function TaskSendDialog({ open, onOpenChange, task, onSaved }) {
           linked_entity_id: task.id,
         });
         if (!notification?.id) throw new Error('In-app notification record not confirmed.');
-        toast({ title: 'In-app notification record created', description: 'Email delivery remains unconfirmed.' });
+        notificationRecorded = true;
       }
       if (receipt.kind === 'request-returned-unverified') {
         await base44.entities.TodoTask.update(task.id, { assigned_email: email });
         onSaved();
         onOpenChange(false);
       }
-    } catch (error) {
+      toast(appEmailWarning(receipt, notificationRecorded ? 'In-app notification record created.' : ''));
+    } catch {
       toast({ title: 'Task follow-up incomplete', description: 'Check the task and notification records. Email delivery may be unconfirmed; do not resend blindly.', variant: 'destructive' });
     } finally {
       setSending(false);

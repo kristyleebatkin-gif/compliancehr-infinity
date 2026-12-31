@@ -111,7 +111,7 @@ export default function QuoteCentre() {
       toast(appEmailWarning(receipt, 'Quote remains Draft with its send attempt recorded. Reconcile before making another request.'));
       await load();
     } catch (error) {
-      toast({ title: 'Could not send', description: error.message, variant: 'destructive' });
+      toast({ title: 'Quote request or record review incomplete', description: 'Review the quote attempt and confirm delivery before another email request.', variant: 'destructive' });
     } finally {
       setSending(null);
     }
@@ -226,11 +226,12 @@ export default function QuoteCentre() {
                       <p className="text-sm text-muted-foreground">
                         {[q.issue_date ? format(new Date(q.issue_date), 'd MMM yyyy') : '', q.expiry_date ? `Valid until ${format(new Date(q.expiry_date), 'd MMM yyyy')}` : '', q.participant_name, lines.length ? `${lines.length} line${lines.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}
                       </p>
-                      {q.sent_to && <p className="text-xs text-muted-foreground">Sent to {q.sent_to}{q.sent_at ? ` on ${format(new Date(q.sent_at), 'd MMM yyyy')}` : ''}</p>}
+                      {q.sent_to && <p className="text-xs text-muted-foreground">Historical sent record (delivery not verified here): {q.sent_to}{q.sent_at ? ` on ${format(new Date(q.sent_at), 'd MMM yyyy')}` : ''}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold">{money(total)}</p>
                       <Badge className={statusTone(q.status)}>{q.status}</Badge>
+                      {q.status === 'Draft' && q.send_attempt_at && <Badge className="bg-warning/10 text-warning">Delivery unconfirmed · review required</Badge>}
                       {q.expiry_date && !['Accepted', 'Declined'].includes(q.status) && (q.expiry_date < todayStr ? (
                         <Badge className="bg-danger/10 text-danger text-[11px]">Expired</Badge>
                       ) : q.expiry_date <= soonStr ? (

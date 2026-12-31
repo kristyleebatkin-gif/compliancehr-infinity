@@ -120,8 +120,9 @@ export default function CrmHub({ embedded = false } = {}) {
     }
     setAllocating(null);
     setAllocForm({ name: '', email: '', due_date: '' });
-    toast({ title: 'Follow-up allocated', description: notification?.id ? 'Task and in-app notification record created; lead updated.' : 'Task created; lead updated. In-app notification record unconfirmed.' });
-    if (receipt) toast(appEmailWarning(receipt));
+    const allocationSummary = notification?.id ? 'Task and in-app notification record created; lead updated.' : 'Task created; lead updated. In-app notification record unconfirmed.';
+    if (receipt) toast(appEmailWarning(receipt, allocationSummary));
+    else toast({ title: 'Follow-up allocated', description: allocationSummary });
     load();
   };
 

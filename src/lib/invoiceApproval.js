@@ -10,7 +10,7 @@ export const INVOICE_STATUSES = ['Draft', 'Approved', 'Sent', 'Paid', 'Overdue']
 // review-and-approve screen and "Sent" requires separately verified issuance.
 export const MANUAL_INVOICE_STATUSES = [];
 
-// Not yet issued to the biller: these must not be chased for payment or matched to bank lines.
+// No verified issuance recorded: these must not be chased for payment or matched to bank lines.
 export function isUnsentInvoice(invoice) {
   return invoice?.status === 'Draft' || invoice?.status === 'Approved';
 }
@@ -98,7 +98,7 @@ export async function sendApprovedInvoices(invoices, deps) {
       const receipt = await observeAppEmailRequest(() => deps.sendEmail(payload));
       unconfirmed.push({ invoice, kind: receipt.kind, reason: appEmailWarning(receipt, 'Invoice remains Approved.').description });
     } catch (error) {
-      failed.push({ invoice, reason: error?.message || 'Email could not be sent' });
+      failed.push({ invoice, reason: error?.message || 'Email request preparation incomplete; review before retrying' });
     }
   }
   return { sent, failed, unconfirmed };

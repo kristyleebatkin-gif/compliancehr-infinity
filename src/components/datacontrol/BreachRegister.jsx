@@ -76,6 +76,11 @@ export default function BreachRegister() {
     setNotifying(breach.id);
     try {
       const users = await base44.entities.User.list();
+      // Do not widen the existing recipient resolver from an unverified list shape.
+      if (!Array.isArray(users)) {
+        toast({ title: 'Management email not requested', description: 'Manager recipient list could not be verified. Confirm management awareness through an approved channel.', variant: 'destructive' });
+        return;
+      }
       const admins = users.filter((u) => u.role === 'admin' && u.email);
       if (admins.length === 0) {
         toast({ title: 'No managers to notify', description: 'No admin users found to email.', variant: 'destructive' });
