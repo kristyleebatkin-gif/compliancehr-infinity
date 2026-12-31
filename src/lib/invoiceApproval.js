@@ -1,12 +1,13 @@
 import { validateInvoiceLines, sumLineCents, cents, isCalendarDate } from './financeIntegrity.js';
+import { observeAppEmailRequest, appEmailWarning } from './appEmailReceipt.js';
 // Invoice approval rules: Draft -> Approved -> Sent -> Paid (Overdue once a sent invoice passes its due date).
-// "Approved" means checked and ready to go out. Only a successful email marks an invoice "Sent".
+// "Approved" means checked and ready to go out. Email requests without verified receipt cannot mark it "Sent".
 // Pure helpers (no SDK imports) so they can be unit tested.
 
 export const INVOICE_STATUSES = ['Draft', 'Approved', 'Sent', 'Paid', 'Overdue'];
 
 // Statuses a person can pick by hand from the status menu. "Approved" comes only from the
-// review-and-approve screen and "Sent" only from a successful email.
+// review-and-approve screen and "Sent" requires separately verified issuance.
 export const MANUAL_INVOICE_STATUSES = [];
 
 // Not yet issued to the biller: these must not be chased for payment or matched to bank lines.
@@ -66,15 +67,20 @@ export function defaultInvoiceEmail(invoice, businessName) {
   };
 }
 
-// Sends approved invoices one at a time. Each invoice is marked Sent only after its own email
-// succeeds; anything that fails stays Approved and is reported with the reason.
-// deps: { sendEmail(payload) -> Promise, markSent(invoice, patch) -> Promise, buildAttachment(invoice) -> string|undefined, businessName, now }
+// Requests email for approved invoices one at a time. The legacy email endpoint has no verified
+// receipt; retain Approved and the persisted attempt. Do not issue another request for an attempted invoice.
+// deps: { sendEmail(payload) -> Promise, prepare(invoice) -> Promise, buildAttachment(invoice) -> string|undefined, businessName }
 export async function sendApprovedInvoices(invoices, deps) {
-  const sent = [];
+  const sent = []; // Current provider never establishes a verified issuance receipt.
   const failed = [];
+  const unconfirmed = [];
   for (const invoice of invoices || []) {
     if (invoice.status !== 'Approved') {
       failed.push({ invoice, reason: `Not approved (status ${invoice.status || 'unknown'})` });
+      continue;
+    }
+    if (invoice.send_attempt_at) {
+      failed.push({ invoice, reason: 'Existing send attempt requires reconciliation.' });
       continue;
     }
     const email = defaultInvoiceEmail(invoice, deps.businessName);
@@ -87,20 +93,13 @@ export async function sendApprovedInvoices(invoices, deps) {
       const content = deps.buildAttachment ? deps.buildAttachment(invoice) : undefined;
       if (content) payload.attachments = [{ filename: `Invoice-${invoice.invoice_number}.pdf`, content }];
       if (deps.buildAttachment && !content) throw new Error("Invoice PDF could not be generated.");
-      if (deps.prepare) await deps.prepare(invoice);
-      const res = await deps.sendEmail(payload);
-      if (res?.data?.ok !== true) throw new Error(res?.data?.error || 'Email delivery not confirmed; reconcile before retrying.');
-      const patch = { status: 'Sent', sent_at: (deps.now ? deps.now() : new Date()).toISOString() };
-      try {
-        await deps.markSent(invoice, patch);
-        sent.push(invoice);
-      } catch (error) {
-        // The email went out but the record did not update: report it so nobody re-sends blindly.
-        failed.push({ invoice, reason: `Email sent but status not saved: ${error?.message || 'unknown error'}`, emailed: true });
-      }
+      if (typeof deps.prepare !== 'function') throw new Error('Send attempt recording is required. No email requested.');
+      await deps.prepare(invoice);
+      const receipt = await observeAppEmailRequest(() => deps.sendEmail(payload));
+      unconfirmed.push({ invoice, kind: receipt.kind, reason: appEmailWarning(receipt, 'Invoice remains Approved.').description });
     } catch (error) {
       failed.push({ invoice, reason: error?.message || 'Email could not be sent' });
     }
   }
-  return { sent, failed };
+  return { sent, failed, unconfirmed };
 }

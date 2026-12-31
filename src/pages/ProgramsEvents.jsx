@@ -289,7 +289,7 @@ export default function ProgramsEvents({ embedded = false } = {}) {
               {viewing.attendees && <p className="flex items-center gap-2"><Users className="h-4 w-4 text-muted-foreground" />Attendees: {viewing.attendees}</p>}
               {viewing.contact_email && <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" />Contact: {viewing.contact_email}</p>}
               {viewing.description && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Description</p><p className="whitespace-pre-line text-muted-foreground">{viewing.description}</p></div>}
-              {viewing.invited_to && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Invites sent to</p><p className="text-muted-foreground">{viewing.invited_to}{viewing.invited_at ? ` (on ${format(new Date(viewing.invited_at), 'd MMM yyyy')})` : ''}</p></div>}
+              {viewing.invited_to && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Historical invitation recipients (delivery unverified)</p><p className="text-muted-foreground">{viewing.invited_to}{viewing.invited_at ? ` (on ${format(new Date(viewing.invited_at), 'd MMM yyyy')})` : ''}</p></div>}
               <div className="flex gap-2 pt-2">
                 <Button size="sm" onClick={() => { setAdFor(viewing); setViewing(null); }}><Megaphone className="mr-2 h-4 w-4" />Advertisement</Button>
                 <Button size="sm" variant="outline" onClick={() => { setInviteFor(viewing); setViewing(null); }}><Mail className="mr-2 h-4 w-4" />Invite users</Button>

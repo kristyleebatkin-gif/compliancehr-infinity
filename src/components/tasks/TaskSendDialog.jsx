@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,31 +31,32 @@ export default function TaskSendDialog({ open, onOpenChange, task, onSaved }) {
     }
     setSending(true);
     try {
-      const res = await base44.functions.invoke('sendAppEmail', {
+      const receipt = await requestAppEmail(base44, {
         to: email,
         subject: `Task allocated: ${task.title}${task.due_date ? ` (due ${format(new Date(task.due_date), 'd MMM yyyy')})` : ''}`,
         body: message.slice(0, 5000),
       });
-      if (res.data?.error) {
-        toast({ title: 'Could not send', description: res.data.error, variant: 'destructive' });
-      } else {
-        if (alertInApp) {
-          await base44.entities.Notification.create({
-            type: 'Task Allocation',
-            recipient: task.assigned_to || email,
-            message: `Task allocated: ${task.title}${task.due_date ? ` (due ${format(new Date(task.due_date), 'd MMM yyyy')})` : ''}`,
-            read: false,
-            linked_entity_type: 'Task',
-            linked_entity_id: task.id,
-          });
-        }
+      toast(appEmailWarning(receipt));
+      // The legacy endpoint cannot verify delivery. A separate in-app record is not delivery.
+      if (alertInApp && receipt.kind === 'request-returned-unverified') {
+        const notification = await base44.entities.Notification.create({
+          type: 'Task Allocation',
+          recipient: task.assigned_to || email,
+          message: `Task allocated: ${task.title}${task.due_date ? ` (due ${format(new Date(task.due_date), 'd MMM yyyy')})` : ''}`,
+          read: false,
+          linked_entity_type: 'Task',
+          linked_entity_id: task.id,
+        });
+        if (!notification?.id) throw new Error('In-app notification record not confirmed.');
+        toast({ title: 'In-app notification record created', description: 'Email delivery remains unconfirmed.' });
+      }
+      if (receipt.kind === 'request-returned-unverified') {
         await base44.entities.TodoTask.update(task.id, { assigned_email: email });
         onSaved();
         onOpenChange(false);
-        toast({ title: 'Task sent', description: `Emailed to ${email}${alertInApp ? ' with an in-app alert' : ''}.` });
       }
     } catch (error) {
-      toast({ title: 'Could not send', description: error.message, variant: 'destructive' });
+      toast({ title: 'Task follow-up incomplete', description: 'Check the task and notification records. Email delivery may be unconfirmed; do not resend blindly.', variant: 'destructive' });
     } finally {
       setSending(false);
     }

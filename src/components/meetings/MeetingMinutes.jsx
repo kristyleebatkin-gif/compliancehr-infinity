@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, batchAppEmailWarning, uniqueEmailRecipients } from '@/lib/appEmailReceipt';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -73,22 +74,21 @@ export default function MeetingMinutes({ meeting, onSaved }) {
         'ASSESSMENT:',
         meeting.assessment || '-',
       ].filter(Boolean).join('\n').slice(0, 5000);
-      let failed = 0;
-      for (const to of emails) {
-        try {
-          const res = await base44.functions.invoke('sendAppEmail', {
-            to,
-            subject: `Meeting minutes: ${meeting.title}`,
-            body,
-            attachments: [{ filename: `Minutes - ${meeting.title}.pdf`, content: meetingMinutesBase64(meeting) }],
-          });
-          if (res.data?.error) failed += 1;
-        } catch {
-          failed += 1;
-        }
+      const content = meetingMinutesBase64(meeting);
+      if (!content) {
+        toast({ title: 'Minutes PDF unavailable; no email requested', variant: 'destructive' });
+        return;
       }
-      if (failed === 0) toast({ title: 'Minutes sent', description: `Emailed to ${emails.length} attendee${emails.length === 1 ? '' : 's'} with the PDF attached.` });
-      else toast({ title: 'Partly sent', description: `${emails.length - failed} sent, ${failed} could not be delivered (external addresses are limited to registered app users).` });
+      const receipts = [];
+      for (const to of uniqueEmailRecipients(emails)) {
+        receipts.push(await requestAppEmail(base44, {
+          to,
+          subject: `Meeting minutes: ${meeting.title}`,
+          body,
+          attachments: [{ filename: `Minutes - ${meeting.title}.pdf`, content }],
+        }));
+      }
+      toast(batchAppEmailWarning(receipts));
     } finally {
       setSending(false);
     }

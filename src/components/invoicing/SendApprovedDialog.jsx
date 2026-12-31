@@ -3,13 +3,12 @@ import { base44, getClientTenantContext } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, Send, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Loader2, Send, AlertTriangle } from 'lucide-react';
 import { invoicePdfBase64 } from '@/lib/invoicePdf';
-import { logUserAction } from '@/lib/actionLog';
 import { sendApprovedInvoices, sumInvoices, formatAud } from '@/lib/invoiceApproval';
 
-// Emails every approved invoice with its PDF, one at a time.
-// Each invoice is marked Sent only after its own email succeeds; failures stay Approved.
+// Requests each approved invoice email with its PDF, one at a time.
+// Delivery is unconfirmed; attempts stay Approved and locked for reconciliation.
 export default function SendApprovedDialog({ open, onOpenChange, invoices, business, onChanged }) {
   const { toast } = useToast();
   const [sending, setSending] = useState(false);
@@ -30,24 +29,12 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
         if (result?.id !== inv.id || !result.send_attempt_at) throw new Error('Send attempt could not be recorded. No email was requested.');
       },
       sendEmail: (payload) => base44.functions.invoke('sendAppEmail', { ...payload, tenant_id: getClientTenantContext().tenantId }),
-      markSent: async (inv, patch) => {
-        const saved = await base44.entities.Invoice.update(inv.id, patch);
-        if (saved?.id !== inv.id || saved.status !== "Sent") throw new Error("Status save could not be confirmed");
-        logUserAction('Submit', 'Invoice', {
-          record_id: inv.id,
-          record_title: inv.invoice_number,
-          details: `Emailed to ${inv.client_email} with PDF attached`,
-          previous_value: 'Approved',
-          new_value: 'Sent',
-          module: 'Invoicing',
-        });
-      },
     });
     setSending(false);
     setResult(outcome);
     onChanged?.();
-    if (outcome.sent.length) toast({ title: `${outcome.sent.length} invoice${outcome.sent.length === 1 ? '' : 's'} sent` });
-    if (outcome.failed.length) toast({ title: `${outcome.failed.length} require review`, description: 'Check delivery and records before retrying. Attempted invoices are blocked from automatic resend.', variant: 'destructive' });
+    const reviewCount = outcome.unconfirmed.length + outcome.failed.length;
+    if (reviewCount) toast({ title: `${reviewCount} require review`, description: 'Delivery is unconfirmed. Check delivery and records before retrying. Attempted invoices are blocked from automatic resend.', variant: 'destructive' });
   };
 
   return (
@@ -55,12 +42,19 @@ export default function SendApprovedDialog({ open, onOpenChange, invoices, busin
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Send approved invoices</DialogTitle>
-          <DialogDescription>Each invoice is emailed to its billing address with the PDF attached. It is only marked Sent once its email goes through.</DialogDescription>
+          <DialogDescription>Each request includes the billing address and PDF. Delivery is not verified; each attempted invoice stays Approved and is blocked from resend until reconciliation.</DialogDescription>
         </DialogHeader>
 
         {result ? (
           <div className="space-y-3 text-sm">
-            {result.sent.length > 0 && <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{result.sent.length} sent</p>}
+            {result.unconfirmed.length > 0 && (
+              <div>
+                <p className="font-semibold text-[#B0126A]">{result.unconfirmed.length} email outcomes unconfirmed</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5">
+                  {result.unconfirmed.map(({ invoice, reason }) => <li key={invoice.id}>{invoice.invoice_number}: {reason}</li>)}
+                </ul>
+              </div>
+            )}
             {result.failed.length > 0 && (
               <div>
                 <p className="flex items-center gap-2 font-semibold text-[#B0126A]"><AlertTriangle className="h-4 w-4" />{result.failed.length} require review</p>

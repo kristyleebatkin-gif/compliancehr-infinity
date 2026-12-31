@@ -1,6 +1,7 @@
 import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, batchAppEmailWarning, uniqueEmailRecipients } from '@/lib/appEmailReceipt';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -96,20 +97,11 @@ export default function BreachRegister() {
         `Containment actions: ${breach.containment_actions || '-'}`,
         'Please review this breach in Data Control and follow the Data Breach Response Plan.',
       ].filter(Boolean).join('\n').slice(0, 5000);
-      let failed = 0;
-      for (const admin of admins) {
-        try {
-          const res = await base44.functions.invoke('sendAppEmail', { to: admin.email, subject: `Data breach notification: ${breach.title}`, body });
-          if (res.data?.error) failed += 1;
-        } catch { failed += 1; }
+      const receipts = [];
+      for (const to of uniqueEmailRecipients(admins.map(admin => admin.email))) {
+        receipts.push(await requestAppEmail(base44, { to, subject: `Data breach notification: ${breach.title}`, body }));
       }
-      await base44.entities.DataBreach.update(breach.id, {
-        management_notified_at: new Date().toISOString(),
-        management_notified_to: admins.map((a) => a.email).join(', '),
-      });
-      await load();
-      if (failed === 0) toast({ title: 'Breach notification sent', description: `Emailed ${admins.length} manager${admins.length === 1 ? '' : 's'}.` });
-      else toast({ title: 'Partly sent', description: `${admins.length - failed} sent, ${failed} failed.` });
+      toast(batchAppEmailWarning(receipts, 'Management notification history unchanged. Confirm management awareness through an approved channel.'));
     } finally {
       setNotifying(null);
     }
@@ -155,7 +147,7 @@ export default function BreachRegister() {
                 <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => downloadBreachRecordPdf(b)}>
                   <Download className="h-3 w-3" />Breach record PDF
                 </Button>
-                {b.management_notified_at && <span className="text-xs text-muted-foreground">Managers notified {format(new Date(b.management_notified_at), 'd MMM yyyy, h:mm a')}</span>}
+                {b.management_notified_at && <span className="text-xs text-muted-foreground">Historical management notification (delivery unverified) {format(new Date(b.management_notified_at), 'd MMM yyyy, h:mm a')}</span>}
                 {b.oaic_notified_at && <span className="text-xs text-muted-foreground">OAIC notified {b.oaic_reference ? `(ref ${b.oaic_reference})` : ''}</span>}
               </div>
             </div>

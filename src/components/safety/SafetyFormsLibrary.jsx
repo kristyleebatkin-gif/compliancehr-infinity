@@ -5,6 +5,7 @@ import SectionCard from '@/components/SectionCard';
 import { Download, ExternalLink, Loader2, UploadCloud } from 'lucide-react';
 import { SAFETY_DOCUMENTS, downloadSafetyDocument, openSafetyFile } from '@/lib/safetyDocuments';
 import { recordSafetyEvent } from '@/lib/safetyEvent';
+import { safetyDeliverySummary } from '@/lib/appEmailReceipt';
 
 export default function SafetyFormsLibrary({ types = SAFETY_DOCUMENTS.map((document) => document.type) }) {
   const { toast } = useToast();
@@ -37,10 +38,11 @@ export default function SafetyFormsLibrary({ types = SAFETY_DOCUMENTS.map((docum
         status: 'Received',
       });
       const result = await recordSafetyEvent('SafetyDocument', record.id);
+      const summary = safetyDeliverySummary(result);
       toast({
         title: `${documentType} uploaded and registered`,
-        description: result.email_failures?.length ? `${result.email_failures.length} administrator email(s) failed.` : 'Administrative users were notified and emailed.',
-        variant: result.email_failures?.length ? 'destructive' : undefined,
+        description: summary.description,
+        variant: summary.warning ? 'destructive' : undefined,
       });
       load();
     } catch (error) {

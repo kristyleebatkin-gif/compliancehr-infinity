@@ -1,6 +1,7 @@
 import { notifySaveError } from '@/lib/appFeedback';
 import React, { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import ModuleShell from '@/components/module/ModuleShell';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -101,24 +102,26 @@ export default function CrmHub({ embedded = false } = {}) {
       notes: `Follow up the enquiry from ${lead.contact_name || lead.business_name}${lead.phone ? ` on ${lead.phone}` : ''}${lead.email ? `, ${lead.email}` : ''}. Stage: ${lead.stage}.`,
     });
     await base44.entities.Lead.update(lead.id, { follow_up_allocated_to: allocForm.name, follow_up_task_id: task?.id || '' });
-    await base44.entities.Notification.create({
+    const notification = await base44.entities.Notification.create({
       type: 'Lead Follow-up',
       recipient: allocForm.name,
       message: `Lead follow-up allocated: ${lead.business_name} (due ${due})`,
       read: false,
       linked_entity_type: 'Lead',
       linked_entity_id: lead.id,
-    }).catch(() => {});
+    }).catch(() => null);
+    let receipt = null;
     if (allocForm.email) {
-      await base44.functions.invoke('sendAppEmail', {
+      receipt = await requestAppEmail(base44, {
         to: allocForm.email,
         subject: `Lead follow-up allocated: ${lead.business_name}`,
         body: `Hi ${allocForm.name},\n\nYou have been allocated a follow-up for the lead "${lead.business_name}"${lead.contact_name ? ` (contact: ${lead.contact_name})` : ''}, due ${due}.\n\nOpen the Tasks module to track it, and update your progress as you go.\n\nThank you.`,
-      }).catch(() => {});
+      });
     }
     setAllocating(null);
     setAllocForm({ name: '', email: '', due_date: '' });
-    toast({ title: 'Follow-up allocated', description: 'Task created, person alerted, and the lead updated.' });
+    toast({ title: 'Follow-up allocated', description: notification?.id ? 'Task and in-app notification record created; lead updated.' : 'Task created; lead updated. In-app notification record unconfirmed.' });
+    if (receipt) toast(appEmailWarning(receipt));
     load();
   };
 

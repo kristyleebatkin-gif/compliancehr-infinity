@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,11 +42,8 @@ export default function SendMessage() {
     }
     setSending(true);
     try {
-      const response = await base44.functions.invoke('sendAppEmail', { to: to.trim(), subject, body });
-      if (response.data?.error) throw new Error(response.data.error);
-      toast({ title: 'Email sent' });
-      setSubject('');
-      setBody('');
+      const receipt = await requestAppEmail(base44, { to: to.trim(), subject, body });
+      toast(appEmailWarning(receipt));
     } catch (error) {
       toast({ title: 'Send failed', description: error.message, variant: 'destructive' });
     } finally {
@@ -56,7 +54,7 @@ export default function SendMessage() {
   return (
     <div className="rounded-2xl border border-border/60 bg-card p-5">
       <div className="mb-1 flex items-center gap-2 text-sm font-semibold"><Send className="h-4 w-4 text-brand" />Send an email</div>
-      <p className="mb-4 text-xs text-muted-foreground">Emails are delivered to registered app users, staff and participant contacts on file. Text (SMS) messaging needs a separate SMS provider - ask us to connect one if you need it.</p>
+      <p className="mb-4 text-xs text-muted-foreground">Email requests can be made to registered app users, staff and participant contacts on file. Delivery is not independently verified; reconcile before sending again. Text (SMS) messaging needs a separate SMS provider - ask us to connect one if you need it.</p>
       <div className="grid gap-3">
         <div className="grid gap-1.5">
           <Label>Recipient</Label>

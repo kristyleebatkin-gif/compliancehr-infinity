@@ -1,6 +1,7 @@
 import { cents, invoiceNumber, isCalendarDate, sumLineCents } from '@/lib/financeIntegrity';
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -73,7 +74,7 @@ export default function QuoteCentre() {
   const openEdit = (q) => { setEditing(q); setBuilderOpen(true); };
 
   const sendQuote = async (q) => {
-    if (q.status !== 'Draft' || q.send_attempt_at || !window.confirm('Confirm you reviewed the rates, tax treatment, billing identity and recipient before sending this quote.')) return;
+    if (q.status !== 'Draft' || q.send_attempt_at || !window.confirm('Confirm you reviewed the rates, tax treatment, billing identity and recipient. This request cannot verify delivery and the attempted quote will remain locked for reconciliation.')) return;
     if (!q.client_email) {
       toast({ title: 'No client email', description: 'Add a client email to send this quote.', variant: 'destructive' });
       return;
@@ -101,20 +102,14 @@ export default function QuoteCentre() {
       ].filter(Boolean).join('\n').slice(0, 5000);
       const attempt = await base44.entities.Quote.update(q.id, { send_attempt_at: new Date().toISOString() });
       if (attempt?.id !== q.id || !attempt.send_attempt_at) throw new Error('Send attempt not recorded. No email requested.');
-      const res = await base44.functions.invoke('sendAppEmail', {
+      const receipt = await requestAppEmail(base44, {
         to: q.client_email,
         subject: `Quotation ${q.quote_number} - ${business.business_name || 'Support Services'}`,
         body,
         attachments: [{ filename: quotePdfFilename(q), content: quotePdfBase64(q, business) }],
       });
-      if (res.data?.ok !== true) {
-        toast({ title: 'Could not send', description: res.data?.error || "Delivery unconfirmed; reconcile before retrying.", variant: 'destructive' });
-      } else {
-        const saved = await base44.entities.Quote.update(q.id, { status: 'Sent', sent_at: new Date().toISOString(), sent_to: q.client_email });
-        if (saved?.id !== q.id || saved.status !== 'Sent') throw new Error('Email accepted but quote status not confirmed. Reconcile before retrying.');
-        await load();
-        toast({ title: 'Quote sent', description: `Emailed to ${q.client_email} with the PDF attached.` });
-      }
+      toast(appEmailWarning(receipt, 'Quote remains Draft with its send attempt recorded. Reconcile before making another request.'));
+      await load();
     } catch (error) {
       toast({ title: 'Could not send', description: error.message, variant: 'destructive' });
     } finally {

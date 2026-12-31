@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { safetyDeliverySummary } from './appEmailReceipt.js';
 
 async function safetyCall(payload) {
   const user = await base44.auth.me();
@@ -9,7 +10,8 @@ async function safetyCall(payload) {
   return response.data;
 }
 export async function recordSafetyEvent(entityType, recordId, { notify = true } = {}) {
-  return safetyCall({ entity_type: entityType, record_id: recordId, notify });
+  const result = await safetyCall({ entity_type: entityType, record_id: recordId, notify });
+  return { ...result, notificationRequested: notify };
 }
 export async function prepareIncidentFollowUp(recordId) {
   const result = await safetyCall({ action: 'prepareFollowUp', record_id: recordId });
@@ -17,5 +19,5 @@ export async function prepareIncidentFollowUp(recordId) {
   return result;
 }
 export function safetyReceiptWarning(result) {
-  return !result?.audit_confirmed || !!result.notification_failures || !!result.email_failures?.length;
+  return safetyDeliverySummary(result).warning;
 }

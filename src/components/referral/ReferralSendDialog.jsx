@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
-import { changeStatus } from '@/lib/statusLog';
 import { referralPdfBase64 } from '@/lib/referralPdf';
 import { Loader2, Send } from 'lucide-react';
 
-export default function ReferralSendDialog({ referral, open, onClose, onSent }) {
+export default function ReferralSendDialog({ referral, open, onClose }) {
   const { toast } = useToast();
   const [to, setTo] = useState('');
   const [subject, setSubject] = useState('');
@@ -35,13 +35,8 @@ export default function ReferralSendDialog({ referral, open, onClose, onSent }) 
         if (!content) throw new Error('The referral PDF could not be generated.');
         payload.attachments = [{ filename: `Referral ${referral.referral_id || referral.client_name}.pdf`, content }];
       }
-      const res = await base44.functions.invoke('sendAppEmail', payload);
-      if (res.data?.error) throw new Error(res.data.error);
-      await changeStatus({ entityType: 'Referral', entity: 'Referral', record: referral, toStatus: 'Sent', dateField: 'sent_at' });
-      await base44.entities.Referral.update(referral.id, { sent_to: to.trim() });
-      toast({ title: 'Referral sent', description: `Emailed to ${to.trim()}${attach ? ' with the PDF attached' : ''}.` });
-      onSent();
-      onClose();
+      const receipt = await requestAppEmail(base44, payload);
+      toast(appEmailWarning(receipt, 'Referral status unchanged. Confirm receipt with the provider before sending again.'));
     } catch (error) {
       toast({ title: 'Sending failed', description: error.message, variant: 'destructive' });
     } finally {
@@ -63,7 +58,7 @@ export default function ReferralSendDialog({ referral, open, onClose, onSent }) 
             <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} className="h-4 w-4 rounded border-input" />
             Attach the referral PDF
           </label>
-          <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">The referral stays logged with its status history regardless of delivery. Email delivery to addresses outside the app depends on your email settings.</p>
+          <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">The referral status stays unchanged until delivery can be verified. Confirm receipt with the provider before sending again; do not assume that the request delivered an email.</p>
           <Button onClick={send} disabled={sending || !to.trim() || !subject.trim()}>{sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Send referral</Button>
         </div>
       </DialogContent>

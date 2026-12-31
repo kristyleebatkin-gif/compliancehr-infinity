@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import ModuleShell from '@/components/module/ModuleShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -103,12 +104,14 @@ export default function QualityImprovement() {
     }
     setSending(item.id);
     try {
-      await base44.functions.invoke('sendAppEmail', {
+      const receipt = await requestAppEmail(base44, {
         to: item.nominated_email,
         subject: `You are responsible for: ${item.title}`,
         body: `You have been nominated as the person responsible for the following ${item.type.toLowerCase()}.\n\nTitle: ${item.title}\nPriority: ${item.priority}\nStatus: ${item.status}\nTarget date: ${item.target_date ? format(new Date(item.target_date), 'd MMM yyyy') : 'Not set'}\n\nDetails: ${item.description || '-'}\nNotes: ${item.notes || '-'}\n\nPlease log into the portal to keep the status up to date.`,
       });
-      await base44.entities.Notification.create({
+      toast(appEmailWarning(receipt));
+      if (receipt.kind !== 'request-returned-unverified') return;
+      const notification = await base44.entities.Notification.create({
         type: 'Quality Action',
         recipient: item.nominated_to,
         message: `${item.type} nominated to you: ${item.title}${item.target_date ? ` (target ${format(new Date(item.target_date), 'd MMM yyyy')})` : ''}`,
@@ -116,9 +119,10 @@ export default function QualityImprovement() {
         linked_entity_type: 'QualityItem',
         linked_entity_id: item.id,
       });
-      toast({ title: 'Sent', description: `Emailed to ${item.nominated_email} with an in-app alert.` });
+      if (!notification?.id) throw new Error('In-app notification record not confirmed.');
+      toast({ title: 'In-app notification record created', description: 'Email delivery remains unconfirmed.' });
     } catch (error) {
-      toast({ title: 'Could not send', description: error.message, variant: 'destructive' });
+      toast({ title: 'Follow-up incomplete', description: 'Review notification records and confirm email delivery before sending again.', variant: 'destructive' });
     } finally {
       setSending('');
     }

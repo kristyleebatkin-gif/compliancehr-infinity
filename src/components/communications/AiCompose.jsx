@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import EmployeeMessageForm from '@/components/employee/EmployeeMessageForm';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,14 +63,12 @@ export default function AiCompose({ employeeMode = false }) {
     }
     setSending(true);
     try {
-      const res = await base44.functions.invoke('sendAppEmail', {
+      const receipt = await requestAppEmail(base44, {
         to: sendTo.trim(),
         subject: draft.subject || 'Message from ComplianceHR Infinity',
         body: draft.message,
       });
-      if (res.data?.error) throw new Error(res.data.error);
-      toast({ title: 'Email sent' });
-      setSendTo('');
+      toast(appEmailWarning(receipt));
     } catch (err) {
       toast({ title: 'Send failed', description: err.message, variant: 'destructive' });
     } finally {

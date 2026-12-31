@@ -51,49 +51,67 @@ test('totals add up to the cent', () => {
   assert.equal(sumInvoices([{ amount: 0.1 }, { amount: 0.2 }, { amount: '10' }]), 10.3);
 });
 
-test('each invoice is marked Sent only after its own email succeeds', async () => {
+test('legacy returned email or uncertain outcome never issues an invoice', async () => {
   const approved = [
     { ...good, id: 'a', invoice_number: 'A', status: 'Approved' },
     { ...good, id: 'b', invoice_number: 'B', status: 'Approved', client_email: 'fail@example.com' },
     { ...good, id: 'c', invoice_number: 'C', status: 'Approved', client_email: '' },
     { ...good, id: 'd', invoice_number: 'D', status: 'Draft' },
   ];
-  const marked = [];
+  const attempted = [];
   const emailed = [];
   const result = await sendApprovedInvoices(approved, {
-    businessName: 'Choices North Queensland',
-    now: () => new Date('2026-11-17T10:00:00Z'),
+    prepare: async invoice => attempted.push(invoice.id),
     sendEmail: async (payload) => {
       emailed.push(payload.to);
       if (payload.to === 'fail@example.com') return { data: { error: 'Mailbox unavailable' } };
       return { data: { ok: true } };
     },
-    markSent: async (inv, patch) => { marked.push([inv.id, patch]); },
+    markSent: async () => assert.fail('no verified delivery'),
   });
-  assert.deepEqual(result.sent.map((i) => i.id), ['a']);
-  assert.deepEqual(marked, [['a', { status: 'Sent', sent_at: '2026-11-17T10:00:00.000Z' }]]);
+  assert.deepEqual(result.sent, []);
+  assert.deepEqual(attempted, ['a', 'b']);
   assert.deepEqual(emailed, ['pm@example.com', 'fail@example.com']);
+  assert.deepEqual(result.unconfirmed.map(({invoice,kind}) => [invoice.id,kind]), [['a','request-returned-unverified'],['b','outcome-unknown']]);
   const reasons = Object.fromEntries(result.failed.map((f) => [f.invoice.id, f.reason]));
-  assert.equal(reasons.b, 'Mailbox unavailable');
   assert.equal(reasons.c, 'No valid billing email');
   assert.match(reasons.d, /Not approved/);
 });
 
-test('an email that went out but failed to save is reported, not silently retried', async () => {
+test('post-attempt timeout holds invoice and does not retry', async () => {
+  let attempts = 0, calls = 0;
   const result = await sendApprovedInvoices([{ ...good, status: 'Approved' }], {
-    sendEmail: async () => ({ data: { ok: true } }),
-    markSent: async () => { throw new Error('network'); },
+    prepare: async () => { attempts++; },
+    sendEmail: async () => { calls++; throw new Error('timeout'); },
+    markSent: async () => assert.fail('must not mark Sent'),
   });
+  assert.equal(attempts, 1);
+  assert.equal(calls, 1);
   assert.equal(result.sent.length, 0);
-  assert.equal(result.failed[0].emailed, true);
-  assert.match(result.failed[0].reason, /Email sent but status not saved/);
+  assert.equal(result.unconfirmed[0].kind, 'outcome-unknown');
+  assert.match(result.unconfirmed[0].reason, /Reconcile before sending again/);
 });
 
 test('missing email delivery receipt never marks sent', async () => {
-  const outcome = await sendApprovedInvoices([{...good, status: 'Approved'}], { sendEmail: async () => ({ data: {} }), markSent: async () => assert.fail('must not mark Sent') });
+  const outcome = await sendApprovedInvoices([{...good, status: 'Approved'}], { prepare: async () => {}, sendEmail: async () => ({ data: {} }), markSent: async () => assert.fail('must not mark Sent') });
   assert.equal(outcome.sent.length, 0);
-  assert.match(outcome.failed[0].reason, /not confirmed/);
+  assert.equal(outcome.unconfirmed[0].kind, 'outcome-unknown');
 });
+
+test('prior attempt and failed preparation never invoke email', async () => {
+  const outcome = await sendApprovedInvoices([
+    {...good, id: 'a', status: 'Approved', send_attempt_at: '2026-11-20'},
+    {...good, id: 'b', status: 'Approved'},
+  ], { prepare: async () => { throw new Error('attempt not recorded'); }, sendEmail: async () => assert.fail('must not invoke') });
+  assert.equal(outcome.failed.length, 2);
+  assert.equal(outcome.unconfirmed.length, 0);
+});
+
+test('missing prepare fails closed before email request', async () => {
+  const outcome = await sendApprovedInvoices([{...good, status: 'Approved'}], { sendEmail: async () => assert.fail('must not invoke') });
+  assert.match(outcome.failed[0].reason, /attempt recording is required/);
+});
+
 test('draft checks totals and actual evidence', () => {
   assert.ok(invoiceApprovalProblems({...good, amount: 5}).includes('Line total does not match invoice total'));
   const lines = JSON.parse(good.line_items); delete lines[0].service_date; delete lines[0].evidence_reference;

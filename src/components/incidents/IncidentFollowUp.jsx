@@ -6,6 +6,7 @@ import EmptyState from '@/components/EmptyState';
 import { Field } from '@/components/Field';
 import { Plus, CheckCircle2, Circle, Trash2, ListChecks, FileSearch, X } from 'lucide-react';
 import { recordSafetyEvent } from '@/lib/safetyEvent';
+import { safetyDeliverySummary } from '@/lib/appEmailReceipt';
 import InvestigationResponseFields from '@/components/incidents/InvestigationResponseFields';
 import IncidentActionEditor from '@/components/incidents/IncidentActionEditor';
 
@@ -50,8 +51,8 @@ export default function IncidentFollowUp({ incident }) {
         await base44.entities.Incident.update(incident.id, { status: 'Under Investigation' });
       }
       const result = await recordSafetyEvent('Investigation', record.id);
-      if (result.email_failures?.length) toast({ title: 'Investigation logged; some administrator emails failed', description: `${result.email_failures.length} email(s) could not be sent.`, variant: 'destructive' });
-      toast({ title: 'Investigation started' });
+      const summary = safetyDeliverySummary(result);
+      toast({ title: 'Investigation started', description: summary.description, variant: summary.warning ? 'destructive' : undefined });
       setInvForm(null);
       load();
     } catch (err) { toast({ title: 'Failed', description: err.message, variant: 'destructive' }); }

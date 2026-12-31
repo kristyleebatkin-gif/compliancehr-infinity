@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, appEmailWarning } from '@/lib/appEmailReceipt';
 import { useToast } from '@/components/ui/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -56,13 +57,12 @@ export default function AgedReceivables({ invoices, onChanged }) {
     try {
       const fresh = await base44.entities.Invoice.get(inv.id);
       if (!['Sent','Overdue'].includes(fresh.status) || fresh.client_email !== inv.client_email || fresh.amount !== inv.amount || !fresh.sent_at) throw new Error('Invoice has changed or issuance cannot be confirmed. Reload first.');
-      const res = await base44.functions.invoke('sendAppEmail', {
+      const receipt = await requestAppEmail(base44, {
         to: inv.client_email,
         subject: `Payment reminder — Invoice ${inv.invoice_number}`,
         body: `Hi ${inv.client_name || 'there'},\n\nA friendly reminder that invoice ${inv.invoice_number} for ${(inv.amount || 0).toFixed(2)} was due on ${inv.due_date || 'an earlier date'} (${daysOverdue(inv, today)} days overdue).\n\nIf payment has already been made, please disregard this message. Otherwise, could you please arrange payment at your earliest convenience?\n\nKind regards,\nAccounts`,
       });
-      if (res.data?.ok !== true) throw new Error(res.data?.error || 'Delivery not confirmed; reconcile before retrying.');
-      toast({ title: 'Reminder sent', description: `Emailed to ${inv.client_email}.` });
+      toast(appEmailWarning(receipt));
     } catch (error) {
       toast({ title: 'Reminder failed', description: error.message, variant: 'destructive' });
     } finally {

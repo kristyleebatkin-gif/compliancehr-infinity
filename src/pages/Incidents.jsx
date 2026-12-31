@@ -19,6 +19,7 @@ import { downloadIncidentReport } from '@/lib/compliancePdf';
 import IncidentKanban from '@/components/incidents/IncidentKanban';
 import TemplatePicker from '@/components/TemplatePicker';
 import { INVESTIGATION_TEMPLATES, mergeTemplateField } from '@/lib/incidentRiskTemplates';
+import { safetyDeliverySummary } from '@/lib/appEmailReceipt';
 import { recordSafetyEvent, prepareIncidentFollowUp } from '@/lib/safetyEvent';
 import { recordStatusLog, currentUserName } from '@/lib/statusLog';
 import SafetyFormsLibrary from '@/components/safety/SafetyFormsLibrary';
@@ -164,8 +165,8 @@ function Incidents({ profile, profileKind, embedded = false } = {}) {
         ? await base44.entities.Investigation.update(editingInvestigation, payload)
         : await base44.entities.Investigation.create(payload);
       const result = await recordSafetyEvent('Investigation', rec.id, editingInvestigation ? { notify: false } : undefined);
-      if (result.email_failures?.length) toast({ title: 'Investigation saved; some administrator emails failed', description: `${result.email_failures.length} email(s) could not be sent.`, variant: 'destructive' });
-      toast({ title: editingInvestigation ? 'Investigation updated' : 'Investigation created' });
+      const summary = safetyDeliverySummary(result);
+      toast({ title: editingInvestigation ? 'Investigation updated' : 'Investigation created', description: summary.description, variant: summary.warning ? 'destructive' : undefined });
       setInvForm(blankInv);
       setEditingInvestigation(null);
       setShowInv(false);

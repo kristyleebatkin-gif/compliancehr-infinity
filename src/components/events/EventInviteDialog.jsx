@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, batchAppEmailWarning, uniqueEmailRecipients } from '@/lib/appEmailReceipt';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -40,27 +41,20 @@ export default function EventInviteDialog({ open, onOpenChange, event, business,
         attachment = { filename: `Invitation-${(event.title || 'event').replace(/[^\w-]+/g, '-')}.pdf`, content: await eventAdPdfBase64(event, business) };
       }
       const subject = `Invitation: ${event.title}${event.date ? ` - ${format(new Date(event.date), 'EEE d MMM yyyy')}` : ''}`;
-      const failures = [];
-      for (const email of toList) {
-        try {
-          const res = await base44.functions.invoke('sendAppEmail', {
-            to: email,
-            subject,
-            body: inviteEmailBody(event, business),
-            ...(attachment ? { attachments: [attachment] } : {}),
-          });
-          if (res.data?.error) failures.push({ email, error: res.data.error });
-        } catch (error) {
-          failures.push({ email, error: error.message });
-        }
+      if (attachment && !attachment.content) {
+        toast({ title: 'Invitation PDF unavailable; no email requested', variant: 'destructive' });
+        return;
       }
-      const existing = String(event.invited_to || '').split(/[,;\s]+/).filter(Boolean);
-      const allTo = [...new Set([...existing, ...toList])].join(', ');
-      await base44.entities.Event.update(event.id, { invited_to: allTo, invited_at: new Date().toISOString() });
-      onSaved();
-      onOpenChange(false);
-      if (failures.length) toast({ title: 'Some invites could not be sent', description: failures.map((f) => f.email).join(', '), variant: 'destructive' });
-      else toast({ title: 'Invitations sent', description: `${toList.length} recipient${toList.length === 1 ? '' : 's'} invited to ${event.title}.` });
+      const receipts = [];
+      for (const email of uniqueEmailRecipients(toList)) {
+        receipts.push(await requestAppEmail(base44, {
+          to: email,
+          subject,
+          body: inviteEmailBody(event, business),
+          ...(attachment ? { attachments: [attachment] } : {}),
+        }));
+      }
+      toast(batchAppEmailWarning(receipts, 'Invitation history unchanged.'));
     } finally {
       setSending(false);
     }
@@ -71,7 +65,7 @@ export default function EventInviteDialog({ open, onOpenChange, event, business,
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader><DialogTitle>Invite users — {event?.title}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
-          {event?.invited_to && <p className="text-xs text-muted-foreground">Previously invited: {event.invited_to}</p>}
+          {event?.invited_to && <p className="text-xs text-muted-foreground">Historical invitation recipients (delivery unverified): {event.invited_to}</p>}
           {loading ? (
             <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : (

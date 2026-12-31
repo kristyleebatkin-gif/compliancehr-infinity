@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { requestAppEmail, batchAppEmailWarning, uniqueEmailRecipients } from '@/lib/appEmailReceipt';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -39,19 +40,11 @@ export default function MeetingDetail({ meeting, onSaved, onEdit }) {
         meeting.agenda ? `\nAgenda:\n${meeting.agenda}` : '',
         '\nPlease confirm your attendance.',
       ].filter(Boolean).join('\n').slice(0, 5000);
-      let failed = 0;
-      for (const to of emails) {
-        try {
-          const res = await base44.functions.invoke('sendAppEmail', { to, subject: `Meeting invitation: ${meeting.title}`, body });
-          if (res.data?.error) failed += 1;
-        } catch {
-          failed += 1;
-        }
+      const receipts = [];
+      for (const to of uniqueEmailRecipients(emails)) {
+        receipts.push(await requestAppEmail(base44, { to, subject: `Meeting invitation: ${meeting.title}`, body }));
       }
-      await base44.entities.Meeting.update(meeting.id, { invited_at: new Date().toISOString(), invited_to: emails.join(', ') });
-      if (onSaved) onSaved();
-      if (failed === 0) toast({ title: 'Invites sent', description: `Emailed to ${emails.length} attendee${emails.length === 1 ? '' : 's'}.` });
-      else toast({ title: 'Partly sent', description: `${emails.length - failed} sent, ${failed} could not be delivered (external addresses are limited to registered app users).` });
+      toast(batchAppEmailWarning(receipts, 'Invitation history unchanged.'));
     } finally {
       setSending(false);
     }
@@ -92,7 +85,7 @@ export default function MeetingDetail({ meeting, onSaved, onEdit }) {
           <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
         </Select>
         <Badge className={statusTone(meeting.status)}>{meeting.status}</Badge>
-        {meeting.invited_at && <span className="text-xs text-muted-foreground">Invites sent {format(new Date(meeting.invited_at), 'd MMM yyyy, h:mm a')}</span>}
+        {meeting.invited_at && <span className="text-xs text-muted-foreground">Historical invitation record (delivery unverified) {format(new Date(meeting.invited_at), 'd MMM yyyy, h:mm a')}</span>}
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
