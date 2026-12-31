@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeTemplateSendDialog from '@/components/employee/EmployeeTemplateSendDialog';
 export default withEmployeeView(TemplateQuickSend, EmployeeTemplateSendDialog);
-import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
