@@ -15,7 +15,7 @@ const object=(v:unknown):v is Data=>Boolean(v&&typeof v==='object'&&!Array.isArr
 const exact=(v:Data,keys:string[])=>Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,120}$/.test(v);
 const stamp=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0;
-const fresh=(v:unknown,now:number)=>stamp(v)&&v<=now&&now-v<=300000;
+const fresh=(v:unknown,now:number):v is number=>stamp(v)&&v<=now&&now-v<=300000;
 const sha=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const matches=(a:Data,b:Binding)=>Object.entries(b).every(([k,v])=>a[k]===v);
 const EVIDENCE_KEYS=['tenant_id','actor_id','command_key','fingerprint','primary_id','reservation_id','attempt_id','review_id','reviewer_id','sequence','original_outcome','provider_account_id','provider_key','lookup_id','evidence_ref','lookup_observed_at','reviewed_at','outcome','receipt_id'];
