@@ -180,4 +180,3 @@ export async function confirmEmployeeMessage(client, scope, draft) {
     fail();
   }
 }
-

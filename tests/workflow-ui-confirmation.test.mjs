@@ -212,4 +212,3 @@ test('employee message scans bounded pages and refuses repeated cursor without r
     assert.deepEqual(calls.map(c=>c.action),['message','list','list']);
   }
 });
-
