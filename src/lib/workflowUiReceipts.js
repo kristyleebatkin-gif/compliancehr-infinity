@@ -87,7 +87,7 @@ function validHandover(item, scope, day) {
   return validId(item?.id) && item.handover_date === day && validId(item.sender_id) && validId(item.recipient_id)
     && item.sender_id !== item.recipient_id && (item.sender_id === scope.id || item.recipient_id === scope.id)
     && typeof item.body === 'string' && Boolean(item.body.trim()) && item.body.length <= 3000
-    && (!item.acknowledged_at || validStamp(item.acknowledged_at));
+    && (item.acknowledged_at == null || item.acknowledged_at === '' || validStamp(item.acknowledged_at));
 }
 export async function readLegacyHandoverList(client, scope, day) {
   if (!scope || !handoverRoles.includes(scope.role) || !validDate(day)) fail();
@@ -104,20 +104,43 @@ export async function readLegacyHandoverList(client, scope, day) {
   await requireSameActor(client, scope);
   return data;
 }
+// Mounted workspace lock only; no claim of cross-device or durable idempotency.
+export function createHandoverWriteGate() {
+  let pending=false, uncertain=false;
+  return {
+    begin(){if(pending||uncertain)return false;pending=true;return true;},
+    settle(failed){if(failed)uncertain=true;pending=false;},
+    blocked(){return pending||uncertain;},
+  };
+}
+const handoverTuple=item=>({id:item.id,handover_date:item.handover_date,body:item.body,sender_id:item.sender_id,recipient_id:item.recipient_id});
 export async function confirmLegacyHandover(client, scope, day, action, fields) {
   if (!scope || !handoverRoles.includes(scope.role) || !validDate(day) || !['send', 'acknowledge'].includes(action)) fail();
   if (action === 'send' && (!validId(fields.recipientId) || fields.recipientId === scope.id || typeof fields.note !== 'string' || !fields.note.trim() || fields.note.trim().length > 3000)) fail();
-  if (action === 'acknowledge' && !validId(fields.id)) fail();
+  if (action === 'acknowledge' && (!validId(fields.id)||!validHandover(fields.expected,scope,day)||fields.expected.id!==fields.id||fields.expected.recipient_id!==scope.id)) fail();
+  let expected;
+  const before=await readLegacyHandoverList(client,scope,day);
+  if(action==='send') {
+    if(!before.recipients.some(r=>r.id===fields.recipientId))fail();
+  } else {
+    expected=handoverTuple(fields.expected);
+    const fresh=assertExactRecord(before.items.find(row=>row.id===fields.id),expected);
+    // An exact already-acknowledged record is evidence without a second write.
+    if(validStamp(fresh.acknowledged_at))return fresh;
+  }
   await requireSameActor(client, scope);
   const body = action === 'send' ? { recipientId: fields.recipientId, note: fields.note } : { id: fields.id };
   const response = functionData(await client.functions.invoke('teamLeaderHandover', { tenant_id: scope.tenantId, action, day, ...body }));
   const item = response.item;
   if (!validHandover(item, scope, day)) fail();
   if (action === 'send' && (item.sender_id !== scope.id || item.recipient_id !== fields.recipientId || item.body !== fields.note.trim() || item.acknowledged_at)) fail();
-  if (action === 'acknowledge' && (item.id !== fields.id || item.recipient_id !== scope.id || !validStamp(item.acknowledged_at))) fail();
+  if (action === 'acknowledge') {
+    assertExactRecord(item,expected);
+    if(!validStamp(item.acknowledged_at))fail();
+  }
   const data = await readLegacyHandoverList(client, scope, day);
   const saved = data.items.find(row => row.id === item.id);
-  assertExactRecord(saved, { id: item.id, handover_date: day, body: item.body, sender_id: item.sender_id, recipient_id: item.recipient_id });
+  assertExactRecord(saved, expected||handoverTuple(item));
   if ((saved.acknowledged_at || '') !== (item.acknowledged_at || '')) fail();
   return saved;
 }

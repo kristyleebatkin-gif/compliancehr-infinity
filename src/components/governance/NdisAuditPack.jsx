@@ -65,8 +65,8 @@ export default function NdisAuditPack() {
       </div>
     </div>
     {manifest && <div className="rounded-xl border bg-card p-4 space-y-3">
-      <p className="text-sm font-medium">{manifest.payload.registers.length} expected source registers · {manifest.payload.missingOrUnverified.length} empty or unverified</p>
-      <p className="text-xs text-muted-foreground">Generated {manifest.payload.generatedAt}. The SHA-256 checksum verifies the manifest payload, not the underlying records or compliance.</p>
+      <p className="text-sm font-medium">{manifest.payload.registers.length} expected source registers · {manifest.payload.missingOrUnverified.length} empty or count-read unavailable</p>
+      <p className="text-xs text-muted-foreground">Generated {manifest.payload.generatedAt}. All underlying evidence remains unverified, including registers with positive counts. The SHA-256 checksum verifies the manifest payload, not the underlying records or compliance.</p>
       <div className="overflow-x-auto"><table className="w-full text-sm text-left"><caption className="sr-only">Scoped NDIS evidence source register coverage</caption><thead><tr className="border-b"><th scope="col" className="p-2">Domain</th><th scope="col" className="p-2">Register</th><th scope="col" className="p-2">Coverage</th><th scope="col" className="p-2">Count</th></tr></thead><tbody>
         {manifest.payload.registers.map(row=><tr key={row.section+'|'+row.category} className="border-b"><td className="p-2">{row.section}</td><td className="p-2">{row.category}</td><td className="p-2">{row.state}</td><td className="p-2">{row.count??'Not verified'}</td></tr>)}
       </tbody></table></div>
