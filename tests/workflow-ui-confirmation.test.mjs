@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   actorScope, sameActor, requireSameActor, functionData, validatePage, findScopedRecord, assertExactRecord,
-  confirmEmployeeGoalCreate, confirmEmployeeGoalProgress, readLegacyHandoverList, confirmLegacyHandover, confirmEmployeeMessage, UNCONFIRMED_WRITE,
+  confirmEmployeeGoalCreate, confirmEmployeeGoalProgress, readLegacyHandoverList, confirmLegacyHandover, confirmEmployeeMessage, UNCONFIRMED_WRITE, createHandoverWriteGate,
 } from '../src/lib/workflowUiReceipts.js';
 const user = {id:'worker-a', role:'Employee', tenant_id:'tenant-a', account_status:'Active', access_approved:true};
 const leader = {...user,role:'Team Leader'};
 const person = 'Synthetic participant';
 const draft = {goal:'Review communication preference',category:'Review',support_needed:'',target_date:'',progress:20,status:'In Progress'};
 const goal = {id:'goal-a',tenant_id:'tenant-a',participant_name:person,...draft,admin_approved:false};
-const makeClient = ({actor=user,response={},list=[],accounts=[],failRead=false}) => {
-  const calls=[];
+const makeClient = ({actor=user,response={},list=[],preList,accounts=[],failRead=false}) => {
+  const calls=[];let listReads=0;
   const client={
     auth:{ me:async()=>accounts.length?accounts.shift():actor },
     functions:{invoke:async(name, body)=>{
       calls.push({name,body});
       if(body.action==='list'){
         if(failRead)throw new Error('provider unavailable');
-        return {data:Array.isArray(list)?{items:list,has_more:false}:list};
+        const current=listReads++===0&&preList!==undefined?preList:list;
+        return {data:Array.isArray(current)?{items:current,has_more:false}:current};
       }
       return {data:response};
     }}
@@ -83,21 +84,48 @@ test('handover independently reads back exact actor/date/body/recipient, rejects
     {response:{item:{...handover,recipient_id:'leader-c'}},list:handoverList([handover])},
     {response:{item:handover},list:handoverList([{...handover,body:'wrong'}])},
     {response:{item:handover},list:{...handoverList([handover]),actorId:'wrong'}}]){
-    const {client,calls}=makeClient({actor:leader,...options});
+    const {client,calls}=makeClient({actor:leader,preList:handoverList([]),...options});
     await assert.rejects(()=>confirmLegacyHandover(client,scope,day,'send',fields));
     assert.equal(calls.filter(c=>c.body.action==='send').length,1);
   }
-  const {client,calls}=makeClient({actor:leader,response:{item:handover},list:handoverList([handover])});
+  const {client,calls}=makeClient({actor:leader,preList:handoverList([]),response:{item:handover},list:handoverList([handover])});
   assert.deepEqual(await confirmLegacyHandover(client,scope,day,'send',fields),handover);
-  assert.deepEqual(calls.map(c=>c.body.action),['send','list']);
+  assert.deepEqual(calls.map(c=>c.body.action),['list','send','list']);
 });
-test('acknowledgement is confirmed only from corresponding persisted recipient record',async()=>{
+test('acknowledgement is bound to displayed tuple, with exact independent readback and no repeat write',async()=>{
   const incoming={...handover,sender_id:'leader-b',recipient_id:leader.id,acknowledged_at:'2000-01-01T00:00:00Z'};
-  const fields={id:incoming.id};
-  const {client}=makeClient({actor:leader,response:{item:incoming},list:handoverList([incoming])});
-  assert.equal((await confirmLegacyHandover(client,actorScope(leader),day,'acknowledge',fields)).acknowledged_at,incoming.acknowledged_at);
-  const stale=makeClient({actor:leader,response:{item:incoming},list:handoverList([{...incoming,acknowledged_at:null}])});
-  await assert.rejects(()=>confirmLegacyHandover(stale.client,actorScope(leader),day,'acknowledge',fields));
+  const displayed={...incoming,acknowledged_at:null};
+  const fields={id:incoming.id,expected:displayed};
+  const scope=actorScope(leader);
+  const {client,calls}=makeClient({actor:leader,response:{item:incoming},preList:handoverList([displayed]),list:handoverList([incoming])});
+  assert.equal((await confirmLegacyHandover(client,scope,day,'acknowledge',fields)).acknowledged_at,incoming.acknowledged_at);
+  assert.deepEqual(calls.map(c=>c.body.action),['list','acknowledge','list']);
+  const already=makeClient({actor:leader,list:handoverList([incoming])});
+  assert.deepEqual(await confirmLegacyHandover(already.client,scope,day,'acknowledge',fields),incoming);
+  assert.deepEqual(already.calls.map(c=>c.body.action),['list']);
+  const stale=makeClient({actor:leader,response:{item:incoming},preList:handoverList([displayed]),list:handoverList([displayed])});
+  await assert.rejects(()=>confirmLegacyHandover(stale.client,scope,day,'acknowledge',fields));
+  assert.equal(stale.calls.filter(c=>c.body.action==='acknowledge').length,1);
+});
+test('stale, missing, changed body/sender/recipient/date before acknowledgment is rejected before writing',async()=>{
+  const displayed={...handover,sender_id:'leader-b',recipient_id:leader.id,acknowledged_at:null};
+  for(const items of [[],[{...displayed,body:'changed'}],[{...displayed,sender_id:'leader-c'}],[{...displayed,recipient_id:'leader-c'}],[{...displayed,handover_date:'2026-12-24'}]]){
+    const m=makeClient({actor:leader,list:handoverList(items)});
+    await assert.rejects(()=>confirmLegacyHandover(m.client,actorScope(leader),day,'acknowledge',{id:displayed.id,expected:displayed}));
+    assert.equal(m.calls.filter(c=>c.body.action==='acknowledge').length,0);
+  }
+});
+test('handover send rejects recipient not returned by the current scoped list before writing',async()=>{
+  const m=makeClient({actor:leader,list:{items:[],recipients:[],actorId:leader.id}});
+  await assert.rejects(()=>confirmLegacyHandover(m.client,actorScope(leader),day,'send',{recipientId:'leader-b',note:handover.body}));
+  assert.deepEqual(m.calls.map(c=>c.body.action),['list']);
+});
+test('mounted handover gate synchronously blocks duplicates and cannot be cleared by refresh/date change after uncertainty',()=>{
+  const gate=createHandoverWriteGate();
+  assert.equal(gate.begin(),true);assert.equal(gate.begin(),false);assert.equal(gate.blocked(),true);
+  gate.settle(false);assert.equal(gate.begin(),true);
+  gate.settle(true);assert.equal(gate.blocked(),true);assert.equal(gate.begin(),false);
+  gate.settle(false);assert.equal(gate.begin(),false);
 });
 test('legacy handover list rejects malformed or foreign-actor entries',async()=>{
   const {client}=makeClient({actor:leader,list:handoverList([{...handover,sender_id:'other',recipient_id:'unknown'}])});
@@ -116,6 +144,10 @@ test('owned UI confirms before clearing draft and avoids automatic mutation retr
   assert.match(hand,/retry: false/);
   assert.match(hand,/sameActor\(submittedScope, currentScope.current\)/);
   assert.doesNotMatch(hand,/Handover sent\./);
+  assert.doesNotMatch(hand,/mutation\.reset/);
+  assert.match(hand,/!isPending&&!isError&&!isFetching/);
+  assert.match(hand,/gate\.current\.begin\(\)/);
+  assert.match(hand,/expected: \{ id:item.id, handover_date:item.handover_date, body:item.body/);
   assert.match(progress,/uncertainGoals.current.add\(goal.id\)/);
   assert.match(UNCONFIRMED_WRITE,/Your draft is retained/);
 });

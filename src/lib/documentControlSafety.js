@@ -65,7 +65,7 @@ export async function confirmDocumentDraft(client,scope,record,form,{review=fals
       const count=await entity.count(query);
       const list=await entity.filter(query,{limit:1});
       const items=Array.isArray(list)?list:list?.items;
-      if(count!==0||!Array.isArray(items)||items.length!==0||list?.next_cursor||list?.has_more===true)
+      if(count!==0||!Array.isArray(items)||items.length!==0||list?.error||list?.next_cursor||list?.has_more===true)
         rejectDraft('The document ID already exists or an exact empty register check was unavailable. Use the governed revision path for existing IDs.');
       expected={...payload};
     }

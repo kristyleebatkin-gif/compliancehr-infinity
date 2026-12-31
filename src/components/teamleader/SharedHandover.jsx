@@ -47,7 +47,8 @@ function ScopedSharedHandover({ user, fixedDay, draft, onSent, scope }) {
   const listReady=Boolean(data&&!isPending&&!isError&&!isFetching);
   const writeDisabled=!listReady||mutation.isPending||needsReview||gate.current.blocked();
   const begin=(action,fields)=>{
-    if(!listReady||mutation.isPending||!scope||data.actorId!==scope.id)return;
+    const latest=queryClient.getQueryState(queryKey);
+    if(!listReady||latest?.status!=='success'||latest.fetchStatus!=='idle'||latest.data!==data||mutation.isPending||!scope||data.actorId!==scope.id)return;
     if(action==='send'&&(!data.recipients.some(r=>r.id===fields.recipientId)||!fields.note.trim()||fields.note.trim().length>3000))return;
     if(!gate.current.begin())return;
     mutation.mutate({action,fields,targetDate:date,submittedScope:scope});
