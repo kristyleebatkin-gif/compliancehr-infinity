@@ -46,7 +46,7 @@ export default function SupportTickets() {
   }, []);
 
   useEffect(() => {
-    base44.auth.me().then((me) => { setUser(me); load(me); }).catch((e) => console.error(e));
+    base44.auth.me().then((me) => { setUser(me); load(me); }).catch((e) => { setTicketsUnavailable(true); console.error(e); });
   }, [load]);
 
   const submit = async () => {
@@ -73,8 +73,8 @@ export default function SupportTickets() {
             <p className="font-semibold">Raise a support request</p>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">Describe the issue without passwords, participant records, employee records or other sensitive information. Delivery and ticket creation require confirmation. Urgent issues affecting participants should use the escalation paths (000 / 13HEALTH) first.</p>
-          <div className="mt-4 grid gap-3">
-            <div className="grid gap-1.5"><Label>Subject *</Label><Input aria-label="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Cannot export the risk register" /></div>
+          <fieldset disabled={supportRequest.blocked('request')} className="mt-4 grid gap-3">
+            <div className="grid gap-1.5"><Label>Subject *</Label><Input aria-label="Subject" maxLength={200} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Cannot export the risk register" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5"><Label>Module</Label>
                 <Select value={form.module} onValueChange={(v) => setForm({ ...form, module: v })}>
@@ -92,10 +92,10 @@ export default function SupportTickets() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What were you doing, and what happened?" /></div>
+            <div className="grid gap-1.5"><Label>Description</Label><Textarea aria-label="Description" rows={4} maxLength={4000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What were you doing, and what happened?" /></div>
             <Button onClick={submit} disabled={supportRequest.blocked('request') || !form.subject.trim() || !form.description.trim() || form.subject.trim().length > 200 || form.description.trim().length > 4000}>{supportRequest.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Submit request</Button>
             {supportRequest.notice('request') && <p role="status" className="text-sm text-muted-foreground">{supportRequest.notice('request')}</p>}
-          </div>
+          </fieldset>
         </CardContent>
       </Card>
 

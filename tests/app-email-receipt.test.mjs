@@ -96,3 +96,32 @@ test('affected lifecycle writes withheld and historical data not overwritten',()
     ['src/pages/QuoteCentre.jsx',/status:\s*'Sent',\s*sent_at:/],
   ]) assert.doesNotMatch(readFileSync(new URL('../'+path,import.meta.url),'utf8'),forbidden,path);
 });
+
+for (const [label, response, field, expected] of [
+  ['name tag legacy success', {data:{success:true,sent_to:'staff@example.invalid'}}, 'success', 'request-returned-unverified'],
+  ['support legacy ok', {data:{ok:true}}, 'ok', 'request-returned-unverified'],
+  ['name tag rejection', {data:{success:false,error:'failure'}}, 'success', 'outcome-unknown'],
+  ['name tag malformed success', {data:{success:'true'}}, 'success', 'outcome-unknown'],
+  ['HTTP error with a positive flag', {status:500,data:{ok:true}}, 'ok', 'outcome-unknown'],
+  ['outer response error', {error:'network',data:{ok:true}}, 'ok', 'outcome-unknown'],
+  ['unsupported receipt field', {data:{delivery_confirmed:true}}, 'delivery_confirmed', 'outcome-unknown'],
+]) {
+  test(label + ' is never verified delivery or ticket persistence',async()=>{
+    let count=0;
+    const receipt=await observeAppEmailRequest(async()=>{count++;return response;},field);
+    assert.deepEqual(receipt,{kind:expected,deliveryConfirmed:false,autoRetry:false});
+    assert.equal(count,1);
+  });
+}
+test('support and staff badge email callers use guarded legacy observation rather than false receipt claims',()=>{
+  for(const path of ['src/pages/NameTags.jsx','src/components/safe/StaffBadgeCreator.jsx','src/components/help/SupportTickets.jsx','src/components/help/TechSupportForm.jsx']){
+    const source=readFileSync(new URL('../'+path,import.meta.url),'utf8');
+    assert.match(source,/useLegacyEmailOperation\(\)/,path);
+    assert.match(source,/\.blocked\(/,path);
+    assert.match(source,/role="status"/,path);
+    assert.doesNotMatch(source,/Name tag emailed to|Technical support request sent|Your ticket is in the queue/,path);
+  }
+  const hook=readFileSync(new URL('../src/lib/useLegacyEmailOperation.js',import.meta.url),'utf8');
+  assert.match(hook,/inFlight\.current \|\| attempted\.current\.has\(key\)/);
+  assert.ok(hook.indexOf('attempted.current.add(key)')<hook.indexOf('await observeAppEmailRequest'));
+});

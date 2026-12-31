@@ -60,7 +60,7 @@ export default function TechSupportForm() {
         </div>
       </div>
       <CardContent className="p-5">
-        <div className="grid gap-3 md:grid-cols-2">
+        <fieldset disabled={supportRequest.blocked('request')} className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label>What do you need help with? *</Label>
             <Select value={form.topic || undefined} onValueChange={(v) => setForm({ ...form, topic: v })}>
@@ -77,7 +77,7 @@ export default function TechSupportForm() {
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>What happened? *</Label>
-            <Textarea aria-label="What happened?" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Describe exactly what you were doing and what went wrong." />
+            <Textarea aria-label="What happened?" rows={4} maxLength={4000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Describe exactly what you were doing and what went wrong." />
           </div>
           <div className="grid gap-1.5">
             <Label>When did it start / how often?</Label>
@@ -108,7 +108,7 @@ export default function TechSupportForm() {
             </Button>
             {supportRequest.notice('request') && <p role="status" className="mt-2 text-sm text-muted-foreground">{supportRequest.notice('request')}</p>}
           </div>
-        </div>
+        </fieldset>
       </CardContent>
     </Card>
   );
