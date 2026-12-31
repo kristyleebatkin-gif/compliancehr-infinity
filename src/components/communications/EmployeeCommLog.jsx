@@ -9,7 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ChevronDown, ChevronRight, Download, Loader2, NotebookPen, Paperclip } from 'lucide-react';
 import { EMPLOYEE_LOG_TYPES, COMMON_SUBJECTS, loadManagementEmails, openAttachment, exportCsv } from '@/lib/commTypes';
-import { logCommunicationRegister } from '@/lib/commRouting';
+import { useLegacyCommunicationSubmission } from '@/lib/useLegacyCommunicationSubmission';
+import { checkedEmailRecipients, communicationSubmissionMessage } from '@/lib/legacyCommunicationSubmission';
+import { readScopedRecord } from '@/lib/shiftNoteReviewActions';
+import { validatePage } from '@/lib/workflowUiReceipts';
 import { useRole } from '@/lib/useRole';
 import ContactPicker from './ContactPicker';
 
@@ -19,7 +22,7 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
   const [staffList, setStaffList] = useState([]);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const { run, busy: saving, held, notice } = useLegacyCommunicationSubmission();
   const [files, setFiles] = useState([]);
   const [sendAdmins, setSendAdmins] = useState(false);
   const [sendManagement, setSendManagement] = useState(false);
@@ -63,63 +66,57 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
       toast({ title: 'Employee, subject and communication are required', variant: 'destructive' });
       return;
     }
-    setSaving(true);
-    try {
-      const user = await base44.auth.me();
+    // The legacy administrator checkbox was not connected to a distinct verified
+    // recipient directory. Do not silently send to an inferred person or group.
+    if (sendAdmins) {
+      toast({ title: 'Administrator recipient selection needs review', description: 'Clear this option to record the log without that email copy. The administrator-only route is not independently verified.', variant: 'destructive' });
+      return;
+    }
+    const selected = staffList.filter(s => s.full_name === form.employee_name);
+    if (selected.length !== 1) { toast({ title: 'Select a uniquely matched employee', variant: 'destructive' }); return; }
+    const result = await run(async ({ scope, verifyScope }) => {
+      const page = validatePage(await base44.entities.StaffProfile.filter({ full_name: form.employee_name, tenant_id: scope.tenantId }, { limit: 2, fields: ['id', 'full_name', 'tenant_id'] }));
+      await verifyScope();
+      if (page.has_more || page.items.length !== 1 || page.items[0].id !== selected[0].id || page.items[0].tenant_id !== scope.tenantId || page.items[0].full_name !== form.employee_name) throw new Error('Employee identity is ambiguous.');
+      await readScopedRecord(base44.entities.StaffProfile, selected[0].id, scope, verifyScope, { full_name: form.employee_name });
+      const recipients = [];
+      if (sendManagement) {
+        (await loadManagementEmails()).forEach(m => {
+          if (!recipients.some(r => r.email === m.email)) recipients.push({ name: m.name, email: m.email, type: 'Management' });
+        });
+        if (!recipients.length) throw new Error('No management recipients could be verified.');
+      }
+      otherStaff.forEach(email => {
+        const found = staffContacts().filter(c => c.email === email);
+        if (found.length !== 1) throw new Error('Staff recipient is ambiguous.');
+        recipients.push({ name: found[0].name || email, email, type: 'Staff' });
+      });
+      const wantsEmail = sendManagement || otherStaff.length > 0;
+      const emails = wantsEmail ? checkedEmailRecipients(recipients.map(r => r.email)) : [];
       const uploaded = [];
       for (const file of files.slice(0, 5)) {
+        await verifyScope();
         const res = await base44.integrations.Core.UploadPrivateFile({ file });
-        if (res?.file_uri) uploaded.push({ name: file.name, uri: res.file_uri });
+        if (!res?.file_uri) throw new Error('Attachment upload could not be confirmed.');
+        uploaded.push({ name: file.name, uri: res.file_uri });
       }
-      const recipients = [];
-      if (sendAdmins || sendManagement) {
-        (await loadManagementEmails()).forEach((m) => {
-          if (sendManagement && !recipients.some((r) => r.email === m.email)) recipients.push({ name: m.name, email: m.email, type: 'Management' });
-        });
-      }
-      otherStaff.forEach((email) => {
-        const found = staffContacts().find((c) => c.email === email);
-        recipients.push({ name: found?.name || email, email, type: 'Staff' });
-      });
-      const emails = recipients.map((r) => r.email).filter(Boolean);
-      const record = await base44.entities.CommunicationEntry.create({
-        entry_kind: 'Employee Log',
-        person_type: 'Employee',
-        person_name: form.employee_name,
-        log_type: form.log_type,
-        subject,
-        body: form.body,
-        entry_date: form.date,
-        entry_time: form.time,
-        staff_involved: form.staff_involved,
-        attachments_json: JSON.stringify(uploaded),
-        recipients_json: JSON.stringify(recipients),
-        send_copy_emails: emails,
-        email_sent: emails.length > 0,
-        sender_name: user?.full_name || '',
-        sender_email: user?.email || '',
-        module: 'Communications',
-      });
-      await logCommunicationRegister(record);
-      if (emails.length) {
-        try {
-          await base44.functions.invoke('sendProfessionalEmail', {
-            recipients: emails,
-            subject: `Employee communication log: ${subject}`,
-            body: `Employee: ${form.employee_name}\nLog type: ${form.log_type}\nDate: ${form.date} ${form.time || ''}\nStaff involved: ${form.staff_involved.join(', ') || '-'}\n\n${form.body}`,
-            date: form.date,
-          });
-          await base44.entities.CommunicationEntry.update(record.id, { management_copy: true });
-        } catch { /* email copy is best-effort */ }
-      }
-      toast({ title: 'Communication logged', description: 'Saved to the log and the employee profile.' });
+      const body = [`Employee: ${form.employee_name}`, `Log type: ${form.log_type}`, `Date: ${form.date} ${form.time || ''}`, `Staff involved: ${form.staff_involved.join(', ') || '-'}`, '', form.body].join('\n');
+      return {
+        values: {
+          entry_kind: 'Employee Log', person_type: 'Employee', person_name: form.employee_name, log_type: form.log_type,
+          subject, body: form.body, entry_date: form.date, entry_time: form.time, staff_involved: form.staff_involved,
+          attachments_json: JSON.stringify(uploaded), recipients_json: JSON.stringify(recipients),
+          management_copy: wantsEmail, module: 'Communications',
+        },
+        email: wantsEmail ? { recipients: emails, subject: `Employee communication log: ${subject}`, body, date: form.date } : null,
+      };
+    });
+    if (!result) return;
+    toast({ title: result.recorded ? 'Communication recorded' : 'Recording unconfirmed', description: communicationSubmissionMessage(result), ...(result.hold || !result.recorded || sendManagement || otherStaff.length || !result.registerConfirmed ? { variant: 'destructive' } : {}) });
+    if (result.recorded && !result.hold) {
       setForm({ employee_name: '', log_type: EMPLOYEE_LOG_TYPES[0], subject: '', custom_subject: '', date: new Date().toISOString().slice(0, 10), time: '', staff_involved: [], body: '' });
       setFiles([]); setSendAdmins(false); setSendManagement(false); setOtherStaff([]);
-      await load();
-    } catch (error) {
-      toast({ title: 'Save failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setSaving(false);
+      try { await load(); } catch { toast({ title: 'Log refresh unconfirmed', description: 'The communication record was confirmed; review the log before submitting again.', variant: 'destructive' }); }
     }
   };
 
@@ -129,7 +126,7 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
     <div className="space-y-4">
       <div className="rounded-2xl border border-border/60 bg-card p-5">
         <div className="mb-4 flex items-center gap-2 text-sm font-semibold"><NotebookPen className="h-4 w-4 text-brand" />Employee communication log</div>
-        <div className="grid gap-3 md:grid-cols-2">
+        <fieldset disabled={saving || held} className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label>Employee *</Label>
             <select aria-label="Employee" value={form.employee_name} onChange={(e) => set('employee_name', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
@@ -181,8 +178,8 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
           <div className="grid gap-2 md:col-span-2">
             <Label>Send a copy to</Label>
             <div className="flex flex-col gap-1.5 text-sm">
-              <label className="flex items-center gap-2"><Checkbox checked={sendAdmins} onCheckedChange={(v) => setSendAdmins(Boolean(v))} />Administrators</label>
-              <label className="flex items-center gap-2"><Checkbox checked={sendManagement} onCheckedChange={(v) => setSendManagement(Boolean(v))} />Management team</label>
+              <label className="flex items-center gap-2"><Checkbox checked={sendAdmins} onCheckedChange={(v) => setSendAdmins(Boolean(v))} />Administrators (recipient route requires verification)</label>
+              <label className="flex items-center gap-2"><Checkbox checked={sendManagement} onCheckedChange={(v) => setSendManagement(Boolean(v))} />Available management contacts (delivery unverified)</label>
               {staffContacts().length > 0 && (
                 <div>
                   <p className="mb-1 text-xs text-muted-foreground">Other staff (email a professional copy):</p>
@@ -191,9 +188,11 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
               )}
             </div>
           </div>
-        </div>
+        </fieldset>
+        {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
+        {held && <p role="alert" className="mt-2 text-sm text-destructive">This draft is paused. Review the communication log and any email request before reopening the form.</p>}
         <div className="mt-4 flex justify-end">
-          <Button onClick={save} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <NotebookPen className="h-4 w-4" />}Log communication</Button>
+          <Button onClick={save} disabled={saving || held}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <NotebookPen className="h-4 w-4" />}Log communication</Button>
         </div>
       </div>
 
@@ -228,7 +227,7 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
                       {n.body && <p className="mt-1 whitespace-pre-wrap text-sm text-foreground/80">{n.body}</p>}
                       <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted-foreground">
                         {(n.staff_involved || []).length > 0 && <span>Staff: {n.staff_involved.join(', ')}</span>}
-                        {n.management_copy && <span>Copy emailed</span>}
+                        {(n.management_copy || n.send_copy_emails?.length > 0 || n.email_sent) && <span>Email copy requested or marked; delivery not verified</span>}
                       </div>
                       {(() => { try { return (JSON.parse(n.attachments_json || '[]') || []).length > 0; } catch { return false; } })() && (
                         <div className="mt-2 flex flex-wrap gap-2">

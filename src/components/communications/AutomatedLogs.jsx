@@ -27,11 +27,13 @@ export default function AutomatedLogs() {
   const [entries, setEntries] = useState([]);
   const [stats, setStats] = useState({ total: null, emails: null, today: null });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [expanded, setExpanded] = useState(null);
 
   const load = async (term) => {
     setLoading(true);
+    setLoadError(false);
     const query = term
       ? { ...AUTOMATED_FILTER, $and: [{ subject: { $regex: term, $options: 'i' } }] }
       : { ...AUTOMATED_FILTER };
@@ -43,10 +45,12 @@ export default function AutomatedLogs() {
         base44.entities.CommunicationEntry.count({ ...AUTOMATED_FILTER, email_sent: true }),
         base44.entities.CommunicationEntry.count({ ...AUTOMATED_FILTER, entry_date: today }),
       ]);
-      setStats({ total: total ?? 0, emails: emails ?? 0, today: todayCount ?? 0 });
-      setEntries(page.items || []);
+      if (![total, emails, todayCount].every(v => Number.isSafeInteger(v) && v >= 0) || !Array.isArray(page?.items)) throw new Error('Incomplete alert read');
+      setStats({ total, emails, today: todayCount });
+      setEntries(page.items);
     } catch {
-      setStats({ total: 0, emails: 0, today: 0 });
+      setStats({ total: null, emails: null, today: null });
+      setLoadError(true);
       setEntries([]);
     } finally {
       setLoading(false);
@@ -77,16 +81,17 @@ export default function AutomatedLogs() {
         <div className="flex items-center gap-1">
           {[
             { label: 'Total', value: stats.total },
-            { label: 'Sent', value: stats.emails },
+            { label: 'Email marked', value: stats.emails },
             { label: 'Today', value: stats.today },
           ].map((s) => (
             <span key={s.label} className="rounded bg-[#162235] px-1.5 py-0.5 text-[11px] font-bold text-white border border-white/15">
-              {s.label}: {s.value ?? '0'}
+              {s.label}: {s.value ?? '—'}
             </span>
           ))}
         </div>
       </div>
 
+      <p className="mt-1 text-[11px] text-slate-300">Email markers do not establish provider delivery.</p>
       <div className="mt-2 space-y-1.5">
         <form onSubmit={submitSearch} className="relative">
           <Search className="absolute left-2 top-1.5 h-3 w-3 text-slate-400" />
@@ -106,6 +111,8 @@ export default function AutomatedLogs() {
 
         {loading ? (
           <div className="flex justify-center py-2"><Loader2 className="h-3.5 w-3.5 animate-spin text-[#0072FF]" /></div>
+        ) : loadError ? (
+          <p role="alert" className="text-xs text-slate-300">Alert records or counts unavailable.</p>
         ) : entries.length === 0 ? (
           <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#162235] px-2.5 py-1.5 text-[11px] text-slate-300">
             <Bot className="h-3.5 w-3.5 shrink-0 text-[#A855F7]" />
