@@ -652,4 +652,3 @@ Implemented in the existing form and receipt lib: active approved actor/tenant/r
 ### RL-07 vendor intake response — ACTION REQUIRED
 
 Fresh scoped Outlook search found automated response from Wix via HackerOne, received 31 Dec 2026 at 17:11:48 AEST, subject “Re: Action Required - Confidential Base44 security engineering escalation — native authorization response parity (RL-07).” Vendor intake email requires owner to review HackerOne Privacy Policy and personally follow the confidential submission invitation (valid 60 days; clicking affirms agreement). Owner notified directly; no invitation URL/token copied into app or shared with Claude. This is acknowledgement/intake instruction, not a submitted portal report, issue ticket, engineering diagnosis or verified remediation. Preserve original email and complete submission when owner has accepted policy. No production authorization, data, schedules or publication changed; RL-07 remains the governing release blocker.
-
