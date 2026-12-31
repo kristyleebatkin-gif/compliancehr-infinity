@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   actorScope, sameActor, requireSameActor, functionData, validatePage, findScopedRecord, assertExactRecord,
-  confirmEmployeeGoalCreate, confirmEmployeeGoalProgress, readLegacyHandoverList, confirmLegacyHandover, UNCONFIRMED_WRITE,
+  confirmEmployeeGoalCreate, confirmEmployeeGoalProgress, readLegacyHandoverList, confirmLegacyHandover, confirmEmployeeMessage, UNCONFIRMED_WRITE,
 } from '../src/lib/workflowUiReceipts.js';
 const user = {id:'worker-a', role:'Employee', tenant_id:'tenant-a', account_status:'Active', access_approved:true};
 const leader = {...user,role:'Team Leader'};
@@ -119,3 +119,97 @@ test('owned UI confirms before clearing draft and avoids automatic mutation retr
   assert.match(progress,/uncertainGoals.current.add\(goal.id\)/);
   assert.match(UNCONFIRMED_WRITE,/Your draft is retained/);
 });
+
+const messageDraft = {action:'message', subject:' Synthetic subject ', body:' Synthetic body ', recipients:['TEST@EXAMPLE.INVALID','test@example.invalid'], emailCopy:false,emailMode:false};
+const messageRow = {id:'msg-a',tenant_id:user.tenant_id,employee_author_id:user.id,entry_kind:'Message',subject:'Synthetic subject',body:'Synthetic body',recipient_emails:['test@example.invalid']};
+test('employee message confirms exact independently read sent record and does not claim delivery',async()=>{
+  const {client,calls}=makeClient({response:{record:{id:messageRow.id}},list:[messageRow]});
+  assert.deepEqual(await confirmEmployeeMessage(client,actorScope(user),messageDraft),{record:messageRow,emailRequested:false,emailFailureReported:false});
+  assert.deepEqual(calls.map(c=>c.body.action),['message','list']);
+  assert.equal(calls[1].body.view,'sent');
+  assert.deepEqual(calls[0].body.values.recipients,['test@example.invalid']);
+});
+test('employee message uncertain responses, missing and malformed readback, foreign author, tenant, and divergent content never confirm or replay',async()=>{
+  const mismatches = [
+    {...messageRow,tenant_id:'tenant-b'}, {...messageRow,employee_author_id:'worker-b'},
+    {...messageRow,subject:'changed'}, {...messageRow,body:'changed'}, {...messageRow,entry_kind:'Video Call'},
+    {...messageRow,recipient_emails:['other@example.invalid']}, {...messageRow,recipient_emails:['test@example.invalid','test@example.invalid']},
+    {...messageRow,parent_id:'unexpected'},
+  ];
+  const badOptions = [
+    {response:{}},{response:{error:'denied'}},{response:{record:{id:'msg-a'}},list:[]},
+    {response:{record:{id:'msg-a'}},list:{items:[messageRow],has_more:true}},
+    {response:{record:{id:'msg-a'}},failRead:true},
+    ...mismatches.map(row=>({response:{record:{id:'msg-a'}},list:[row]})),
+    {response:{record:{id:'msg-a'}},list:[messageRow,{...messageRow,id:'other',tenant_id:'tenant-b'}]},
+  ];
+  for (const options of badOptions) {
+    const {client,calls}=makeClient(options);
+    await assert.rejects(()=>confirmEmployeeMessage(client,actorScope(user),messageDraft),/could not be independently confirmed/);
+    assert.equal(calls.filter(c=>c.body.action==='message').length,1);
+  }
+});
+test('employee message rejects unapproved before write and actor change after write',async()=>{
+  const denied=makeClient({actor:{...user,access_approved:false}});
+  await assert.rejects(()=>confirmEmployeeMessage(denied.client,actorScope(user),messageDraft));
+  assert.equal(denied.calls.length,0);
+  const changed=makeClient({response:{record:{id:'msg-a'}},list:[messageRow],accounts:[user,{...user,id:'worker-b'}]});
+  await assert.rejects(()=>confirmEmployeeMessage(changed.client,actorScope(user),messageDraft));
+  assert.deepEqual(changed.calls.map(c=>c.body.action),['message']);
+});
+test('employee email-copy report is distinct from a saved record and not a delivery receipt',async()=>{
+  const draft={...messageDraft,emailCopy:true,emailMode:true};
+  const row={...messageRow,entry_kind:'Email'};
+  for (const [email,failed] of [[{sent:true,failed:[]},false],[{sent:true,failed:['test@example.invalid']},true],[null,false]]) {
+    const {client}=makeClient({response:{record:{id:row.id},email},list:[row]});
+    const outcome=await confirmEmployeeMessage(client,actorScope(user),draft);
+    assert.equal(outcome.emailRequested,true);
+    assert.equal(outcome.emailFailureReported,failed);
+    assert.equal('delivered' in outcome,false);
+  }
+});
+test('employee video and reply must match the exact generated URL, parent ID and recipient',async()=>{
+  const link='https://meet.jit.si/chr-12345678-1234-1234-1234-123456789abc';
+  const vd={...messageDraft,action:'video',body:''};
+  const vr={...messageRow,entry_kind:'Video Call',body:link};
+  const video=makeClient({response:{record:{id:vr.id,body:link}},list:[vr]});
+  assert.equal((await confirmEmployeeMessage(video.client,actorScope(user),vd)).record.body,link);
+  const swapped=makeClient({response:{record:{id:vr.id,body:'https://example.invalid/' }},list:[vr]});
+  await assert.rejects(()=>confirmEmployeeMessage(swapped.client,actorScope(user),vd));
+  const reply={...messageDraft,action:'reply',replyTo:{id:'parent-a',tenant_id:user.tenant_id,sender_email:'reply@example.invalid'}};
+  const rr={...messageRow,parent_id:'parent-a',recipient_emails:['reply@example.invalid']};
+  const good=makeClient({response:{record:{id:rr.id}},list:[rr]});
+  assert.equal((await confirmEmployeeMessage(good.client,actorScope(user),reply)).record.parent_id,'parent-a');
+  const wrong=makeClient({response:{record:{id:rr.id}},list:[{...rr,parent_id:'other'}]});
+  await assert.rejects(()=>confirmEmployeeMessage(wrong.client,actorScope(user),reply));
+  const foreign=makeClient({response:{record:{id:rr.id}},list:[rr]});
+  await assert.rejects(()=>confirmEmployeeMessage(foreign.client,actorScope(user),{...reply,replyTo:{...reply.replyTo,tenant_id:'tenant-b'}}));
+  assert.equal(foreign.calls.length,0);
+});
+test('employee message UI locks unresolved writes, clears only after readback, and keeps refresh errors separate',()=>{
+  const source=fs.readFileSync(new URL('../src/components/employee/EmployeeMessageForm.jsx',import.meta.url),'utf8');
+  assert.ok(source.indexOf('await confirmEmployeeMessage')<source.indexOf("setBody(''); setSubject('')"));
+  assert.ok(source.indexOf("setBody(''); setSubject('')")<source.indexOf('await client.invalidateQueries'));
+  assert.match(source,/locked\.current \|\| uncertain/);
+  assert.match(source,/setUncertain\(attempted\)/);
+  assert.match(source,/disabled=\{busy \|\| uncertain/);
+  assert.match(source,/Delivery is not verified/);
+  assert.doesNotMatch(source,/recipient inboxes/);
+});
+
+test('employee message scans bounded pages and refuses repeated cursor without replaying write',async()=>{
+  for(const missing of [false,true]){
+    const calls=[];
+    const client={auth:{me:async()=>user},functions:{invoke:async(name,request)=>{
+      calls.push(request);
+      if(request.action==='message')return {data:{record:{id:messageRow.id}}};
+      return {data:request.cursor===null||missing
+        ? {items:[{...messageRow,id:'older'}],has_more:true,next_cursor:'page-2'}
+        : {items:[messageRow],has_more:false}};
+    }}};
+    if(missing)await assert.rejects(()=>confirmEmployeeMessage(client,actorScope(user),messageDraft));
+    else assert.equal((await confirmEmployeeMessage(client,actorScope(user),messageDraft)).record.id,messageRow.id);
+    assert.deepEqual(calls.map(c=>c.action),['message','list','list']);
+  }
+});
+
