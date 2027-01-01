@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { base44 } from '@/api/base44Client';
 import { downloadCsv } from '@/lib/csvExport';
+import { escapeDocumentHtml, spreadsheetDocumentText } from '@/lib/controlledDocumentEvidence';
 
 export const PLATFORM_14_FOUNDATION_DOMAINS = [
   'HR Management',
@@ -1053,8 +1054,8 @@ export function exportControlledRecordAsPdf(record, { save = true, log = true } 
   section('4. SCOPE AND INSTRUCTIONS', record.scope);
   section('5. RELATED DOCUMENTS AND OBLIGATIONS', (record.relatedDocuments || []).join('\n'));
   section('6. MAIN CONTENT', (record.mainFields || []).map((f) => `${f.label}: ${f.value || '____________________'}`).join('\n'));
-  section('7. EVIDENCE', (record.evidenceItems || []).join('\n'));
-  section('8. ACTIONS', (record.actionsItems || []).join('\n'));
+  section('7. EVIDENCE', (record.evidenceItems || []).join('\n') || 'No evidence items recorded.');
+  section('8. ACTIONS', (record.actionsItems || []).join('\n') || 'No actions recorded.');
   section('9. REVIEW', [
     `Reviewer: ${record.reviewer || '____________________'}`,
     `Review date: ${record.lastReviewDate || '____________________'}`,
@@ -1067,7 +1068,7 @@ export function exportControlledRecordAsPdf(record, { save = true, log = true } 
     `Approval date: ${record.approvalDate || '____________________'}`,
     `Status: ${record.status || 'Draft'}`,
     `Approval notes and signature reference: ${record.approvalNotes || '____________________'}`,
-    'Generating this document does not approve or activate it.',
+    'Generating this document does not verify, approve, activate or file it.',
   ].join('\n'));
   const pages = doc.internal.getNumberOfPages();
   for (let page = 1; page <= pages; page++) {
@@ -1089,11 +1090,12 @@ export function exportControlledRecordAsPdf(record, { save = true, log = true } 
 }
 
 export function exportControlledRecordAsWord(record) {
+  const esc = escapeDocumentHtml;
   const html = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
-<title>${record.documentNumber} - ${record.documentName}</title>
+<title>${esc(record.documentNumber)} - ${esc(record.documentName)}</title>
 <style>
   body { font-family: Arial, sans-serif; color: #0A2B6D; margin: 28px; }
   .header { background: #0A2B6D; color: #ffffff; padding: 18px; border-bottom: 4px solid #0072FF; }
@@ -1109,53 +1111,53 @@ export function exportControlledRecordAsWord(record) {
 <body>
   <div class="header">
     <div>1. HEADER · COMPLIANCEHR INFINITY CONTROLLED ENTERPRISE RECORD</div>
-    <h1>${record.documentName}</h1>
-    <div>Document No: ${record.documentNumber} · Record ID: ${record.recordId} · Version: ${record.versionNumber} · Status: ${record.status}</div>
+    <h1>${esc(record.documentName)}</h1>
+    <div>Document No: ${esc(record.documentNumber)} · Record ID: ${esc(record.recordId)} · Version: ${esc(record.versionNumber)} · Status: ${esc(record.status)}</div>
   </div>
 
   <h2>2. Document Control (16 Mandatory Governance Fields)</h2>
   <table>
-    <tr><td class="label">Document Name</td><td>${record.documentName}</td><td class="label">Document Number</td><td>${record.documentNumber}</td></tr>
-    <tr><td class="label">Record ID</td><td>${record.recordId}</td><td class="label">Version Number</td><td>${record.versionNumber}</td></tr>
-    <tr><td class="label">Status</td><td>${record.status}</td><td class="label">Module</td><td>${record.module}</td></tr>
-    <tr><td class="label">Category</td><td>${record.category}</td><td class="label">Owner</td><td>${record.owner}</td></tr>
-    <tr><td class="label">Department</td><td>${record.department}</td><td class="label">Review Frequency</td><td>${record.reviewFrequency}</td></tr>
-    <tr><td class="label">Created Date</td><td>${record.createdDate}</td><td class="label">Modified Date</td><td>${record.modifiedDate}</td></tr>
-    <tr><td class="label">Last Review Date</td><td>${record.lastReviewDate}</td><td class="label">Next Review Date</td><td>${record.nextReviewDate}</td></tr>
-    <tr><td class="label">Approved By</td><td>${record.approvedBy}</td><td class="label">Approval Date</td><td>${record.approvalDate}</td></tr>
+    <tr><td class="label">Document Name</td><td>${esc(record.documentName)}</td><td class="label">Document Number</td><td>${esc(record.documentNumber)}</td></tr>
+    <tr><td class="label">Record ID</td><td>${esc(record.recordId)}</td><td class="label">Version Number</td><td>${esc(record.versionNumber)}</td></tr>
+    <tr><td class="label">Status</td><td>${esc(record.status)}</td><td class="label">Module</td><td>${esc(record.module)}</td></tr>
+    <tr><td class="label">Category</td><td>${esc(record.category)}</td><td class="label">Owner</td><td>${esc(record.owner)}</td></tr>
+    <tr><td class="label">Department</td><td>${esc(record.department)}</td><td class="label">Review Frequency</td><td>${esc(record.reviewFrequency)}</td></tr>
+    <tr><td class="label">Created Date</td><td>${esc(record.createdDate)}</td><td class="label">Modified Date</td><td>${esc(record.modifiedDate)}</td></tr>
+    <tr><td class="label">Last Review Date</td><td>${esc(record.lastReviewDate)}</td><td class="label">Next Review Date</td><td>${esc(record.nextReviewDate)}</td></tr>
+    <tr><td class="label">Approved By</td><td>${esc(record.approvedBy)}</td><td class="label">Approval Date</td><td>${esc(record.approvalDate)}</td></tr>
   </table>
 
   <h2>3. Purpose</h2>
-  <p>${record.purpose}</p>
+  <p>${esc(record.purpose)}</p>
 
   <h2>4. Scope</h2>
-  <p>${record.scope}</p>
+  <p>${esc(record.scope)}</p>
 
   <h2>5. Related Documents &amp; Linked Records</h2>
-  <p>${(record.relatedDocuments || []).join(' · ')}</p>
+  <p>${esc((record.relatedDocuments || []).join(' · '))}</p>
 
   <h2>6. Main Content</h2>
   <table>
-    <tr><th>Controlled Field</th><th>Verified Operational Value</th></tr>
-    ${(record.mainFields || []).map((f) => `<tr><td class="label">${f.label}</td><td>${f.value}</td></tr>`).join('')}
+    <tr><th>Controlled Field</th><th>Recorded Operational Value</th></tr>
+    ${(record.mainFields || []).map((f) => `<tr><td class="label">${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join('')}
   </table>
 
   <h2>7. Evidence Section</h2>
-  <ul>${(record.evidenceItems || []).map((e) => `<li>${e}</li>`).join('')}</ul>
+  <ul>${(record.evidenceItems || []).map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
 
   <h2>8. Actions Section</h2>
-  <ul>${(record.actionsItems || []).map((a) => `<li>${a}</li>`).join('')}</ul>
+  <ul>${(record.actionsItems || []).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
 
   <h2>9. Review Section</h2>
-  <p><strong>Reviewer:</strong> ${record.reviewer || record.owner} | <strong>Review Date:</strong> ${record.lastReviewDate} | <strong>Outcome:</strong> ${record.reviewOutcome || 'Verified'} | <strong>Next Review:</strong> ${record.nextReviewDate}</p>
-  <p><strong>Findings &amp; Recommendations:</strong> ${record.reviewNotes || 'Substantiated with live operational evidence.'}</p>
+  <p><strong>Reviewer:</strong> ${esc(record.reviewer || 'Not recorded')} | <strong>Review Date:</strong> ${esc(record.lastReviewDate)} | <strong>Outcome:</strong> ${esc(record.reviewOutcome || 'Not recorded')} | <strong>Next Review:</strong> ${esc(record.nextReviewDate)}</p>
+  <p><strong>Findings &amp; Recommendations:</strong> ${esc(record.reviewNotes || 'Not recorded')}</p>
 
   <h2>10. Approval Section</h2>
-  <p><strong>Approver:</strong> ${record.approvedBy} | <strong>Approval Date:</strong> ${record.approvalDate} | <strong>Status:</strong> ${record.status}</p>
-  <p><strong>Notes:</strong> ${record.approvalNotes || 'Approved and locked in Company Safe Master Copy.'}</p>
+  <p><strong>Approver:</strong> ${esc(record.approvedBy)} | <strong>Approval Date:</strong> ${esc(record.approvalDate)} | <strong>Status:</strong> ${esc(record.status)}</p>
+  <p><strong>Notes:</strong> ${esc(record.approvalNotes || 'Not recorded')}</p>
 
   <div class="footer">
-    11. FOOTER · ComplianceHR Infinity Controlled Master Copy · Business Info: ABN 44 600 202 600 · NDIS Registered Provider · Automatically filed to Document Vault (${record.category}) &amp; Company Safe (${record.documentNumber} · ${record.versionNumber}) · Page 1 of 1
+    11. FOOTER · ComplianceHR Infinity · Recorded values only. Exporting does not verify, approve or file a record.
   </div>
 </body>
 </html>`;
@@ -1170,7 +1172,7 @@ export function exportControlledRecordAsWord(record) {
 
 export function exportControlledRecordAsExcel(record) {
   const rows = [
-    ['Section', 'Field / Control', 'Verified Value'],
+    ['Section', 'Field / Control', 'Recorded Value'],
     ['1. Header', 'Platform', 'ComplianceHR Infinity'],
     ['2. Document Control', 'Document Name', record.documentName],
     ['2. Document Control', 'Document Number', record.documentNumber],
@@ -1194,9 +1196,9 @@ export function exportControlledRecordAsExcel(record) {
     ...(record.mainFields || []).map((f) => ['6. Main Content', f.label, f.value]),
     ...(record.evidenceItems || []).map((e, i) => ['7. Evidence Section', `Evidence ${i + 1}`, e]),
     ...(record.actionsItems || []).map((a, i) => ['8. Actions Section', `Action ${i + 1}`, a]),
-    ['9. Review Section', 'Reviewer & Outcome', `${record.reviewer || record.owner} (${record.reviewOutcome || 'Verified'})`],
+    ['9. Review Section', 'Reviewer & Outcome', `${record.reviewer || 'Not recorded'} (${record.reviewOutcome || 'Not recorded'})`],
     ['10. Approval Section', 'Approver & Date', `${record.approvedBy} (${record.approvalDate})`],
-    ['11. Footer', 'Vault & Safe Storage', `Document Vault -> ${record.category} -> ${record.documentName}`],
+    ['11. Footer', 'Export status', 'Exporting does not verify, approve or file a record.'],
   ];
 
   const tableHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"/></head><body><table border="1">${rows
@@ -1205,8 +1207,8 @@ export function exportControlledRecordAsExcel(record) {
         `<tr>${r
           .map((c) =>
             idx === 0
-              ? `<th style="background:#0A2B6D;color:#ffffff;padding:6px;">${c}</th>`
-              : `<td style="padding:6px;">${String(c ?? '')}</td>`
+              ? `<th style="background:#0A2B6D;color:#ffffff;padding:6px;">${escapeDocumentHtml(c)}</th>`
+              : `<td style="padding:6px;">${escapeDocumentHtml(spreadsheetDocumentText(c))}</td>`
           )
           .join('')}</tr>`
     )

@@ -19,7 +19,7 @@ function ScopedParticipantRecords({context,title}){
  const listing=useRef({items:[],next:null,used:[]});
  const [items,setItems]=useState([]),[cursor,setCursor]=useState(null),[loading,setLoading]=useState(true),
    [error,setError]=useState(''),[openError,setOpenError]=useState(''),[opening,setOpening]=useState('');
- 
+
  const currentIs=ctx=>active.current&&sameParticipantDocumentContext(ctx,current.current);
  const load=useCallback(async(next=null)=>{
    if(gate.current)return;
