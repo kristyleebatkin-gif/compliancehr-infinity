@@ -81,6 +81,16 @@ export function createClientScopedEntities(rawEntities,current,options={}){
        if(!Array.isArray(result?.rows))throw invalid();
        return result;
       }
+      if(own&&method==='bulkUpdate'){
+       const rows=args[0];
+       if(!Array.isArray(rows)||!rows.length||new Set(rows.map(r=>r?.id)).size!==rows.length||
+        rows.some(r=>typeof r?.id!=='string'||!r.id||(r.tenant_id!==undefined&&r.tenant_id!==tenant)||(r.organisation_id!==undefined&&r.organisation_id!==tenant)))throw invalid();
+       for(const row of rows){
+        const before=await call('get',row.id);
+        if(!before||before.id!==row.id||rowTenant(before)!==tenant)throw invalid();
+       }
+       return call(method,...args);
+      }
       if(own&&(method==='updateMany'||method==='deleteMany')){
        // Do not fall back to an unscoped mutation on an unknown-field response.
        return call(method,queryFor(args[0]??{},tenant),...args.slice(1));

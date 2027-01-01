@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { base44, setClientTenantContext } from '@/api/base44Client';
+import { base44, setClientTenantContext, getClientTenantContext } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { hasApprovedAccess } from '@/lib/roles';
 
@@ -83,10 +83,13 @@ export const AuthProvider = ({ children }) => {
       // Now check if the user is authenticated
       if (!background) setIsLoadingAuth(true);
       let currentUser = await base44.auth.me();
+      let epoch=getClientTenantContext().epoch;
       if (!hasApprovedAccess(currentUser) && !['Rejected', 'Suspended', 'Archived'].includes(currentUser.account_status)) {
         const { data } = await base44.functions.invoke('acceptProfileInvitation', {});
-        if (data.changed) currentUser = await base44.auth.me();
+        if(getClientTenantContext().epoch!==epoch)return;
+        if (data.changed) {currentUser = await base44.auth.me();epoch=getClientTenantContext().epoch;}
       }
+      if(getClientTenantContext().epoch!==epoch)return;
       setClientTenantContext(currentUser);
       setUser(currentUser);
       setAuthError(null);
@@ -94,6 +97,7 @@ export const AuthProvider = ({ children }) => {
       setIsLoadingAuth(false);
       setAuthChecked(true);
     } catch (error) {
+      if(error?.name==='TenantContextChanged')return;
       console.error('User auth check failed:', error);
       setIsLoadingAuth(false);
       setIsAuthenticated(false);

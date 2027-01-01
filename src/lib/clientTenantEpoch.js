@@ -24,8 +24,7 @@ export function createClientTenantEpoch(){
   fingerprint=key;return ctx;
  };
  const acceptAuth=(startedEpoch,user)=>{
-  const key=clientContextKey({user:user||null,tenantId:linked(user,'tenant_id'),epoch:null});
-  if(startedEpoch!==ctx.epoch&&(!user||key!==fingerprint))throw tenantContextError();
+  if(startedEpoch!==ctx.epoch)throw tenantContextError();
   return set(user);
  };
  return {snapshot,set,acceptAuth};
