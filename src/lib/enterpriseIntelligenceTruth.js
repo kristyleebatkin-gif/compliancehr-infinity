@@ -4,7 +4,7 @@ import {canAccessNav} from './roleMatrix.js';
 const sources={
  intakes:['IntakeCase','intake'],skills:['Checklist','checklists'],reviews:['ParticipantReview','review-due'],
  audits:['InternalAudit','compliance'],risks:['Risk','risks'],incidents:['Incident','incidents'],
- communications:['CommunicationEntry','communications'],serviceDelivery:['Shift','roster'],
+ communications:['CommunicationEntry','communications'],serviceDelivery:['Shift','rostering'],
 };
 export const emptyEnterpriseTelemetry=()=>Object.fromEntries([...Object.keys(sources),'consents','goals'].map(key=>[key,null]));
 const managerRoles=['admin','Provider Administrator','Management','Compliance Manager','Administration'];

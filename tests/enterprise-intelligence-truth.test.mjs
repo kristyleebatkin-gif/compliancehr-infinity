@@ -41,3 +41,8 @@ test('dashboard and scripted copilot cannot create fake results, audit exports, 
  assert.match(copilot,/Workspace navigation only/);assert.match(copilot,/No compliance or human-review claim/);
  assert.match(dashboard,/generation\.current/);assert.match(dashboard,/snapshot\?\.key===scopeKey/);
 });
+test('Administration permitted roster uses canonical rostering navigation grant',async()=>{
+ const admin={...user,role:'Administration'},scope=intelligenceScope(admin),f=fixture({auth:()=>admin});
+ const r=await readEnterpriseTelemetry(f.client,scope,()=>scope);
+ assert.equal(r.serviceDelivery,3);assert.ok(f.calls.some(([entity,query])=>entity==='Shift'&&query.tenant_id===scope.tenantId));
+});

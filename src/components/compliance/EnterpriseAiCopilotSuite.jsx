@@ -8,7 +8,7 @@ const MODES=[
     "label": "AI Operations Copilot",
     "links": [
       {
-        "label": "Complete Tasks",
+        "label": "Tasks",
         "to": "/tasks"
       },
       {
