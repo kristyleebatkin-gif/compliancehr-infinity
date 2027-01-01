@@ -95,8 +95,8 @@ export async function createBackupManifest(recordsByEntity={},metadata={}){
   const counts=validatePayload(payload,targetTenant);
   const core={
     version:VERSION,
-    created_at:metadata.created_at||new Date().toISOString(),
-    created_by:metadata.created_by||'Unverified manifest author',
+    created_at:metadata.created_at??new Date().toISOString(),
+    created_by:metadata.created_by??'Unverified manifest author',
     tenant_id:targetTenant,
     rto_minutes:RECOVERY_SPECIFICATION.rto_minutes,
     rpo_minutes:RECOVERY_SPECIFICATION.rpo_minutes,
@@ -111,13 +111,15 @@ export async function createBackupManifest(recordsByEntity={},metadata={}){
 // a file grant, a transaction or a recovery receipt. This function intentionally
 // never invokes the supplied legacy target store, regardless of its capabilities.
 export async function verifyAndRestoreBackup(manifest,_targetStore,options={}){
-  if(!plain(manifest)||manifest.version!==VERSION||!tenant(options.expectedTenantId)||
-    manifest.tenant_id!==options.expectedTenantId||typeof manifest.checksum!=='string')throw denied();
+  const expectedTenant=options.expectedTenantId;
+  if(!plain(manifest)||manifest.version!==VERSION||!tenant(expectedTenant)||
+    manifest.tenant_id!==expectedTenant||typeof manifest.checksum!=='string')throw denied();
   // Capture one content snapshot before awaiting the digest.
   const {checksum,...core}=structuredClone(manifest);
   validateMetadata(core);
+  if(core.tenant_id!==expectedTenant)throw denied();
   if(await computeManifestChecksum(core)!==checksum)throw new Error('Backup checksum mismatch.');
-  const proposedCounts=validatePayload(core.payload,options.expectedTenantId);
+  const proposedCounts=validatePayload(core.payload,expectedTenant);
   if(canonical(proposedCounts)!==canonical(core.counts))throw new Error('Backup manifest counts do not match its content.');
   return {
     verified:false,

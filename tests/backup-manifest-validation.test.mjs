@@ -65,7 +65,9 @@ test('candidate rejects malformed metadata, sparse arrays and unknown manifest f
 });
 test('validation snapshots supplied manifest before asynchronous digest, preventing mutation of checked values',async()=>{
  const manifest=await make(valid());
- const pending=verifyAndRestoreBackup(manifest,null,options);
+ const suppliedOptions={expectedTenantId:tenant};
+ const pending=verifyAndRestoreBackup(manifest,null,suppliedOptions);
+ suppliedOptions.expectedTenantId='changed';
  manifest.payload.ParticipantProfile[0].tenant_id='changed';
  manifest.payload.ParticipantProfile.push(scoped('later'));
  const result=await pending;
