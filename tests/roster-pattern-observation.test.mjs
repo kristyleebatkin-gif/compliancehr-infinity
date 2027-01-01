@@ -35,3 +35,9 @@ test('timing template UI verifies separate readback and holds mounted saves afte
  assert.match(source,/writeHeld \|\| writeLock\.current/);
  assert.match(source,/setWriteHeld\(true\)/);
 });
+test('same-scope generation changes after creation or readback enter uncertain-write hold',()=>{
+ const source=readFileSync(new URL('../src/components/rostering/ShiftPatterns.jsx',import.meta.url),'utf8');
+ const attempted=source.slice(source.indexOf('const receipt = await base44.entities.ShiftPatternTemplate.create(payload)'),source.indexOf('setSaveOpen(false);',source.indexOf('const receipt = await base44.entities.ShiftPatternTemplate.create(payload)')));
+ assert.equal([...attempted.matchAll(/if \(generation !== request.current\) throw/g)].length,2);
+ assert.doesNotMatch(attempted,/generation !== request.current\) return/);
+});

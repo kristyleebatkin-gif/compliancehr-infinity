@@ -106,9 +106,11 @@ function ScopedShiftPatterns({scope, canWrite}) {
         pattern_json: JSON.stringify(entries),
       };
       const receipt = await base44.entities.ShiftPatternTemplate.create(payload);
-      if (!current() || generation !== request.current) return;
+      if (!current()) return;
+      if (generation !== request.current) throw new Error('Roster view refreshed during template creation.');
       const actual = await base44.entities.ShiftPatternTemplate.get(receipt.id);
-      if (!current() || generation !== request.current) return;
+      if (!current()) return;
+      if (generation !== request.current) throw new Error('Roster view refreshed during template verification.');
       if (actual.id !== receipt.id || actual.tenant_id !== scope.tenant || actual.name !== payload.name ||
         (actual.description ?? '') !== (payload.description ?? '') || actual.shift_count !== payload.shift_count ||
         actual.pattern_json !== payload.pattern_json) throw new Error('Template readback differs.');
