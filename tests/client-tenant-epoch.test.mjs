@@ -48,7 +48,7 @@ test('business list uses tenant-filtered endpoint, projections include tenant an
 test('unknown tenant field cannot trigger unscoped fallback for reads or bulk query mutations',async()=>{
  for(const method of ['filter','count','aggregate','updateMany','deleteMany']){
   const calls=[],{entities}=fixture({[method]:async arg=>{calls.push(arg);throw Error('Unknown field tenant_id');}});
-  await assert.rejects(entities.Risk[method]({}));
+  await assert.rejects(method==='updateMany'?entities.Risk.updateMany({},{$set:{status:'Open'}}):entities.Risk[method]({}));
   assert.equal(calls.length,1);
   assert.equal((method==='aggregate'?calls[0].query:calls[0]).tenant_id,'tenant-a');
  }
@@ -72,4 +72,30 @@ test('distinct query remains explicitly tenant-filtered, cursor and arrays keep 
  assert.deepEqual((await entities.Risk.list({distinct:'hazard_class'})).items,['Class']);
  assert.deepEqual(await entities.Risk.filter({},{cursor:'abc',limit:2}),[{id:'x',tenant_id:'tenant-a'}]);
  assert.deepEqual(calls[1],[{tenant_id:'tenant-a'},{cursor:'abc',limit:2}]);
+});
+
+test('legacy positional list limits survive conversion to tenant-filtered options',async()=>{
+ const calls=[],{entities}=fixture({filter:async(q,o)=>{calls.push([q,o]);return [];}});
+ await entities.Risk.list('-created_date',50);
+ assert.deepEqual(calls,[[{tenant_id:'tenant-a'},{sort:'-created_date',limit:50}]]);
+});
+test('distinct fails closed before malformed query or on object, ambiguous page or foreign row result',async()=>{
+ let calls=0,result={items:['Class'],has_more:false};const {entities}=fixture({filter:async()=>{calls++;return result;}});
+ for(const distinct of [true,{},'', 'tenant_id.foo'])await assert.rejects(entities.Risk.list({distinct}));
+ assert.equal(calls,0);
+ for(const bad of [{items:[{id:'foreign',tenant_id:'tenant-b'}],has_more:false},{items:['x']},{items:['x'],has_more:true}]){
+  result=bad;await assert.rejects(entities.Risk.list({distinct:'hazard_class'}));
+ }
+});
+test('bulk mutations reject identity paths and non-set operators before preflight or write',async()=>{
+ let reads=0,writes=0;const {entities}=fixture({get:async id=>{reads++;return {id,tenant_id:'tenant-a'};},bulkUpdate:async()=>{writes++;},updateMany:async()=>{writes++;}});
+ for(const changes of [{tenant_id:'tenant-a'},{'data.tenant_id':'tenant-b'},{data:{tenant_id:'tenant-b'}},{details:{organisation_id:'tenant-b'}}]){
+  await assert.rejects(entities.Risk.bulkUpdate([{id:'a',...changes}]));
+  await assert.rejects(entities.Risk.updateMany({},{$set:changes}));
+ }
+ await assert.rejects(entities.Risk.updateMany({},{$rename:{status:'tenant_id'}}));
+ assert.equal(reads,0);assert.equal(writes,0);
+ await entities.Risk.bulkUpdate([{id:'a',status:'Open'}]);
+ await entities.Risk.updateMany({},{$set:{status:'Closed'}});
+ assert.equal(reads,1);assert.equal(writes,2);
 });

@@ -14,11 +14,34 @@ const queryFor=(query,tenant)=>{
  if(Object.hasOwn(query,'tenant_id')&&query.tenant_id!==tenant)throw invalid();
  return scopeQueryToTenant(query,tenant);
 };
-const optionsFor=options=>{
+const optionsFor=(options,limit)=> {
+ if(typeof options==='string'){
+  if(limit!==undefined&&(!Number.isSafeInteger(limit)||limit<1))throw invalid();
+  return {sort:options,...(limit===undefined?{}:{limit})};
+ }
+ if(limit!==undefined)throw invalid();
  if(options==null)return options;
- if(!object(options))return options;
+ if(!object(options))throw invalid();
+ if(Object.hasOwn(options,'distinct')&&(typeof options.distinct!=='string'||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(options.distinct)))throw invalid();
  if(Array.isArray(options.fields))return {...options,fields:[...new Set([...options.fields,'tenant_id'])]};
  return options;
+};
+const immutable=new Set(['id','_id','tenant_id','organisation_id','data','__proto__','constructor','prototype']);
+const mutationFields=(fields,allowId=false)=>{
+ if(!object(fields))throw invalid();
+ for(const [key,value] of Object.entries(fields)){
+  if(allowId&&key==='id')continue;
+  if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)||immutable.has(key))throw invalid();
+  const nested=(v)=>{
+   if(Array.isArray(v)){v.forEach(nested);return;}
+   if(!object(v))return;
+   for(const [k,x] of Object.entries(v)){
+    if(k.split('.').some(part=>immutable.has(part)))throw invalid();
+    nested(x);
+   }
+  };
+  nested(value);
+ }
 };
 const confirmRows=(result,tenant)=>{
  const rows=Array.isArray(result)?result:result?.items;
@@ -59,11 +82,11 @@ export function createClientScopedEntities(rawEntities,current,options={}){
       }
       if(own&&(method==='list'||method==='filter')){
        const query=queryFor(method==='list'?{}:args[0]??{},tenant);
-       const opts=optionsFor(method==='list'?args[0]:args[1]);
+       const opts=optionsFor(method==='list'?args[0]:args[1],method==='list'?args[1]:args[2]);
        // The documented SDK supports filter with list and distinct options.
        const result=await call('filter',query,...(opts===undefined?[]:[opts]));
        if(opts?.distinct){
-        if(!Array.isArray(result?.items))throw invalid();
+        if(!Array.isArray(result?.items)||result.items.some(value=>typeof value!=='string')||typeof result.has_more!=='boolean'||(result.has_more&&(typeof result.next_cursor!=='string'||!result.next_cursor)))throw invalid();
         // Scalar distinct values depend on native filtering; no client row proof.
         return result;
        }
@@ -85,6 +108,7 @@ export function createClientScopedEntities(rawEntities,current,options={}){
        const rows=args[0];
        if(!Array.isArray(rows)||!rows.length||new Set(rows.map(r=>r?.id)).size!==rows.length||
         rows.some(r=>typeof r?.id!=='string'||!r.id||(r.tenant_id!==undefined&&r.tenant_id!==tenant)||(r.organisation_id!==undefined&&r.organisation_id!==tenant)))throw invalid();
+       for(const row of rows)mutationFields(row,true);
        for(const row of rows){
         const before=await call('get',row.id);
         if(!before||before.id!==row.id||rowTenant(before)!==tenant)throw invalid();
@@ -92,6 +116,10 @@ export function createClientScopedEntities(rawEntities,current,options={}){
        return call(method,...args);
       }
       if(own&&(method==='updateMany'||method==='deleteMany')){
+       if(method==='updateMany'){
+        if(!object(args[1])||Object.keys(args[1]).length!==1||!Object.hasOwn(args[1],'$set'))throw invalid();
+        mutationFields(args[1].$set);
+       }
        // Do not fall back to an unscoped mutation on an unknown-field response.
        return call(method,queryFor(args[0]??{},tenant),...args.slice(1));
       }
