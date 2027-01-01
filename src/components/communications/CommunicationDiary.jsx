@@ -82,7 +82,7 @@ export default function CommunicationDiary() {
   }[kind] || 'outline');
 
   const EntryCard = ({ entry, isReply }) => {
-    
+
     return (
       <div className={isReply ? 'rounded-lg border border-border/50 bg-muted/40 p-3' : 'rounded-xl border border-border/60 p-3.5'}>
         <div className="flex flex-wrap items-center justify-between gap-2">

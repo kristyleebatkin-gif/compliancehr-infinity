@@ -73,7 +73,7 @@ function StaffCommPanel({ staff }) {
           <div key={group.type} className="space-y-2">
             <p className="text-sm font-semibold">{group.type} <Badge variant="secondary">{group.entries.length}</Badge></p>
             {group.entries.map((e) => {
-              
+
               return (
                 <div key={e.id} className="rounded-xl border border-border/60 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">

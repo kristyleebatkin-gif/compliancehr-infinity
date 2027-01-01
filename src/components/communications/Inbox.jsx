@@ -67,7 +67,7 @@ export default function Inbox() {
       ) : (
         <div className="space-y-2.5">
           {list.map((entry) => {
-            
+
             const recipients = parseJson(entry.recipients_json);
             return (
               <div key={entry.id} className="rounded-xl border border-white/15 bg-[#0A2B6D] p-3.5 text-white">

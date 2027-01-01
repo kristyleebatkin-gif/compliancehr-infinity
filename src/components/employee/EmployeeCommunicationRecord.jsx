@@ -10,7 +10,7 @@ export default function EmployeeCommunicationRecord({ record, onReply, onJoin })
     {record.goal && <div className="flex flex-wrap gap-2 items-center"><Badge variant="outline">Goal: {record.goal}</Badge><span className="text-xs text-muted-foreground">{record.goal_note_created ? 'Progress note recorded' : 'Progress write not confirmed'}</span></div>}
     {record.lifecycle_status === 'Archived' && <Badge variant="outline">Archived</Badge>}
     {record.body && <p className="whitespace-pre-wrap break-words text-sm">{record.body}</p>}
-    <div className="flex flex-wrap gap-2"><CommunicationAttachments record={record} />>{file.name || 'Open attachment'}</Button>)}
+    <div className="flex flex-wrap gap-2"><CommunicationAttachments record={record} />
       {onReply && <Button variant="outline" size="sm" onClick={() => onReply(record)}>Reply</Button>}
       {onJoin && room.test(record.body || '') && <Button variant="outline" size="sm" onClick={() => onJoin(record.body)}>Join call</Button>}
     </div>
