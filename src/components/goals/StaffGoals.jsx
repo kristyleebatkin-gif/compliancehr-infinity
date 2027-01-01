@@ -1,38 +1,84 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
-import { useRole } from '@/lib/useRole';
-import { Button } from '@/components/ui/button';
-import { Loader2, Plus, Target, Download } from 'lucide-react';
-import EmptyState from '@/components/EmptyState';
-import { downloadCsv, fetchAllRecords } from '@/lib/csvExport';
+import React,{useEffect,useRef,useState} from 'react';
+import {base44} from '@/api/base44Client';
+import {useRole} from '@/lib/useRole';
+import {Button} from '@/components/ui/button';
+import {downloadCsv} from '@/lib/csvExport';
+import {staffGoalActor,selectedStaffId,readStaffGoalDirectory,readStaffGoalRows} from '@/lib/staffGoalSafety';
 import StaffGoalForm from '@/components/goals/StaffGoalForm';
-import StaffGoalGroup from '@/components/goals/StaffGoalGroup';
 
-export default function StaffGoals({ profile }) {
-  const { user, role } = useRole();
-  const [open, setOpen] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [exportError, setExportError] = useState('');
-  const manager = ['Provider Administrator', 'Management', 'Administration'].includes(role) || (!!profile && role === 'Human Resources Manager');
-  const scope = profile ? { staff_id: profile.id } : manager ? {} : { staff_email: user?.email || '__no_email__' };
-  const query = useQuery({ queryKey: ['staff-goals', 'summary', scope], queryFn: async () => {
-    const [totals, achieved] = await Promise.all([
-      base44.entities.StaffGoal.aggregate({ query: scope, groupBy: 'staff_email', avg: ['progress'] }),
-      base44.entities.StaffGoal.aggregate({ query: { ...scope, status: 'Achieved' }, groupBy: 'staff_email' }),
-    ]);
-    return { totals: totals.rows, achieved: Object.fromEntries(achieved.rows.map((row) => [row.staff_email, row.count])) };
-  } });
-  const exportGoals = async () => {
-    setExporting(true); setExportError('');
-    try { const rows = await fetchAllRecords(base44.entities.StaffGoal, scope, '-created_date'); downloadCsv('Staff-Goal-Progress.csv', [{ key: 'staff_name', label: 'Employee' }, { key: 'goal', label: 'Goal' }, { key: 'category', label: 'Category' }, { key: 'progress', label: 'Progress (%)' }, { key: 'status', label: 'Status' }, { key: 'target_date', label: 'Target Date' }, { key: 'support_needed', label: 'Support Needed' }], rows); }
-    catch (failure) { setExportError(failure.message); }
-    finally { setExporting(false); }
-  };
-  return <section className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-bold">Staff’s own goals</h2><div className="flex gap-2"><Button variant="outline" size="sm" disabled={exporting || !query.data?.totals.length} onClick={exportGoals}><Download className="h-4 w-4" />{exporting ? 'Exporting...' : 'Export staff goals'}</Button>{(manager || !profile || profile.email === user?.email) && <Button size="sm" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />New staff goal</Button>}</div></div>
-    {exportError && <p role="alert" className="text-sm text-destructive">{exportError}</p>}
-    {query.isPending ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /> : query.isError ? <p role="alert" className="text-sm text-destructive">{query.error.message}<Button variant="outline" onClick={() => query.refetch()}>Try again</Button></p> : !query.data.totals.length ? <EmptyState icon={Target} title="No staff goals yet" message="Add a personal or professional goal to track employee progress." /> : <div className="grid items-start gap-3 xl:grid-cols-2">{query.data.totals.map((summary) => <StaffGoalGroup key={summary.staff_email} summary={summary} achieved={query.data.achieved[summary.staff_email] || 0} scope={scope} canEdit={manager || summary.staff_email === user?.email} />)}</div>}
-    {open && <StaffGoalForm profile={profile} onClose={() => setOpen(false)} />}
-  </section>;
+const errorMessage='Staff goal records could not be verified. Refresh the checked page or ask HR to review the employee link.';
+const columns=['staff_name','goal','category','progress','status','target_date','support_needed'].map(key=>({key,label:key.replaceAll('_',' ')}));
+function CheckedStaffGoals({scope,initialId}){
+ const current=useRef(scope);current.current=scope;
+ const generation=useRef(0);
+ const [staffId,setStaffId]=useState(initialId||''),[directory,setDirectory]=useState(null),[dirCursor,setDirCursor]=useState(null);
+ const [result,setResult]=useState(null),[cursor,setCursor]=useState(null),[reload,setReload]=useState(0),[error,setError]=useState(''),[dirError,setDirError]=useState(''),[editing,setEditing]=useState(null),[exporting,setExporting]=useState(false);
+ const [notice,setNotice]=useState('');
+ const isCurrent=()=>generation.current>0?current.current:null;
+ useEffect(()=>{generation.current=1;return()=>{generation.current=0;};},[]);
+ useEffect(()=>{
+  if(initialId||!scope.manager)return;
+  let alive=true;setDirectory(null);setDirError('');
+  readStaffGoalDirectory(base44,scope,()=>alive?isCurrent():null,dirCursor).then(data=>{if(alive)setDirectory(data);}).catch(()=>{if(alive)setDirError(errorMessage);});
+  return()=>{alive=false;};
+ },[dirCursor,reload]);
+ useEffect(()=>{
+  let alive=true;setResult(null);setError('');
+  if(!staffId)return;
+  readStaffGoalRows(base44,scope,()=>alive?isCurrent():null,staffId,cursor).then(data=>{if(alive)setResult(data);}).catch(()=>{if(alive)setError(errorMessage);});
+  return()=>{alive=false;};
+ },[staffId,cursor,reload]);
+ const changeStaff=id=>{setResult(null);setEditing(null);setNotice('');setCursor(null);setStaffId(id);};
+ const refresh=()=>{setResult(null);setCursor(null);setReload(n=>n+1);};
+ const exportPage=async()=>{
+  setExporting(true);setError('');
+  try{
+   const checked=await readStaffGoalRows(base44,scope,isCurrent,staffId,cursor);
+   if(!isCurrent())return;
+   downloadCsv('Staff-Goal-Checked-Page.csv',columns,checked.items);
+  }catch{if(isCurrent())setError(errorMessage);}
+  finally{if(isCurrent())setExporting(false);}
+ };
+ return <section className="space-y-3" aria-label="Staff goals">
+  <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-bold">Staff’s own goals</h2><Button size="sm" variant="outline" disabled={!!editing||exporting} onClick={refresh}>Refresh checked records</Button></div>
+  {!initialId&&scope.manager&&<div className="space-y-2">
+   <label className="block text-sm font-medium" htmlFor="checked-staff">Employee profile</label>
+   <select id="checked-staff" value={staffId} disabled={!!editing||exporting||!directory} className="w-full rounded-md border bg-card p-2 text-sm" onChange={e=>changeStaff(e.target.value)}>
+    <option value="">Select a verified employee</option>
+    {directory?.items.map(p=><option key={p.id} value={p.id}>{p.full_name} — {p.email}</option>)}
+   </select>
+   {dirError&&<p role="alert" className="text-sm text-destructive">{dirError}</p>}
+   {directory?.has_more&&<Button variant="outline" size="sm" disabled={!!editing||exporting} onClick={()=>{changeStaff('');setDirCursor(directory.next_cursor);}}>Next employee page</Button>}
+   {dirCursor&&<Button variant="outline" size="sm" disabled={!!editing||exporting} onClick={()=>{changeStaff('');setDirCursor(null);}}>First employee page</Button>}
+  </div>}
+  {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+  {notice&&<p role="status" className="text-sm">{notice}</p>}
+  {staffId&&!result&&!error&&<p role="status" className="text-sm">Checking employee and goal records…</p>}
+  {result&&<>
+   <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-sm mr-auto">{result.profile.full_name} · {result.profile.status}</p>
+    <Button size="sm" variant="outline" disabled={exporting||!!editing||!result.items.length} onClick={exportPage}>Export checked page</Button>
+    <Button size="sm" disabled={!!editing||exporting||result.profile.status==='Inactive'} onClick={()=>setEditing({})}>New staff goal</Button>
+   </div>
+   <p className="text-xs text-muted-foreground">Only the checked page is shown. Progress is recorded, not independently approved. Historical identity changes require HR review.</p>
+   {!result.items.length&&<p className="text-sm">No matching goals in this checked page.</p>}
+   {result.items.map(goal=><article key={goal.id} className="space-y-2 rounded-xl border bg-card p-3">
+    <h3 className="font-semibold break-words text-sm">{goal.goal}</h3>
+    <p className="text-xs text-muted-foreground">{goal.status} · {goal.progress}%{goal.target_date?' · Target '+goal.target_date:''}</p>
+    {goal.category&&<p className="text-xs break-words">{goal.category}</p>}
+    {goal.support_needed&&<p className="text-sm whitespace-pre-wrap break-words">{goal.support_needed}</p>}
+    {goal.staff_name!==result.profile.full_name&&<p className="text-xs text-muted-foreground">Historical employee name: {goal.staff_name}. Editing withheld.</p>}
+    <Button size="sm" variant="outline" disabled={!!editing||exporting||goal.staff_name!==result.profile.full_name||!goal.updated_date||result.profile.status==='Inactive'} onClick={()=>setEditing(goal)}>Edit goal</Button>
+   </article>)}
+   <div className="flex flex-wrap gap-2">
+    {cursor&&<Button size="sm" variant="outline" disabled={!!editing||exporting} onClick={()=>{setResult(null);setCursor(null);}}>First goal page</Button>}
+    {result.has_more&&<Button size="sm" variant="outline" disabled={!!editing||exporting||cursor===result.next_cursor} onClick={()=>{setResult(null);setCursor(result.next_cursor);}}>Next goal page</Button>}
+   </div>
+   {editing&&<StaffGoalForm scope={scope} current={isCurrent} profile={result.profile} record={editing.id?editing:null} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);setNotice('Goal record saved and read back.');refresh();}}/>}
+  </>}
+ </section>;
+}
+export default function StaffGoals({profile}){
+ const {user}=useRole(),scope=staffGoalActor(user),initialId=selectedStaffId(scope,profile);
+ if(!scope||(profile&&!initialId))return <p role="alert" className="text-sm">An active approved employee link and matching business are required to open staff goals.</p>;
+ return <CheckedStaffGoals key={JSON.stringify([scope,initialId])} scope={scope} initialId={initialId}/>;
 }
