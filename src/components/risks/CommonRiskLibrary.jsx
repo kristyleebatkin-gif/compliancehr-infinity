@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useState, useRef } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import SectionCard from '@/components/SectionCard';
 import { AlertTriangle, Phone, Users } from 'lucide-react';
 import { recordSafetyEvent } from '@/lib/safetyEvent';
 import EditableSafetyText from '@/components/safety/EditableSafetyText';
 import CommonRiskEntry from '@/components/risks/CommonRiskEntry';
+import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
+import { useRole } from '@/lib/useRole';
 
 // Common risks for each group in an NDIS disability support business.
 // "Add" writes the risk straight into the Risk Register so nothing is missed.
@@ -71,15 +73,28 @@ export const COMMON_RISK_GROUPS = [
 ];
 
 export default function CommonRiskLibrary({ onAdded }) {
+  const {user}=useRole();
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  if(!scope||scope.tenant==='shared')return <p role="alert">Authorised business access is required for the risk library.</p>;
+  return <ScopedCommonRiskLibrary key={scope.key} scope={scope} onAdded={onAdded}/>;
+}
+
+function ScopedCommonRiskLibrary({scope,onAdded}) {
   const { toast } = useToast();
   const [adding, setAdding] = useState('');
 
-  const add = async (group, risk) => {
+  const lock=useRef(false);
+  const add = async (group, risk, actionScope) => {
+    if(lock.current||actionScope?.key!==scope.key||!sameClientScope(scope,getClientTenantContext()))return;
+    lock.current=true;
     const key = `${group}-${risk.title}`;
     setAdding(key);
     try {
+      const actor=await base44.auth.me();
+      if(approvedClientScope(getClientTenantContext(),actor)?.key!==scope.key||!sameClientScope(scope,getClientTenantContext()))throw new Error('Account scope changed.');
       const today = new Date().toISOString().slice(0, 10);
       const rec = await base44.entities.Risk.create({
+        tenant_id: scope.tenant,
         report_type: 'Risk',
         title: risk.title,
         description: risk.description,
@@ -90,16 +105,20 @@ export default function CommonRiskLibrary({ onAdded }) {
         status: 'Identified',
         identified_date: today,
       });
+      if(!sameClientScope(scope,getClientTenantContext())||rec?.tenant_id!==scope.tenant||typeof rec?.id!=='string'||!rec.id)throw new Error('Risk creation could not be confirmed.');
       try { await recordSafetyEvent('Risk', rec.id, { notify: false }); } catch { /* notification is best-effort */ }
-      toast({ title: 'Added to the Risk Register', description: risk.title });
+      if(!sameClientScope(scope,getClientTenantContext()))return;
+      toast({ title: 'Draft added to the Risk Register', description: risk.title });
       if (onAdded) await onAdded();
     } catch (error) {
-      toast({ title: 'Add failed', description: error.message, variant: 'destructive' });
+      if(sameClientScope(scope,getClientTenantContext()))toast({ title: 'Risk creation not confirmed', description: 'Refresh and reconcile the risk register before retrying.', variant: 'destructive' });
     } finally {
-      setAdding('');
+      lock.current=false;
+      if(sameClientScope(scope,getClientTenantContext()))setAdding('');
     }
   };
 
+  if(!sameClientScope(scope,getClientTenantContext()))return <p role="alert">Account scope changed. Reopen the risk library.</p>;
   return (
     <div className="space-y-4">
       {/* What to do guidance */}
@@ -111,7 +130,7 @@ export default function CommonRiskLibrary({ onAdded }) {
         </ul>
       </div>
 
-      <SectionCard collapsible title="Common Risks &amp; Hazards Library" description="Pre-written risks for support workers, the office team, participants and children. Add any that apply - they land in the Risk Register ready for assessment and controls.">
+      <SectionCard collapsible title="Common Risks &amp; Hazards Library" description="Built-in draft risks. Adding a draft copies the built-in reference only, not an unverified shared override. Assess and verify each risk and its controls locally.">
         <div className="grid gap-4 md:grid-cols-2">
           {COMMON_RISK_GROUPS.map((group) => (
             <details key={group.group} className={`self-start rounded-xl border border-border/60 p-4 ${group.tone}`}>
