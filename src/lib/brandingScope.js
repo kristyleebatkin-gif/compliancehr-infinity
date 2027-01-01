@@ -1,9 +1,9 @@
 // Volatile cache bound to the exact approved browser account + epoch.
 // No inherited persisted tenant-only entries; no cache population following a scope switch.
-import {approvedClientScope,sameClientScope} from './clientScopedEntities.js';
+import {sameClientScope} from './clientScopedEntities.js';
 import {tenantContextError} from './clientTenantEpoch.js';
 
-export function requireBrandingScope(current,scope=approvedClientScope(current())){
+export function requireBrandingScope(current,scope){
  if(!scope||scope.tenant==='shared'||!sameClientScope(scope,current()))throw tenantContextError();
  return scope;
 }

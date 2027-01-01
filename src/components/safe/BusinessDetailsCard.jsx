@@ -1,59 +1,21 @@
-import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useEffect, useState, useRef } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Save, Landmark, Building2, ScrollText, KeyRound, PenLine, ShieldAlert, Eye, Minimize2, Maximize2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
-import BusinessContactSignature from '@/components/safe/BusinessContactSignature';
-import { cacheCompanyBranding } from '@/lib/companyBranding';
+import { loadCompanyBranding } from '@/lib/companyBranding';
+import { useRole } from '@/lib/useRole';
+import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
+import { checkedBrandingPage } from '@/lib/brandingScope';
 import { SQUISHED_GRADIENT } from '@/components/safe/ExecutiveWallScene';
 
-const EMPTY = {
-  business_name: 'ComplianceHR Infinity', trading_name: '', abn: '11769681650', acn: '', ndis_provider_number: '4-LPHJR5O',
-  address_line: 'U5/14 Keane Street, Currajong, QLD, 4812', postal_address: '', suburb: 'Currajong', state: 'QLD', postcode: '4812',
-  phone: '0402 165 668', after_hours_phone: '', email: 'kristyleebatkin@live.com.au', website: '',
-  contact_person: 'Administration', contact_person_phone: '0402 165 668', contact_person_email: 'kristyleebatkin@live.com.au',
-  business_structure: 'Registered NDIS Provider', registration_date: '', asic_registration: '', business_activity: 'NDIS Disability Support Services', key_contact: 'Administration',
-  operating_hours: 'Mon–Fri 8:00am – 5:00pm (24/7 On-Call Support)', preferred_communication: 'Email & Phone', business_owner: 'Kristy Lee Whelan', authorised_contact_name: 'Administration', authorised_contact: '0402 165 668 | kristyleebatkin@live.com.au',
-  organisational_structure: '', delegation_of_authority: '', tax_file_number: '',
-  purpose: 'Empowering participants with safe, compliant, person-centred support.',
-  vision: 'Complete Control. Greater Confidence. Brighter Success.',
-  mission: 'Delivering high-quality, NDIS-compliant support with dignity and transparency.',
-  values: 'Respect · Integrity · Safety · Inclusion · Excellence',
-  contact_role: 'Provider Administrator', signature_farewell: 'Kind regards,', contact_signature: '', confidentiality_disclaimer: 'This communication and any attachments are confidential and intended solely for the addressee.',
-  ndis_commissioner_username: '', ndis_commissioner_password: '',
-  business_email_username: '', business_email_password: '',
-  computer_username: '', computer_password: '',
-  ato_username: '', ato_password: '',
-  workcover_username: '', workcover_password: '',
-  qleave_username: '', qleave_password: '',
-  ram_username: '', ram_password: '',
-  digital_id_username: '', digital_id_password: '',
-  other_password_1_name: '', other_password_1_username: '', other_password_1_password: '',
-  other_password_2_name: '', other_password_2_username: '', other_password_2_password: '',
-  bank_name: '', bsb: '', account_number: '', account_name: 'ComplianceHR Infinity',
-  payment_terms_days: 14, payment_terms_note: 'Payment is due within 14 days of the invoice date.',
-  default_invoice_notes: 'NDIS supports are GST free. Please quote the invoice number as the payment reference.',
-  payment_instructions: '',
-  payment_methods: '', payment_details: '', payment_reference: '', invoice_disputes: '', gst_terms: '',
-  cancellation_refunds: '', invoice_changes: '', payment_confirmation: '', outstanding_accounts: '', contact_information: '',
-  quote_terms: 'This quotation is valid for 30 days from the date of issue. Prices are based on the current NDIS Pricing Schedule and may change if the schedule is updated. NDIS supports are GST free. A formal service agreement will be prepared once the quotation is accepted.',
-  quote_validity_days: 30,
-};
-
-const LOGIN_SECTIONS = [
-  { title: 'NDIS Commissioner', prefix: 'ndis_commissioner' },
-  { title: 'Business email', prefix: 'business_email' },
-  { title: 'Business computer details', prefix: 'computer' },
-  { title: 'ATO details', prefix: 'ato', withTfn: true },
-  { title: 'Workcover details', prefix: 'workcover' },
-  { title: 'Qleave', prefix: 'qleave' },
-  { title: 'RAM details', prefix: 'ram' },
-  { title: 'Digital ID details', prefix: 'digital_id' },
-  { title: 'Other passwords (1)', prefix: 'other_password_1', withName: true },
-  { title: 'Other passwords (2)', prefix: 'other_password_2', withName: true },
-];
+const EDIT_FIELDS = ["business_name", "trading_name", "abn", "acn", "ndis_provider_number", "address_line", "postal_address", "suburb", "state", "postcode", "phone", "after_hours_phone", "email", "website", "contact_person", "contact_person_phone", "contact_person_email", "business_structure", "registration_date", "asic_registration", "business_activity", "key_contact", "operating_hours", "preferred_communication", "business_owner", "authorised_contact_name", "authorised_contact", "organisational_structure", "delegation_of_authority", "purpose", "vision", "mission", "values", "contact_role", "signature_farewell", "confidentiality_disclaimer", "payment_terms_days", "payment_terms_note", "default_invoice_notes", "payment_instructions", "payment_methods", "payment_details", "payment_reference", "invoice_disputes", "gst_terms", "cancellation_refunds", "invoice_changes", "payment_confirmation", "outstanding_accounts", "contact_information", "quote_terms", "quote_validity_days"];
+const EMPTY=Object.fromEntries(EDIT_FIELDS.map(k=>[k,'']));
+const projectRecord=record=>Object.fromEntries(EDIT_FIELDS.map(k=>[k,record?.[k]??'']));
+const sameRecord=(a,b)=>EDIT_FIELDS.every(k=>a[k]===b[k]);
+const ADMIN_ROLES=['admin','Provider Administrator'];
 
 const INVOICE_TERMS = [
   ['payment_methods', 'Payment methods'],
@@ -77,11 +39,32 @@ const Area = ({ label, value, onChange, rows = 2, className = '' }) => (
 );
 
 export default function BusinessDetailsCard() {
+  const {user}=useRole();
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  if(!scope||scope.tenant==='shared'||!ADMIN_ROLES.includes(user?.role))return <p role="alert" className="text-sm">Authorised provider administration access is required to edit business details.</p>;
+  return <ScopedBusinessDetailsCard key={scope.key} scope={scope}/>;
+}
+function ScopedBusinessDetailsCard({scope}) {
   const { toast } = useToast();
   const [form, setForm] = useState(EMPTY);
   const [recordId, setRecordId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError,setLoadError]=useState('');
+  const [writeHeld,setWriteHeld]=useState(false);
+  const lock=useRef(false);
+  const baseline=useRef(null);
+  const current=()=>sameClientScope(scope,getClientTenantContext());
+  const fresh=async()=>{
+    if(!current())throw new Error('Account scope changed.');
+    const actor=await base44.auth.me();
+    if(!current()||approvedClientScope(getClientTenantContext(),actor)?.key!==scope.key||!ADMIN_ROLES.includes(actor.role))throw new Error('Account scope changed.');
+  };
+  const readRecord=async()=>{
+    const page=await base44.entities.BusinessDetails.filter({tenant_id:scope.tenant},{sort:'-created_date',limit:2,fields:['id','tenant_id','updated_date',...EDIT_FIELDS]});
+    if(!current())throw new Error('Account scope changed.');
+    return checkedBrandingPage(page,scope);
+  };
   const [openMap, setOpenMap] = useState({});
   const toggleSection = (key) => setOpenMap((prev) => ({ ...prev, [key]: !prev[key] }));
   const setAllSections = (val) => {
@@ -93,76 +76,67 @@ export default function BusinessDetailsCard() {
   };
 
   useEffect(() => {
-    (async () => {
-      try {
-        const page = await base44.entities.BusinessDetails.list({ sort: '-created_date', limit: 1 });
-        const record = page.items?.[0];
-        if (record) {
-          const cleanStr = (v, fallback) =>
-            !v || /choices\s*(nq|north\s*queensland)/i.test(String(v)) ? fallback : v;
-          setRecordId(record.id);
-          setForm({
-            ...EMPTY,
-            ...record,
-            business_name: cleanStr(record.business_name, 'ComplianceHR Infinity'),
-            trading_name: cleanStr(record.trading_name, 'ComplianceHR Infinity'),
-            contact_person: cleanStr(record.contact_person, 'ComplianceHR Infinity Administration'),
-            authorised_contact_name: cleanStr(record.authorised_contact_name, 'ComplianceHR Infinity Administration'),
-          });
-        }
-      } finally {
-        setLoading(false);
-      }
+    let active=true;
+    (async()=>{
+      try{
+        await fresh();
+        const record=await readRecord();
+        await fresh();
+        if(!active||!current())return;
+        baseline.current={id:record?.id||null,updated_date:record?.updated_date??null,fields:projectRecord(record)};
+        setRecordId(record?.id||null);setForm(projectRecord(record));
+      }catch{
+        if(active&&current())setLoadError('Business details could not be confirmed. No edits are available until the register is reconciled and this view reopens.');
+      }finally{if(active&&current())setLoading(false);}
     })();
-  }, []);
-
-  useEffect(() => {
-    const syncName = (event) => setForm((current) => ({ ...current, business_name: event.detail.companyName }));
-    window.addEventListener('company-identity-saved', syncName);
-    return () => window.removeEventListener('company-identity-saved', syncName);
-  }, []);
+    return()=>{active=false;};
+  },[scope.key]);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const save = async () => {
-    if (!form.business_name.trim()) {
-      toast({ title: 'Business name is required', variant: 'destructive' });
-      return;
+  const save=async()=>{
+    if(lock.current||writeHeld||loadError||!baseline.current||!current())return;
+    if(!form.business_name.trim()){
+      toast({title:'Business name is required',variant:'destructive'});return;
     }
-    setSaving(true);
-    try {
-      let signature = form.contact_signature || '';
-      if (signature.startsWith('data:image/')) {
-        const blob = await fetch(signature).then((response) => response.blob());
-        const file = new File([blob], 'business-contact-signature.jpg', { type: 'image/jpeg' });
-        const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-        signature = file_uri;
+    lock.current=true;setSaving(true);
+    let attempted=false;
+    try{
+      await fresh();
+      const existing=await readRecord();
+      if((existing?.id||null)!==recordId||(existing?.updated_date??null)!==baseline.current.updated_date||!sameRecord(projectRecord(existing),baseline.current.fields))throw new Error('Business details changed. Reopen to reconcile.');
+      const normalized={...form,business_name:form.business_name.trim()};
+      for(const key of ['payment_terms_days','quote_validity_days']){
+        if(normalized[key]!==''){
+          const n=Number(normalized[key]);
+          if(!Number.isSafeInteger(n)||n<1||n>365)throw new Error('Enter a valid number of days between 1 and 365.');
+          normalized[key]=n;
+        }
       }
-      const { id, created_date, updated_date, created_by_id, ...fields } = form;
-      const payload = { ...fields, business_name: form.business_name.trim(), contact_signature: signature, payment_terms_days: Number(form.payment_terms_days) || 14, quote_validity_days: Number(form.quote_validity_days) || 30 };
-      let targetId = recordId;
-      if (!targetId) {
-        const latest = await base44.entities.BusinessDetails.list({ sort: '-created_date', limit: 1 });
-        targetId = latest.items?.[0]?.id;
+      const changes=Object.fromEntries(EDIT_FIELDS.filter(k=>normalized[k]!==baseline.current.fields[k]&&(!recordId?normalized[k]!=='':true)).map(k=>[k,normalized[k]]));
+      if(!Object.keys(changes).length){toast({title:'No changes to save'});return;}
+      await fresh();
+      attempted=true;
+      const receipt=recordId?await base44.entities.BusinessDetails.update(recordId,changes):await base44.entities.BusinessDetails.create({...changes,tenant_id:scope.tenant});
+      if(!current())return;
+      const actual=await readRecord();
+      if(!actual||actual.id!==receipt?.id||(recordId&&actual.id!==recordId)||Object.entries(changes).some(([k,v])=>(actual[k]??'')!==v))throw new Error('Business details readback differs.');
+      await fresh();
+      baseline.current={id:actual.id,updated_date:actual.updated_date??null,fields:projectRecord(actual)};
+      setRecordId(actual.id);setForm(projectRecord(actual));
+      // Reload from source rather than caching unstamped form data.
+      try { const branding=await loadCompanyBranding(); if(current()&&branding.brandingStatus==='observed')window.dispatchEvent(new CustomEvent('company-identity-saved',{detail:{companyName:branding.companyName,scopeKey:scope.key}})); }catch{/* branding observation separate */}
+      if(current())toast({title:'Business details saved and matched in readback',description:'Document branding reload is a separate observation.'});
+    }catch(error){
+      if(current()){
+        if(attempted)setWriteHeld(true);
+        toast({title:attempted?'Save not confirmed':'Save withheld',description:attempted?'Reconcile this register before reopening and retrying.':error.message,variant:'destructive'});
       }
-      if (targetId) await base44.entities.BusinessDetails.update(targetId, payload);
-      else {
-        const created = await base44.entities.BusinessDetails.create(payload);
-        targetId = created.id;
-      }
-      setRecordId(targetId);
-      setForm((current) => ({ ...current, contact_signature: signature }));
-      cacheCompanyBranding({ companyName: payload.business_name });
-      window.dispatchEvent(new CustomEvent('company-identity-saved', { detail: { companyName: payload.business_name } }));
-      toast({ title: 'Business details saved', description: 'Used on invoices, letters, forms and business documents.' });
-    } catch (error) {
-      toast({ title: 'Save failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setSaving(false);
-    }
+    }finally{lock.current=false;if(current())setSaving(false);}
   };
-
-  if (loading) return <div className="flex justify-center py-4"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>;
+  if(!current())return <p role="alert">Account scope changed. Reopen business details.</p>;
+  if(loading)return <div className="flex justify-center py-4"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground"/></div>;
+  if(loadError)return <p role="alert" className="text-sm text-destructive">{loadError}</p>;
 
   const MODULAR_SUBJECTS = [
     {
@@ -212,21 +186,21 @@ export default function BusinessDetailsCard() {
       icon: Landmark,
       color: '#16a34a',
       title: '7. Banking & Financial',
-      shared: [form.account_name || form.business_name, form.bank_name ? `Bank: ${form.bank_name}` : 'Bank & BSB ready', form.bsb ? `BSB: ${form.bsb}` : 'Account on file'],
+      shared: ['Restricted financial fields · not loaded'],
     },
     {
       key: 'logins',
       icon: KeyRound,
       color: '#ca8a04',
       title: '8. Management Logins',
-      shared: ['NDIS · ATO · Workcover', 'Qleave · RAM · Digital ID', '10 Credential Vaults'],
+      shared: ['Credential handling withheld — secure vault review required'],
     },
     {
       key: 'invoice',
       icon: ScrollText,
       color: '#0ea5e9',
       title: '9. Invoice & Payment Terms',
-      shared: [`${form.payment_terms_days || 14} Days Terms`, 'GST-Free NDIS Supports', form.payment_terms_note],
+      shared: [form.payment_terms_days ? `${form.payment_terms_days} days` : 'Terms not set', form.payment_terms_note],
     },
     {
       key: 'quote',
@@ -265,7 +239,7 @@ export default function BusinessDetailsCard() {
           <button
             type="button"
             onClick={save}
-            disabled={saving}
+            disabled={saving||writeHeld}
             className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-violet-900 shadow-sm hover:bg-pink-50"
           >
             {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3 text-pink-600" />}
@@ -274,6 +248,7 @@ export default function BusinessDetailsCard() {
         </div>
       </div>
 
+      {writeHeld&&<p role="alert" className="text-sm text-destructive">A write could not be confirmed. Further saves are withheld in this view until reconciliation.</p>}
       {/* Minimised Icons & Modular Names — All 10 Displayed */}
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
         {MODULAR_SUBJECTS.map((item) => {
@@ -339,7 +314,7 @@ export default function BusinessDetailsCard() {
           <div className="grid gap-2 sm:grid-cols-2">
             <Area label="Farewell" value={form.signature_farewell} onChange={set('signature_farewell')} rows={2} />
             <Field label="Business contact name" value={form.contact_person} onChange={set('contact_person')} />
-            <BusinessContactSignature value={form.contact_signature || ''} onChange={(value) => setForm((current) => ({ ...current, contact_signature: value }))} disabled={saving} />
+            <p className="text-xs text-muted-foreground">Stored signature is not displayed or changed here pending private-file provenance verification.</p>
             <Field label="Business contact role" value={form.contact_role} onChange={set('contact_role')} />
             <Field label="Business contact email" value={form.contact_person_email} onChange={set('contact_person_email')} />
             <Field label="Business contact phone" value={form.contact_person_phone} onChange={set('contact_person_phone')} />
@@ -398,31 +373,14 @@ export default function BusinessDetailsCard() {
       {openMap.banking && (
         <div className="rounded-xl border-2 border-green-300 bg-white p-3.5 shadow-sm">
           <div className="mb-2 text-xs font-extrabold text-green-950">7. Banking &amp; financial identity</div>
-          <div className="grid gap-2 sm:grid-cols-4">
-            <Field label="Business bank name" value={form.bank_name} onChange={set('bank_name')} />
-            <Field label="Business BSB" value={form.bsb} onChange={set('bsb')} />
-            <Field label="Business account" value={form.account_number} onChange={set('account_number')} />
-            <Field label="Account name" value={form.account_name} onChange={set('account_name')} />
-          </div>
+          <p className="text-xs text-muted-foreground">Bank account fields are not loaded or changed here pending verified field authorization and financial review. Existing records are preserved.</p>
         </div>
       )}
 
       {openMap.logins && (
         <div className="rounded-xl border-2 border-amber-300 bg-white p-3.5 shadow-sm">
           <div className="mb-2 text-xs font-extrabold text-amber-950">8. Login details (management only)</div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {LOGIN_SECTIONS.map((s) => (
-              <div key={s.title} className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
-                <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold"><KeyRound className="h-3 w-3 text-brand" />{s.title}</p>
-                <div className="grid gap-1">
-                  {s.withTfn && <Field label="Tax file number" value={form.tax_file_number} onChange={set('tax_file_number')} />}
-                  {s.withName && <Field label="Name" value={form[`${s.prefix}_name`]} onChange={set(`${s.prefix}_name`)} />}
-                  <Field label="Username" value={form[`${s.prefix}_username`]} onChange={set(`${s.prefix}_username`)} />
-                  <Field label="Password" type="password" value={form[`${s.prefix}_password`]} onChange={set(`${s.prefix}_password`)} />
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="text-xs text-muted-foreground">Login credentials and tax identifiers are not loaded or changed here. Existing records are preserved; secure credential migration and access review are required.</p>
         </div>
       )}
 

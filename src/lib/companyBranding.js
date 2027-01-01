@@ -117,9 +117,9 @@ export async function loadCompanyBranding() {
     await observedActor(scope);
   } catch {
     check(scope);
-    return {...DEFAULTS,...cache.get(scope),brandingStatus:'unavailable',providerId:''};
+    cache.set(scope,DEFAULTS);return {...DEFAULTS,providerId:''};
   }
-  if(!provider&&!business)return {...DEFAULTS,providerId:''};
+  if(!provider&&!business){cache.set(scope,DEFAULTS);return {...DEFAULTS,providerId:''};}
   const businessBranding=businessToBranding(business);
   const logoUrl=provider?.logo_url||DEFAULTS.logoUrl;
   let logoDataUrl='';
@@ -140,7 +140,7 @@ export async function loadCompanyBranding() {
   return {...cacheCompanyBranding(value,scope),providerId:provider?.id||''};
 }
 
-export async function saveCompanyBranding({providerId,companyName,slogan,logoUrl},expectedScope=scopeNow()) {
+export async function saveCompanyBranding({providerId,companyName,slogan,logoUrl},expectedScope) {
   const scope=check(expectedScope);
   const actor=await observedActor(scope);
   if(!['admin','Provider Administrator'].includes(actor.role))throw new Error('Authorised provider administrator required.');
