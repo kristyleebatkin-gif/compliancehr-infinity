@@ -168,7 +168,7 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
           </div>
           <div className="grid gap-1.5 md:col-span-2"><Label>Communication *</Label><Textarea aria-label="Communication" rows={4} value={form.body} onChange={(e) => set('body', e.target.value)} /></div>
           <div className="grid gap-1.5 md:col-span-2">
-            <Label>Attachments (stored privately)</Label>
+            <Label>Attachments (stored on record only)</Label><p className="text-xs text-muted-foreground">Email copies are text only. Files are not included in email requests.</p>
             <Input aria-label="Attachments (stored privately)" type="file" multiple onChange={addFiles} className="h-9" />
             {files.length > 0 && (
               <div className="flex flex-wrap gap-2">

@@ -15,6 +15,18 @@ export function checkedEmailRecipients(input) {
   return [...emails.values()];
 }
 
+export const ATTACHMENT_TRANSMISSION_PAUSED = 'Email attachments are paused pending verified file authorization. Remove attachments to send text only; selected files have not been uploaded.';
+const textEmailKeys = new Set(['recipients','subject','body','attention','greeting','date','attachments']);
+export function requireTextOnlyEmail(email) {
+  if (!email || typeof email !== 'object' || Array.isArray(email) ||
+      Object.keys(email).some(key => !textEmailKeys.has(key)) ||
+      (Object.hasOwn(email,'attachments') && (!Array.isArray(email.attachments) || email.attachments.length !== 0))) {
+    throw new Error(ATTACHMENT_TRANSMISSION_PAUSED);
+  }
+  if (['attention','greeting','date'].some(key=>email[key]!==undefined&&typeof email[key]!=='string')) throw new Error('Review email fields.');
+  const { attachments: _attachments, ...textOnly } = email;
+  return textOnly;
+}
 export function communicationSubmissionGate() {
   let pending = false, held = false;
   return {
@@ -38,13 +50,14 @@ export async function submitLegacyCommunication({ client, scope, verifyScope, pr
     let payload;
     if (email) {
       try {
-        const recipients = checkedEmailRecipients(email.recipients);
+        const textOnly = requireTextOnlyEmail(email);
+        const recipients = checkedEmailRecipients(textOnly.recipients);
         if (typeof email.subject !== 'string' || !email.subject.trim() || email.subject.trim().length > 200 ||
           typeof email.body !== 'string' || !email.body.trim() || email.body.trim().length > 10000 ||
           String(email.attention || '').trim().length > 200 || String(email.greeting || '').trim().length > 150) throw new Error('Email subject or message exceeds the validated limits.');
         // The primary record binds the exact intended recipients. No inference
         // from the legacy email_sent flag, which is not a provider receipt.
-        payload = { ...email, recipients };
+        payload = { ...textOnly, recipients };
       } catch (error) { return { ...preflight, description: error.message }; }
     }
     const intended = { ...values, sender_name: me.full_name || '', sender_email: me.email || '',

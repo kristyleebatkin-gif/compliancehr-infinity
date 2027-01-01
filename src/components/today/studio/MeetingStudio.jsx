@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Mic, Square, Loader2, Sparkles, Save, Trash2, Upload, ListChecks } from 'lucide-react';
+import { Mic, Loader2, Sparkles, Save, Trash2, Upload, ListChecks } from 'lucide-react';
 import { formatWhen, downloadFile } from '@/components/today/studio/studioStore';
 import { listStudioItems, createStudioItem, deleteStudioItem, itemWhen } from '@/components/today/studio/studioData';
 
@@ -22,17 +22,9 @@ export default function MeetingStudio() {
   const [title, setTitle] = useState('');
   const [transcript, setTranscript] = useState('');
   const [summary, setSummary] = useState(null);
-  const [recordingUri, setRecordingUri] = useState('');
-  const [recording, setRecording] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState(null);
-
-  const recorderRef = useRef(null);
-  const chunksRef = useRef([]);
-  const streamRef = useRef(null);
-  const timerRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,58 +42,6 @@ export default function MeetingStudio() {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-  }, []);
-
-  const transcribe = async (blob, name) => {
-    setBusy('transcribe');
-    setError('');
-    try {
-      const file = new File([blob], name, { type: blob.type || 'audio/webm' });
-      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-      setRecordingUri(file_uri);
-      const res = await base44.functions.invoke('studioTranscribe', { file_uri });
-      setTranscript(res?.data?.transcript || '');
-    } catch (err) {
-      setError(err?.response?.data?.error || err?.message || 'That recording could not be transcribed.');
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const startRecording = async () => {
-    setError('');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      chunksRef.current = [];
-      const recorder = new MediaRecorder(stream);
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunksRef.current.push(event.data);
-      };
-      recorder.onstop = () => {
-        streamRef.current?.getTracks().forEach((track) => track.stop());
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        transcribe(blob, `meeting-${Date.now()}.webm`);
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      setRecording(true);
-      setElapsed(0);
-      timerRef.current = setInterval(() => setElapsed((value) => value + 1), 1000);
-    } catch {
-      setError('Microphone access was not granted. You can upload a recording or paste a transcript instead.');
-    }
-  };
-
-  const stopRecording = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setRecording(false);
-    recorderRef.current?.stop();
-  };
 
   const summarise = async () => {
     if (busy) return;
@@ -123,31 +63,20 @@ export default function MeetingStudio() {
     setError('');
     try {
       const item = await createStudioItem('meeting', title.trim() || 'Untitled meeting', {
-        duration: elapsed,
+        duration: 0,
         transcript,
         summary,
-        recordingUri,
+        recordingUri: '',
         savedAt: new Date().toISOString()
       });
       setMeetings((prev) => [toMeeting(item), ...prev]);
       setTitle('');
       setTranscript('');
       setSummary(null);
-      setRecordingUri('');
-      setElapsed(0);
     } catch (err) {
       setError(err?.message || 'That meeting could not be saved.');
     } finally {
       setBusy('');
-    }
-  };
-
-  const openRecording = async (uri) => {
-    try {
-      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: uri, expires_in: 600 });
-      if (signed_url) window.open(signed_url, '_blank', 'noopener');
-    } catch (err) {
-      setError(err?.message || 'That recording could not be opened.');
     }
   };
 
@@ -165,59 +94,28 @@ export default function MeetingStudio() {
       <div className="space-y-3">
         <div className="t-card p-3">
           <div className="flex flex-wrap items-center gap-2">
-            {recording ? (
-              <button type="button" onClick={stopRecording} className="t-btn t-btn-primary">
-                <Square className="h-4 w-4" /> Stop &amp; transcribe
-              </button>
-            ) : (
-              <button type="button" onClick={startRecording} disabled={busy === 'transcribe'} className="t-btn t-btn-primary disabled:opacity-50">
-                <Mic className="h-4 w-4" /> Record meeting
-              </button>
-            )}
-            <span className="t-pill t-pill-pink flex items-center gap-1.5">
-              {recording ? <span className="rec-pulse h-2 w-2 rounded-full bg-[#ff2e9a]" /> : null}
-              {clock(elapsed)}
-            </span>
-            <label className="t-btn t-btn-ghost cursor-pointer">
-              <Upload className="h-3.5 w-3.5" /> Upload recording
-              <input
-                type="file"
-                accept="audio/*,video/mp4"
-                className="hidden"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) transcribe(file, file.name);
-                  event.target.value = '';
-                }}
-              />
-            </label>
-            {busy === 'transcribe' ? (
-              <span className="t-muted flex items-center gap-1.5 text-[11.5px] font-semibold">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Transcribing privately…
-              </span>
-            ) : null}
+            <button type="button" disabled className="t-btn t-btn-primary disabled:opacity-50"><Mic className="h-4 w-4" /> Record meeting</button>
+            <button type="button" disabled className="t-btn t-btn-ghost disabled:opacity-50"><Upload className="h-3.5 w-3.5" /> Upload recording</button>
           </div>
-          <p className="t-muted mt-2 text-[11px] leading-relaxed">
-            Recording stays private — it is stored privately with the meeting, and only a short-lived link is used for transcription.
-          </p>
+          <p role="status" className="t-muted mt-2 text-[11px] leading-relaxed">Recording, upload, transcription and saved audio opening are temporarily unavailable while file ownership and recording consent are verified. Existing meeting records are retained. You may paste an authorised transcript and save the meeting.</p>
         </div>
 
         <div className="t-card space-y-1.5 p-3">
           <span className="studio-label">Meeting title</span>
           <input aria-label="e.g. Monday team huddle" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Monday team huddle" className="studio-input" />
           <span className="studio-label mt-2">Transcript</span>
-          <textarea aria-label="Record, upload, or paste the transcript here"
+          <textarea aria-label="Paste the authorised transcript here"
             value={transcript}
             onChange={(event) => setTranscript(event.target.value)}
             rows={9}
-            placeholder="Record, upload, or paste the transcript here…"
+            placeholder="Paste the authorised transcript here…"
             className="studio-textarea min-h-[180px]"
           />
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={summarise} disabled={busy !== '' || transcript.trim().length < 40} className="t-btn t-btn-primary disabled:opacity-50">
               {busy === 'summary' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Summarise &amp; find actions
             </button>
-            <button type="button" onClick={save} disabled={!transcript.trim() && !summary} className="t-btn t-btn-ghost disabled:opacity-50">
+            <button type="button" onClick={save} disabled={busy !== '' || (!transcript.trim() && !summary)} className="t-btn t-btn-ghost disabled:opacity-50">
               <Save className="h-3.5 w-3.5" /> Save meeting
             </button>
           </div>
@@ -300,10 +198,10 @@ export default function MeetingStudio() {
                     {meeting.recordingUri ? (
                       <button
                         type="button"
-                        onClick={() => openRecording(meeting.recordingUri)}
+                        disabled
                         className="t-muted text-[11px] font-semibold underline"
                       >
-                        Open the saved recording
+                        Saved recording opening paused
                       </button>
                     ) : null}
                   </div>

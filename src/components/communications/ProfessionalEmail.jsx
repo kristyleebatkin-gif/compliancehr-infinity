@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Mail, Paperclip, X, BookMarked } from 'lucide-react';
 import { loadCommContacts, loadManagementEmails } from '@/lib/commTypes';
 import { useLegacyCommunicationSubmission } from '@/lib/useLegacyCommunicationSubmission';
-import { checkedEmailRecipients, communicationSubmissionMessage } from '@/lib/legacyCommunicationSubmission';
+import { ATTACHMENT_TRANSMISSION_PAUSED, checkedEmailRecipients, communicationSubmissionMessage } from '@/lib/legacyCommunicationSubmission';
 import ContactPicker from './ContactPicker';
 import MessageTemplatePicker from './MessageTemplatePicker';
 
@@ -49,6 +48,7 @@ export default function ProfessionalEmail() {
   const addFiles = (e) => setFiles((prev) => [...prev, ...Array.from(e.target.files || [])].slice(0, 5));
 
   const send = async () => {
+    if (files.length > 0) { toast({ title: 'Attachment transmission paused', description: ATTACHMENT_TRANSMISSION_PAUSED, variant: 'destructive' }); return; }
     const recipients = [...new Set([
       ...selected,
       ...manual.split(/[,;]/).map((s) => s.trim()).filter(Boolean),
@@ -63,14 +63,7 @@ export default function ProfessionalEmail() {
     if (form.subject.trim().length > 200 || form.body.trim().length > 10000 || form.attention.trim().length > 200 || form.greeting.trim().length > 150) {
       toast({ title: 'Review email length limits', variant: 'destructive' }); return;
     }
-    const result = await run(async ({ verifyScope }) => {
-      const uploaded = [];
-      for (const file of files.slice(0, 5)) {
-        await verifyScope();
-        const res = await base44.integrations.Core.UploadPrivateFile({ file });
-        if (!res?.file_uri) throw new Error('Attachment upload could not be confirmed.');
-        uploaded.push({ filename: file.name, file_uri: res.file_uri });
-      }
+    const result = await run(async () => {
       return {
         values: {
           entry_kind: 'Email',
@@ -80,11 +73,11 @@ export default function ProfessionalEmail() {
           body: form.body,
           entry_date: form.date,
           entry_time: new Date().toTimeString().slice(0, 5),
-          attachments_json: JSON.stringify(uploaded.map(u => ({ name: u.filename, uri: u.file_uri }))),
+          attachments_json: '[]',
           recipients_json: JSON.stringify(emails.map(email => ({ email }))),
           module: 'Communications',
         },
-        email: { recipients: emails, subject: form.subject, attention: form.attention, greeting: form.greeting, body: form.body, date: form.date, attachments: uploaded },
+        email: { recipients: emails, subject: form.subject, attention: form.attention, greeting: form.greeting, body: form.body, date: form.date },
       };
     });
     if (!result) return;
@@ -101,7 +94,7 @@ export default function ProfessionalEmail() {
         <div className="flex items-center gap-2 text-sm font-semibold"><Mail className="h-4 w-4 text-brand" />Send a professional email</div>
         <Button variant="outline" size="sm" disabled={sending || held} onClick={() => setPickerOpen(true)}><BookMarked className="h-3.5 w-3.5" />Use template</Button>
       </div>
-      <p className="mb-4 text-xs text-muted-foreground">Email requests are recorded before dispatch; a returned request does not establish delivery. Group selections use available contacts, not a verified complete directory. Each email is wrapped in the company letterhead: business name and logo header, date, subject, attention line and greeting, then a footer with the administrative team, ABN, contact details, business goal, mission, vision, values, key personnel and a confidentiality disclaimer. Attachments are uploaded to private storage and signed temporarily for mail delivery.</p>
+      <p className="mb-4 text-xs text-muted-foreground">Email requests are recorded before dispatch; a returned request does not establish delivery. Group selections use available contacts, not a verified complete directory. Each email is wrapped in the company letterhead: business name and logo header, date, subject, attention line and greeting, then a footer with the administrative team, ABN, contact details, business goal, mission, vision, values, key personnel and a confidentiality disclaimer. Attachment transmission is temporarily withheld; text-only email requests remain available.</p>
       <fieldset disabled={sending || held} className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-1.5 md:col-span-2">
           <div className="flex flex-wrap gap-2">
@@ -122,6 +115,7 @@ export default function ProfessionalEmail() {
         <div className="grid gap-1.5 md:col-span-2">
           <Label>Attach documents (up to 5)</Label>
           <Input aria-label="Attach documents (up to 5)" type="file" multiple onChange={addFiles} className="h-9" />
+          <p role="status" className="text-xs text-muted-foreground">{ATTACHMENT_TRANSMISSION_PAUSED}</p>
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {files.map((f, i) => (
@@ -137,7 +131,7 @@ export default function ProfessionalEmail() {
       {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
       {held && <p role="alert" className="mt-2 text-sm text-destructive">This draft is paused. Review the communication diary and any email request before reopening the form.</p>}
       <div className="mt-4 flex justify-end">
-        <Button onClick={send} disabled={sending || held}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Send email</Button>
+        <Button onClick={send} disabled={sending || held || files.length > 0}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}Send email</Button>
       </div>
       <MessageTemplatePicker open={pickerOpen} onOpenChange={setPickerOpen} onSelect={applyTemplate} />
     </div>
