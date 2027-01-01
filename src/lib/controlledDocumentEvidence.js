@@ -22,7 +22,7 @@ export function buildControlledRecordFromDoc(input = {}) {
   const createdDate = first(doc.createdDate,doc.issue_date,doc.uploaded_date,doc.submitted_date,doc.created_date);
   const reviewDate = first(doc.nextReviewDate,doc.next_review,doc.review_date);
   const expiryDate = first(doc.expiry_date,doc.expiryDate,doc.consent_end_date);
-  const body = first(doc.fullBodyText,doc.content,doc.description,doc.document_summary,doc.submission_summary,doc.consent_description,doc.notes,doc.answers,doc.data);
+  const body = first(doc.fullBodyText,doc.content,doc.description,doc.document_summary,doc.submission_summary,doc.consent_description,doc.notes);
   const mainFields = Array.isArray(doc.mainFields) && doc.mainFields.length
     ? doc.mainFields.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)).map((f,i)=>field(first(f.key,String(i)),first(f.label,f.key,'Field'),f.value))
     : [
@@ -58,5 +58,5 @@ export function buildControlledRecordFromDoc(input = {}) {
 export const escapeDocumentHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export const spreadsheetDocumentText = value => {
   const val=String(value ?? '');
-  return /^[\s\u0000-\u001f]*[=+@-]/.test(val) ? "'"+val : val;
+  return (/^[\s\u0000-\u001f]*[=+@-]/.test(val)||/^[\t\r\n]/.test(val)) ? "'"+val : val;
 };

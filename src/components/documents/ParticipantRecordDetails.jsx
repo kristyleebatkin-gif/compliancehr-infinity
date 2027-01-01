@@ -2,7 +2,8 @@ import React from 'react';
 
 export default function ParticipantRecordDetails({ record }) {
   let model = {};
-  try { model = JSON.parse(record.answers || record.data || '{}'); } catch { model = { Content: record.answers || record.data }; }
+  const value=record.answers??record.data;
+  try { model = typeof value==='string'?JSON.parse(value):value??{}; } catch { model = { Content: value }; }
   const isObject=value=>value&&typeof value==='object'&&!Array.isArray(value);
   if(!isObject(model))model={};
   const answers=isObject(model.answers)?model.answers:model;

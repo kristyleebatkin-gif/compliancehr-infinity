@@ -70,7 +70,7 @@ function ScopedParticipantRecords({context,title}){
       <Button size="sm" variant="outline" disabled={!!opening} onClick={()=>open(record)}>{opening===record.id?'Checking...':'Open record'}</Button></div>
       {(record.answers||record.data||record.notes||record.review_notes)&&<details><summary className="cursor-pointer text-xs font-semibold text-primary">View saved content</summary><div className="mt-3"><ParticipantRecordDetails record={record}/></div></details>}
     </article>)}
-    {!loading&&!error&&!openError&&cursor&&items.length>=200&&<p role="status" className="text-xs text-muted-foreground">Record display limited to 200; narrow the document filter to check more records.</p>}
-    {!loading&&!error&&!openError&&cursor&&items.length<200&&<Button variant="outline" size="sm" disabled={!!opening} onClick={()=>load(cursor)}>Load more records</Button>}
+    {!loading&&!error&&!openError&&cursor&&(items.length>=200||listing.current.used.length>=9)&&<p role="status" className="text-xs text-muted-foreground">Record display limit reached (200 records or 10 pages); narrow the document filter to check more records.</p>}
+    {!loading&&!error&&!openError&&cursor&&items.length<200&&listing.current.used.length<9&&<Button variant="outline" size="sm" disabled={!!opening} onClick={()=>load(cursor)}>Load more records</Button>}
   </section>;
 }

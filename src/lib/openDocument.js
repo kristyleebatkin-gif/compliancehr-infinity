@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { toast } from 'sonner';
 import { safeUrl } from '@/lib/safeUrl';
 import { actorScope, sameActor } from '@/lib/workflowUiReceipts';
 import { buildControlledRecordFromDoc } from '@/lib/controlledDocumentEvidence';
@@ -55,6 +56,7 @@ export async function resolveDocumentUrl(doc = {}) {
 }
 
 export async function openDocumentInViewer(doc = {}, { structuredOnly = false, verifyScope } = {}) {
+  try {
   const user = await base44.auth.me();
   const actor = actorScope(user);
   const email = user?.email;
@@ -70,6 +72,11 @@ export async function openDocumentInViewer(doc = {}, { structuredOnly = false, v
     window.dispatchEvent(new CustomEvent('chr:open-document', {detail: {...result, actor, email}}));
   }
   return result;
+  } catch(error) {
+    if (structuredOnly || verifyScope) throw error;
+    toast.error('Document access could not be confirmed.');
+    return null;
+  }
 }
 
 export function exportDocumentRecord(doc = {}, formatType = 'pdf') {
