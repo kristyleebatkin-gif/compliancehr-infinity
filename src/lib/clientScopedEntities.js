@@ -1,7 +1,7 @@
 // Browser adapter only: keep the canonical role matrix identical to the staged
 // backend matrix. Do not cache scalar responses or retry a mutable principal.
 import {createTenantScopedEntitiesProxy,hasApprovedAccess,scopeQueryToTenant,SYSTEM_GLOBAL_ENTITIES} from './roleMatrix.js';
-import {clientContextKey,tenantContextError} from './clientTenantEpoch.js';
+import {CLIENT_ENTITY_SCOPE,clientContextKey,tenantContextError} from './clientTenantEpoch.js';
 const METHODS=new Set(['get','list','filter','count','aggregate','create','bulkCreate','update','bulkUpdate','delete','updateMany','deleteMany']);
 const invalid=()=>new Error('Tenant-scoped record or result could not be confirmed.');
 const rowTenant=r=>{
@@ -84,6 +84,7 @@ export function createClientScopedEntities(rawEntities,current,options={}){
    if(!raw||typeof raw!=='object')return raw;
    return new Proxy(raw,{
     get(dao,method){
+     if(method===CLIENT_ENTITY_SCOPE)return ()=>clientContextKey(current());
      const orig=dao[method];
      if(typeof orig!=='function')return orig;
      // Realtime wire access is native and still requires vendor authorization
@@ -103,7 +104,9 @@ export function createClientScopedEntities(rawEntities,current,options={}){
       });
       return ()=>{if(!active)return;active=false;if(typeof stop==='function')stop();};
      };
-     if(!METHODS.has(method))return orig.bind(dao);
+     // Native natural-key upserts, imports and any future unknown methods lack
+     // an approved scoped contract. Do not expose them through the browser DAO.
+     if(!METHODS.has(method))return async()=>{throw new Error('This data operation is unavailable until its scoped authorization is verified.');};
      return async (...input)=>{
       const ctx=current(),key=clientContextKey(ctx),tenant=ctx?.tenantId;
       const fixed={...ctx,user:ctx?.user?{...ctx.user,data:{...ctx.user.data}}:null};

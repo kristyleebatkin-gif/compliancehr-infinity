@@ -1,4 +1,6 @@
 // Frontend session-generation guard. Native authentication remains authoritative.
+// Internal adapter capability: multi-page helpers can bind every read to one SDK epoch.
+export const CLIENT_ENTITY_SCOPE = Symbol("client-entity-scope");
 const present=v=>typeof v==='string'&&v.length>0;
 const linked=(u,k)=>{
  const a=u?.[k],b=u?.data?.[k];

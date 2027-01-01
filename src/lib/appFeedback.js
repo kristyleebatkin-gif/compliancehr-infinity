@@ -29,7 +29,7 @@ export function onReadFailure(listener) {
   return () => window.removeEventListener(READ_FAILED, listener);
 }
 
-const WRITES = new Set(['create', 'bulkCreate', 'update', 'updateMany', 'bulkUpdate', 'delete', 'deleteMany']);
+const WRITES = new Set(['create', 'bulkCreate', 'update', 'updateMany', 'bulkUpdate', 'delete', 'deleteMany', 'upsert', 'importEntities']);
 const READS = new Set(['list', 'filter', 'count', 'get']);
 
 // Watches record saves and loads without changing what callers receive.

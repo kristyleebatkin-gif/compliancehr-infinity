@@ -1,3 +1,5 @@
+import { CLIENT_ENTITY_SCOPE, tenantContextError } from './clientTenantEpoch.js';
+
 /**
  * Small CSV export helper for register downloads.
  */
@@ -18,20 +20,32 @@ export function buildCsv(columns, rows) {
 // Pulls every matching record across pages (cursor loop) so register exports
 // are never silently capped at a fixed limit.
 export async function fetchAllRecords(entity, query = {}, sort = '-created_date', pageSize = 500) {
-  const rows = [];
+  if(!entity||typeof entity.filter!=='function'||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>500)throw new Error('Invalid export page request.');
+  const stableQuery=structuredClone(query);
+  const readScope=entity[CLIENT_ENTITY_SCOPE];
+  const scope=typeof readScope==='function'?readScope():null;
+  const check=()=>{if(typeof readScope==='function'&&readScope()!==scope)throw tenantContextError();};
+  const rows=[],seenIds=new Set(),seenCursors=new Set();
   let cursor;
-  const seenCursors = new Set();
-  do {
-    const page = await entity.filter(query, { sort, limit: pageSize, ...(cursor ? { cursor } : {}) });
-    if (!page || !Array.isArray(page.items)) throw new Error('Invalid export page; no complete export was produced.');
-    rows.push(...page.items);
-    cursor = page.next_cursor;
-    if (cursor) {
-      if (typeof cursor !== 'string' || seenCursors.has(cursor)) throw new Error('Invalid or repeated export page cursor.');
-      seenCursors.add(cursor);
+  // A bounded read can fail, but must never return a falsely complete export.
+  for(let index=0;index<200;index++){
+    check();
+    const page=await entity.filter(stableQuery,{sort,limit:pageSize,...(cursor?{cursor}:{})});
+    check();
+    if(!page||!Array.isArray(page.items)||page.items.length>pageSize||typeof page.has_more!=='boolean')throw new Error('Invalid export page; no complete export was produced.');
+    for(const row of page.items){
+      if(typeof row?.id!=='string'||!row.id.trim()||seenIds.has(row.id))throw new Error('Invalid or repeated record ID; no complete export was produced.');
+      seenIds.add(row.id);rows.push(row);
     }
-  } while (cursor);
-  return rows;
+    if(!page.has_more){
+      if(page.next_cursor!==null&&page.next_cursor!==undefined)throw new Error('Inconsistent final export cursor.');
+      check();return rows;
+    }
+    cursor=page.next_cursor;
+    if(typeof cursor!=='string'||!cursor.trim()||seenCursors.has(cursor))throw new Error('Invalid or repeated export page cursor.');
+    seenCursors.add(cursor);
+  }
+  throw new Error('The record list exceeded the safe pagination limit; no complete export was produced.');
 }
 
 export function downloadCsv(filename, columns, rows) {

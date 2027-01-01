@@ -1,30 +1,15 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { fetchAllRecords } from '@/lib/csvExport';
 import SectionCard from '@/components/SectionCard';
 import ScoreRing from '@/components/ScoreRing';
 import { Users, BadgeCheck, Clock, AlertTriangle } from 'lucide-react';
 import { addMonths, format, differenceInCalendarDays } from 'date-fns';
 
-const PAGE_SIZE = 500;
-const MAX_PAGES = 200;
-
 function normaliseName(value) {
   return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 }
 
-async function fetchAllRecords(entity, query) {
-  const all = [];
-  let skip = 0;
-  for (let pageNumber = 0; pageNumber < MAX_PAGES; pageNumber += 1) {
-    const response = await entity.filter(query, '-created_date', PAGE_SIZE, skip);
-    const page = Array.isArray(response) ? response : response?.items;
-    if (!Array.isArray(page)) throw new Error('The data source returned an unsupported page format.');
-    all.push(...page);
-    if (page.length < PAGE_SIZE) return all;
-    skip += page.length;
-  }
-  throw new Error('The record list exceeded the safe pagination limit.');
-}
 
 const Tile = ({ icon: Icon, label, value, tone }) => (
   <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-card p-4">
