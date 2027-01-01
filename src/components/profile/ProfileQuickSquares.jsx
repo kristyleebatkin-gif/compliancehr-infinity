@@ -224,8 +224,9 @@ function ScopedProfileQuickSquares({ profile, scope }) {
           {rosterBlock}
           <div className="space-y-1">
             <MiniTitle icon={Target}>Goals & Steps</MiniTitle>
+            <p className="text-xs text-muted-foreground">Recorded values; source provenance and outcomes are not independently verified.</p>
             {goals.isError ? <NoteBox error>Goal progress unavailable.</NoteBox> : goals.isPending ? <NoteBox>Loading goals…</NoteBox>
-              : goalList.length ? <ul className="space-y-1">{goalList.map((g) => <Row key={g.id}>{dateOnly(g.date)} · {g.goal}{g.progress_pct != null ? ` · ${g.progress_pct}% towards goal` : ''}{g.achievement ? ` · ${g.achievement}` : g.progress_towards_goal ? ` · ${g.progress_towards_goal}` : ''}</Row>)}</ul>
+              : goalList.length ? <ul className="space-y-1">{goalList.map((g) => <Row key={g.id}>{dateOnly(g.date)} · {g.goal}{g.progress_pct != null ? ` · ${g.progress_pct}% recorded progress` : ''}{g.achievement ? ` · ${g.achievement}` : g.progress_towards_goal ? ` · ${g.progress_towards_goal}` : ''}</Row>)}</ul>
               : <NoteBox>{goals.data?.more ? 'No goals on this page; more results may exist.' : 'No linked goal progress returned.'}</NoteBox>}
           </div>
           <div className="space-y-1">

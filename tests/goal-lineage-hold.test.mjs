@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {legacyGoalScope,readLegacyGoalReview,participantProgressContext,readParticipantProgress,rosterGoalLabel,noteGoalFree} from '../src/lib/goalLineageHold.js';
+import {legacyGoalScope,readLegacyGoalReview,participantProgressContext,readParticipantProgress,rosterGoalLabel,canRetainRosterGoal,noteGoalFree} from '../src/lib/goalLineageHold.js';
 
 const manager={id:'manager',role:'Provider Administrator',tenant_id:'tenant-a',email:'manager@example.invalid',account_status:'Active',access_approved:true};
 const profile={id:'participant-a',tenant_id:'tenant-a',status:'Active',admin_approved:true,full_name:'Same name',email:'participant@example.invalid',support_team:['worker']};
@@ -94,4 +94,23 @@ test('mounted unsafe goal and diary paths no longer query by name or create goal
  const roster=read('components/rostering/ShiftForm.jsx');assert.match(roster,/rosterGoalLabel/);assert.match(roster,/Clear historical goal label/);
  const note=read('components/communications/ShiftNotes.jsx');assert.match(note,/goal_note_created: false/);assert.match(note,/dao: base44\.entities\.CommunicationEntry/);
  const consolidation=read('components/operations/CanonicalRegisterDeduplicationBar.jsx');assert.doesNotMatch(consolidation,/bulkCreate|base44\.entities|100%/);assert.match(consolidation,/Not verified/);
+});
+
+test('auditor and participant cannot substitute team membership for their specific row grants',async()=>{
+ const aud={...manager,id:'auditor',role:'Auditor',personal_participant_profile_id:profile.id,email:profile.email};
+ for(const [u,p,r] of [[aud,{...profile,audit_consent:'Audit consent received'},{...row,team_worker_ids:[aud.id],audit_consent:'Declined'}],[own,profile,{...row,team_worker_ids:[own.id],participant_user_id:'other'}],[aud,{...profile,audit_consent:'Declined'},{...row,audit_consent:'Audit consent received'}]]){
+  const ctx=participantProgressContext(u,p),f=fixture({user:u,profilePage:page([p]),goalPage:page([r])});
+  await assert.rejects(readParticipantProgress(f.client,ctx,()=>ctx));
+ }
+});
+test('historical roster label cannot move to a new same-name stable profile or copied shift',()=>{
+ const prev={id:'shift-a',participant_id:'participant-a',participant_name:'Same name',participant_goal:'Historical'};
+ assert.equal(canRetainRosterGoal(prev,{...prev}),true);
+ assert.equal(canRetainRosterGoal(prev,{...prev,participant_id:'participant-b'}),false);
+ assert.equal(canRetainRosterGoal({...prev,participant_id:undefined},prev),false);
+ assert.equal(canRetainRosterGoal(null,prev),false);
+ assert.equal(canRetainRosterGoal(null,{...prev,participant_goal:''}),true);
+ const source=readFileSync(new URL('../src/pages/Rostering.jsx',import.meta.url),'utf8');
+ assert.ok(source.indexOf('canRetainRosterGoal(editingShift,scopedData)')<source.indexOf('base44.entities.Shift.update(editingShift.id'));
+ assert.match(source,/toCreate.some\(shift=>!canRetainRosterGoal\(null,shift\)\)/);
 });

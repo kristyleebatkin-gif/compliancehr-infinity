@@ -80,3 +80,11 @@ test('employee form source gates draft clearing on independent proof and blocks 
     const form=source(component); assert.match(form,/scope\?\.tenantId/); assert.match(form,/scope\?\.role/);
   }
 });
+
+test('own note with unexpected persisted goal or claimed progress marker is unconfirmed',async()=>{
+ const own={...row,entry_kind:'Employee Log',person_type:'Employee',person_name:'Synthetic worker',note_type:'Employee Log',log_type:'General Administration',subject:'Employee Log - Synthetic worker',travel_km:0,shift_type:'',issues_concerns:'',medication_supervised:'',attachments_json:'[]'};
+ const draft={...note,kind:'Employee Log',participantId:'',participantName:'',details:{},attachments:[]};
+ for(const bad of [{goal:'Unexpected goal'},{goal_note_created:true}]){
+  const {client,calls}=fake({record:{...own,...bad}});await assert.rejects(()=>confirmEmployeeNote(client,scope,draft));assert.equal(calls.filter(x=>x.action==='note').length,1);
+ }
+});

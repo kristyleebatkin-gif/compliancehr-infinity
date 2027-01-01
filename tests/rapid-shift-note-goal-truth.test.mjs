@@ -7,7 +7,7 @@ test('rapid shift note does not claim progress or delivery from typed goal conte
   assert.match(source,/goal: goalContext/);
   assert.match(source,/goal_note_created: false/);
   assert.doesNotMatch(source,/goal_note_created: Boolean|lifecycle_status: 'Delivered'|ParticipantGoalProgress\.filter|rapid-goals-list/);
-  assert.match(source,/Goal progress update not confirmed/);
+  assert.match(source,/Historical goal context is unverified; no goal progress linkage was requested/);
   assert.match(source,/Context only; this does not update the goal register/);
 });
 test('rapid shift note verifies actor, unique tenant participant and persisted note before success',()=>{
