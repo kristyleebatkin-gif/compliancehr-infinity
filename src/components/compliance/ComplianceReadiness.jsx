@@ -56,6 +56,7 @@ function ScopedComplianceReadiness({scope}){
   },[current,scope.key]);
   useEffect(()=>{load();return()=>{request.current++;};},[load]);
   const {staffCount,moduleCount,readiness,currentPairs,expiredPairs,unverifiedPairs,revokedPairs,unlinkedRecords,expiring,moduleProgress}=coverage||{staffCount:0,moduleCount:0,readiness:null,currentPairs:[],expiredPairs:[],unverifiedPairs:[],revokedPairs:[],unlinkedRecords:0,expiring:[],moduleProgress:[]};
+  if(!sameClientScope(scope,getClientTenantContext()))return <div role="alert" className="p-4 text-sm">Account scope changed. Reopen this view.</div>;
   return (
     <div className="space-y-4">
       {loading ? (

@@ -108,6 +108,24 @@ const sharedReadArgs=(args,kind)=>{
  if(skip!==undefined&&(!Number.isSafeInteger(skip)||skip<0))throw invalid();
  return kind==='copy'&&fields!==undefined?[first,limit,skip,projectCopyFields(fields)]:args;
 };
+// Template content may contain nested field IDs. Protect record identity and
+// tenant metadata without prohibiting legitimate nested content IDs.
+const copyWritePayload=(payload,tenant)=>{
+ if(!object(payload))throw invalid();
+ const {tenant_id,...rest}=payload;
+ if(supplied(tenant_id)&&tenant_id!==tenant)throw invalid();
+ for(const key of Object.keys(rest))if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)||immutable.has(key))throw invalid();
+ const nested=v=>{
+  if(Array.isArray(v)){v.forEach(nested);return;}
+  if(!object(v))return;
+  for(const [k,x] of Object.entries(v)){
+   if(k.split('.').some(part=>['tenant_id','organisation_id','__proto__','constructor','prototype'].includes(part)))throw invalid();
+   nested(x);
+  }
+ };
+ nested(rest);
+ return {...rest,tenant_id:tenant};
+};
 const confirmSharedRows=(result,kind,tenant,query,args)=>{
  const distinct=args[0]?.distinct;
  if(distinct){
@@ -177,7 +195,7 @@ export function createClientScopedEntities(rawEntities,current,options={}){
       if(shared){
        // This is a user-context SDK read, not a native permission grant.
        const scope=approvedClientScope(ctx);
-       if(!scope)throw invalid();
+       if(!scope||tenant===SHARED_MASTER_TENANT_ID)throw invalid();
        if(method==='get'){
         const row=await call('get',...args);
         if(!validSharedRow(row,shared,tenant)||row.id!==args[0])throw invalid();
@@ -203,11 +221,11 @@ export function createClientScopedEntities(rawEntities,current,options={}){
        }
        // Shared master rows can now be read by tenant users; never turn this
        // into a browser-side master write or unscoped bulk mutation.
-       if(['bulkUpdate','updateMany','deleteMany'].includes(method))throw invalid();
+       if(['bulkCreate','bulkUpdate','updateMany','deleteMany'].includes(method))throw invalid();
        if(shared==='library'){
         // Exactly the existing native owner-only role. No tenant field added
         // to schemas that do not have one; do not expand service-role access.
-        if(fixed.user?.role!=='admin'||method==='bulkCreate')throw invalid();
+        if(fixed.user?.role!=='admin')throw invalid();
         if(method==='create'){
          mutationFields(args[0]??{});
          const row=await call('create',args[0]??{});
@@ -226,20 +244,23 @@ export function createClientScopedEntities(rawEntities,current,options={}){
         }
         throw invalid();
        }
-       // Copy edits remain exact own-tenant. The canonical stamp still
-       // applies, but master and foreign records cannot reach side effects.
+       // Copy creation and edits remain exact own-tenant, with no master
+       // write through the tenant browser. Content IDs may be nested.
+       if(method==='create'){
+        const row=await call('create',copyWritePayload(args[0]??{},tenant));
+        if(!row||!validId(row.id)||strictRowTenant(row)!==tenant)throw invalid();
+        return row;
+       }
        if(method==='update'||method==='delete'){
         if(!validId(args[0]))throw invalid();
         const before=await call('get',args[0]);
         if(!before||before.id!==args[0]||strictRowTenant(before)!==tenant)throw invalid();
         if(method==='delete')return call('delete',args[0]);
-        const changes=args[1]??{};
-        mutationFields(changes);
-        const row=await call('update',args[0],{...changes,tenant_id:tenant});
+        const row=await call('update',args[0],copyWritePayload(args[1]??{},tenant));
         if(!row||row.id!==args[0]||strictRowTenant(row)!==tenant)throw invalid();
         return row;
        }
-
+       throw invalid();
       }
       if(own&&method==='get'){
        const result=await call('get',...args);

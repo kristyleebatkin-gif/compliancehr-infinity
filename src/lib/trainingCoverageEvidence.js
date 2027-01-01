@@ -77,8 +77,8 @@ export function calculateTrainingCoverage({tenant,staff,modules,completions,cert
  for(const group of groups.values()){
   const status=pairStatus(group.evidence,today);
   const pair={key:group.key,staffId:group.staffId,moduleId:group.moduleId,
-    staffName:staffById.get(group.staffId).full_name||'Staff member',
-    moduleTitle:moduleById.get(group.moduleId).title||'Untitled module'};
+    staffName:literalText(staffById.get(group.staffId).full_name)?staffById.get(group.staffId).full_name:'Staff member',
+    moduleTitle:literalText(moduleById.get(group.moduleId).title)?moduleById.get(group.moduleId).title:'Untitled module'};
   if(status==='revoked'){revokedPairs.push(pair);continue;}
   if(status==='unconfirmed'){unverifiedPairs.push(pair);continue;}
   if(status==='expired'){expiredPairs.push(pair);continue;}
@@ -93,6 +93,6 @@ export function calculateTrainingCoverage({tenant,staff,modules,completions,cert
   expiring:currentPairs.filter(p=>p.days<=60).sort((a,b)=>a.days-b.days),
   moduleProgress:moduleRows.map(m=>{
    const done=byModule.get(m.id)||0;
-   return {id:m.id,title:m.title||'Untitled module',done,pct:staffCount?done/staffCount*100:0,shared:rowTenant(m)===SHARED_MASTER_TENANT_ID};
+   return {id:m.id,title:literalText(m.title)?m.title:'Untitled module',done,pct:staffCount?done/staffCount*100:0,shared:rowTenant(m)===SHARED_MASTER_TENANT_ID};
   }).sort((a,b)=>b.pct-a.pct||a.title.localeCompare(b.title))};
 }
