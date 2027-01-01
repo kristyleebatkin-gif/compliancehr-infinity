@@ -15,7 +15,7 @@ export function readTrainingPackage(description) {
   if (typeof description !== 'string' || !description.startsWith(TRAINING_PACKAGE_PREFIX)) return null;
   try {
     const value = JSON.parse(description.slice(TRAINING_PACKAGE_PREFIX.length));
-    return value && value.version === 1 && typeof value.sections === 'object' ? value : null;
+    return value && value.version === 1 && value.sections && typeof value.sections === 'object' && !Array.isArray(value.sections) && Object.values(value.sections).every(v=>typeof v==='string') ? value : null;
   } catch { return null; }
 }
 export function trainingTemplateSummary(template) {
@@ -27,11 +27,11 @@ export function trainingPackageText(template) {
   if (!pack) return template.description || '';
   return [
     '# ' + template.name, 'Role: ' + template.role,
-    'Status: ' + pack.status, 'Version: ' + (pack.revision || 'Draft'),
-    'Reviewer: ' + (pack.reviewer || 'Not recorded'),
+    'Recorded status (review not independently verified): ' + pack.status, 'Version: ' + (pack.revision || 'Draft'),
+    'Recorded reviewer: ' + (pack.reviewer || 'Not recorded'),
     'Reviewed: ' + (pack.reviewedDate || 'Not recorded'),
     'Next review: ' + (pack.reviewDate || 'Not set'),
     'Internal provider training. Not an accredited qualification or proof of practical competence.',
-    ...TRAINING_PACKAGE_SECTIONS.flatMap(([key, label]) => ['\n## ' + label, pack.sections[key] || 'Content required before approval.']),
+    ...TRAINING_PACKAGE_SECTIONS.flatMap(([key, label]) => ['\n## ' + label, pack.sections[key] || 'Content not recorded.']),
   ].join('\n\n');
 }
