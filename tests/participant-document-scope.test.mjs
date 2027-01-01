@@ -106,7 +106,7 @@ test('active document register requests structured-only exact recheck; viewer la
  const reg=read('src/components/documents/ParticipantDocumentRegister.jsx'),source=read('src/components/documents/ParticipantRecordSource.jsx'),viewer=read('src/components/documents/UniversalDocumentViewerModal.jsx'),open=read('src/lib/openDocument.js');
  assert.doesNotMatch(reg,/entity="GoalProgressNote"|participant_name:/);
  assert.match(source,/structuredOnly:true/);assert.match(source,/readParticipantDocumentForOpen/);assert.match(source,/token===generation.current/);
- assert.match(open,/structuredOnly \? '' : await resolveDocumentUrl/);assert.match(open,/await verifyScope\(\)/);
+ assert.doesNotMatch(open,/CreateFileSignedUrl|resolveDocumentUrl/);assert.match(open,/requiresScopeCheck: structuredOnly/);assert.match(open,/await verifyScope\(\)/);
  assert.doesNotMatch(viewer,/Verified on file|Filed in Document Vault/);assert.match(viewer,/sameActor/);assert.match(viewer,/Original uploaded file opening is withheld/);
 });
 
@@ -115,7 +115,7 @@ test('viewer action fresh auth and record recheck fail after same-session grant 
  const actor={id:manager.id,tenantId:manager.tenant_id,role:manager.role};
  const client={auth:{me:async()=>manager}};
  let checked=0;let revoked=false;
- const expected={actor,email:manager.email,originalFileWithheld:true,verifyScope:async()=>{checked++;if(revoked)throw Error('revoked');}};
+ const expected={actor,email:manager.email,originalFileWithheld:true,requiresScopeCheck:true,verifyScope:async()=>{checked++;if(revoked)throw Error('revoked');}};
  await verifyViewerAction(client,expected,()=>true);assert.equal(checked,1);
  revoked=true;await assert.rejects(verifyViewerAction(client,expected,()=>true));
  await assert.rejects(verifyViewerAction(client,{...expected,verifyScope:undefined},()=>true));
@@ -125,7 +125,7 @@ test('viewer action refuses stale generation and changed actor during record rec
  const actor={id:manager.id,tenantId:manager.tenant_id,role:manager.role};
  let current=true;let user=manager;
  const client={auth:{me:async()=>user}};
- const expected={actor,email:manager.email,originalFileWithheld:true,verifyScope:async()=>{current=false;}};
+ const expected={actor,email:manager.email,originalFileWithheld:true,requiresScopeCheck:true,verifyScope:async()=>{current=false;}};
  await assert.rejects(verifyViewerAction(client,expected,()=>current));
  current=true;expected.verifyScope=async()=>{user={...manager,email:'changed@example.test'};};
  await assert.rejects(verifyViewerAction(client,expected,()=>current));
