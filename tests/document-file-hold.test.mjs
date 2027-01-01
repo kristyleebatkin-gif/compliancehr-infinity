@@ -98,3 +98,28 @@ test('profile photo and filed design holds contain no signer, upload or live ori
  assert.match(studio,/readStudioVaultDocument/);assert.match(studio,/JSON.stringify\(fresh\)!==JSON.stringify\(doc\)/);
  assert.match(studio,/Original design images are temporarily unavailable/);
 });
+
+test('participant route cannot mount staff/business branch or request another linked profile',async()=>{
+ const {participantVaultRoute}=await import('../src/lib/documentFileHold.js');
+ assert.deepEqual(participantVaultRoute(user),{allowed:true,profile:undefined});
+ assert.deepEqual(participantVaultRoute(user,{participantId:profile.id}),{allowed:true,profile});
+ assert.deepEqual(participantVaultRoute(user,{profile,profileKind:'participant'}),{allowed:true,profile});
+ for(const args of [{profileKind:'staff'},{employeeId:'staff-1'},{participantId:'other'},{participantId:profile.id,employeeId:'staff-1'},{profile:{...profile,id:'other'}},{profile:{...profile,tenant_id:'other'}}])assert.deepEqual(participantVaultRoute(user,args),{allowed:false});
+ assert.deepEqual(participantVaultRoute({...user,personal_participant_profile_id:null}),{allowed:false});
+ assert.deepEqual(participantVaultRoute({...user,account_status:'Suspended'}),{allowed:false});
+ assert.equal(participantVaultRoute({...user,role:'Provider Administrator'},{profile,profileKind:'participant'}),null);
+});
+test('participant document route isolates legacy mounts, report generator and subscriptions',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const entry=read('src/components/documents/DocumentVaultEntry.jsx'),source=read('src/pages/Documents.jsx');
+ assert.match(entry,/route \|\| props.profile \|\| !actorScope\(user\) \? null : id/);
+ assert.match(entry,/if\(route\)return route.allowed/);
+ const wrapper=source.slice(source.indexOf('function Documents(props='),source.indexOf('function LegacyDocuments('));
+ assert.match(wrapper,/participantVaultRoute/);assert.match(wrapper,/if\(route\|\|props.profileKind==='participant'\)return/);
+ assert.match(wrapper,/<ParticipantVault/);assert.doesNotMatch(wrapper,/<ReportGenerator|<SmallSafeVaultBar|\.subscribe\(|\.filter\(/);
+ assert.ok(wrapper.indexOf('<ParticipantVault')<wrapper.indexOf('<LegacyDocuments'));
+ assert.match(wrapper,/key=\{JSON.stringify\(\[scope,user.email\]\)\}/);
+ const legacy=source.slice(source.indexOf('function LegacyDocuments('));
+ assert.match(legacy,/meUser.role==='Participant'\|\|profileKind==='participant'\)return/);
+ assert.match(legacy,/<ReportGenerator/);assert.match(legacy,/\.subscribe\(/);
+});
