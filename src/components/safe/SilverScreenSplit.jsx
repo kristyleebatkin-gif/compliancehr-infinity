@@ -134,9 +134,9 @@ export default function SilverScreenSplit() {
                 {current ? `${Math.round(current.temperature_2m)}°C · ${weatherLabel}` : 'Weather unavailable'}
               </div>
               <div className="truncate text-[11px] font-bold text-[#0A2B6D]">
-                {weather?.daily
-                  ? `${Math.round(weather.daily.temperature_2m_min[0])}°–${Math.round(weather.daily.temperature_2m_max[0])}°C · ${Math.round(current?.wind_speed_10m ?? 0)}km/h`
-                  : 'Weather feed unavailable'}
+                 {Number.isFinite(weather?.daily?.temperature_2m_min?.[0])&&Number.isFinite(weather?.daily?.temperature_2m_max?.[0])
+                  ? `${Math.round(weather.daily.temperature_2m_min[0])}°–${Math.round(weather.daily.temperature_2m_max[0])}°C${Number.isFinite(current?.wind_speed_10m)?' · '+Math.round(current.wind_speed_10m)+'km/h':''}`
+                  : 'Forecast unavailable'}
               </div>
             </div>
           </div>
