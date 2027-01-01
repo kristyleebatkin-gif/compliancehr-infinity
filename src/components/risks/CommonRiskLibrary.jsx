@@ -76,16 +76,17 @@ export default function CommonRiskLibrary({ onAdded }) {
   const {user}=useRole();
   const scope=approvedClientScope(getClientTenantContext(),user);
   if(!scope||scope.tenant==='shared')return <p role="alert">Authorised business access is required for the risk library.</p>;
-  return <ScopedCommonRiskLibrary key={scope.key} scope={scope} onAdded={onAdded}/>;
+  return <ScopedCommonRiskLibrary key={scope.key} scope={scope} onAdded={onAdded} canAdd={['admin','Provider Administrator','Compliance Manager','Administration','Support Worker','Participant','Employee'].includes(user.role)}/>;
 }
 
-function ScopedCommonRiskLibrary({scope,onAdded}) {
+function ScopedCommonRiskLibrary({scope,onAdded,canAdd}) {
   const { toast } = useToast();
   const [adding, setAdding] = useState('');
 
   const lock=useRef(false);
+  const [writeHeld,setWriteHeld]=useState(false);
   const add = async (group, risk, actionScope) => {
-    if(lock.current||actionScope?.key!==scope.key||!sameClientScope(scope,getClientTenantContext()))return;
+    if(!canAdd||writeHeld||!['Low','Medium','High','Critical'].includes(risk.rating)||lock.current||actionScope?.key!==scope.key||!sameClientScope(scope,getClientTenantContext()))return;
     lock.current=true;
     const key = `${group}-${risk.title}`;
     setAdding(key);
@@ -93,7 +94,7 @@ function ScopedCommonRiskLibrary({scope,onAdded}) {
       const actor=await base44.auth.me();
       if(approvedClientScope(getClientTenantContext(),actor)?.key!==scope.key||!sameClientScope(scope,getClientTenantContext()))throw new Error('Account scope changed.');
       const today = new Date().toISOString().slice(0, 10);
-      const rec = await base44.entities.Risk.create({
+      const payload={
         tenant_id: scope.tenant,
         report_type: 'Risk',
         title: risk.title,
@@ -101,17 +102,22 @@ function ScopedCommonRiskLibrary({scope,onAdded}) {
         category: risk.category,
         likelihood: risk.likelihood,
         consequence: risk.consequence,
-        rating: 'Medium',
+        rating: risk.rating,
         status: 'Identified',
         identified_date: today,
-      });
+      };
+      const rec=await base44.entities.Risk.create(payload);
       if(!sameClientScope(scope,getClientTenantContext())||rec?.tenant_id!==scope.tenant||typeof rec?.id!=='string'||!rec.id)throw new Error('Risk creation could not be confirmed.');
-      try { await recordSafetyEvent('Risk', rec.id, { notify: false }); } catch { /* notification is best-effort */ }
+      const actual=await base44.entities.Risk.get(rec.id);
       if(!sameClientScope(scope,getClientTenantContext()))return;
-      toast({ title: 'Draft added to the Risk Register', description: risk.title });
+      if(actual.id!==rec.id||Object.entries(payload).some(([k,v])=>actual[k]!==v))throw new Error('Risk readback differs.');
+      let receiptObserved=false;
+      try { await recordSafetyEvent('Risk', rec.id, { notify: false }); receiptObserved=true; } catch { /* linked receipt separately unconfirmed */ }
+      if(!sameClientScope(scope,getClientTenantContext()))return;
+      toast({ title: 'Identified risk saved and matched in readback', description: receiptObserved?'Safety-event response received; actual delivery is not verified.':'Safety-event receipt not confirmed; review the register before retrying.' });
       if (onAdded) await onAdded();
     } catch (error) {
-      if(sameClientScope(scope,getClientTenantContext()))toast({ title: 'Risk creation not confirmed', description: 'Refresh and reconcile the risk register before retrying.', variant: 'destructive' });
+      if(sameClientScope(scope,getClientTenantContext())){setWriteHeld(true);toast({ title: 'Risk creation not confirmed', description: 'Further additions held in this view. Reconcile the risk register before reopening.', variant: 'destructive' });}
     } finally {
       lock.current=false;
       if(sameClientScope(scope,getClientTenantContext()))setAdding('');
@@ -130,13 +136,14 @@ function ScopedCommonRiskLibrary({scope,onAdded}) {
         </ul>
       </div>
 
-      <SectionCard collapsible title="Common Risks &amp; Hazards Library" description="Built-in draft risks. Adding a draft copies the built-in reference only, not an unverified shared override. Assess and verify each risk and its controls locally.">
+      {writeHeld&&<p role="alert" className="text-sm text-destructive">A risk write could not be confirmed. Further additions are held in this view; reconcile the register before reopening.</p>}
+      <SectionCard collapsible title="Common Risks &amp; Hazards Library" description="Built-in risk references. Select a provisional initial rating before adding an identified risk. Text and likelihood/consequence are template suggestions, not completed assessments; shared overrides are not copied. Review each risk locally.">
         <div className="grid gap-4 md:grid-cols-2">
           {COMMON_RISK_GROUPS.map((group) => (
             <details key={group.group} className={`self-start rounded-xl border border-border/60 p-4 ${group.tone}`}>
               <summary className="mb-2 cursor-pointer text-sm font-semibold">{group.group}</summary>
               <div className="space-y-2">
-                {group.risks.map((risk) => <CommonRiskEntry key={risk.title} group={group.group} risk={risk} adding={adding} onAdd={add} />)}
+                {group.risks.map((risk) => <CommonRiskEntry key={risk.title} group={group.group} risk={risk} adding={adding} onAdd={add} canAdd={canAdd&&!writeHeld} />)}
               </div>
             </details>
           ))}
