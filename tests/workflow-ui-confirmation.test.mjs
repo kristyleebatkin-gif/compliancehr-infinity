@@ -137,10 +137,10 @@ test('owned UI confirms before clearing draft and avoids automatic mutation retr
   const goalNotes=read('src/components/goals/GoalNotes.jsx');
   const hand=read('src/components/teamleader/SharedHandover.jsx');
   const progress=read('src/components/employee/EmployeeParticipantGoals.jsx');
-  assert.ok(goalForm.indexOf('await confirmEmployeeGoalCreate')<goalForm.indexOf('setForm(empty)'));
-  assert.ok(goalNotes.indexOf('assertExactRecord(saved')<goalNotes.indexOf("setForm({ entry_type: 'Progress Note', notes: '' });"));
-  assert.match(goalNotes,/Save not confirmed/);
-  assert.match(goalNotes,/Close without resubmitting/);
+  for(const held of [goalForm,goalNotes,progress]) {
+    assert.match(held,/GOAL_LINK_HOLD/);
+    assert.doesNotMatch(held,/base44\.|confirmEmployeeGoal|UploadPrivateFile|CreateFileSignedUrl/);
+  }
   assert.match(hand,/retry: false/);
   assert.match(hand,/sameActor\(submittedScope, currentScope.current\)/);
   assert.doesNotMatch(hand,/Handover sent\./);
@@ -148,7 +148,6 @@ test('owned UI confirms before clearing draft and avoids automatic mutation retr
   assert.match(hand,/!isPending&&!isError&&!isFetching/);
   assert.match(hand,/gate\.current\.begin\(\)/);
   assert.match(hand,/expected: \{ id:item.id, handover_date:item.handover_date, body:item.body/);
-  assert.match(progress,/uncertainGoals.current.add\(goal.id\)/);
   assert.match(UNCONFIRMED_WRITE,/Your draft is retained/);
 });
 

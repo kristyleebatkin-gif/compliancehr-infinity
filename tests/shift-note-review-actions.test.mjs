@@ -66,7 +66,9 @@ test('note screen retains regulated note history, requires selected email recipi
   assert.match(source, /lifecycle_status: 'Archived'/);
   assert.match(source, /selectedManagers\.length/);
   assert.match(source, /n\.email_sent/);
-  assert.match(source, /await confirmScopedCreate\(\{ dao: base44\.entities\.GoalProgressNote/);
+  assert.doesNotMatch(source, /GoalProgressNote\.(?:create|update)|dao: base44\.entities\.GoalProgressNote/);
+  assert.match(source,/goal_note_created: false/);
+  assert.ok(source.indexOf('if (!noteGoalFree') < source.indexOf('UploadPrivateFile'));
   assert.match(source, /await confirmScopedUpdate/);
   assert.match(source, /uncertainPrimary/);
   assert.doesNotMatch(source, /Management email confirmed'/);

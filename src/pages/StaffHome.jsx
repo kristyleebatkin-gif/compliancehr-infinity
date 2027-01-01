@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { GOAL_LINK_HOLD } from '@/lib/goalLineageHold';
 import { logUserAction } from '@/lib/actionLog';
 import PageHeader from '@/components/PageHeader';
 import EmptyState from '@/components/EmptyState';
 import TaskEditDialog from '@/components/mywork/TaskEditDialog';
 import ParticipantHome from '@/pages/ParticipantHome';
-import { CheckCircle2, Circle, Clock, AlertTriangle, Plus, ArrowRight, FilePlus2, ShieldAlert, MessageSquareWarning, UserRound, Pencil, ThumbsUp, Target, GraduationCap, Users, Megaphone, ReceiptText, Phone } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, AlertTriangle, Plus, ArrowRight, FilePlus2, ShieldAlert, MessageSquareWarning, UserRound, Pencil, ThumbsUp, GraduationCap, Users, Megaphone, ReceiptText, Phone } from 'lucide-react';
 import { format } from 'date-fns';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -27,7 +28,6 @@ export default function StaffHome({ embedded = false } = {}) {
   const [issues, setIssues] = useState([]);
   const [feedbacks, setFeedbacks] = useState([]);
   const [trainings, setTrainings] = useState([]);
-  const [goals, setGoals] = useState([]);
   const [myParticipants, setMyParticipants] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [receipts, setReceipts] = useState([]);
@@ -66,13 +66,6 @@ export default function StaffHome({ embedded = false } = {}) {
       if (receiptPage.status === 'fulfilled') setReceipts(receiptPage.value.items || []);
       const prof = profilePage.status === 'fulfilled' ? (profilePage.value.items || [])[0] || null : null;
       setProfile(prof);
-      if (prof && (prof.participant_team || []).length > 0) {
-        const goalPage = await base44.entities.Goal.filter(
-          { participant_name: { $in: prof.participant_team } },
-          { sort: '-created_date', limit: 20 }
-        );
-        setGoals(goalPage.items || []);
-      }
     } catch (e) { console.error(e); }
     setLoading(false);
   }, []);
@@ -372,30 +365,7 @@ export default function StaffHome({ embedded = false } = {}) {
           <h2 className="text-lg font-semibold">My participant goals</h2>
           <Link to="/goals" className="flex items-center gap-1 text-xs font-medium text-brand hover:underline">Goals module<ArrowRight className="h-3 w-3" /></Link>
         </div>
-        {goals.length === 0 ? (
-          <EmptyState icon={Target} title="No goals yet" message="Goals for the participants you support will appear here with progress." />
-        ) : (
-          <div className="space-y-2">
-            {goals.map((g) => (
-              <div key={g.id} className="rounded-xl border border-border/60 bg-card p-3.5">
-                <div className="flex items-start gap-3">
-                  <Target className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium">{g.goal}</div>
-                    <div className="text-xs text-foreground/50">{g.participant_name}{g.category ? ` · ${g.category}` : ''}{g.target_date ? ` · Target ${fmt(g.target_date)}` : ''}</div>
-                  </div>
-                  <StatusPill status={g.status} />
-                </div>
-                <div className="mt-2 flex items-center gap-2 pl-8">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, g.progress || 0))}%` }} />
-                  </div>
-                  <span className="text-xs font-semibold text-foreground/60 tabular-nums">{g.progress || 0}%</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <p role="status" className="text-sm text-muted-foreground">{GOAL_LINK_HOLD}</p>
       </section>
 
       <section className="space-y-2">

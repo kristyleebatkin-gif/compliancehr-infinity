@@ -64,9 +64,11 @@ test('late scope change discards link without second lookup',async()=>{
  let now=scope;const f=fixture({onSign:()=>{now={...scope,id:'other'};}});
  await assert.rejects(invoke(f,{currentScope:()=>now}));assert.equal(f.calls.filter(c=>c[0]==='filter').length,1);
 });
-test('all seven callers delegate; no raw URL open or unchecked signature remains',()=>{
- const paths=['communications/CommunicationDiary','communications/EmployeeCommLog','communications/Inbox','communications/ProfileCommDiary','communications/ShiftNotes','communications/StaffCommPanel','employee/EmployeeCommunicationRecord'];
+test('all six active callers delegate; held participant diary cannot resolve or expose attachments',()=>{
+ const paths=['communications/CommunicationDiary','communications/EmployeeCommLog','communications/Inbox','communications/ShiftNotes','communications/StaffCommPanel','employee/EmployeeCommunicationRecord'];
  for(const p of paths){const s=readFileSync(new URL('../src/components/'+p+'.jsx',import.meta.url),'utf8');assert.match(s,/<CommunicationAttachments record=\{/);assert.doesNotMatch(s,/openAttachment\(/);}
+ const diary=readFileSync(new URL('../src/components/communications/ProfileCommDiary.jsx',import.meta.url),'utf8');
+ assert.match(diary,/withheld until stable record identity/);assert.doesNotMatch(diary,/base44\.|CommunicationAttachments|ReplyDialog|openAttachment/);
  const component=readFileSync(new URL('../src/components/communications/CommunicationAttachments.jsx',import.meta.url),'utf8');
  assert.match(component,/keyMatches\(captured\)/);assert.match(component,/window\.open\(url,'_blank','noopener,noreferrer'\)/);
 });
