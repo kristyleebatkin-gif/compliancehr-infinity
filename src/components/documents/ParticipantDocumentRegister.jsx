@@ -8,7 +8,6 @@ import { participantModuleUrl, profileVaultUrl } from '@/lib/profileDocumentLink
 export default function ParticipantDocumentRegister({ participant, documentType = '', includeDocuments = true, vault = false }) {
   const [params, setParams] = useSearchParams();
   const chooseType = (value) => { const next = new URLSearchParams(params); if (value) next.set('document_type', value); else next.delete('document_type'); setParams(next, { replace: true }); };
-  const type = (field) => documentType ? { [field]: documentType } : {};
   const progressType = documentType === 'Progress Notes' ? 'Progress Note' : documentType === 'Progress Reports' ? 'Progress Report' : '';
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-semibold">{documentType || 'Participant forms, plans & registers'}</h2><div className="flex flex-wrap gap-2">
@@ -18,11 +17,11 @@ export default function ParticipantDocumentRegister({ participant, documentType 
       {/Risk Assessment/.test(documentType) && <Button size="sm" variant="outline" asChild><Link to={participantModuleUrl(participant, 'risks')}>Risk register</Link></Button>}
     </div></div>
     {vault && <label className="block space-y-1 text-sm font-semibold">Form, plan or register<select aria-label="Filter participant documents by form or plan" className="block w-full rounded-md border border-input bg-background p-2 text-sm font-normal" value={documentType} onChange={(event) => chooseType(event.target.value)}><option value="">All participant documents</option>{PARTICIPANT_FILLABLE_FORMS.map((form) => <option key={form.key} value={form.key}>{form.key}</option>)}</select></label>}
-    {includeDocuments && <ParticipantRecordSource entity="ParticipantDocument" query={{ participant_id: participant.id, ...type('document_type') }} title="Filed participant documents" />}
-    <ParticipantRecordSource entity="FormsLibraryDocument" query={{ library: `participant-${participant.id}`, ...type('document_type') }} title="Completed forms & uploaded plans" />
-    <ParticipantRecordSource entity="ParticipantFormEntry" query={{ participant_id: participant.id, ...type('form_type') }} title="Saved participant forms" />
-    <ParticipantRecordSource entity="FormSubmission" query={{ participant_id: participant.id, ...type('form_title') }} title="Online documents & saved drafts" />
-    <ParticipantRecordSource entity="IntakeDocument" query={{ profile_id: participant.id, ...type('document_type') }} title="Profile intake documents" />
-    {(!documentType || progressType) && <ParticipantRecordSource entity="GoalProgressNote" query={{ participant_name: participant.full_name, ...(progressType ? { entry_type: progressType } : {}) }} title="Goal progress notes & reports" />}
+    {includeDocuments && <ParticipantRecordSource entity="ParticipantDocument" participant={participant} documentType={documentType} title="Filed participant documents" />}
+    <ParticipantRecordSource entity="FormsLibraryDocument" participant={participant} documentType={documentType} title="Completed forms & uploaded plans" />
+    <ParticipantRecordSource entity="ParticipantFormEntry" participant={participant} documentType={documentType} title="Saved participant forms" />
+    <ParticipantRecordSource entity="FormSubmission" participant={participant} documentType={documentType} title="Online documents & saved drafts" />
+    <ParticipantRecordSource entity="IntakeDocument" participant={participant} documentType={documentType} title="Profile intake documents" />
+    {(!documentType || progressType) && <section className="space-y-2 rounded-xl border border-border bg-card p-3"><h3 className="text-sm font-semibold">Goal progress notes &amp; reports</h3><p role="status" className="text-xs text-muted-foreground">Legacy goal records are withheld here until a stable participant link is verified. Existing records are retained.</p></section>}
   </div>;
 }

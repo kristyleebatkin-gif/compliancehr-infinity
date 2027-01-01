@@ -3,8 +3,12 @@ import React from 'react';
 export default function ParticipantRecordDetails({ record }) {
   let model = {};
   try { model = JSON.parse(record.answers || record.data || '{}'); } catch { model = { Content: record.answers || record.data }; }
-  const answers = model.answers || model;
-  const rows = model.tableRows || answers.__rows || [];
+  const isObject=value=>value&&typeof value==='object'&&!Array.isArray(value);
+  if(!isObject(model))model={};
+  const answers=isObject(model.answers)?model.answers:model;
+  const candidateRows=model.tableRows||answers.__rows;
+  const rows=Array.isArray(candidateRows)?candidateRows.filter(row=>Array.isArray(row)||isObject(row)):[];
+
   return <div className="space-y-3 text-sm">
     {record.notes && <p className="whitespace-pre-wrap break-words">{record.notes}</p>}
     <dl className="space-y-2">{Object.entries(answers).filter(([key]) => !['__rows', 'signature', 'confirmed', 'tableRows'].includes(key)).map(([key, value]) => <div key={key}>
