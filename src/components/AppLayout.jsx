@@ -3,7 +3,6 @@ import '@/components/dashboard/dashboardWorkspace.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, Outlet, Navigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useToast } from '@/components/ui/use-toast';
 import { useRole } from '@/lib/useRole';
 import { canAccessNav, ROLES } from '@/lib/roles';
 import { MODULE_DIRECTORY as PRIMARY_NAV } from '@/lib/moduleDirectory';
@@ -32,11 +31,9 @@ const BOTTOM_NAV = [
 export default function AppLayout() {
   const location = useLocation();
   const { role, navRole, user } = useRole();
-  const { toast } = useToast();
   const menuTriggerRef = useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('ch-theme') === 'dark');
   const [workspaceView, setWorkspaceView] = useState(() => localStorage.getItem('chr-workspace-view-mode') || 'both');
@@ -72,23 +69,6 @@ export default function AppLayout() {
   const visiblePrimary = PRIMARY_NAV.filter((item) => canAccessNav(navRole, item.key));
   const visibleBottom = BOTTOM_NAV.filter((item) => canAccessNav(navRole, item.key));
 
-  useEffect(() => {
-    if (!user?.id || accountStatus !== 'Active') return;
-    const loadNotifications = () => {
-      base44.entities.Notification.filter({ recipient_id: user.id }, { sort: '-created_date', limit: 10 })
-        .then((page) => setNotifications(page.items || []))
-        .catch((error) => console.error(error));
-    };
-    loadNotifications();
-    const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      if (event.type === 'create' && event.data?.recipient_id === user.id) {
-        setNotifications((prev) => [event.data, ...prev].slice(0, 10));
-      } else {
-        loadNotifications();
-      }
-    });
-    return unsubscribe;
-  }, [accountStatus, user?.id]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -117,22 +97,8 @@ export default function AppLayout() {
     return () => window.removeEventListener('keydown', closeMenus);
   }, []);
 
-  const unread = notifications.filter((n) => !n.read).length;
-
   const handleLogout = async () => {
     await base44.auth.logout();
-  };
-
-  const markAllRead = async () => {
-    const unreadList = notifications.filter((n) => !n.read);
-    if (unreadList.length) {
-      await base44.entities.Notification.updateMany(
-        { id: { $in: unreadList.map((notification) => notification.id) } },
-        { $set: { read: true } }
-      );
-    }
-    setNotifications(notifications.map((n) => ({ ...n, read: true })));
-    toast({ title: 'All notifications marked as read' });
   };
 
   const isActive = (path) =>
@@ -242,7 +208,7 @@ export default function AppLayout() {
                 'linear-gradient(120deg, #00C6FF 0%, #0072FF 25%, #5A00D6 55%, #FF2E9A 100%)',
             }}
           />
-          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} unread={unread} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
+          <WorkspaceNavigationBars workspaceView={workspaceView} onSwitchWorkspaceView={switchWorkspaceView} darkMode={darkMode} onToggleTheme={()=>setDarkMode(value=>!value)} menuOpen={mobileOpen} onOpenMenu={event=>{menuTriggerRef.current=event.currentTarget;setMobileOpen(true);}} />
         </header>
 
 

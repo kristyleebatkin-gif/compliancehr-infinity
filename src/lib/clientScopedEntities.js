@@ -9,6 +9,26 @@ const rowTenant=r=>{
  return a&&b&&a!==b?null:a||b||null;
 };
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+// A UI scope must match the current SDK session, not merely the React actor ID.
+export function approvedClientScope(ctx,user=ctx?.user){
+ const tenant=ctx?.tenantId,key=clientContextKey(ctx);
+ if(typeof tenant!=='string'||!tenant||typeof user?.id!=='string'||!user.id||
+   user.account_status!=='Active'||user.access_approved!==true||!hasApprovedAccess(user)||
+   rowTenant(user)!==tenant||clientContextKey({...ctx,user})!==key)return null;
+ return {key,tenant,actor:user.id,email:user.email};
+}
+export const sameClientScope=(scope,ctx)=>!!scope&&approvedClientScope(ctx)?.key===scope.key;
+export function checkedScopedRows(page,scope,limit,predicate=()=>true){
+ const rows=Array.isArray(page)?page:page?.items;
+ if(!scope||!Array.isArray(rows)||rows.length>limit||
+   rows.some(r=>typeof r?.id!=='string'||!r.id||rowTenant(r)!==scope.tenant||!predicate(r))||
+   new Set(rows.map(r=>r.id)).size!==rows.length||
+   (page?.has_more&&(typeof page.next_cursor!=='string'||!page.next_cursor)))throw invalid();
+ return rows;
+}
+export const exactNotification=(row,scope)=>rowTenant(row)===scope?.tenant&&
+ row?.recipient_id===scope?.actor&&(!row?.data?.recipient_id||row.data.recipient_id===scope.actor);
+
 const queryFor=(query,tenant)=>{
  if(!object(query))throw invalid();
  if(Object.hasOwn(query,'tenant_id')&&query.tenant_id!==tenant)throw invalid();
@@ -58,6 +78,23 @@ export function createClientScopedEntities(rawEntities,current,options={}){
     get(dao,method){
      const orig=dao[method];
      if(typeof orig!=='function')return orig;
+     // Realtime wire access is native and still requires vendor authorization
+     // proof. Application callbacks receive only a validated refresh signal.
+     if(method==='subscribe')return callback=>{
+      const scope=approvedClientScope(current());
+      if(!scope||typeof callback!=='function'||!business.has(entity)||SYSTEM_GLOBAL_ENTITIES.includes(entity))return ()=>{};
+      let active=true;
+      const stop=orig.call(dao,event=>{
+       if(!active||!sameClientScope(scope,current())||
+        !['create','update','delete'].includes(event?.type)||
+        typeof event.id!=='string'||!event.id||
+        !object(event.data)||event.data._oversize||event.data.id!==event.id||
+        rowTenant(event.data)!==scope.tenant||
+        (entity==='Notification'&&!exactNotification(event.data,scope)))return;
+       callback(Object.freeze({type:event.type}));
+      });
+      return ()=>{if(!active)return;active=false;if(typeof stop==='function')stop();};
+     };
      if(!METHODS.has(method))return orig.bind(dao);
      return async (...input)=>{
       const ctx=current(),key=clientContextKey(ctx),tenant=ctx?.tenantId;

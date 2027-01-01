@@ -8,7 +8,7 @@ import {remoteTile} from '@/components/WorkspaceRemote';
 
 // A slim bar on every page. "All controls" opens the full remote beneath it.
 // One shared remote with three independently labelled sections, including standalone dashboards.
-export default function WorkspaceNavigationBars({defaultOpen=false,workspaceView,onSwitchWorkspaceView,unread,darkMode,onToggleTheme,onOpenMenu,menuOpen,onSecurityPin,onScreensaver,viewOptions,viewActions}) {
+export default function WorkspaceNavigationBars({defaultOpen=false,workspaceView,onSwitchWorkspaceView,darkMode,onToggleTheme,onOpenMenu,menuOpen,onSecurityPin,onScreensaver,viewOptions,viewActions}) {
   const [open,setOpen]=useState(defaultOpen);
   const {pathname}=useLocation();
   useEffect(()=>{setOpen(defaultOpen);},[pathname,defaultOpen]);
@@ -24,7 +24,7 @@ export default function WorkspaceNavigationBars({defaultOpen=false,workspaceView
   return <>
   <SlimHeaderBar controlsOpen={open} onToggleControls={()=>setOpen(value=>!value)} onOpenMenu={onOpenMenu} menuOpen={menuOpen}/>
   <div id="workspace-controls" hidden={!open} className="workspace-unpinned-navigation workspace-header-width" role="region" aria-label="Workspace navigation remote">
-    <WorkspaceNavigationTools unread={unread} darkMode={darkMode} onToggleTheme={onToggleTheme} onOpenMenu={onOpenMenu} menuOpen={menuOpen} onSecurityPin={onSecurityPin} onScreensaver={onScreensaver} viewControls={viewControls} viewActions={viewActions}/>
+    <WorkspaceNavigationTools darkMode={darkMode} onToggleTheme={onToggleTheme} onOpenMenu={onOpenMenu} menuOpen={menuOpen} onSecurityPin={onSecurityPin} onScreensaver={onScreensaver} viewControls={viewControls} viewActions={viewActions}/>
     <QuickAppBar/>
   </div>
   </>;

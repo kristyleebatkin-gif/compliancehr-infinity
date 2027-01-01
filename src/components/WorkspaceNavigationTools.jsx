@@ -17,7 +17,7 @@ const primaryClass = buttonClass + " !border-[#185BB5] !bg-[#1754A6] !text-white
 
 
 
-export default function WorkspaceNavigationTools({ unread, darkMode, onToggleTheme, onOpenMenu, menuOpen, onSecurityPin, onScreensaver, viewControls, viewActions }) {
+export default function WorkspaceNavigationTools({ darkMode, onToggleTheme, onOpenMenu, menuOpen, onSecurityPin, onScreensaver, viewControls, viewActions }) {
   const location = useLocation();
   const { user, can, navRole } = useRole();
   const allowed = permittedRemoteEntries(can,navRole);

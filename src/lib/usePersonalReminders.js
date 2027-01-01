@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
 import { useRole } from '@/lib/useRole';
 
 export function usePersonalReminders() {
@@ -20,15 +21,16 @@ export function usePersonalReminders() {
 
 export function useUnreadNotificationCount(){
   const {user,can}=useRole();
-  const tenant=user?.tenant_id||user?.data?.tenant_id;
-  return useQuery({
-    queryKey:['notification-unread-count',tenant,user?.id],
-    enabled:!!tenant&&!!user?.id&&can('notifications'),
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  const result=useQuery({
+    queryKey:['notification-unread-count',scope?.tenant,scope?.actor,scope?.key],
+    enabled:!!scope&&can('notifications'),
     queryFn:async()=>{
-      const result=await base44.entities.Notification.count({recipient_id:user.id,tenant_id:tenant,read:false});
-      const count=typeof result==='number'?result:result?.count;
-      if(!Number.isInteger(count)||count<0)throw new Error('Unread count unavailable');
+      if(!sameClientScope(scope,getClientTenantContext()))throw new Error('Account scope changed.');
+      const count=await base44.entities.Notification.count({recipient_id:scope.actor,tenant_id:scope.tenant,read:false});
+      if(!sameClientScope(scope,getClientTenantContext())||!Number.isInteger(count)||count<0)throw new Error('Unread count unavailable');
       return count;
     },staleTime:30000,refetchInterval:45000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,retry:false,
   });
+  return {...result,data:scope&&!result.error&&sameClientScope(scope,getClientTenantContext())?result.data:undefined};
 }
