@@ -28,7 +28,7 @@ const buildQuery = (tab, typeFilter, search, sector = 'all') => {
   else if (sector === 'NDIS') conds.push({ sector: { $ne: 'Aged Care' } });
   if (tab === 'newsletters') conds.push({ news_type: 'Newsletter' });
   else if (typeFilter !== 'all') conds.push({ news_type: typeFilter });
-  const term = search.trim().slice(0,200).replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
+  const term = search.trim().slice(0,200).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (term) conds.push({ $or: [
     { title: { $regex: term, $options: 'i' } },
     { summary: { $regex: term, $options: 'i' } },
@@ -73,7 +73,7 @@ function ScopedNdisUpdates({scope}) {
       const [agg,total,recent,rows]=await Promise.all([
         base44.entities.NdisUpdate.aggregate({groupBy:'news_type'}),
         base44.entities.NdisUpdate.count({}),
-        base44.entities.NdisUpdate.count({published_date:{$gte:cutoff}}),
+        base44.entities.NdisUpdate.count({published_date:{$gte:cutoff,$lte:format(new Date(),'yyyy-MM-dd')}}),
         fetchAllRecords(base44.entities.NdisUpdate,buildQuery(tab,typeFilter,search,sector),'-published_date'),
       ]);
       if(!Array.isArray(agg?.rows)||!validCount(total)||!validCount(recent)||recent>total)throw new Error('Library statistics could not be verified.');

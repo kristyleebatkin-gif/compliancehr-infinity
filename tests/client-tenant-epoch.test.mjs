@@ -183,3 +183,14 @@ test('explicitly malformed nested tenant or recipient metadata is refused even w
  }
  assert.ok(exactNotification({...good,data:{recipient_id:null}},scope));
 });
+
+test('unreviewed natural-key upsert, import and unknown methods cannot reach raw business, shared or system SDK',async()=>{
+ for(const entity of ['Risk','NdisUpdate','User','UnknownRecord']){
+  let calls=0;
+  const state=createClientTenantEpoch();state.set(user());
+  const dao=Object.fromEntries(['upsert','importEntities','newMethod'].map(m=>[m,async()=>{calls++;}]));
+  const entities=createClientScopedEntities({[entity]:dao},state.snapshot,{knownTenantEntities:['Risk']});
+  for(const method of ['upsert','importEntities','newMethod'])await assert.rejects(entities[entity][method]({}),/unavailable/);
+  assert.equal(calls,0);
+ }
+});

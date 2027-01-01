@@ -29,6 +29,7 @@ const WEATHER_CODES = {
 export default function SilverScreenSplit() {
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState(null);
+  const [weatherArea,setWeatherArea]=useState("Townsville");
   const [ndisItems, setNdisItems] = useState([]);
   const [ndisStatus,setNdisStatus]=useState("loading");
 
@@ -40,7 +41,7 @@ export default function SilverScreenSplit() {
   useEffect(() => {
     let active = true;
     (async () => {
-      let pos = FALLBACK_COORDS;
+      let pos = FALLBACK_COORDS,area="Townsville";
       try {
         pos = await new Promise((resolve, reject) => {
           if (!navigator.geolocation) return reject();
@@ -50,6 +51,7 @@ export default function SilverScreenSplit() {
             { timeout: 3500 }
           );
         });
+        area="Device location";
       } catch {
         pos = FALLBACK_COORDS;
       }
@@ -58,9 +60,10 @@ export default function SilverScreenSplit() {
           `https://api.open-meteo.com/v1/forecast?latitude=${pos.latitude}&longitude=${pos.longitude}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`
         );
         const data = await res.json();
-        if (active) setWeather(data);
+        if (!res.ok || !Number.isFinite(data?.current?.temperature_2m))throw new Error("Weather unavailable");
+        if(active){setWeather(data);setWeatherArea(area);}
       } catch {
-        // Keep default display
+        if(active)setWeather(null);
       }
     })();
 
@@ -81,7 +84,7 @@ export default function SilverScreenSplit() {
 
   const current = weather?.current;
   const [weatherLabel, WeatherIcon] = current
-    ? WEATHER_CODES[current.weather_code] || ['Partly Cloudy', Cloud]
+    ? WEATHER_CODES[current.weather_code] || ['Conditions unavailable', Cloud]
     : ['Weather unavailable', Cloud];
 
   const timeStr = now.toLocaleTimeString('en-AU', {
@@ -116,7 +119,7 @@ export default function SilverScreenSplit() {
         <div className="flex flex-col justify-between rounded-lg border border-[#0A2B6D] bg-white p-1.5 text-[#0A2B6D]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
-              Live Weather
+              Weather · {weatherArea}
             </span>
             <span className="rounded-full border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
               {current?"REPORTED":"UNAVAILABLE"}
