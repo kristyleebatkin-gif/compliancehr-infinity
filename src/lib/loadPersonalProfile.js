@@ -1,28 +1,7 @@
 import { base44 } from '@/api/base44Client';
 import { preparePersonalProfileAccess } from '@/lib/personalProfileAccess';
+import { personalScope, readPersonalProfileBundle } from '@/lib/personalProfileIntegrity';
 
-export default async function loadPersonalProfile(user) {
-  if (!user?.id || !user.email) {
-    throw new Error('Your account could not be loaded. Please sign in again.');
-  }
-  // The server resolves these links exclusively from the signed-in account.
-  const { staffId, participantId } = await preparePersonalProfileAccess();
-  const participant = user.role === 'Participant';
-  const primaryId = participant ? participantId : staffId;
-  const entity = participant ? base44.entities.ParticipantProfile : base44.entities.StaffProfile;
-  let [prof, pProf] = await Promise.all([
-    primaryId ? entity.get(primaryId).catch(() => null) : Promise.resolve(null),
-    !participant && participantId ? base44.entities.ParticipantProfile.get(participantId).catch(() => null) : Promise.resolve(null),
-  ]);
-
-  if (!prof) {
-    try {
-      const byEmail = await entity.filter({ email: user.email }, { limit: 1 });
-      prof = byEmail?.items?.[0] || null;
-    } catch {
-      prof = null;
-    }
-  }
-
-  return { user, prof, pProf };
+export default function loadPersonalProfile(user,currentScope) {
+ return readPersonalProfileBundle({client:base44,scope:personalScope(user),currentScope,prepare:preparePersonalProfileAccess});
 }

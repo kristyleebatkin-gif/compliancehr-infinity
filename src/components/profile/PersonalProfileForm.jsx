@@ -24,6 +24,8 @@ export default function PersonalProfileForm({
   onSave,
   saving,
   saved,
+  saveBlocked = false,
+  notice = '',
   readOnly = false,
 }) {
   if (readOnly) {
@@ -95,14 +97,14 @@ export default function PersonalProfileForm({
                 className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                 style={GRADIENT_BORDER_STYLE}
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#0072FF]" /> Updated in Profile Sections
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#0072FF]" /> Profile write confirmed
               </span>
             )}
             <Button
               size="sm"
               variant="outline"
               onClick={onSave}
-              disabled={saving}
+              disabled={saving || saveBlocked}
               className="rounded-full px-3.5 text-xs font-extrabold text-[#0A2B6D]"
               style={GRADIENT_BORDER_STYLE}
             >
@@ -115,6 +117,7 @@ export default function PersonalProfileForm({
         </div>
       </div>
 
+      {notice && <p role="status" className="text-xs text-muted-foreground">{notice}</p>}
       {/* Each Profile Section Boxed with an App Design Coloured Gradient Border, and Each Heading/Word/Item Boxed Inside on White */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {Object.entries(grouped).map(([sectionName, sectionFields], sIdx) => {
@@ -139,7 +142,7 @@ export default function PersonalProfileForm({
                     className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#0A2B6D]"
                     style={GRADIENT_BORDER_STYLE}
                   >
-                    <span style={{ color: secColor }}>◉</span> Auto-Syncs to {sectionName}
+                    <span style={{ color: secColor }}>◉</span> Profile field · {sectionName}
                   </span>
                 </div>
 
@@ -167,6 +170,7 @@ export default function PersonalProfileForm({
                             rows={2}
                             className="mt-1.5 text-xs font-semibold text-[#0A2B6D]"
                             style={GRADIENT_BORDER_STYLE}
+                            disabled={saving}
                             value={form[key] || ''}
                             onChange={(e) => onChange(key, e.target.value)}
                           />
@@ -175,6 +179,7 @@ export default function PersonalProfileForm({
                             id={`personal-${key}`}
                             className="mt-1.5 h-8 text-xs font-semibold text-[#0A2B6D]"
                             style={GRADIENT_BORDER_STYLE}
+                            disabled={saving}
                             value={form[key] || ''}
                             onChange={(e) => onChange(key, e.target.value)}
                           />

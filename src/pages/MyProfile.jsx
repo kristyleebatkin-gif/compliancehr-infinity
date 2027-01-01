@@ -13,6 +13,8 @@ import OurProfileData from '@/components/profile/OurProfileData';
 import PersonalProfileHeader from '@/components/profile/PersonalProfileHeader';
 import loadPersonalProfile from '@/lib/loadPersonalProfile';
 import { useAuth } from '@/lib/AuthContext';
+import { personalScope, samePersonalScope, savePersonalProfileFields, verifyPersonalActor } from '@/lib/personalProfileIntegrity';
+import { preparePersonalProfileAccess } from '@/lib/personalProfileAccess';
 import { loadProfileWithTimeout } from '@/lib/profileLoading';
 import ProfileLoadError from '@/components/profile/ProfileLoadError';
 import '@/components/profile/myProfilePastels.css';
@@ -59,6 +61,12 @@ const PARTICIPANT_FIELDS = [
 
 export default function MyProfile() {
   const { user: account } = useAuth();
+  const scope=personalScope(account);
+  if(!scope)return <ProfileLoadError error={new Error('An active, approved workspace is required to open your profile.')} />;
+  return <MyProfileWorkspace key={JSON.stringify(scope)} account={account} />;
+}
+
+function MyProfileWorkspace({account}) {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [me, setMe] = useState(null);
@@ -70,6 +78,15 @@ export default function MyProfile() {
   const [loadError, setLoadError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveNotice,setSaveNotice]=useState('');
+  const [held,setHeld]=useState(false);
+  const saveLock=useRef(false);
+  const heldRef=useRef(false);
+  const current=useRef(null);
+  current.current=personalScope(account);
+  const active=useRef(true);
+  const generation=useRef(0);
+  useEffect(()=>{active.current=true;return()=>{active.current=false;generation.current++;};},[]);
   const pageRef = useRef(null);
   useSubjectPastels(pageRef, loading);
 
@@ -77,10 +94,14 @@ export default function MyProfile() {
   const setTab = (value) => setSearchParams(value === 'details' ? {} : { tab: value }, { replace: true });
 
   const load = useCallback(async () => {
+    if(heldRef.current)return;
+    const captured=current.current, token=++generation.current;
+    const valid=()=>active.current&&token===generation.current&&samePersonalScope(captured,current.current);
     setLoading(true);
     setLoadError(null);
     try {
-      const { user, prof, pProf } = await loadProfileWithTimeout(() => loadPersonalProfile(account));
+      const { user, prof, pProf } = await loadProfileWithTimeout(() => loadPersonalProfile(account,()=>valid()?current.current:null));
+      if(!valid())return;
       setMe(user);
       setProfile(prof);
       setParticipantProfile(pProf);
@@ -91,11 +112,14 @@ export default function MyProfile() {
       PARTICIPANT_FIELDS.forEach(([key]) => { pInitial[key] = pProf?.[key] || ''; });
       setParticipantForm(pInitial);
     } catch (error) {
-      setLoadError(error);
+      if(valid()){
+        setMe(null);setProfile(null);setParticipantProfile(null);setForm({});setParticipantForm({});
+        setLoadError(error);
+      }
     } finally {
-      setLoading(false);
+      if(valid())setLoading(false);
     }
-  }, [account?.id, account?.email, account?.role, account?.full_name]);
+  }, [account?.id,account?.email,account?.role,account?.tenant_id,account?.data?.tenant_id]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -105,34 +129,40 @@ export default function MyProfile() {
   const setField = (key, value) => { setForm((f) => ({ ...f, [key]: value })); setSaved(false); };
   const setParticipantField = (key, value) => { setParticipantForm((f) => ({ ...f, [key]: value })); setSaved(false); };
 
-  // Self-service save: writes the edited fields straight to the profile record
-  // and appends a timestamped change-log line so managers' records stay in sync.
   const saveProfile = async (entityName, record, formData) => {
-    setSaving(true);
+    if(saveLock.current||heldRef.current||!record)return;
+    const captured=current.current;
+    const currentScope=()=>active.current?current.current:null;
+    saveLock.current=true;
+    setSaving(true);setSaved(false);setSaveNotice('');
     try {
-      const labels = entityName === 'ParticipantProfile' ? PARTICIPANT_FIELDS : STAFF_FIELDS;
-      const changed = labels
-        .filter(([key]) => (formData[key] || '') !== (record[key] || ''))
-        .map(([, label]) => label);
-      const entry = changed.length
-        ? `${format(new Date(), 'd MMM yyyy HH:mm')} - ${(me?.full_name || me?.email || 'Self-service')} (self-service) updated: ${changed.join(', ')}`
-        : null;
-      const change_log = entry ? [record.change_log, entry].filter(Boolean).join('\n') : record.change_log;
-      await base44.entities[entityName].update(record.id, { ...formData, change_log });
-      if (entityName === 'StaffProfile') await syncEmployeeRecord('StaffProfile', record.id, labels.filter(([key]) => (formData[key] || '') !== (record[key] || '')).map(([key]) => key));
-      if (entry) {
-        await logUserAction('Profile Updated', entityName, {
-          record_id: record.id,
-          record_title: record.full_name,
-          details: `Self-service edit: ${changed.join(', ')}`,
-          person: { profile_type: entityName === 'ParticipantProfile' ? 'participant' : 'employee', profile_id: record.id },
-        });
+      const labels=entityName==='ParticipantProfile'?PARTICIPANT_FIELDS:STAFF_FIELDS;
+      const result=await savePersonalProfileFields({client:base44,scope:captured,currentScope,prepare:preparePersonalProfileAccess,
+        entity:entityName,record,draft:formData,makeLog:keys=>`${format(new Date(),'d MMM yyyy HH:mm')} - ${me?.full_name||'Self-service'} (self-service) updated: ${labels.filter(([key])=>keys.includes(key)).map(([,label])=>label).join(', ')}`});
+      if(!samePersonalScope(captured,currentScope()))return;
+      if(result.kind==='uncertain'){
+        heldRef.current=true;setHeld(true);setSaveNotice('The update may already be recorded but could not be independently confirmed. Your draft is retained; review the saved profile before retrying in a new session.');return;
       }
-      setSaved(true);
+      if(result.kind==='withheld'){
+        setSaveNotice('No profile update was attempted. Identity, an editable field, or a current record value could not be confirmed. Review with your administrator.');return;
+      }
+      if(result.kind==='unchanged'){setSaveNotice('No changed fields to save.');return;}
+      // Only a confirmed primary write permits the existing downstream actions.
+      let downstream=' Related records and audit receipt require separate verification.';
+      try {
+        await verifyPersonalActor(base44,captured,currentScope);
+        if(entityName==='StaffProfile')await syncEmployeeRecord('StaffProfile',record.id,result.keys);
+        await verifyPersonalActor(base44,captured,currentScope);
+        await logUserAction('Profile Updated',entityName,{record_id:record.id,record_title:record.full_name,details:'Self-service edit fields: '+result.keys.join(', '),
+          person:{profile_type:entityName==='ParticipantProfile'?'participant':'employee',profile_id:record.id}});
+      }catch{downstream=' Related-record or audit request outcome is unknown; review before repeating.';}
+      if(!samePersonalScope(captured,currentScope()))return;
+      setSaved(true);setSaveNotice('Profile fields independently read back.'+downstream);
       await load();
-      queryClient.invalidateQueries();
-    } finally {
-      setSaving(false);
+      if(samePersonalScope(captured,currentScope()))queryClient.invalidateQueries();
+    }finally{
+      saveLock.current=false;
+      if(samePersonalScope(captured,currentScope()))setSaving(false);
     }
   };
 
@@ -185,15 +215,13 @@ export default function MyProfile() {
             onSave={secondary ? saveParticipant : save}
             saving={saving}
             saved={saved}
+            saveBlocked={held}
+            notice={saveNotice}
             readOnly={!!secondary && !canEditParticipant}
           />
         );
         return <OurProfileWorkspace key={person.id} profile={person} kind={kind} onUpdated={load} ourView={false} personal
-          header={<PersonalProfileHeader profile={person} kind={kind} showIdentity={true} topFormSection={formBlock} onUpdated={(updated) => {
-            if (secondary) { setParticipantProfile(updated); setParticipantForm((current) => ({ ...current, about_me: updated.about_me || '' })); }
-            else { setProfile(updated); setForm((current) => ({ ...current, about_me: updated.about_me || '' })); }
-            load();
-          }} />}
+          header={<PersonalProfileHeader profile={person} kind={kind} showIdentity={true} topFormSection={formBlock} onUpdated={load} />}
           details={<OurProfileData personal profile={person} kind={kind} initialTab={tab === 'forms' ? 'forms' : 'details'} detailsContent={formBlock} />}
           moduleOverrides={{ documents: <MyDocuments embedded />, 'name-tag': <NameTags embedded /> }}
           extraModules={[...(kind === 'staff' ? [{ key: 'documents', label: 'My Documents', Icon: FolderOpen, content: null }] : []), { key: 'work', label: 'My Work', Icon: BriefcaseBusiness, content: <StaffHome embedded /> }]}
