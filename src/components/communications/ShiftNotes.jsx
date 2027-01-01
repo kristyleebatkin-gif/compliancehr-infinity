@@ -14,6 +14,7 @@ import { routeDiaryEntry } from '@/lib/commRouting';
 import { actorScope, requireSameActor, sameActor, UNCONFIRMED_WRITE } from '@/lib/workflowUiReceipts';
 import { readScopedRecord, confirmScopedCreate, confirmScopedUpdate, emailSubmissionOutcome } from '@/lib/shiftNoteReviewActions';
 import { useRole } from '@/lib/useRole';
+import { GOAL_LINK_HOLD, noteGoalFree } from '@/lib/goalLineageHold';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { validRosterRange } from '@/lib/rostering';
 import ShiftNoteAutoDetectionPanel, { processShiftNoteAutoTriggersOnSave } from '@/components/communications/ShiftNoteAutoDetectionPanel';
@@ -29,8 +30,6 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
   const { user } = useRole();
   const [participants, setParticipants] = useState([]);
   const [staffList, setStaffList] = useState([]);
-  const [goals, setGoals] = useState([]);
-  const [goalsStatus, setGoalsStatus] = useState('idle');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [readErrors, setReadErrors] = useState({});
@@ -79,26 +78,6 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
     }).catch(() => { if (active) setManagerOptions([]); }).finally(() => { if (active) setManagerLoading(false); });
     return () => { active = false; };
   }, [managementCopy]);
-
-  useEffect(() => {
-    const participant = form.participant_name;
-    if (!participant) {
-      setGoals([]);
-      setGoalsStatus('idle');
-      return undefined;
-    }
-    let current = true;
-    setGoalsStatus('loading');
-    if (readErrors.participants || participants.filter(p => p.full_name === participant).length !== 1) {
-      setGoals([]); setGoalsStatus('error'); return;
-    }
-    readDashboardCollection(options => base44.entities.Goal.filter({ participant_name: participant }, { ...options, sort: '-created_date' })).then(({ items, error }) => {
-      if (!current) return;
-      setGoals(items);
-      setGoalsStatus(error ? 'error' : 'ready');
-    });
-    return () => { current = false; };
-  }, [form.participant_name, participants, readErrors.participants]);
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
   const toggleStaff = (name) => set('staff_involved', form.staff_involved.includes(name)
@@ -151,12 +130,10 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
     if (managementCopy && (!selectedManagers.length || managerLoading)) {
       toast({ title: 'Choose management recipients, or turn off the email copy', variant: 'destructive' }); return;
     }
-    const goalRecord = goals.find(goal => goal.id === form.goal && goal.participant_name === form.participant_name);
-    if (form.goal && !goalRecord) {
-      toast({ title: 'Select a current goal for this participant', variant: 'destructive' });
+    if (!noteGoalFree({goal:form.goal})) {
+      setSaveWarning(GOAL_LINK_HOLD+' Clear the requested goal to save the note without linking it.');
       return;
     }
-    const goalName = goalRecord?.goal || '';
     saveLock.current = true; setSaving(true);
     setSaveWarning('');
     let savedRecord; let attemptedPrimary = false;
@@ -174,7 +151,6 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       const me = await base44.auth.me();
       const participant = participants.find(p => p.full_name === form.participant_name);
       await readScopedRecord(base44.entities.ParticipantProfile, participant.id, scope, verifyScope, { full_name: form.participant_name });
-      if (goalRecord) await readScopedRecord(base44.entities.Goal, goalRecord.id, scope, verifyScope, { participant_name: form.participant_name, goal: goalName });
       const uploaded = [];
       for (const file of files.slice(0, 5)) {
         await verifyScope();
@@ -194,7 +170,8 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         shift_type: form.shift_type,
         travel_km: Number(form.travel_km) || 0,
         travel_location: form.travel_location,
-        goal: goalName,
+        goal: '',
+        goal_note_created: false,
         medication_supervised: form.medication_supervised,
         staff_involved: form.staff_involved,
         subject,
@@ -220,28 +197,6 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
       const routing = await routeDiaryEntry(record, { scope, verifyScope });
       if (routing?.failures?.length) extraParts.push(...routing.failures);
       const unlinkedActionsAllowed = routing?.registerCreated === true;
-      if (goalRecord && !unlinkedActionsAllowed) extraParts.push('Goal progress withheld because prior downstream routing cannot be ruled out; review the goal');
-      if (goalRecord && unlinkedActionsAllowed) {
-        try {
-          // No source-note ID exists on GoalProgressNote. Only this one attempt is
-          // permitted after confirming the new source; never retry an uncertain write.
-          await readScopedRecord(base44.entities.Goal, goalRecord.id, scope, verifyScope, { participant_name: form.participant_name, goal: goalName });
-          await confirmScopedCreate({ dao: base44.entities.GoalProgressNote, scope, verifyScope, values: {
-            goal_id: goalRecord.id,
-            participant_name: form.participant_name,
-            entry_type: form.note_type === 'Progress Reports' ? 'Progress Report' : 'Progress Note',
-            notes: form.body,
-            recorded_by: me?.full_name || '',
-            recorded_date: form.date,
-          } });
-          extraParts.push('Goal progress record confirmed; source linkage requires manual review');
-          try {
-            await confirmScopedUpdate({ dao: base44.entities.CommunicationEntry, scope, verifyScope, id: record.id, before: noteIdentity, values: { goal_note_created: true } });
-          } catch { extraParts.push('Goal record confirmed, but its source-note marker could not be confirmed'); }
-        } catch {
-          extraParts.push('Goal progress could not be confirmed; review the goal before creating another entry');
-        }
-      }
       if (emails.length && !unlinkedActionsAllowed) extraParts.push('Email submission withheld because prior downstream routing cannot be ruled out; review the note history');
       if (emails.length && unlinkedActionsAllowed) {
         try {
@@ -252,7 +207,6 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             `Date: ${form.date} ${form.time || ''}`,
             form.travel_location && `Travel: ${form.travel_km || '0'} km at ${form.travel_location}`,
             form.medication_supervised && `Medication supervised: ${form.medication_supervised}`,
-            goalName && `Relevant goal: ${goalName}`,
             form.incident_report && `Incident report: ${form.incident_report}`,
             '', form.body, form.issues_concerns && `Issues or concerns: ${form.issues_concerns}`,
           ].filter(Boolean).join('\n');
@@ -318,7 +272,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         <fieldset disabled={saving} className="grid gap-3 md:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="note-participant">Participant *</Label>
-            <select id="note-participant" value={form.participant_name} onChange={(e) => { setGoals([]); setGoalsStatus('idle'); setAutoCreateActions(false); setAutoCreateRisks(false); setForm(previous => ({ ...previous, participant_name: e.target.value, goal: '' })); }} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+            <select id="note-participant" value={form.participant_name} onChange={(e) => { setAutoCreateActions(false); setAutoCreateRisks(false); setForm(previous => ({ ...previous, participant_name: e.target.value, goal: '' })); }} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
               <option value="">- Select participant -</option>
               {participants.map((p) => <option key={p.id} value={p.full_name} disabled={participants.filter(item => item.full_name === p.full_name).length !== 1}>{p.full_name}{participants.filter(item => item.full_name === p.full_name).length !== 1 ? ' — identity review required' : ''}</option>)}
             </select>
@@ -337,14 +291,9 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="shift-note-goal">Relevant goal</Label>
-            <select id="shift-note-goal" disabled={goalsStatus !== 'ready'} value={form.goal} onChange={(e) => set('goal', e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
-              <option value="">- Select goal -</option>
-              {goals.map((g) => <option key={g.id} value={g.id}>{g.goal}</option>)}
-            </select>
-            {goalsStatus === 'loading' && <p role="status" className="text-xs text-muted-foreground">Loading goals…</p>}
-            {goalsStatus === 'error' && <p role="alert" className="text-xs text-muted-foreground">Goals could not be loaded. The note can still be saved without a goal.</p>}
-            {form.participant_name && goalsStatus === 'ready' && goals.length === 0 && <p className="text-xs text-muted-foreground">No goals found for this participant.</p>}
+            <Label>Goal linkage</Label>
+            <p role="status" className="text-xs text-muted-foreground">{GOAL_LINK_HOLD} The note can still be saved without linking a goal.</p>
+            {form.goal&&<Button type="button" variant="outline" size="sm" onClick={()=>set('goal','')}>Clear requested goal (keep note draft)</Button>}
           </div>
           <div className="grid gap-1.5 md:col-span-2">
             <Label>Staff involved</Label>
@@ -459,7 +408,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
                   <Badge variant="outline">{n.note_type || 'Shift Note'}</Badge>
                   <Badge variant="secondary">{n.person_name}</Badge>
                   {n.shift_type && <Badge variant="outline">{n.shift_type}</Badge>}
-                  {n.goal && <Badge variant={n.goal_note_created ? 'secondary' : 'outline'}>Goal: {n.goal}</Badge>}
+                  {n.goal && <Badge variant={n.goal_note_created ? 'secondary' : 'outline'}>Historical goal label: {n.goal}</Badge>}
                   {n.medication_supervised && <Badge variant="outline">Med supervised: {n.medication_supervised}</Badge>}
                 </div>
                 <div className="flex items-center gap-2">
@@ -473,7 +422,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
                 {(Number(n.travel_km) > 0 || n.travel_location) && <span>Travel: {n.travel_km || 0} km{n.travel_location ? ` at ${n.travel_location}` : ''}</span>}
                 {n.issues_concerns && <span>Issues: {n.issues_concerns}</span>}
                 {n.incident_report && <span>Incident: {n.incident_report}</span>}
-                {n.goal_note_created && <span className="text-safe">Goal progress marker recorded; review the linked goal</span>}{n.goal && !n.goal_note_created && <span>Goal progress write not confirmed</span>}
+                {n.goal_note_created && <span>Historical progress marker; stable linkage is not verified</span>}{n.goal && !n.goal_note_created && <span>Goal progress write not confirmed</span>}
                 {n.management_copy && <span>{n.email_sent ? 'Management email submission marked; delivery not verified' : 'Management email submission not confirmed'}</span>}
               </div>
               <CommunicationAttachments record={n} />

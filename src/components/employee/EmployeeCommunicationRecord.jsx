@@ -7,7 +7,7 @@ export default function EmployeeCommunicationRecord({ record, onReply, onJoin })
   return <article className="space-y-2 rounded-xl border border-border bg-card p-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{record.subject || record.title || record.entry_kind}</h3><Badge variant="outline">{record.entry_kind || 'Update'}</Badge></div>
     <p className="text-xs text-muted-foreground">{[record.person_name, record.sender_name || record.posted_by, record.entry_date || record.created_date?.slice(0, 10), record.entry_time].filter(Boolean).join(' · ')}</p>
-    {record.goal && <div className="flex flex-wrap gap-2 items-center"><Badge variant="outline">Goal: {record.goal}</Badge><span className="text-xs text-muted-foreground">{record.goal_note_created ? 'Progress note recorded' : 'Progress write not confirmed'}</span></div>}
+    {record.goal && <div className="flex flex-wrap gap-2 items-center"><Badge variant="outline">Historical goal label: {record.goal}</Badge><span className="text-xs text-muted-foreground">{record.goal_note_created ? 'Historical progress marker; linkage unverified' : 'Progress write not confirmed'}</span></div>}
     {record.lifecycle_status === 'Archived' && <Badge variant="outline">Archived</Badge>}
     {record.body && <p className="whitespace-pre-wrap break-words text-sm">{record.body}</p>}
     <div className="flex flex-wrap gap-2"><CommunicationAttachments record={record} />

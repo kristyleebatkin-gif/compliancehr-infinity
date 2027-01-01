@@ -4,11 +4,10 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import EmployeeParticipantSelect from '@/components/employee/EmployeeParticipantSelect';
 import EmployeeCommunicationList from '@/components/employee/EmployeeCommunicationList';
 import EmployeeNoteDetails from '@/components/employee/EmployeeNoteDetails';
-import ShiftNoteAutoDetectionPanel from '@/components/communications/ShiftNoteAutoDetectionPanel';
 import { useRole } from '@/lib/useRole';
+import { GOAL_LINK_HOLD, noteGoalFree } from '@/lib/goalLineageHold';
 import { actorScope, requireSameActor, confirmEmployeeNote, UNCONFIRMED_WRITE } from '@/lib/workflowUiReceipts';
 
 export default function EmployeeCommunicationNotes({ employeeLog = false }) {
@@ -19,8 +18,7 @@ export default function EmployeeCommunicationNotes({ employeeLog = false }) {
 }
 function ScopedNotes({ employeeLog, scope }) {
   const client = useQueryClient();
-  const [participantId, setParticipantId] = useState('');
-  const [participantName, setParticipantName] = useState('');
+  const participantId='', participantName='';
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [date, setDate] = useState(new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Brisbane' }));
@@ -38,6 +36,7 @@ function ScopedNotes({ employeeLog, scope }) {
   const save = async (event) => {
     event.preventDefault();
     if (inFlight.current || uncertain.current || !body.trim()) return;
+    if(!noteGoalFree({goal_id:details.goal_id,participantId,employeeOwnOnly:true})){setError(GOAL_LINK_HOLD);return;}
     inFlight.current = true; setBusy(true); setError(''); setNotice('');
     let attempted = false;
     try {
@@ -62,8 +61,7 @@ function ScopedNotes({ employeeLog, scope }) {
       setSubject(''); setBody(''); setFiles([]); setDetails({});
       if (fileInput.current) fileInput.current.value = '';
       setNotice('Note saved and checked in your sent records.' +
-        (participantId ? ' Participant association is name-based; stable linkage is not verified.' : '') +
-        (receipt.goalRequested ? ' Any goal update was not independently verified.' : '') +
+        ' No participant goal linkage was requested.' +
         (receipt.warningReported ? ' A related operation reported a warning; review the registers.' : '') +
         ' No automatic risk or task creation was attempted here.');
       try {
@@ -80,19 +78,12 @@ function ScopedNotes({ employeeLog, scope }) {
     }
   };
   return <section className="space-y-4">
-    {!employeeLog && <><fieldset disabled={busy || locked}><EmployeeParticipantSelect value={participantId} onChange={(value, participant) => { setParticipantId(value); setParticipantName(participant?.full_name || ''); setDetails((current) => ({ ...current, goal_id: '' })); }} /></fieldset><p className="text-xs text-muted-foreground">No participant selected: your own notes. Select any approved participant to view and add their shift notes.</p></>}
+    {!employeeLog&&<p role="status" className="text-sm text-muted-foreground">{GOAL_LINK_HOLD} Your own unlinked shift notes remain available. Do not use this personal log as a participant care record.</p>}
     <form onSubmit={save} className="space-y-3 rounded-xl border border-border bg-card p-4"><fieldset disabled={busy || locked} className="space-y-3"><h3 className="text-sm font-extrabold">{employeeLog ? 'Add to my employee log' : 'Enter Shift Notes'}</h3>
       <label className="block text-sm">Subject<Input maxLength={200} value={subject} onChange={(event) => setSubject(event.target.value)} /></label>
       <label className="block text-sm">Date<Input type="date" required value={date} onChange={(event) => setDate(event.target.value)} /></label>
-      <EmployeeNoteDetails value={details} onChange={setDetails} participantId={participantId} participantName={participantName} employeeLog={employeeLog} />
+      <EmployeeNoteDetails value={details} onChange={setDetails} employeeLog={employeeLog} />
       <label className="block text-sm">Note<Textarea required maxLength={10000} rows={5} value={body} onChange={(event) => setBody(event.target.value)} /></label>
-      {!employeeLog && participantId && <ShiftNoteAutoDetectionPanel
-        noteText={body}
-        issuesText={details?.issues_concerns || ''}
-        participantName={participantName}
-        entryDate={date}
-      />}
-      {!employeeLog && participantId && <p className="text-xs text-muted-foreground">Suggestions are review-only here. Create follow-ups in the authorised registers; saving a note does not complete tasks or goals.</p>}
       <label className="block text-sm">Attachments (stored privately)<Input ref={fileInput} type="file" multiple onChange={(event) => { const selected = Array.from(event.target.files || []); if (selected.length > 5) { setError('Choose up to five attachments.'); setFiles([]); event.target.value = ''; } else { setFiles(selected); setError(''); } }} /></label>
       </fieldset>
       {notice && <p role="status" className="rounded-lg border bg-muted/30 p-3 text-sm">{notice}</p>}
