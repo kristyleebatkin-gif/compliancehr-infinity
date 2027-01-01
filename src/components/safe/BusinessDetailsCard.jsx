@@ -13,7 +13,11 @@ import { SQUISHED_GRADIENT } from '@/components/safe/ExecutiveWallScene';
 
 const EDIT_FIELDS = ["business_name", "trading_name", "abn", "acn", "ndis_provider_number", "address_line", "postal_address", "suburb", "state", "postcode", "phone", "after_hours_phone", "email", "website", "contact_person", "contact_person_phone", "contact_person_email", "business_structure", "registration_date", "asic_registration", "business_activity", "key_contact", "operating_hours", "preferred_communication", "business_owner", "authorised_contact_name", "authorised_contact", "organisational_structure", "delegation_of_authority", "purpose", "vision", "mission", "values", "contact_role", "signature_farewell", "confidentiality_disclaimer", "payment_terms_days", "payment_terms_note", "default_invoice_notes", "payment_instructions", "payment_methods", "payment_details", "payment_reference", "invoice_disputes", "gst_terms", "cancellation_refunds", "invoice_changes", "payment_confirmation", "outstanding_accounts", "contact_information", "quote_terms", "quote_validity_days"];
 const EMPTY=Object.fromEntries(EDIT_FIELDS.map(k=>[k,'']));
-const projectRecord=record=>Object.fromEntries(EDIT_FIELDS.map(k=>[k,record?.[k]??'']));
+const projectRecord=record=>Object.fromEntries(EDIT_FIELDS.map(k=>{
+  const value=record?.[k]??'';
+  if(typeof value!=='string'&&!(typeof value==='number'&&Number.isFinite(value)&&['payment_terms_days','quote_validity_days'].includes(k)))throw new Error('Invalid projected business details.');
+  return [k,value];
+}));
 const sameRecord=(a,b)=>EDIT_FIELDS.every(k=>a[k]===b[k]);
 const ADMIN_ROLES=['admin','Provider Administrator'];
 
@@ -107,6 +111,7 @@ function ScopedBusinessDetailsCard({scope}) {
       if((existing?.id||null)!==recordId||(existing?.updated_date??null)!==baseline.current.updated_date||!sameRecord(projectRecord(existing),baseline.current.fields))throw new Error('Business details changed. Reopen to reconcile.');
       const normalized={...form,business_name:form.business_name.trim()};
       for(const key of ['payment_terms_days','quote_validity_days']){
+        if(normalized[key]===''&&baseline.current.fields[key]!=='')throw new Error('A recorded payment/quote period cannot be cleared here.');
         if(normalized[key]!==''){
           const n=Number(normalized[key]);
           if(!Number.isSafeInteger(n)||n<1||n>365)throw new Error('Enter a valid number of days between 1 and 365.');

@@ -11,7 +11,7 @@ import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/compo
 import {Plus,GraduationCap,Loader2} from 'lucide-react';
 import {fetchAllRecords} from '@/lib/csvExport';
 import TrainingPackageEditor from '@/components/training/TrainingPackageEditor';
-import {readTrainingPackage,trainingTemplateSummary} from '@/lib/trainingPackage';
+import {readTrainingPackage,trainingTemplateSummary,TRAINING_PACKAGE_PREFIX} from '@/lib/trainingPackage';
 import {LMS_MODULES,LMS_GROUPS} from '@/lib/lmsCurriculum';
 import {TEMPLATE_READ_ROLES,TEMPLATE_AUTHOR_ROLES,TEMPLATE_TARGET_ROLES as ROLES,TEMPLATE_FIELDS,checkedTrainingTemplates,canEditLocalTrainingDraft,matchesTrainingTemplate} from '@/lib/trainingTemplateContract';
 const blank=()=>({name:'',role:'Support Worker',description:'',selected:[]});
@@ -57,6 +57,7 @@ function ScopedTrainingTemplates({scope,canAuthor}){
    if(!canAuthor||held||loading||loadError||lock.current||!current())throw new Error('Draft save unavailable.');
    if(!payload.name?.trim()||!ROLES.includes(payload.role)||TEMPLATE_FIELDS.some(k=>payload[k]!=null&&typeof payload[k]!=='string'))throw new Error('Invalid draft fields.');
    const packageData=readTrainingPackage(payload.description);
+   if(typeof payload.description==='string'&&payload.description.startsWith(TRAINING_PACKAGE_PREFIX)&&!packageData)throw new Error('Malformed training package.');
    if(packageData&&(packageData.status!=='Draft'||packageData.authorId!==scope.actor||packageData.reviewer||packageData.reviewedDate||packageData.reviewDate))throw new Error('Review metadata cannot be asserted here.');
    if(template&&!canEditLocalTrainingDraft(template,scope.tenant))throw new Error('Shared or historical packages cannot be overwritten.');
    lock.current=true;setSaving(true);setNotice('');
@@ -91,7 +92,7 @@ function ScopedTrainingTemplates({scope,canAuthor}){
  const createTemplate=async()=>{
    if(!form.name.trim()||!form.selected.length||form.selected.some(t=>!LMS_MODULES.some(m=>m.title===t)))return;
    try{await saveDraft({name:form.name.trim(),role:form.role,description:form.description,module_titles:form.selected.join('\n')});}
-   catch(error){if(current())setNotice(held?'Draft save not confirmed. Reconcile before reopening.':'Draft save not confirmed. Review the form and register before retrying.');}
+   catch(error){if(current())setNotice(previous=>previous||'Draft save not confirmed. Review the form and register before retrying.');}
  };
  if(!current())return <p role="alert">Account scope changed.</p>;
  return <div className="space-y-4">
@@ -99,7 +100,7 @@ function ScopedTrainingTemplates({scope,canAuthor}){
    {notice&&<p role="status" className="rounded bg-muted p-2 text-sm">{notice}</p>}
    <Button variant="outline" size="sm" disabled={loading||saving} onClick={load}>Refresh templates</Button>
    {loading?<p role="status">Loading templates…</p>:loadError?<p role="alert" className="text-destructive">{loadError}</p>:<>
-      <TrainingPackageEditor templates={templates} scope={scope} canAuthor={canAuthor&&!held} saveDraft={saveDraft}/>
+      <TrainingPackageEditor templates={templates} scope={scope} canAuthor={canAuthor&&!held&&!saving} saveDraft={saveDraft}/>
       {canAuthor&&<Button size="sm" disabled={held||saving} onClick={()=>{setForm(blank());setCreateOpen(true);}}><Plus className="h-4 w-4"/>New local role draft</Button>}
       {templates.length===0?<Card><CardContent className="py-8 text-center">No templates in the observed register.</CardContent></Card>:<div className="grid gap-4 md:grid-cols-2">
        {templates.map(tpl=><Card key={tpl.id}><CardContent className="space-y-2 p-4">
@@ -110,7 +111,7 @@ function ScopedTrainingTemplates({scope,canAuthor}){
        </CardContent></Card>)}
       </div>}
    </>}
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog open={createOpen&&!loading&&!loadError} onOpenChange={value=>{if(!saving)setCreateOpen(value);}}>
         <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
           <DialogHeader><DialogTitle>New local role template draft</DialogTitle></DialogHeader>
           <div className="space-y-3">
@@ -151,7 +152,7 @@ function ScopedTrainingTemplates({scope,canAuthor}){
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+            <Button variant="outline" disabled={saving} onClick={() => setCreateOpen(false)}>Cancel</Button>
             <Button onClick={createTemplate} disabled={saving || held || !form.name.trim() || form.selected.length === 0}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save draft'}
             </Button>

@@ -1,6 +1,6 @@
 import { base44, getClientTenantContext } from '@/api/base44Client';
 import { approvedClientScope } from '@/lib/clientScopedEntities';
-import { createScopedBrandingCache, requireBrandingScope, checkedBrandingPage } from '@/lib/brandingScope';
+import { createScopedBrandingCache, requireBrandingScope, checkedBrandingPage, supportedBrandingLogo } from '@/lib/brandingScope';
 
 // Browser cache only: exact actor/tenant/epoch, never read legacy persisted entries.
 const STORAGE_PREFIX = 'compliancehr_company_branding';
@@ -55,11 +55,8 @@ const businessToBranding = (business) => ({
 async function logoUrlToDataUrl(url,scope) {
   if (!url) return '';
   check(scope);
+  if(!supportedBrandingLogo(url))throw new Error('Business logo source not supported.');
   const parsed=new URL(url);
-  const app='6ac9f91f0d82b1f80ec6a25f';
-  if(parsed.username||parsed.password||parsed.protocol!=='https:'||
-    !((parsed.origin==='https://media.base44.com'&&parsed.pathname.startsWith('/images/public/'+app+'/'))||
-      (parsed.origin==='https://base44.app'&&parsed.pathname.startsWith('/api/apps/'+app+'/files/'))))throw new Error('Business logo source not supported.');
   const blob = await fetch(parsed.href,{redirect:'error'}).then((response) => {
     if (!response.ok) throw new Error('The company logo could not be loaded.');
     return response.blob();
@@ -121,12 +118,12 @@ export async function loadCompanyBranding() {
   }
   if(!provider&&!business){cache.set(scope,DEFAULTS);return {...DEFAULTS,providerId:''};}
   const businessBranding=businessToBranding(business);
-  const logoUrl=provider?.logo_url||DEFAULTS.logoUrl;
+  const logoUrl=supportedBrandingLogo(provider?.logo_url)?provider.logo_url:DEFAULTS.logoUrl;
   let logoDataUrl='';
   // No logo cached under a different source URL; stale responses cannot update cache.
   const previous=cache.get(scope);
   if(previous?.logoUrl===logoUrl&&previous.logoDataUrl)logoDataUrl=previous.logoDataUrl;
-  else if(provider?.logo_url){
+  else if(supportedBrandingLogo(provider?.logo_url)){
     try { logoDataUrl=await logoUrlToDataUrl(logoUrl,scope); }
     catch { check(scope); }
   }
@@ -135,7 +132,7 @@ export async function loadCompanyBranding() {
   const value={
     ...businessBranding,companyName:companyName||DEFAULTS.companyName,
     slogan:provider?String(provider.document_slogan??'').trim():DEFAULTS.slogan,
-    logoUrl,logoDataUrl,brandingStatus:companyName?'observed':'unavailable',
+    logoUrl,logoDataUrl,logoStatus:provider?.logo_url?(supportedBrandingLogo(provider.logo_url)?'source-observed':'unavailable'):'not-recorded',brandingStatus:companyName?'observed':'unavailable',
   };
   return {...cacheCompanyBranding(value,scope),providerId:provider?.id||''};
 }
@@ -145,6 +142,7 @@ export async function saveCompanyBranding({providerId,companyName,slogan,logoUrl
   const actor=await observedActor(scope);
   if(!['admin','Provider Administrator'].includes(actor.role))throw new Error('Authorised provider administrator required.');
   if(typeof companyName!=='string'||!companyName.trim())throw new Error('Business name is required.');
+  if(logoUrl&&!supportedBrandingLogo(logoUrl))throw new Error('Business logo source not supported.');
   const payload={provider_name:companyName.trim(),logo_url:logoUrl||''};
   const response=await base44.functions.invoke('updateCompanyBranding',{
     tenant_id:scope.tenant,provider_id:providerId||'',company_name:payload.provider_name,

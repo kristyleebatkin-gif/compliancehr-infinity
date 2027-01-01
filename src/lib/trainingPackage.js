@@ -20,7 +20,7 @@ export function readTrainingPackage(description) {
 }
 export function trainingTemplateSummary(template) {
   const pack = readTrainingPackage(template.description);
-  return pack ? pack.summary || 'Provider-authored training package' : template.description || '';
+  return pack ? (typeof pack.summary==='string'&&pack.summary.trim()?pack.summary:'Provider-authored training package') : (typeof template.description==='string'&&template.description.startsWith(TRAINING_PACKAGE_PREFIX)?'Saved package format could not be confirmed.':template.description||'');
 }
 export function trainingPackageText(template) {
   const pack = readTrainingPackage(template.description);
