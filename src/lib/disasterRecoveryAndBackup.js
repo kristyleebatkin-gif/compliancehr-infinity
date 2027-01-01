@@ -1,128 +1,117 @@
-// Disaster Recovery, Backup Manifest & Restore Verification Engine
-// Provides deterministic backup snapshot creation, integrity checksums,
-// orphan/reference verification, and documented RTO/RPO recovery specifications.
+// Inactive tenant backup validation candidate. This browser-side utility does
+// not restore customer data, authorize a recovery, verify real backups/storage,
+// or establish RTO/RPO achievement. A trusted server recovery workflow must
+// prove manifest provenance, approval, atomic writes and independent receipts.
+import { isSyntheticParticipantId } from './roleMatrix.js';
 
-import { detectOrphanParticipantRecords } from './roleMatrix.js';
-
-export const RECOVERY_SPECIFICATION = {
-  rto_minutes: 60, // Recovery Time Objective: 60 minutes maximum service restoration window
-  rpo_minutes: 15, // Recovery Point Objective: 15 minutes maximum data-loss exposure window
+export const RECOVERY_SPECIFICATION = Object.freeze({
+  rto_minutes: 60, // target, not observed or certified recovery time
+  rpo_minutes: 15, // target, not observed or certified data-loss window
   recovery_owner_role: 'Provider Administrator',
   escalation_contacts: ['Provider Administrator', 'Compliance Administrator', 'Management'],
   covered_domains: [
-    'AuditLog',
-    'ParticipantProfile',
-    'ParticipantDocument',
-    'StaffProfile',
-    'EmployeeDocument',
-    'ChecklistDocument',
-    'CompanySafeDocument',
-    'User',
+    'AuditLog', 'ParticipantProfile', 'ParticipantDocument', 'StaffProfile',
+    'EmployeeDocument', 'ChecklistDocument', 'CompanySafeDocument',
   ],
   recovery_steps: [
-    '1. Isolate affected tenant or module and place write-maintenance guard on impacted register.',
-    '2. Generate current point-in-time state snapshot before applying any restorative writes.',
-    '3. Validate backup manifest checksum, schema version, and tenant_id scope.',
-    '4. Restore parent identity records first (ParticipantProfile, StaffProfile) before dependent documents.',
-    '5. Restore document metadata and verify private file_uri storage links via CreateFileSignedUrl.',
-    '6. Append immutable recovery AuditLog entries recording actor, timestamp, restored count, and verification status.',
+    '1. Obtain trusted, independent tenant authorization and isolate the affected workspace.',
+    '2. Verify a supported immutable point-in-time snapshot and trusted manifest provenance.',
+    '3. Validate content checksum, schema version, exact tenant and stable parent relationships.',
+    '4. Review a restore plan before any server-side restorative write; never overwrite platform users or immutable audit history.',
+    '5. Verify private storage grants and original file provenance without signing arbitrary caller references.',
+    '6. Require atomic recovery/reconciliation, independent readback and immutable verified recovery receipts.',
   ],
-};
+});
+const VERSION='2.0';
+const SUPPORTED=new Set(RECOVERY_SPECIFICATION.covered_domains);
+const own=(o,k)=>Object.hasOwn(o,k);
+const plain=v=>v!==null&&typeof v==='object'&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
+const id=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=256;
+const denied=()=>new Error('Backup manifest contains invalid or unverified data.');
+const tenant=v=>id(v)&&v!=='shared';
+const exactTenant=(r,t)=>r.tenant_id===t&&(!own(r,'data')||!plain(r.data)||!own(r.data,'tenant_id')||r.data.tenant_id===t);
+const protectedKey=k=>['__proto__','prototype','constructor'].includes(k);
 
-export function computeManifestChecksum(recordsByEntity = {}) {
-  const canonical = JSON.stringify(
-    Object.keys(recordsByEntity)
-      .sort()
-      .map((entityName) => [
-        entityName,
-        (recordsByEntity[entityName] || []).map((r) => ({
-          id: r?.id || null,
-          updated_date: r?.updated_date || r?.created_date || null,
-        })),
-      ])
-  );
-  let hash = 2166136261;
-  for (let i = 0; i < canonical.length; i++) {
-    hash ^= canonical.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+// JSON-only content. Canonical key ordering makes hashes deterministic while
+// preserving arrays and the actual values, unlike the old ID/timestamp digest.
+function canonical(value,depth=0){
+  if(depth>50)throw denied();
+  if(value===null||typeof value==='boolean'||typeof value==='string')return JSON.stringify(value);
+  if(typeof value==='number'&&Number.isFinite(value))return JSON.stringify(value);
+  if(Array.isArray(value)){
+    if(Object.keys(value).length!==value.length)throw denied();
+    return '['+value.map(v=>canonical(v,depth+1)).join(',')+']';
   }
-  return `fnv1a-${(hash >>> 0).toString(16).padStart(8, '0')}`;
+  if(!plain(value))throw denied();
+  const keys=Object.keys(value).sort();
+  if(keys.some(protectedKey))throw denied();
+  return '{'+keys.map(k=>JSON.stringify(k)+':'+canonical(value[k],depth+1)).join(',')+'}';
 }
 
-export function createBackupManifest(recordsByEntity = {}, metadata = {}) {
-  const counts = {};
-  for (const [entityName, list] of Object.entries(recordsByEntity)) {
-    counts[entityName] = Array.isArray(list) ? list.length : 0;
-  }
-  const checksum = computeManifestChecksum(recordsByEntity);
-  return {
-    version: '1.0',
-    created_at: metadata.created_at || new Date().toISOString(),
-    created_by: metadata.created_by || 'System Recovery Engine',
-    tenant_id: metadata.tenant_id || null,
-    rto_minutes: RECOVERY_SPECIFICATION.rto_minutes,
-    rpo_minutes: RECOVERY_SPECIFICATION.rpo_minutes,
-    recovery_owner: RECOVERY_SPECIFICATION.recovery_owner_role,
-    counts,
-    checksum,
-    payload: recordsByEntity,
-  };
+export async function computeManifestChecksum(content){
+  const bytes=new TextEncoder().encode(canonical(content));
+  const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+  return 'sha256-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-export async function verifyAndRestoreBackup(manifest, targetStore, options = {}) {
-  if (!manifest || typeof manifest !== 'object' || !manifest.payload) {
-    throw new Error('Invalid backup manifest: missing payload.');
-  }
-  const recomputed = computeManifestChecksum(manifest.payload);
-  if (manifest.checksum !== recomputed) {
-    throw new Error(`Backup checksum mismatch: expected ${manifest.checksum}, got ${recomputed}.`);
-  }
-  if (options.expectedTenantId && manifest.tenant_id && manifest.tenant_id !== options.expectedTenantId) {
-    throw new Error('Cross-tenant restore blocked: manifest tenant_id does not match target tenant.');
-  }
-
-  const participants = manifest.payload.ParticipantProfile || [];
-  const participantDocs = manifest.payload.ParticipantDocument || [];
-  const orphans = detectOrphanParticipantRecords(
-    participantDocs,
-    participants.map((p) => p.id)
-  );
-  if (orphans.length > 0 && !options.allowOrphans) {
-    throw new Error(`Restore validation failed: ${orphans.length} orphan participant document(s) detected.`);
-  }
-
-  const restoredCounts = {};
-  const restoreOrder = [
-    'ParticipantProfile',
-    'StaffProfile',
-    'EmployeeDocument',
-    'ParticipantDocument',
-    'ChecklistDocument',
-    'CompanySafeDocument',
-    'AuditLog',
-  ];
-
-  const orderedEntities = [
-    ...restoreOrder.filter((k) => k in manifest.payload),
-    ...Object.keys(manifest.payload).filter((k) => !restoreOrder.includes(k)),
-  ];
-
-  for (const entityName of orderedEntities) {
-    const records = manifest.payload[entityName] || [];
-    restoredCounts[entityName] = 0;
-    for (const record of records) {
-      if (targetStore?.upsert) {
-        await targetStore.upsert(entityName, record);
-      }
-      restoredCounts[entityName] += 1;
+function validatePayload(payload,targetTenant){
+  if(!plain(payload)||!tenant(targetTenant)||!Object.keys(payload).length)throw denied();
+  const counts={};
+  for(const [name,rows] of Object.entries(payload)){
+    if(!SUPPORTED.has(name)||!Array.isArray(rows)||rows.length>10000)throw denied();
+    const seen=new Set();
+    for(const row of rows){
+      if(!plain(row)||!id(row.id)||seen.has(row.id)||!exactTenant(row,targetTenant))throw denied();
+      seen.add(row.id);
     }
+    counts[name]=rows.length;
   }
+  const people=new Set((payload.ParticipantProfile||[]).map(r=>r.id));
+  const employees=new Set((payload.StaffProfile||[]).map(r=>r.id));
+  for(const row of payload.ParticipantDocument||[]){
+    if(!id(row.participant_id)||isSyntheticParticipantId(row.participant_id)||!people.has(row.participant_id))throw new Error('Backup participant document parent is unresolved.');
+  }
+  for(const row of payload.EmployeeDocument||[]){
+    if(!id(row.employee_id)||!employees.has(row.employee_id))throw new Error('Backup employee document parent is unresolved.');
+  }
+  // Ensure all fields are JSON-safe even when a valid tenant/id is present.
+  canonical(payload);
+  return counts;
+}
 
+export async function createBackupManifest(recordsByEntity={},metadata={}){
+  const payload=structuredClone(recordsByEntity);
+  const targetTenant=metadata.tenant_id;
+  const counts=validatePayload(payload,targetTenant);
+  const core={
+    version:VERSION,
+    created_at:metadata.created_at||new Date().toISOString(),
+    created_by:metadata.created_by||'Unverified manifest author',
+    tenant_id:targetTenant,
+    rto_minutes:RECOVERY_SPECIFICATION.rto_minutes,
+    rpo_minutes:RECOVERY_SPECIFICATION.rpo_minutes,
+    recovery_owner:RECOVERY_SPECIFICATION.recovery_owner_role,
+    counts,payload,
+  };
+  return {...core,checksum:await computeManifestChecksum(core)};
+}
+
+// A matching checksum is not signature/provenance, authorization, completeness,
+// a file grant, a transaction or a recovery receipt. This function intentionally
+// never invokes the supplied legacy target store, regardless of its capabilities.
+export async function verifyAndRestoreBackup(manifest,_targetStore,options={}){
+  if(!plain(manifest)||manifest.version!==VERSION||!tenant(options.expectedTenantId)||
+    manifest.tenant_id!==options.expectedTenantId||typeof manifest.checksum!=='string')throw denied();
+  const {checksum,...core}=manifest;
+  if(await computeManifestChecksum(core)!==checksum)throw new Error('Backup checksum mismatch.');
+  const proposedCounts=validatePayload(core.payload,options.expectedTenantId);
+  if(canonical(proposedCounts)!==canonical(core.counts))throw new Error('Backup manifest counts do not match its content.');
   return {
-    verified: true,
-    checksum: recomputed,
-    restoredCounts,
-    orphanCount: orphans.length,
-    restoredAt: new Date().toISOString(),
+    verified:false,
+    validationPassed:true,
+    checksumMatched:true,
+    restorePerformed:false,
+    proposedCounts,
+    status:'Validation only — no restore is authorized or performed.',
   };
 }

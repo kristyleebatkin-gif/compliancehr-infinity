@@ -200,28 +200,30 @@ test('compliance score engine never defaults empty data to green/baseline and re
   assert.equal(emptyResult.scores.organisation_health.band.status, 'Missing Data');
 });
 
-test('disaster recovery manifest creation, checksum verification, and restore validation succeed', async () => {
+test('disaster recovery candidate validates tenant-tagged content without claiming or applying a restore', async () => {
   assert.equal(RECOVERY_SPECIFICATION.rto_minutes, 60);
   assert.equal(RECOVERY_SPECIFICATION.rpo_minutes, 15);
 
   const payload = {
-    ParticipantProfile: [{ id: 'part_1', full_name: 'Jordan Taylor', updated_date: '2026-11-02' }],
-    ParticipantDocument: [{ id: 'pdoc_1', title: 'Service Agreement', participant_id: 'part_1', updated_date: '2026-11-02' }],
-    AuditLog: [{ id: 'aud_1', action: 'Create', entity_type: 'ParticipantDocument', updated_date: '2026-11-02' }],
+    ParticipantProfile: [{ id: 'part_1', tenant_id:'tenant_alpha', full_name: 'Synthetic Person', updated_date: '2026-11-02' }],
+    ParticipantDocument: [{ id: 'pdoc_1', tenant_id:'tenant_alpha', title: 'Service Agreement', participant_id: 'part_1', updated_date: '2026-11-02' }],
+    AuditLog: [{ id: 'aud_1', tenant_id:'tenant_alpha', action: 'Create', entity_type: 'ParticipantDocument', updated_date: '2026-11-02' }],
   };
-  const manifest = createBackupManifest(payload, { tenant_id: 'tenant_alpha', created_by: activeAdmin.email });
+  const manifest = await createBackupManifest(payload, { tenant_id: 'tenant_alpha', created_by: activeAdmin.email });
   const restored = [];
   const verification = await verifyAndRestoreBackup(
     manifest,
     { upsert: async (entityName, record) => restored.push([entityName, record.id]) },
     { expectedTenantId: 'tenant_alpha' }
   );
-  assert.equal(verification.verified, true);
-  assert.equal(restored.length, 3);
-  assert.deepEqual(restored[0], ['ParticipantProfile', 'part_1']);
+  assert.equal(verification.validationPassed,true);
+  assert.equal(verification.verified,false);
+  assert.equal(verification.restorePerformed,false);
+  assert.equal(restored.length,0);
+  assert.deepEqual(verification.proposedCounts,{ParticipantProfile:1,ParticipantDocument:1,AuditLog:1});
 
   const tampered = { ...manifest, payload: { ...payload, ParticipantProfile: [] } };
-  await assert.rejects(() => verifyAndRestoreBackup(tampered, {}), /checksum mismatch/);
+  await assert.rejects(() => verifyAndRestoreBackup(tampered, {}, {expectedTenantId:'tenant_alpha'}), /checksum mismatch/);
 });
 
 // HONEST COVERAGE CHECK (audit CRIT-01): reads the real schema files WITHOUT the in-memory
