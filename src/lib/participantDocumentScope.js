@@ -76,12 +76,12 @@ async function validateRows(client,ctx,current,user,rows,query){
 }
 export async function readParticipantDocumentPage({client,context,currentContext,cursor=null,previousIds=[],usedCursors=[]}){
  if((cursor!==null&&(typeof cursor!=='string'||!cursor||cursor.length>2048||usedCursors.includes(cursor)))||
-    !Array.isArray(previousIds)||previousIds.some(v=>!validId(v))||new Set(previousIds).size!==previousIds.length||previousIds.length>200||
-    !Array.isArray(usedCursors)||usedCursors.length>=10)fail();
+    !Array.isArray(previousIds)||previousIds.some(v=>!validId(v))||new Set(previousIds).size!==previousIds.length||previousIds.length>=200||
+    !Array.isArray(usedCursors)||usedCursors.length>=10||usedCursors.some(v=>typeof v!=='string'||!v||v.length>2048)||new Set(usedCursors).size!==usedCursors.length||(!cursor&&(previousIds.length||usedCursors.length)))fail();
  const user=await verifyProfile(client,context,currentContext);
  const page=validatePage(await client.entities[context.entity].filter(context.query,{sort:'-created_date',limit:20,...(cursor?{cursor}:{})}));
- if(page.items.length>20||page.items.some(row=>previousIds.includes(row.id))||
-    (page.has_more&&(!page.items.length||page.next_cursor===cursor||usedCursors.includes(page.next_cursor))))fail();
+ if(page.items.length>20||previousIds.length+page.items.length>200||page.items.some(row=>previousIds.includes(row.id))||
+    (page.has_more&&(!page.items.length||page.next_cursor.length>2048||page.next_cursor===cursor||usedCursors.includes(page.next_cursor))))fail();
  await validateRows(client,context,currentContext,user,page.items,context.query);
  // Verify participant scope again after the data and any linked case reads.
  const freshUser=await verifyProfile(client,context,currentContext);

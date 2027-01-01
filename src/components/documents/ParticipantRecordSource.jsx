@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useRole } from '@/lib/useRole';
 import { Button } from '@/components/ui/button';
 import ParticipantRecordDetails from '@/components/documents/ParticipantRecordDetails';
-import { participantDocumentContext, sameParticipantDocumentContext, readParticipantDocumentPage, readParticipantDocumentForOpen, verifyParticipantDocumentScope } from '@/lib/participantDocumentScope';
+import { participantDocumentContext, sameParticipantDocumentContext, readParticipantDocumentPage, readParticipantDocumentForOpen } from '@/lib/participantDocumentScope';
 
 export default function ParticipantRecordSource({ entity, participant, documentType='', title }) {
   const {user}=useRole();
@@ -19,7 +19,7 @@ function ScopedParticipantRecords({context,title}){
  const listing=useRef({items:[],next:null,used:[]});
  const [items,setItems]=useState([]),[cursor,setCursor]=useState(null),[loading,setLoading]=useState(true),
    [error,setError]=useState(''),[openError,setOpenError]=useState(''),[opening,setOpening]=useState('');
- const visible=()=>active.current?current.current:null;
+ 
  const currentIs=ctx=>active.current&&sameParticipantDocumentContext(ctx,current.current);
  const load=useCallback(async(next=null)=>{
    if(gate.current)return;
@@ -28,7 +28,7 @@ function ScopedParticipantRecords({context,title}){
    if(!next)listing.current={items:[],next:null,used:[]};
    const prior=listing.current;
    try{
-     const page=await readParticipantDocumentPage({client:base44,context:ctx,currentContext:()=>active.current?current.current:null,
+     const page=await readParticipantDocumentPage({client:base44,context:ctx,currentContext:()=>token===generation.current&&active.current?current.current:null,
        cursor:next,previousIds:prior.items.map(row=>row.id),usedCursors:prior.used});
      if(token!==generation.current||!currentIs(ctx))return;
      listing.current={items:[...prior.items,...page.items],next:page.next,used:next?[...prior.used,next]:prior.used};
@@ -39,26 +39,25 @@ function ScopedParticipantRecords({context,title}){
        setError('Records unavailable or access could not be confirmed. Refresh before using this register.');
      }
    }finally{
-     gate.current=false;
-     if(token===generation.current&&currentIs(ctx))setLoading(false);
+     if(token===generation.current){gate.current=false;if(currentIs(ctx))setLoading(false);}
    }
  },[]);
  useEffect(()=>{active.current=true;load();return()=>{active.current=false;generation.current++;gate.current=false;};},[load]);
  const open=async(record)=>{
-   if(gate.current||loading||error)return;
-   const ctx=current.current;
+   if(gate.current||loading||error||openError)return;
+   const ctx=current.current,token=++generation.current;
+   const visible=()=>token===generation.current&&active.current?current.current:null;
    gate.current=true;setOpening(record.id);setOpenError('');
    try{
      const fresh=await readParticipantDocumentForOpen({client:base44,context:ctx,currentContext:visible,id:record.id});
-     if(!currentIs(ctx))return;
+     if(!visible()||!currentIs(ctx))return;
      const {openDocumentInViewer}=await import('@/lib/openDocument');
      // Structured record only: no original-file signing until storage provenance is verified.
-     await openDocumentInViewer(fresh,{structuredOnly:true,verifyScope:()=>verifyParticipantDocumentScope(base44,ctx,visible)});
+     await openDocumentInViewer(fresh,{structuredOnly:true,verifyScope:async()=>{const checked=await readParticipantDocumentForOpen({client:base44,context:ctx,currentContext:visible,id:fresh.id});if(JSON.stringify(checked)!==JSON.stringify(fresh))throw new Error('Record changed');}});
    }catch{
-     if(currentIs(ctx)){setOpenError('Document access could not be confirmed. Refresh the register before opening it again.');setItems([]);setCursor(null);listing.current={items:[],next:null,used:[]};}
+     if(visible()&&currentIs(ctx)){setOpenError('Document access could not be confirmed. Refresh the register before opening it again.');setItems([]);setCursor(null);listing.current={items:[],next:null,used:[]};}
    }finally{
-     gate.current=false;
-     if(currentIs(ctx))setOpening('');
+     if(token===generation.current){gate.current=false;if(currentIs(ctx))setOpening('');}
    }
  };
  return <section className="space-y-2 rounded-xl border border-border bg-card p-3">
@@ -71,6 +70,7 @@ function ScopedParticipantRecords({context,title}){
       <Button size="sm" variant="outline" disabled={!!opening} onClick={()=>open(record)}>{opening===record.id?'Checking...':'Open record'}</Button></div>
       {(record.answers||record.data||record.notes||record.review_notes)&&<details><summary className="cursor-pointer text-xs font-semibold text-primary">View saved content</summary><div className="mt-3"><ParticipantRecordDetails record={record}/></div></details>}
     </article>)}
-    {!loading&&!error&&!openError&&cursor&&<Button variant="outline" size="sm" disabled={!!opening} onClick={()=>load(cursor)}>Load more records</Button>}
+    {!loading&&!error&&!openError&&cursor&&items.length>=200&&<p role="status" className="text-xs text-muted-foreground">Record display limited to 200; narrow the document filter to check more records.</p>}
+    {!loading&&!error&&!openError&&cursor&&items.length<200&&<Button variant="outline" size="sm" disabled={!!opening} onClick={()=>load(cursor)}>Load more records</Button>}
   </section>;
 }

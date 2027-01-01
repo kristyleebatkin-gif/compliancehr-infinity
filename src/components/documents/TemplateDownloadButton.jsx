@@ -8,7 +8,7 @@ export default function TemplateDownloadButton({ label, onClick }) {
       title: label,
       category: 'Official Controlled Template',
       module: 'Document Vault & Policy Manual',
-      status: 'Approved Template',
+      status: 'Template (approval not recorded)',
     });
     if (onClick) onClick();
   };
