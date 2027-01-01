@@ -93,8 +93,8 @@ function MyProfileWorkspace({account}) {
   const tab = searchParams.get('tab') || 'details';
   const setTab = (value) => setSearchParams(value === 'details' ? {} : { tab: value }, { replace: true });
 
-  const load = useCallback(async () => {
-    if(heldRef.current)return;
+  const load = useCallback(async (force=false) => {
+    if(heldRef.current||(saveLock.current&&force!==true))return;
     const captured=current.current, token=++generation.current;
     const valid=()=>active.current&&token===generation.current&&samePersonalScope(captured,current.current);
     setLoading(true);
@@ -158,7 +158,7 @@ function MyProfileWorkspace({account}) {
       }catch{downstream=' Related-record or audit request outcome is unknown; review before repeating.';}
       if(!samePersonalScope(captured,currentScope()))return;
       setSaved(true);setSaveNotice('Profile fields independently read back.'+downstream);
-      await load();
+      await load(true);
       if(samePersonalScope(captured,currentScope()))queryClient.invalidateQueries();
     }finally{
       saveLock.current=false;
