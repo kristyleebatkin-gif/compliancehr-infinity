@@ -51,6 +51,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
   const [savingIdentity, setSavingIdentity] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [available,setAvailable]=useState(false);
+  const [editableRecord,setEditableRecord]=useState(false);
   const [held,setHeld]=useState(false);
   const lock=useRef(false);
   const current=()=>sameClientScope(scope,getClientTenantContext());
@@ -64,10 +65,11 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
       if(!current())return;
       const rec=checkedBrandingPage(page,scope);
       setAvailable(b.brandingStatus==='observed');
+      setEditableRecord(b.brandingStatus==='observed'&&!!b.providerId&&b.logoStatus!=='unavailable');
       setBranding({
         companyName: rec?.business_name || b?.companyName || SOFTWARE_INFO.business.business_name,
         slogan: b?.slogan || SOFTWARE_INFO.slogan,
-        logoUrl: b?.logoUrl || DEFAULT_LOGO,
+        logoUrl: b?.recordedLogoUrl || '',
         providerId: b?.providerId || '',
       });
       if (rec&&b.brandingStatus==='observed') {
@@ -84,7 +86,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
         });
       }else setBusiness(SOFTWARE_INFO.business);
     } catch {
-      if(current()){setAvailable(false);setBusiness(SOFTWARE_INFO.business);setBranding({companyName:'',slogan:'',logoUrl:DEFAULT_LOGO,providerId:''});}
+      if(current()){setAvailable(false);setEditableRecord(false);setBusiness(SOFTWARE_INFO.business);setBranding({companyName:'',slogan:'',logoUrl:DEFAULT_LOGO,providerId:''});}
     }
   };
 
@@ -96,7 +98,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
   }, []);
 
   const handleUploadLogo = async (file) => {
-    if (!file||!current()||!canEdit||!available||held||lock.current)return;
+    if (!file||!current()||!canEdit||!editableRecord||held||lock.current)return;
     const actor=await base44.auth.me().catch(()=>null);
     if(!current()||approvedClientScope(getClientTenantContext(),actor)?.key!==scope.key)return;
     setUploadingLogo(true);
@@ -104,7 +106,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
       if(!current())return;
       setBranding((prev) => ({ ...prev, logoUrl: file_url }));
-      toast({ title: 'Logo uploaded — click Save to apply everywhere' });
+      toast({ title: 'Logo upload returned a URL — save and verify before use' });
     } catch (err) {
       toast({ title: 'Logo upload failed', description: err.message, variant: 'destructive' });
     } finally {
@@ -113,7 +115,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
   };
 
   const handleSaveIdentity = async () => {
-    if(!current()||!canEdit||!available||held||lock.current||uploadingLogo)return;
+    if(!current()||!canEdit||!editableRecord||held||lock.current||uploadingLogo)return;
     lock.current=true;setSavingIdentity(true);
     try {
       const saved = await saveCompanyBranding({
@@ -127,7 +129,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
         ...prev,
         companyName: saved.companyName,
         slogan: saved.slogan,
-        logoUrl: saved.logoUrl || prev.logoUrl,
+        logoUrl: saved.recordedLogoUrl || '',
         providerId: saved.providerId || prev.providerId,
       }));
       setEditingIdentity(false);
@@ -142,6 +144,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
   if(!current())return <p role="alert">Account scope changed.</p>;
   return (
     <section className="space-y-3">
+      {canEdit&&available&&!editableRecord&&<p role="status" className="text-xs text-muted-foreground">An exact active provider branding record is required before editing the frame.</p>}
       {!available&&<p role="status" className="text-xs text-muted-foreground">Business identity not confirmed. Showing platform branding only.</p>}
       {/* Top-Left Frame (Logo, Name, Slogan + Chair Back Front Left) & Twice-Size Top-Right Colour Area */}
       <ExecutiveWallScene
@@ -155,7 +158,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
       />
 
       {/* Squashed Quick Bar to Edit & Save Logo, Name & Slogan */}
-      {!compact && canEdit && available && !held && (
+      {!compact && canEdit && editableRecord && !held && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#A855F7]/50 bg-[#081018] px-3 py-1.5 text-white shadow-sm">
           <span className="text-[11px] font-extrabold text-white">
             Software: ComplianceHR Infinity · Complete Control. Greater Confidence. Brighter Success.
@@ -172,7 +175,7 @@ function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
         </div>
       )}
 
-      {editingIdentity && canEdit && available && !held && (
+      {editingIdentity && canEdit && editableRecord && !held && (
         <div
           className="rounded-xl border-2 border-violet-300 p-4"
           style={{

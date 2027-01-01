@@ -35,10 +35,10 @@ function ScopedBusinessIdentityCard({scope,actions}){
       try {
         const branding = await loadCompanyBranding();
         if(!current())return;
-        if(branding.brandingStatus!=='observed'){setLoadError('Saved business identity could not be confirmed. Reconcile business details before editing.');return;}
+        if(branding.brandingStatus!=='observed'||!branding.providerId||branding.logoStatus==='unavailable'){setLoadError('Saved business identity could not be confirmed. Reconcile business details before editing.');return;}
         setCompanyName(branding.companyName || '');
         setSlogan(branding.slogan || '');
-        setLogoUrl(branding.logoUrl || '');
+        setLogoUrl(branding.recordedLogoUrl || '');
         setProviderId(branding.providerId || '');
       } catch { if(current())setLoadError('Business identity unavailable. Reopen after checking the register.'); } finally {
         if(current())setLoading(false);
@@ -61,7 +61,7 @@ function ScopedBusinessIdentityCard({scope,actions}){
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
       if(!current())return;
       setLogoUrl(file_url);
-      toast({ title: 'Logo uploaded - click save to apply' });
+      toast({ title: 'Logo upload returned a URL',description:'Save and verify the business identity before use.' });
     } catch (error) {
       toast({ title: 'Logo upload failed', description: error.message, variant: 'destructive' });
     } finally {
@@ -77,7 +77,7 @@ function ScopedBusinessIdentityCard({scope,actions}){
       if(!current())return;
       setCompanyName(branding.companyName);
       setSlogan(branding.slogan);
-      setLogoUrl(branding.logoUrl || '');
+      setLogoUrl(branding.recordedLogoUrl || '');
       setProviderId(branding.providerId || providerId);
       toast({ title: 'Business identity saved and readback matched' });
     } catch (error) {

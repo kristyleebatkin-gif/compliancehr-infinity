@@ -28,6 +28,8 @@ const DEFAULTS = {
   slogan: 'Complete Control. Greater Confidence. Brighter Success.',
   logoUrl: OFFICIAL_LOGO_WITH_SLOGAN_URL,
   logoDataUrl: '',
+  recordedLogoUrl: '',
+  logoStatus:'not-recorded',
   // Contact details always come from the business's own Business Details record;
   // no business's address, ABN, phone or email is built into the app.
   addressLine: '',
@@ -118,7 +120,8 @@ export async function loadCompanyBranding() {
   }
   if(!provider&&!business){cache.set(scope,DEFAULTS);return {...DEFAULTS,providerId:''};}
   const businessBranding=businessToBranding(business);
-  const logoUrl=supportedBrandingLogo(provider?.logo_url)?provider.logo_url:DEFAULTS.logoUrl;
+  const recordedLogoUrl=supportedBrandingLogo(provider?.logo_url)?provider.logo_url:'';
+  const logoUrl=recordedLogoUrl||DEFAULTS.logoUrl;
   let logoDataUrl='';
   // No logo cached under a different source URL; stale responses cannot update cache.
   const previous=cache.get(scope);
@@ -132,7 +135,7 @@ export async function loadCompanyBranding() {
   const value={
     ...businessBranding,companyName:companyName||DEFAULTS.companyName,
     slogan:provider?String(provider.document_slogan??'').trim():DEFAULTS.slogan,
-    logoUrl,logoDataUrl,logoStatus:provider?.logo_url?(supportedBrandingLogo(provider.logo_url)?'source-observed':'unavailable'):'not-recorded',brandingStatus:companyName?'observed':'unavailable',
+    logoUrl,logoDataUrl,recordedLogoUrl,logoStatus:provider?.logo_url?(supportedBrandingLogo(provider.logo_url)?'source-observed':'unavailable'):'not-recorded',brandingStatus:companyName?'observed':'unavailable',
   };
   return {...cacheCompanyBranding(value,scope),providerId:provider?.id||''};
 }
@@ -141,9 +144,14 @@ export async function saveCompanyBranding({providerId,companyName,slogan,logoUrl
   const scope=check(expectedScope);
   const actor=await observedActor(scope);
   if(!['admin','Provider Administrator'].includes(actor.role))throw new Error('Authorised provider administrator required.');
+  if(typeof providerId!=='string'||!providerId.trim())throw new Error('An exact active provider branding record is required; reconcile or set up the provider first.');
   if(typeof companyName!=='string'||!companyName.trim())throw new Error('Business name is required.');
   if(logoUrl&&!supportedBrandingLogo(logoUrl))throw new Error('Business logo source not supported.');
   const payload={provider_name:companyName.trim(),logo_url:logoUrl||''};
+  // Re-observe the exact active provider. No implicit selection of inactive records.
+  const existing=await loadCompanyBranding();
+  check(scope);
+  if(existing.brandingStatus!=='observed'||existing.providerId!==providerId||existing.logoStatus==='unavailable')throw new Error('Current provider branding could not be confirmed.');
   const response=await base44.functions.invoke('updateCompanyBranding',{
     tenant_id:scope.tenant,provider_id:providerId||'',company_name:payload.provider_name,
     company_slogan:slogan?.trim()||'',logo_url:payload.logo_url,
@@ -154,7 +162,7 @@ export async function saveCompanyBranding({providerId,companyName,slogan,logoUrl
   const saved=await loadCompanyBranding();
   check(scope);
   if(saved.brandingStatus!=='observed'||saved.providerId!==response.data.provider_id||saved.companyName!==payload.provider_name||
-    saved.slogan!==String(slogan??'').trim()||saved.logoUrl!==(payload.logo_url||DEFAULTS.logoUrl))throw new Error('Branding readback could not be confirmed. Reconcile before retrying.');
+    saved.slogan!==String(slogan??'').trim()||saved.recordedLogoUrl!==payload.logo_url)throw new Error('Branding readback could not be confirmed. Reconcile before retrying.');
   window.dispatchEvent(new CustomEvent('company-identity-saved',{detail:{companyName:saved.companyName,scopeKey:scope.key}}));
   return {...saved,active:true};
 }

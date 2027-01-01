@@ -89,3 +89,11 @@ test('source contracts: no persistent logo cache, own projections and explicit s
  assert.match(i,/saveCompanyBranding\(\{ providerId, companyName, slogan, logoUrl \},scope\)/);assert.match(s,/\},scope\)/);
  assert.match(i,/scopeKey===scope.key/);assert.match(s,/scopeKey===scope.key/);
 });
+test('display-only default logo stays separate from saved business logo and no implicit provider selection',()=>{
+ const b=source('src/lib/companyBranding.js'),i=source('src/components/safe/BusinessIdentityCard.jsx'),s=source('src/components/safe/SoftwareAndSafeBanner.jsx');
+ assert.match(b,/const logoUrl=recordedLogoUrl\|\|DEFAULTS.logoUrl/);
+ assert.match(b,/An exact active provider branding record is required/);
+ assert.match(b,/existing.providerId!==providerId/);
+ assert.match(b,/saved.recordedLogoUrl!==payload.logo_url/);
+ assert.match(i,/setLogoUrl\(branding.recordedLogoUrl/);assert.match(s,/b\?\.recordedLogoUrl/);
+});

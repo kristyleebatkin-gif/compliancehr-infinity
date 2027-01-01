@@ -212,7 +212,7 @@ function ScopedBusinessDetailsCard({scope}) {
       icon: ScrollText,
       color: '#c026d3',
       title: '10. Quote Terms',
-      shared: [`Valid ${form.quote_validity_days || 30} Days`, 'NDIS Pricing Schedule', 'Quote Centre Defaults'],
+      shared: [form.quote_validity_days?`Valid ${form.quote_validity_days} days`:'Quote period not set', 'Quote Centre settings'],
     },
   ];
 
