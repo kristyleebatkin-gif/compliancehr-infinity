@@ -1,32 +1,40 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { useRole } from '@/lib/useRole';
-import { profileRecordScope, preparePersonalProfileAccess } from '@/lib/personalProfileAccess';
+import { preparePersonalProfileAccess } from '@/lib/personalProfileAccess';
 import { loadProfileWithTimeout } from '@/lib/profileLoading';
+import { profileRecordContext, profileRecordKey, readScopedProfileRecord, sameProfileContext } from '@/lib/scopedProfileRecord';
 
 export default function useProfileRecord(entityName, id) {
   const { user, role } = useRole();
+  const context = profileRecordContext(user,role,entityName,id);
+  const current = useRef(null);
+  current.current=context;
+  const active=useRef(true);
+  useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
+  const enabled=Boolean(context);
   const query = useQuery({
-    queryKey: ['profile-record', entityName, id, user?.id, role],
-    queryFn: () => loadProfileWithTimeout(async () => {
-      await preparePersonalProfileAccess();
-      const scope = profileRecordScope(role, user, entityName);
-      const page = await base44.entities[entityName].filter({ ...scope, id }, { limit: 1 });
-      return page.items[0] || null;
-    }),
-    enabled: Boolean(id && user?.id),
-    retry: false,
+    queryKey: profileRecordKey(context),
+    queryFn: () => loadProfileWithTimeout(async () => ({
+      context, profile: await readScopedProfileRecord({client:base44,context,
+        currentContext:()=>active.current?current.current:null,preparePersonal:preparePersonalProfileAccess})
+    })),
+    enabled,
+    staleTime:0,
+    refetchOnMount:'always',
+    retry:false,
   });
-  // Live updates: the profile re-reads the moment the record changes anywhere
-  // in the app, so profiles stay in sync with the Our staff/participant lists.
+  const tenantId=context?.scope.tenantId, actorId=context?.scope.id, rawRole=context?.scope.role, email=context?.email;
   useEffect(() => {
-    if (!id || !user?.id) return undefined;
+    if (!enabled) return undefined;
     const entity = base44.entities[entityName];
     if (!entity?.subscribe) return undefined;
     return entity.subscribe(() => { query.refetch(); });
-  }, [entityName, id, user?.id, query.refetch]);
-  const missingAccount = !user?.id ? new Error('Your account could not be loaded. Please sign in again.') : null;
-  const missingId = !id ? new Error('No profile was selected.') : null;
-  return { profile: query.data, loading: Boolean(id && user?.id) && query.isLoading, error: missingAccount || missingId || query.error, refresh: query.refetch };
+  }, [entityName,id,enabled,actorId,tenantId,rawRole,email,role,query.refetch]);
+  // Do not display a cached response during a fresh request or after scope change.
+  const profile = enabled && !query.isFetching && !query.error && sameProfileContext(context,query.data?.context) ? query.data.profile : undefined;
+  const missing = !enabled ? new Error(id?'An active, approved workspace is required to open this profile.':'No profile was selected.') : null;
+  return {profile,loading:enabled && (query.isLoading || query.isFetching),error:missing || query.error,
+    refresh:()=>enabled && query.refetch()};
 }
