@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useEffect, useState, useRef } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { loadCompanyBranding, saveCompanyBranding } from '@/lib/companyBranding';
+import { useRole } from '@/lib/useRole';
+import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
+import { checkedBrandingPage } from '@/lib/brandingScope';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -25,19 +28,17 @@ export const SOFTWARE_INFO = {
     email: 'kristyleebatkin@live.com.au',
   },
   business: {
-    business_name: 'ComplianceHR Infinity',
-    short_name: 'ComplianceHR Infinity',
-    trading_name: 'ComplianceHR Infinity',
-    abn: '11769681650',
-    ndis_provider_number: '4-LPHJR5O',
-    address_line: 'U5/14 Keane Street, Currajong, QLD, 4812',
-    contact_person: 'Administration',
-    phone: '0402 165 668',
-    email: 'kristyleebatkin@live.com.au',
+    business_name: '', short_name: '', trading_name: '', abn: '', ndis_provider_number: '', address_line: '', contact_person: '', phone: '', email: '',
   },
 };
 
-export default function SoftwareAndSafeBanner({ compact = false }) {
+export default function SoftwareAndSafeBanner({compact=false}){
+  const {user}=useRole();
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  if(!scope||scope.tenant==='shared')return <p role="status" className="text-sm">Business identity unavailable.</p>;
+  return <ScopedSoftwareAndSafeBanner key={scope.key} scope={scope} compact={compact} canEdit={['admin','Provider Administrator'].includes(user?.role)}/>;
+}
+function ScopedSoftwareAndSafeBanner({scope,compact,canEdit}){
   const { toast } = useToast();
   const [branding, setBranding] = useState({
     companyName: SOFTWARE_INFO.business.business_name,
@@ -49,21 +50,27 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
   const [editingIdentity, setEditingIdentity] = useState(false);
   const [savingIdentity, setSavingIdentity] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [available,setAvailable]=useState(false);
+  const [held,setHeld]=useState(false);
+  const lock=useRef(false);
+  const current=()=>sameClientScope(scope,getClientTenantContext());
 
   const load = async () => {
     try {
       const [b, page] = await Promise.all([
         loadCompanyBranding(),
-        base44.entities.BusinessDetails.list({ sort: '-created_date', limit: 1 }).catch(() => ({ items: [] })),
+        base44.entities.BusinessDetails.filter({tenant_id:scope.tenant},{sort:'-created_date',limit:2,fields:['id','tenant_id','business_name','trading_name','abn','ndis_provider_number','address_line','contact_person','phone','email']}),
       ]);
-      const rec = page.items?.[0];
+      if(!current())return;
+      const rec=checkedBrandingPage(page,scope);
+      setAvailable(b.brandingStatus==='observed');
       setBranding({
         companyName: rec?.business_name || b?.companyName || SOFTWARE_INFO.business.business_name,
         slogan: b?.slogan || SOFTWARE_INFO.slogan,
         logoUrl: b?.logoUrl || DEFAULT_LOGO,
         providerId: b?.providerId || '',
       });
-      if (rec) {
+      if (rec&&b.brandingStatus==='observed') {
         setBusiness({
           business_name: rec.business_name || SOFTWARE_INFO.business.business_name,
           short_name: SOFTWARE_INFO.business.short_name,
@@ -75,24 +82,27 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
           phone: rec.phone || SOFTWARE_INFO.business.phone,
           email: rec.email || SOFTWARE_INFO.business.email,
         });
-      }
+      }else setBusiness(SOFTWARE_INFO.business);
     } catch {
-      // Fallback to saved defaults
+      if(current()){setAvailable(false);setBusiness(SOFTWARE_INFO.business);setBranding({companyName:'',slogan:'',logoUrl:DEFAULT_LOGO,providerId:''});}
     }
   };
 
   useEffect(() => {
     load();
-    const refresh = () => load();
+    const refresh = event => {if(current()&&event.detail?.scopeKey===scope.key)load();};
     window.addEventListener('company-identity-saved', refresh);
     return () => window.removeEventListener('company-identity-saved', refresh);
   }, []);
 
   const handleUploadLogo = async (file) => {
-    if (!file) return;
+    if (!file||!current()||!canEdit||!available||held||lock.current)return;
+    const actor=await base44.auth.me().catch(()=>null);
+    if(!current()||approvedClientScope(getClientTenantContext(),actor)?.key!==scope.key)return;
     setUploadingLogo(true);
     try {
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      if(!current())return;
       setBranding((prev) => ({ ...prev, logoUrl: file_url }));
       toast({ title: 'Logo uploaded — click Save to apply everywhere' });
     } catch (err) {
@@ -103,14 +113,16 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
   };
 
   const handleSaveIdentity = async () => {
-    setSavingIdentity(true);
+    if(!current()||!canEdit||!available||held||lock.current||uploadingLogo)return;
+    lock.current=true;setSavingIdentity(true);
     try {
       const saved = await saveCompanyBranding({
         providerId: branding.providerId,
         companyName: branding.companyName,
         slogan: branding.slogan,
         logoUrl: branding.logoUrl,
-      });
+      },scope);
+      if(!current())return;
       setBranding((prev) => ({
         ...prev,
         companyName: saved.companyName,
@@ -119,16 +131,18 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
         providerId: saved.providerId || prev.providerId,
       }));
       setEditingIdentity(false);
-      toast({ title: 'Saved Logo, Business Name, and Slogan to Company Safe' });
+      toast({ title: 'Business identity readback matched' });
     } catch (err) {
-      toast({ title: 'Save failed', description: err.message, variant: 'destructive' });
+      if(current()){setHeld(true);toast({title:'Branding save not confirmed',description:'Reconcile before reopening this editor.',variant:'destructive'});}
     } finally {
-      setSavingIdentity(false);
+      lock.current=false;if(current())setSavingIdentity(false);
     }
   };
 
+  if(!current())return <p role="alert">Account scope changed.</p>;
   return (
     <section className="space-y-3">
+      {!available&&<p role="status" className="text-xs text-muted-foreground">Business identity not confirmed. Showing platform branding only.</p>}
       {/* Top-Left Frame (Logo, Name, Slogan + Chair Back Front Left) & Twice-Size Top-Right Colour Area */}
       <ExecutiveWallScene
         logoUrl={branding.logoUrl || DEFAULT_LOGO}
@@ -141,7 +155,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
       />
 
       {/* Squashed Quick Bar to Edit & Save Logo, Name & Slogan */}
-      {!compact && (
+      {!compact && canEdit && available && !held && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#A855F7]/50 bg-[#081018] px-3 py-1.5 text-white shadow-sm">
           <span className="text-[11px] font-extrabold text-white">
             Software: ComplianceHR Infinity · Complete Control. Greater Confidence. Brighter Success.
@@ -158,7 +172,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
         </div>
       )}
 
-      {editingIdentity && (
+      {editingIdentity && canEdit && available && !held && (
         <div
           className="rounded-xl border-2 border-violet-300 p-4"
           style={{
@@ -187,14 +201,14 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
               <div className="flex items-center gap-1.5">
                 <Input aria-label="https://"
                   value={branding.logoUrl}
-                  onChange={(e) => setBranding((prev) => ({ ...prev, logoUrl: e.target.value }))}
+                  readOnly
                   placeholder="https://..."
                   className="bg-white font-bold h-8 text-xs"
                 />
                 <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-violet-400 bg-white px-2.5 py-1.5 text-xs font-extrabold text-violet-800 shadow-sm hover:bg-violet-50">
                   {uploadingLogo ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5 text-pink-600" />}
                   Upload
-                  <input type="file" className="hidden" accept=".png,.jpg,.jpeg,.webp,.svg" onChange={(e) => handleUploadLogo(e.target.files?.[0])} />
+                  <input type="file" className="hidden" disabled={savingIdentity||uploadingLogo||held} accept=".png,.jpg,.jpeg,.webp" onChange={(e) => handleUploadLogo(e.target.files?.[0])} />
                 </label>
               </div>
             </div>
@@ -203,7 +217,7 @@ export default function SoftwareAndSafeBanner({ compact = false }) {
             <Button
               size="sm"
               onClick={handleSaveIdentity}
-              disabled={savingIdentity}
+              disabled={savingIdentity||uploadingLogo||held}
               className="text-white font-extrabold shadow-md"
               style={{ background: SQUISHED_GRADIENT }}
             >
