@@ -253,6 +253,7 @@ export async function confirmEmployeeNote(client, scope, draft) {
     log_type: kind === 'Employee Log' ? values.log_type || 'General Administration' : '',
     travel_km: travel, medication_supervised: values.medication_supervised,
     ...Object.fromEntries(strings.map(key => [key, values[key]])) }, [...strings, 'log_type', 'medication_supervised']);
+  if(!details.goal_id&&((saved.goal!=null&&saved.goal!=='')||saved.goal_note_created===true))fail();
   let actual;
   try { actual = attachmentPairs(JSON.parse(saved.attachments_json)); } catch { fail(); }
   if (JSON.stringify(actual) !== JSON.stringify(expectedAttachments)) fail();

@@ -103,7 +103,7 @@ export default function Frontline60SecondFieldBar() {
         goal_note_created: false,
       } });
       setForm((f) => ({ ...f, goal: '', note_summary: '', incident_occurred: false }));
-      setSavedBanner(goalContext ? 'Shift note saved. Goal progress update not confirmed; review the linked participant goal in the full workspace.' : 'Shift note saved.');
+      setSavedBanner(goalContext ? 'Shift note saved. Historical goal context is unverified; no goal progress linkage was requested.' : 'Shift note saved.');
     } catch {
       if (attemptedWrite) {
         setUncertainSave(true);

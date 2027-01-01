@@ -10,6 +10,7 @@ function ScopedRostering(props) {
 }
 import VehicleSafetyCheckPanel from '@/components/rostering/VehicleSafetyCheckPanel';
 import { base44, getClientTenantContext } from '@/api/base44Client';
+import { canRetainRosterGoal } from '@/lib/goalLineageHold';
 import { confirmedRosterRecipients } from '@/lib/rosterRecipientIdentity';
 import { useQuery } from '@tanstack/react-query';
 import { useRole } from '@/lib/useRole';
@@ -200,6 +201,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
     try {
       const scopedData = { ...data, ...scope };
       Object.assign(scopedData, await confirmedRosterRecipients(base44,scopedData,getClientTenantContext().tenantId));
+      if(!canRetainRosterGoal(editingShift,scopedData))throw new Error('Historical goal identity cannot be confirmed. Clear the historical goal label explicitly before saving.');
       // Correcting notes or status on an existing assignment is not a new assignment.
       const sameAssignment = editingShift && !(['Cancelled','Missed','Completed'].includes(editingShift.status) && ['Scheduled','In Progress'].includes(scopedData.status)) && ['employee_name', 'staff_profile_id', 'participant_id', 'date', 'start_time', 'end_time'].every((k) => (editingShift[k] || '') === (scopedData[k] || ''));
       if (scopedData.employee_name && scopedData.status !== 'Cancelled' && !sameAssignment) {
@@ -264,6 +266,7 @@ function Rostering({ profile, profileKind, ourView = false, embedded = false } =
       if (toCreate.length === 0) {
         toast({ title: 'Nothing to copy', description: 'Last week was empty or all of its shifts are already rostered this week.' });
       } else {
+        if(toCreate.some(shift=>!canRetainRosterGoal(null,shift)))throw new Error('A copied shift contains an unverified historical goal label. Create new shifts without goal links; existing records are unchanged.');
         const { shifts, unassigned } = splitAssignable(toCreate, await readAssignmentContext(weekRange.from, weekRange.to));
         await base44.entities.Shift.bulkCreate(shifts);
         toast({
