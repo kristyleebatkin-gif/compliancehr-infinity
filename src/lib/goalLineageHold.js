@@ -1,5 +1,5 @@
 import { actorScope, sameActor, validatePage } from './workflowUiReceipts.js';
-import { participantDocumentContext, verifyParticipantDocumentScope } from './participantDocumentScope.js';
+import { participantDocumentContext, sameParticipantDocumentContext, verifyParticipantDocumentScope } from './participantDocumentScope.js';
 import { participantVaultIdentity } from './documentFileHold.js';
 
 export const GOAL_LINK_HOLD='Goal linking is unavailable until stable participant and source-record identity can be verified. Existing records are retained.';
@@ -30,12 +30,13 @@ export function participantProgressContext(user,profile){
 export async function readParticipantProgress(client,context,current){
  await verifyParticipantDocumentScope(client,context,current);
  const user=await client.auth.me();
+ if(!sameActor(actorScope(user),context.actor)||user.email!==context.email||!sameParticipantDocumentContext(context,current()))fail();
  const page=validatePage(await client.entities.ParticipantGoalProgress.filter({tenant_id:context.actor.tenantId,participant_id:context.participantId},{sort:'-date',limit:50}));
  const allowed=(row,actor)=>canonicalManagers.includes(actor.role)||(Array.isArray(row.team_worker_ids)&&row.team_worker_ids.includes(actor.id))||(actor.role==='Participant'&&row.participant_user_id===actor.id)||(actor.role==='Auditor'&&row.audit_consent==='Audit consent received');
  if(!sameActor(actorScope(user),context.actor)||user.email!==context.email||page.items.length>50||(page.has_more&&!page.items.length)||page.items.some(row=>row.tenant_id!==context.actor.tenantId||row.participant_id!==context.participantId||!allowed(row,user)))fail();
  await verifyParticipantDocumentScope(client,context,current);
  const fresh=await client.auth.me();
- if(!sameActor(actorScope(fresh),context.actor)||fresh.email!==context.email||!current()||!sameActor(current().actor,context.actor)||current().participantId!==context.participantId||page.items.some(row=>!allowed(row,fresh)))fail();
+ if(!sameActor(actorScope(fresh),context.actor)||fresh.email!==context.email||!sameParticipantDocumentContext(context,current())||page.items.some(row=>!allowed(row,fresh)))fail();
  return {items:page.items.map(row=>({id:row.id,goal:typeof row.goal==='string'?row.goal:'Not recorded',date:typeof row.date==='string'?row.date:'Not recorded',progress:typeof row.progress_pct==='number'&&Number.isFinite(row.progress_pct)?row.progress_pct:null,notes:typeof row.progress_towards_goal==='string'?row.progress_towards_goal:''})),partial:page.has_more};
 }
 // A pre-existing roster label may be kept only for the same existing shift and
