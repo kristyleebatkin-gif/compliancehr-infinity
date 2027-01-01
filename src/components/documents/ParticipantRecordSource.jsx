@@ -14,6 +14,7 @@ export default function ParticipantRecordSource({ entity, participant, documentT
 function ScopedParticipantRecords({context,title}){
  const current=useRef(null);current.current=context;
  const active=useRef(true);
+ const viewScope=useRef(Symbol('participant document viewer'));
  const generation=useRef(0);
  const gate=useRef(false);
  const listing=useRef({items:[],next:null,used:[]});
@@ -42,7 +43,7 @@ function ScopedParticipantRecords({context,title}){
      if(token===generation.current){gate.current=false;if(currentIs(ctx))setLoading(false);}
    }
  },[]);
- useEffect(()=>{active.current=true;load();return()=>{active.current=false;generation.current++;gate.current=false;};},[load]);
+ useEffect(()=>{active.current=true;load();return()=>{active.current=false;generation.current++;gate.current=false;window.dispatchEvent(new CustomEvent('chr:close-scoped-document',{detail: viewScope.current}));};},[load]);
  const open=async(record)=>{
    if(gate.current||loading||error||openError)return;
    const ctx=current.current,token=++generation.current;
@@ -53,7 +54,7 @@ function ScopedParticipantRecords({context,title}){
      if(!visible()||!currentIs(ctx))return;
      const {openDocumentInViewer}=await import('@/lib/openDocument');
      // Structured record only: no original-file signing until storage provenance is verified.
-     await openDocumentInViewer(fresh,{structuredOnly:true,verifyScope:async()=>{const checked=await readParticipantDocumentForOpen({client:base44,context:ctx,currentContext:visible,id:fresh.id});if(JSON.stringify(checked)!==JSON.stringify(fresh))throw new Error('Record changed');}});
+     await openDocumentInViewer(fresh,{structuredOnly:true,viewScope:viewScope.current,verifyScope:async()=>{const checked=await readParticipantDocumentForOpen({client:base44,context:ctx,currentContext:visible,id:fresh.id});if(JSON.stringify(checked)!==JSON.stringify(fresh))throw new Error('Record changed');}});
    }catch{
      if(visible()&&currentIs(ctx)){setOpenError('Document access could not be confirmed. Refresh the register before opening it again.');setItems([]);setCursor(null);listing.current={items:[],next:null,used:[]};}
    }finally{

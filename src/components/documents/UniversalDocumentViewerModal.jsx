@@ -20,6 +20,9 @@ import {
 import { exportDocumentRecord } from '@/lib/openDocument';
 import { useRole } from '@/lib/useRole';
 import { actorScope, sameActor } from '@/lib/workflowUiReceipts';
+import { verifyViewerAction } from '@/lib/participantDocumentScope';
+import { base44 } from '@/api/base44Client';
+import { toast } from 'sonner';
 
 export default function UniversalDocumentViewerModal() {
   const {user}=useRole();
@@ -33,30 +36,59 @@ export default function UniversalDocumentViewerModal() {
     resolvedUrl: '',
   });
 
+  const activeViewer=useRef(null);
+  const running=useRef(null);
+  const [busy,setBusy]=useState(false);
+  const closeViewer=()=>{
+    activeViewer.current=null;running.current=null;setBusy(false);
+    setState({open:false,controlled:null,resolvedUrl:''});
+  };
+  const checkedAction=async(action)=>{
+    const expected=activeViewer.current;
+    if(!expected||running.current)return;
+    const token=Symbol('viewer action');running.current=token;setBusy(true);
+    const isCurrent=()=>activeViewer.current===expected&&running.current===token&&sameActor(expected.actor,current.current?.actor)&&expected.email===current.current?.email;
+    try{
+      await verifyViewerAction(base44,expected,isCurrent);
+      if(!isCurrent())return;
+      action(expected.controlled);
+    }catch{
+      if(activeViewer.current===expected){
+        closeViewer();toast.error('Document access could not be confirmed. Reopen the record before exporting.');
+      }
+    }finally{
+      if(running.current===token){running.current=null;setBusy(false);}
+    }
+  };
   useEffect(() => {
     const handleOpen = (event) => {
       const detail = event?.detail;
       if (!detail?.controlled || !sameActor(detail.actor,current.current?.actor) || detail.email!==current.current?.email) return;
-      setState({
+      if(detail.originalFileWithheld&&typeof detail.verifyScope!=='function')return;
+      const next={
         open: true,
         controlled: detail.controlled,
         resolvedUrl: detail.originalFileWithheld ? '' : detail.resolvedUrl || '',
         originalFileWithheld: !!detail.originalFileWithheld, actor: detail.actor, email: detail.email,
-      });
+        verifyScope: detail.verifyScope, viewScope: detail.viewScope,
+      };
+      activeViewer.current=next;running.current=null;setBusy(false);setState(next);
     };
+    const handleClose=event=>{if(event.detail&&activeViewer.current?.viewScope===event.detail)closeViewer();};
     window.addEventListener('chr:open-document', handleOpen);
-    return () => window.removeEventListener('chr:open-document', handleOpen);
+    window.addEventListener('chr:close-scoped-document',handleClose);
+    return () => {window.removeEventListener('chr:open-document', handleOpen);window.removeEventListener('chr:close-scoped-document',handleClose);};
   }, []);
 
   const identityKey=JSON.stringify(identity);
-  useEffect(()=>{setState(prev=>sameActor(prev.actor,current.current?.actor)&&prev.email===current.current?.email?prev:{open:false,controlled:null,resolvedUrl:''});},[identityKey]);
+  useEffect(()=>{const old=activeViewer.current;if(old&&(!sameActor(old.actor,current.current?.actor)||old.email!==current.current?.email))closeViewer();},[identityKey]);
   const rec = state.controlled;
   if (!rec || !sameActor(state.actor,identity?.actor) || state.email!==identity?.email) return null;
 
   return (
     <Dialog
       open={state.open}
-      onOpenChange={(isOpen) => { if(!isOpen)setState({open:false,controlled:null,resolvedUrl:''}); }}
+      onOpenChange={(isOpen) => { if(!isOpen)closeViewer(); }}
     >
       <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto border-2 border-[#0A2B6D] bg-white p-0 sm:rounded-2xl">
         {/* Clean Solid Dark Blue & Light Blue Controlled Document Header (No Gradient) */}
@@ -88,7 +120,8 @@ export default function UniversalDocumentViewerModal() {
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/20 pt-3">
             <Button
               size="sm"
-              onClick={() => exportDocumentRecord(rec, 'pdf')}
+              disabled={busy}
+              onClick={() => checkedAction(record=>exportDocumentRecord(record, 'pdf'))}
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-[#F0F7FF]"
             >
               <Download className="mr-1.5 h-3.5 w-3.5 text-[#0072FF]" />
@@ -96,7 +129,8 @@ export default function UniversalDocumentViewerModal() {
             </Button>
             <Button
               size="sm"
-              onClick={() => exportDocumentRecord(rec, 'word')}
+              disabled={busy}
+              onClick={() => checkedAction(record=>exportDocumentRecord(record, 'word'))}
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-[#F0F7FF]"
             >
               <FileText className="mr-1.5 h-3.5 w-3.5 text-[#0072FF]" />
@@ -104,7 +138,8 @@ export default function UniversalDocumentViewerModal() {
             </Button>
             <Button
               size="sm"
-              onClick={() => exportDocumentRecord(rec, 'excel')}
+              disabled={busy}
+              onClick={() => checkedAction(record=>exportDocumentRecord(record, 'excel'))}
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-[#F0F7FF]"
             >
               <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5 text-[#0A2B6D]" />
@@ -112,7 +147,8 @@ export default function UniversalDocumentViewerModal() {
             </Button>
             <Button
               size="sm"
-              onClick={() => window.print()}
+              disabled={busy}
+              onClick={() => checkedAction(()=>window.print())}
               className="bg-[#0072FF] text-white font-extrabold hover:bg-[#005bb5]"
             >
               <Printer className="mr-1.5 h-3.5 w-3.5 text-white" />
@@ -135,6 +171,7 @@ export default function UniversalDocumentViewerModal() {
         {/* Document Body */}
         <div className="space-y-4 p-4 sm:p-5 text-[#0A2B6D] bg-white">
           <p className="text-xs text-muted-foreground">Recorded values only. Opening or exporting this record does not verify, approve or file it.</p>
+          {busy&&<p role="status" className="text-xs">Checking document access...</p>}
           {state.originalFileWithheld&&<p role="status" className="rounded-lg border p-3 text-sm">Original uploaded file opening is withheld pending verified file authorization. This is a saved record view.</p>}
           {/* Attached Binary Preview if a real file URL exists */}
           {state.resolvedUrl && (
@@ -307,7 +344,8 @@ export default function UniversalDocumentViewerModal() {
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
-                onClick={() => exportDocumentRecord(rec, 'pdf')}
+                disabled={busy}
+              onClick={() => checkedAction(record=>exportDocumentRecord(record, 'pdf'))}
                 className="bg-[#0A2B6D] text-white text-xs font-extrabold hover:bg-[#0072FF]"
               >
                 <Download className="mr-1 h-3.5 w-3.5" /> Download PDF
@@ -315,7 +353,7 @@ export default function UniversalDocumentViewerModal() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => setState({open:false,controlled:null,resolvedUrl:''})}
+                onClick={closeViewer}
                 className="border-[#0A2B6D] bg-white text-xs font-extrabold text-[#0A2B6D]"
               >
                 Close Viewer

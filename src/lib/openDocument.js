@@ -55,7 +55,7 @@ export async function resolveDocumentUrl(doc = {}) {
   return '';
 }
 
-export async function openDocumentInViewer(doc = {}, { structuredOnly = false, verifyScope } = {}) {
+export async function openDocumentInViewer(doc = {}, { structuredOnly = false, verifyScope, viewScope } = {}) {
   try {
   const user = await base44.auth.me();
   const actor = actorScope(user);
@@ -69,7 +69,7 @@ export async function openDocumentInViewer(doc = {}, { structuredOnly = false, v
   if (verifyScope) await verifyScope();
   const result = { controlled, resolvedUrl, originalFileWithheld: structuredOnly };
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('chr:open-document', {detail: {...result, actor, email}}));
+    window.dispatchEvent(new CustomEvent('chr:open-document', {detail: {...result, actor, email, verifyScope, viewScope}}));
   }
   return result;
   } catch(error) {

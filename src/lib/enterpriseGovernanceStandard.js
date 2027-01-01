@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import { base44 } from '@/api/base44Client';
 import { downloadCsv } from '@/lib/csvExport';
 import { escapeDocumentHtml, spreadsheetDocumentText } from '@/lib/controlledDocumentEvidence';
+import { validId } from '@/lib/workflowUiReceipts';
 
 export const PLATFORM_14_FOUNDATION_DOMAINS = [
   'HR Management',
@@ -1029,7 +1030,7 @@ export function exportControlledRecordAsPdf(record, { save = true, log = true } 
     ['Module', record.module], ['Category', record.category], ['Owner', record.owner],
     ['Department', record.department], ['Created date', record.createdDate],
     ['Modified date', record.modifiedDate], ['Last review date', record.lastReviewDate],
-    ['Next review date', record.nextReviewDate], ['Review frequency', record.reviewFrequency],
+    ['Next review date', record.nextReviewDate], ['Expiry date', record.expiryDate], ['Review frequency', record.reviewFrequency],
     ['Approved by', record.approvedBy], ['Approval date', record.approvalDate],
   ];
   for (let index = 0; index < meta.length; index += 2) {
@@ -1054,6 +1055,7 @@ export function exportControlledRecordAsPdf(record, { save = true, log = true } 
   section('4. SCOPE AND INSTRUCTIONS', record.scope);
   section('5. RELATED DOCUMENTS AND OBLIGATIONS', (record.relatedDocuments || []).join('\n'));
   section('6. MAIN CONTENT', (record.mainFields || []).map((f) => `${f.label}: ${f.value || '____________________'}`).join('\n'));
+  section('RECORDED BODY TEXT', record.fullBodyText || 'Not recorded');
   section('7. EVIDENCE', (record.evidenceItems || []).join('\n') || 'No evidence items recorded.');
   section('8. ACTIONS', (record.actionsItems || []).join('\n') || 'No actions recorded.');
   section('9. REVIEW', [
@@ -1080,9 +1082,9 @@ export function exportControlledRecordAsPdf(record, { save = true, log = true } 
     doc.text(`Page ${page} of ${pages}`, width - margin, 812, { align: 'right' });
   }
   if (save) doc.save(`${record.documentNumber}-v${versionLabel}.pdf`);
-  if (log) base44.functions.invoke('logUserAction', {
+  if (log && validId(record.recordId)) base44.functions.invoke('logUserAction', {
     action: 'Export', entity_type: record.module || 'ControlledDocument',
-    record_id: record.documentNumber, record_title: record.documentName,
+    record_id: record.recordId, record_title: record.documentName,
     details: `Exported PDF (${record.documentNumber} ${record.versionNumber})`,
     route: typeof window !== 'undefined' ? window.location.pathname : '/compliance',
   }).catch(() => {});
@@ -1125,6 +1127,7 @@ export function exportControlledRecordAsWord(record) {
     <tr><td class="label">Created Date</td><td>${esc(record.createdDate)}</td><td class="label">Modified Date</td><td>${esc(record.modifiedDate)}</td></tr>
     <tr><td class="label">Last Review Date</td><td>${esc(record.lastReviewDate)}</td><td class="label">Next Review Date</td><td>${esc(record.nextReviewDate)}</td></tr>
     <tr><td class="label">Approved By</td><td>${esc(record.approvedBy)}</td><td class="label">Approval Date</td><td>${esc(record.approvalDate)}</td></tr>
+    <tr><td class="label">Expiry Date</td><td colspan="3">${esc(record.expiryDate || 'Not recorded')}</td></tr>
   </table>
 
   <h2>3. Purpose</h2>
@@ -1142,6 +1145,8 @@ export function exportControlledRecordAsWord(record) {
     ${(record.mainFields || []).map((f) => `<tr><td class="label">${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join('')}
   </table>
 
+  <h2>Recorded Body Text</h2>
+  <p style="white-space:pre-wrap">${esc(record.fullBodyText || 'Not recorded')}</p>
   <h2>7. Evidence Section</h2>
   <ul>${(record.evidenceItems || []).map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
 
@@ -1187,6 +1192,7 @@ export function exportControlledRecordAsExcel(record) {
     ['2. Document Control', 'Modified Date', record.modifiedDate],
     ['2. Document Control', 'Last Review Date', record.lastReviewDate],
     ['2. Document Control', 'Next Review Date', record.nextReviewDate],
+    ['2. Document Control', 'Expiry Date', record.expiryDate || 'Not recorded'],
     ['2. Document Control', 'Review Frequency', record.reviewFrequency],
     ['2. Document Control', 'Approved By', record.approvedBy],
     ['2. Document Control', 'Approval Date', record.approvalDate],
@@ -1194,8 +1200,11 @@ export function exportControlledRecordAsExcel(record) {
     ['4. Scope', 'Scope', record.scope],
     ['5. Related Documents', 'Linked Documents', (record.relatedDocuments || []).join(' | ')],
     ...(record.mainFields || []).map((f) => ['6. Main Content', f.label, f.value]),
+    ['6. Main Content', 'Recorded Body Text', record.fullBodyText || 'Not recorded'],
     ...(record.evidenceItems || []).map((e, i) => ['7. Evidence Section', `Evidence ${i + 1}`, e]),
     ...(record.actionsItems || []).map((a, i) => ['8. Actions Section', `Action ${i + 1}`, a]),
+    ['9. Review Section', 'Review Notes', record.reviewNotes || 'Not recorded'],
+    ['10. Approval Section', 'Approval Notes', record.approvalNotes || 'Not recorded'],
     ['9. Review Section', 'Reviewer & Outcome', `${record.reviewer || 'Not recorded'} (${record.reviewOutcome || 'Not recorded'})`],
     ['10. Approval Section', 'Approver & Date', `${record.approvedBy} (${record.approvalDate})`],
     ['11. Footer', 'Export status', 'Exporting does not verify, approve or file a record.'],
@@ -1238,12 +1247,20 @@ export function exportControlledRecordAsCsv(record) {
     { section: 'Document Control', field: 'Modified Date', value: record.modifiedDate },
     { section: 'Document Control', field: 'Last Review Date', value: record.lastReviewDate },
     { section: 'Document Control', field: 'Next Review Date', value: record.nextReviewDate },
+    { section: 'Document Control', field: 'Expiry Date', value: record.expiryDate || 'Not recorded' },
     { section: 'Document Control', field: 'Review Frequency', value: record.reviewFrequency },
     { section: 'Document Control', field: 'Approved By', value: record.approvedBy },
     { section: 'Document Control', field: 'Approval Date', value: record.approvalDate },
     { section: 'Purpose', field: 'Purpose', value: record.purpose },
     { section: 'Scope', field: 'Scope', value: record.scope },
+    { section: 'Related Documents', field: 'Recorded links', value: (record.relatedDocuments||[]).join(' | ') || 'Not recorded' },
     ...(record.mainFields || []).map((f) => ({ section: 'Main Content', field: f.label, value: f.value })),
+    { section: 'Main Content', field: 'Recorded Body Text', value: record.fullBodyText || 'Not recorded' },
+    { section: 'Review', field: 'Reviewer', value: record.reviewer || 'Not recorded' },
+    { section: 'Review', field: 'Outcome', value: record.reviewOutcome || 'Not recorded' },
+    { section: 'Review', field: 'Notes', value: record.reviewNotes || 'Not recorded' },
+    { section: 'Approval', field: 'Notes', value: record.approvalNotes || 'Not recorded' },
+    { section: 'Export', field: 'Meaning', value: 'Exporting does not verify, approve or file a record.' },
     ...(record.evidenceItems || []).map((e, i) => ({ section: 'Evidence', field: `Evidence ${i + 1}`, value: e })),
     ...(record.actionsItems || []).map((a, i) => ({ section: 'Actions', field: `Action ${i + 1}`, value: a })),
   ];
