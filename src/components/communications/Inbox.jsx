@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import CommunicationAttachments from '@/components/communications/CommunicationAttachments';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Loader2, Paperclip, Reply } from 'lucide-react';
-import { openAttachment } from '@/lib/commTypes';
+import { Loader2, Reply } from 'lucide-react';
 import ReplyDialog from './ReplyDialog';
 import { fetchAllRecords } from '@/lib/csvExport';
 
-const parseJson = (value, fallback = []) => { try { return JSON.parse(value || '') || fallback; } catch { return fallback; } };
+const parseJson = (value, fallback = []) => { try { const parsed = JSON.parse(value || ''); return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object' && !Array.isArray(item)) : fallback; } catch { return fallback; } };
 
 export default function Inbox() {
   const [me, setMe] = useState(null);
@@ -67,7 +67,7 @@ export default function Inbox() {
       ) : (
         <div className="space-y-2.5">
           {list.map((entry) => {
-            const attachments = parseJson(entry.attachments_json);
+            
             const recipients = parseJson(entry.recipients_json);
             return (
               <div key={entry.id} className="rounded-xl border border-white/15 bg-[#0A2B6D] p-3.5 text-white">
@@ -87,13 +87,7 @@ export default function Inbox() {
                   </p>
                 )}
                 {entry.body && <p className="mt-1.5 whitespace-pre-wrap text-sm text-slate-100">{entry.body}</p>}
-                {attachments.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {attachments.map((a, i) => (
-                      <Button key={i} variant="outline" size="sm" className="border-white/25 bg-[#0A2B6D] text-white" onClick={() => openAttachment(a)}><Paperclip className="h-3 w-3" />{a.name}</Button>
-                    ))}
-                  </div>
-                )}
+                <CommunicationAttachments record={entry} buttonClassName="border-white/25 bg-[#0A2B6D] text-white" />
               </div>
             );
           })}

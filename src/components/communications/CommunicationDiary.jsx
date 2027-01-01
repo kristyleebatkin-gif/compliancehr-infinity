@@ -2,15 +2,15 @@ import { confirmDelete } from '@/lib/confirmDelete';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import CommunicationAttachments from '@/components/communications/CommunicationAttachments';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Loader2, Paperclip, Reply, Trash2, Download } from 'lucide-react';
-import { openAttachment, exportCsv } from '@/lib/commTypes';
+import { Loader2, Reply, Trash2, Download } from 'lucide-react';
+import { exportCsv } from '@/lib/commTypes';
 import { fetchAllRecords } from '@/lib/csvExport';
 import ReplyDialog from './ReplyDialog';
 
-const parseJson = (value, fallback = []) => { try { return JSON.parse(value || '') || fallback; } catch { return fallback; } };
 
 export default function CommunicationDiary() {
   const [items, setItems] = useState([]);
@@ -82,7 +82,7 @@ export default function CommunicationDiary() {
   }[kind] || 'outline');
 
   const EntryCard = ({ entry, isReply }) => {
-    const attachments = parseJson(entry.attachments_json);
+    
     return (
       <div className={isReply ? 'rounded-lg border border-border/50 bg-muted/40 p-3' : 'rounded-xl border border-border/60 p-3.5'}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -116,13 +116,7 @@ export default function CommunicationDiary() {
           {entry.module && <span>Module: {entry.module}</span>}
           {(entry.management_copy || entry.send_copy_emails?.length > 0 || entry.email_sent) && <span>Email copy requested or marked; delivery not verified</span>}
         </div>
-        {attachments.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {attachments.map((a, i) => (
-              <Button key={i} variant="outline" size="sm" onClick={() => openAttachment(a)}><Paperclip className="h-3 w-3" />{a.name}</Button>
-            ))}
-          </div>
-        )}
+        <CommunicationAttachments record={entry} />
         {(childrenOf.get(entry.id) || []).map((child) => <div key={child.id} className="mt-2"><EntryCard entry={child} isReply /></div>)}
       </div>
     );

@@ -146,16 +146,6 @@ export async function loadManagementEmails() {
   return [...map.values()];
 }
 
-export async function openAttachment(att) {
-  const uri = att?.uri || att?.url || '';
-  if (!uri) return;
-  if (/^https?:/i.test(uri)) { window.open(uri, '_blank'); return; }
-  try {
-    const res = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: uri, expires_in: 600 });
-    if (res?.signed_url) window.open(res.signed_url, '_blank');
-  } catch { /* signed url unavailable */ }
-}
-
 export function exportCsv(filename, rows) {
   const header = Object.keys(rows[0] || {});
   const lines = [header.join(',')].concat(

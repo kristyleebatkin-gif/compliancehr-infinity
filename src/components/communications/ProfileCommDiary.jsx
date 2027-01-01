@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import CommunicationAttachments from '@/components/communications/CommunicationAttachments';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Loader2, MessageSquare, Paperclip } from 'lucide-react';
-import { SHIFT_TYPES, openAttachment } from '@/lib/commTypes';
+import { Loader2, MessageSquare } from 'lucide-react';
+import { SHIFT_TYPES } from '@/lib/commTypes';
 import ReplyDialog from './ReplyDialog';
 
-const parseJson = (value, fallback = []) => { try { return JSON.parse(value || '') || fallback; } catch { return fallback; } };
 
 export default function ProfileCommDiary({ participant }) {
   const [entries, setEntries] = useState([]);
@@ -88,7 +88,7 @@ export default function ProfileCommDiary({ participant }) {
               <p className="text-sm font-semibold">{group.key} <Badge variant="secondary">{group.entries.length}</Badge></p>
             )}
             {group.entries.map((e) => {
-              const attachments = parseJson(e.attachments_json);
+              
               return (
                 <div key={e.id} className="rounded-xl border border-border/60 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -110,13 +110,7 @@ export default function ProfileCommDiary({ participant }) {
                     {e.medication_supervised && <span>Med supervised: {e.medication_supervised}</span>}
                     {e.goal && <span>Goal: {e.goal}</span>}
                   </div>
-                  {attachments.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {attachments.map((a, i) => (
-                        <Button key={i} variant="outline" size="sm" onClick={() => openAttachment(a)}><Paperclip className="h-3 w-3" />{a.name}</Button>
-                      ))}
-                    </div>
-                  )}
+                  <CommunicationAttachments record={e} />
                 </div>
               );
             })}

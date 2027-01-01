@@ -3,13 +3,14 @@ import withEmployeeView from '@/components/withEmployeeView';
 import EmployeeDiary from '@/components/employee/EmployeeDiary';
 export default withEmployeeView(StaffCommPanel, EmployeeDiary);
 import { base44 } from '@/api/base44Client';
+import CommunicationAttachments from '@/components/communications/CommunicationAttachments';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Loader2, MessageSquare, Paperclip } from 'lucide-react';
-import { EMPLOYEE_LOG_TYPES, openAttachment, exportCsv } from '@/lib/commTypes';
+import { Download, Loader2, MessageSquare } from 'lucide-react';
+import { EMPLOYEE_LOG_TYPES, exportCsv } from '@/lib/commTypes';
 import ReplyDialog from './ReplyDialog';
 
-const parseJson = (value, fallback = []) => { try { return JSON.parse(value || '') || fallback; } catch { return fallback; } };
+const parseJson = (value, fallback = []) => { try { const parsed = JSON.parse(value || ''); return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object' && !Array.isArray(item)) : fallback; } catch { return fallback; } };
 
 function StaffCommPanel({ staff }) {
   const [entries, setEntries] = useState([]);
@@ -72,7 +73,7 @@ function StaffCommPanel({ staff }) {
           <div key={group.type} className="space-y-2">
             <p className="text-sm font-semibold">{group.type} <Badge variant="secondary">{group.entries.length}</Badge></p>
             {group.entries.map((e) => {
-              const attachments = parseJson(e.attachments_json);
+              
               return (
                 <div key={e.id} className="rounded-xl border border-border/60 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -87,13 +88,7 @@ function StaffCommPanel({ staff }) {
                   </div>
                   {e.body && <p className="mt-1 whitespace-pre-wrap text-sm text-foreground/80">{e.body}</p>}
                   {(e.staff_involved || []).length > 0 && <p className="mt-1 text-xs text-muted-foreground">Staff: {e.staff_involved.join(', ')}</p>}
-                  {attachments.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {attachments.map((a, i) => (
-                        <Button key={i} variant="outline" size="sm" onClick={() => openAttachment(a)}><Paperclip className="h-3 w-3" />{a.name}</Button>
-                      ))}
-                    </div>
-                  )}
+                  <CommunicationAttachments record={e} />
                 </div>
               );
             })}

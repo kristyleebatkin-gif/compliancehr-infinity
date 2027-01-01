@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import CommunicationAttachments from '@/components/communications/CommunicationAttachments';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, NotebookPen, Paperclip, X } from 'lucide-react';
-import { NOTE_TYPES, SHIFT_TYPES, NOTE_TIPS, loadManagementEmails, openAttachment, exportCsv } from '@/lib/commTypes';
+import { NOTE_TYPES, SHIFT_TYPES, NOTE_TIPS, loadManagementEmails, exportCsv } from '@/lib/commTypes';
 import { routeDiaryEntry } from '@/lib/commRouting';
 import { actorScope, requireSameActor, sameActor, UNCONFIRMED_WRITE } from '@/lib/workflowUiReceipts';
 import { readScopedRecord, confirmScopedCreate, confirmScopedUpdate, emailSubmissionOutcome } from '@/lib/shiftNoteReviewActions';
@@ -450,7 +451,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
         ) : filtered.length === 0 ? (
           <p className="text-sm text-muted-foreground">No notes match these filters.</p>
         ) : filtered.map((n) => {
-          const attachments = (() => { try { const files = JSON.parse(n.attachments_json || '[]'); return Array.isArray(files) ? files.filter(a => a && typeof a === 'object') : []; } catch { return []; } })();
+
           return (
             <div key={n.id} className="rounded-xl border border-border/60 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -475,13 +476,7 @@ export default function ShiftNotes({ selfOnly = false } = {}) {
                 {n.goal_note_created && <span className="text-safe">Goal progress marker recorded; review the linked goal</span>}{n.goal && !n.goal_note_created && <span>Goal progress write not confirmed</span>}
                 {n.management_copy && <span>{n.email_sent ? 'Management email submission marked; delivery not verified' : 'Management email submission not confirmed'}</span>}
               </div>
-              {attachments.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {attachments.map((a, i) => (
-                    <Button key={i} variant="outline" size="sm" onClick={() => openAttachment(a)}><Paperclip className="h-3 w-3" />{a.name}</Button>
-                  ))}
-                </div>
-              )}
+              <CommunicationAttachments record={n} />
             </div>
           );
         })}

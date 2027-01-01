@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import CommunicationAttachments from '@/components/communications/CommunicationAttachments';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ChevronDown, ChevronRight, Download, Loader2, NotebookPen, Paperclip } from 'lucide-react';
-import { EMPLOYEE_LOG_TYPES, COMMON_SUBJECTS, loadManagementEmails, openAttachment, exportCsv } from '@/lib/commTypes';
+import { EMPLOYEE_LOG_TYPES, COMMON_SUBJECTS, loadManagementEmails, exportCsv } from '@/lib/commTypes';
 import { useLegacyCommunicationSubmission } from '@/lib/useLegacyCommunicationSubmission';
 import { checkedEmailRecipients, communicationSubmissionMessage } from '@/lib/legacyCommunicationSubmission';
 import { readScopedRecord } from '@/lib/shiftNoteReviewActions';
@@ -229,13 +230,7 @@ export default function EmployeeCommLog({ selfOnly = false } = {}) {
                         {(n.staff_involved || []).length > 0 && <span>Staff: {n.staff_involved.join(', ')}</span>}
                         {(n.management_copy || n.send_copy_emails?.length > 0 || n.email_sent) && <span>Email copy requested or marked; delivery not verified</span>}
                       </div>
-                      {(() => { try { return (JSON.parse(n.attachments_json || '[]') || []).length > 0; } catch { return false; } })() && (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {(() => { try { return JSON.parse(n.attachments_json || '[]'); } catch { return []; } })().map((a, i) => (
-                            <Button key={i} variant="outline" size="sm" onClick={() => openAttachment(a)}><Paperclip className="h-3 w-3" />{a.name}</Button>
-                          ))}
-                        </div>
-                      )}
+                      <CommunicationAttachments record={n} />
                     </div>
                   ))}
                 </div>
