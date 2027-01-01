@@ -123,6 +123,8 @@ function ScopedNotifications({scope}) {
     if(writeLock.current||!current()||notification.read||!exactNotification(notification,scope))return;
     writeLock.current=true;setWriting(true);
     try{
+      const fresh=await base44.auth.me();
+      if(!current()||approvedClientScope(getClientTenantContext(),fresh)?.key!==scope.key)throw new Error('Account scope changed.');
       const before=await base44.entities.Notification.get(notification.id);
       if(!current()||before?.id!==notification.id||!exactNotification(before,scope))throw new Error('Notification identity not confirmed.');
       if(before.read!==true){
@@ -138,6 +140,8 @@ function ScopedNotifications({scope}) {
     if(writeLock.current||!current())return;
     writeLock.current=true;setWriting(true);
     try{
+      const fresh=await base44.auth.me();
+      if(!current()||approvedClientScope(getClientTenantContext(),fresh)?.key!==scope.key)throw new Error('Account scope changed.');
       const match={tenant_id:identity,recipient_id:actor,read:false};
       await base44.entities.Notification.updateMany(match,{$set:{read:true}});
       if(!current())return;

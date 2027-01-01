@@ -9,25 +9,33 @@ const rowTenant=r=>{
  return a&&b&&a!==b?null:a||b||null;
 };
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+// Realtime/UI checks reject explicitly malformed metadata rather than treating
+// a present-but-empty tenant or recipient as an absent field.
+const supplied=v=>v!==undefined&&v!==null;
+const strictRowTenant=row=>{
+ const a=row?.tenant_id,b=row?.data?.tenant_id;
+ if([a,b].some(v=>supplied(v)&&(typeof v!=='string'||!v.trim())))return null;
+ return rowTenant(row);
+};
 // A UI scope must match the current SDK session, not merely the React actor ID.
 export function approvedClientScope(ctx,user=ctx?.user){
  const tenant=ctx?.tenantId,key=clientContextKey(ctx);
  if(typeof tenant!=='string'||!tenant||typeof user?.id!=='string'||!user.id||
    user.account_status!=='Active'||user.access_approved!==true||!hasApprovedAccess(user)||
-   rowTenant(user)!==tenant||clientContextKey({...ctx,user})!==key)return null;
+   strictRowTenant(user)!==tenant||clientContextKey({...ctx,user})!==key)return null;
  return {key,tenant,actor:user.id,email:user.email};
 }
 export const sameClientScope=(scope,ctx)=>!!scope&&approvedClientScope(ctx)?.key===scope.key;
 export function checkedScopedRows(page,scope,limit,predicate=()=>true){
  const rows=Array.isArray(page)?page:page?.items;
  if(!scope||!Array.isArray(rows)||rows.length>limit||
-   rows.some(r=>typeof r?.id!=='string'||!r.id||rowTenant(r)!==scope.tenant||!predicate(r))||
+   rows.some(r=>typeof r?.id!=='string'||!r.id||strictRowTenant(r)!==scope.tenant||!predicate(r))||
    new Set(rows.map(r=>r.id)).size!==rows.length||
    (page?.has_more&&(typeof page.next_cursor!=='string'||!page.next_cursor)))throw invalid();
  return rows;
 }
-export const exactNotification=(row,scope)=>rowTenant(row)===scope?.tenant&&
- row?.recipient_id===scope?.actor&&(!row?.data?.recipient_id||row.data.recipient_id===scope.actor);
+export const exactNotification=(row,scope)=>!!scope&&strictRowTenant(row)===scope.tenant&&
+ row?.recipient_id===scope.actor&&(!supplied(row?.data?.recipient_id)||row.data.recipient_id===scope.actor);
 
 const queryFor=(query,tenant)=>{
  if(!object(query))throw invalid();
@@ -89,7 +97,7 @@ export function createClientScopedEntities(rawEntities,current,options={}){
         !['create','update','delete'].includes(event?.type)||
         typeof event.id!=='string'||!event.id||
         !object(event.data)||event.data._oversize||event.data.id!==event.id||
-        rowTenant(event.data)!==scope.tenant||
+        strictRowTenant(event.data)!==scope.tenant||
         (entity==='Notification'&&!exactNotification(event.data,scope)))return;
        callback(Object.freeze({type:event.type}));
       });

@@ -78,7 +78,7 @@ function ScopedTeamBanter({scope}) {
     } catch {
       if(current()){
         if(attempted)setUncertain(true);
-        toast({title:attempted?'Message save not confirmed':'Message not posted',description:attempted?'Check the chat before attempting to post again.':'Verify your account and try again.',variant:'destructive'});
+        toast({title:attempted?'Message save not confirmed':'Message not posted',description:attempted?'Posting is paused here. Check the chat before reopening this view.':'Verify your account and try again.',variant:'destructive'});
       }
     } finally {
       writing.current=false;if(current())setPosting(false);
@@ -123,7 +123,7 @@ function ScopedTeamBanter({scope}) {
           </div>
         )}
 
-        {uncertain&&<p role="alert" className="text-xs text-amber-200">Previous message save is unconfirmed. Review the chat before retrying.</p>}
+        {uncertain&&<p role="alert" className="text-xs text-amber-200">Previous message save is unconfirmed. Posting is paused in this view; review the chat before reopening it. Do not resend without checking.</p>}
         <div className="flex items-center gap-1.5 pt-1">
           <input aria-label="Say something to the team"
             type="text"

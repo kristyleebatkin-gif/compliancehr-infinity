@@ -121,13 +121,13 @@ test('business realtime callback is a synchronous disposer and receives only a s
 test('foreign, untagged, conflicting, oversize, malformed and mismatched realtime records provide no callback',()=>{
  const f=realtime(),seen=[];f.entities.Risk.subscribe(e=>seen.push(e));
  for(const bad of [null,{},event({tenant_id:'tenant-b'}),event({tenant_id:undefined}),
-  event({data:{tenant_id:'tenant-b'}}),event({_oversize:true}),event({id:'different'}),
+  event({data:{tenant_id:'tenant-b'}}),event({data:{tenant_id:''}}),event({data:{tenant_id:false}}),event({_oversize:true}),event({id:'different'}),
   event({},'unknown'),{type:'delete',id:'row-a'}, {...event(),id:''}, {...event(),data:[]}])f.send(bad);
  assert.equal(seen.length,0);f.send(event());assert.equal(seen.length,1);
 });
 test('notification realtime additionally requires exact recipient including conflicting nested recipient',()=>{
  const f=realtime('Notification'),seen=[];f.entities.Notification.subscribe(e=>seen.push(e));
- for(const row of [{},{recipient_id:'actor-b'},{recipient_id:'actor-a',data:{recipient_id:'actor-b'}},{recipient_id:'actor-a',tenant_id:'tenant-b'}])f.send(event(row));
+ for(const row of [{},{recipient_id:'actor-b'},{recipient_id:'actor-a',data:{recipient_id:'actor-b'}},{recipient_id:'actor-a',data:{recipient_id:''}},{recipient_id:'actor-a',data:{recipient_id:false}},{recipient_id:'actor-a',tenant_id:'tenant-b'}])f.send(event(row));
  assert.equal(seen.length,0);f.send(event({recipient_id:'actor-a',message:'synthetic payload'}));
  assert.deepEqual(seen,[{type:'update'}]);
 });
@@ -169,6 +169,17 @@ test('active realtime consumers refresh checked records instead of inserting eve
   assert.match(source,/checkedScopedRows\(/);assert.doesNotMatch(source,/event\.data/);
  }
  assert.match(banter,/auth\.me\(\)/);assert.match(banter,/CommunicationEntry\.get\(receipt\.id\)/);assert.match(banter,/setUncertain\(true\)/);
- assert.match(notifications,/Notification\.get\(notification\.id\)/);assert.match(notifications,/exactNotification\(receipt,scope\)/);
+ assert.match(notifications,/auth\.me\(\)/);assert.match(notifications,/Notification\.get\(notification\.id\)/);assert.match(notifications,/exactNotification\(receipt,scope\)/);
  assert.match(counts,/\['notification-unread-count',scope\?\.tenant,scope\?\.actor,scope\?\.key\]/);
+});
+
+test('explicitly malformed nested tenant or recipient metadata is refused even with a matching top-level identity',()=>{
+ const state=createClientTenantEpoch();state.set(user());
+ const scope=approvedClientScope(state.snapshot()),good={id:'n',tenant_id:'tenant-a',recipient_id:'actor-a'};
+ for(const bad of ['',false,0,{},[]]){
+  assert.equal(exactNotification({...good,data:{recipient_id:bad}},scope),false);
+  assert.equal(exactNotification({...good,data:{tenant_id:bad}},scope),false);
+  assert.throws(()=>checkedScopedRows([{...good,data:{tenant_id:bad}}],scope,1));
+ }
+ assert.ok(exactNotification({...good,data:{recipient_id:null}},scope));
 });
