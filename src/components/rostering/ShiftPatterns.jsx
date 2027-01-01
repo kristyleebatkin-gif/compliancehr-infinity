@@ -7,14 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Save, Loader2, Plus, CalendarPlus } from 'lucide-react';
 import { format, addDays, startOfWeek, endOfWeek } from 'date-fns';
-import { shiftHours } from '@/lib/rostering';
+import { rosterPatternObservation } from '@/lib/rosterPatternObservation';
 import { fetchAllRecords } from '@/lib/csvExport';
 import { useRole } from '@/lib/useRole';
 import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
 import { SHARED_MASTER_TENANT_ID } from '@/lib/tenantClassification';
-
-// Runtime fields never copied into a pattern.
-const PATTERN_FIELDS = ['employee_name', 'participant_name', 'staff_profile_id', 'participant_id', 'start_time', 'end_time', 'service_type', 'funding_source', 'location', 'notes', 'break_minutes', 'travel_km', 'billable_rate'];
 
 const FULL_WEEK_ROLES = ['admin', 'Provider Administrator', 'Rostering Coordinator', 'Administration', 'Team Leader'];
 const TEMPLATE_WRITE_ROLES = FULL_WEEK_ROLES.filter(role => role !== 'Team Leader');
@@ -29,7 +26,7 @@ export default function ShiftPatterns() {
 
 function ScopedShiftPatterns({scope, canWrite}) {
   const [weekStart, setWeekStart] = useState(startOfWeek(new Date(), { weekStartsOn: 1 }));
-  const [weekShifts, setWeekShifts] = useState([]);
+  const [observation, setObservation] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -62,22 +59,21 @@ function ScopedShiftPatterns({scope, canWrite}) {
     if (!valid()) return;
     setLoading(true);
     setLoadedWeek('');
-    setWeekShifts([]);
+    setObservation(null);
     setTemplates([]);
     setLoadError('');
     try {
       await checkActor(FULL_WEEK_ROLES);
       const [shifts, patterns] = await Promise.all([
-        fetchAllRecords(base44.entities.Shift, { date: { $gte: from, $lte: to } }, 'date', 200, ['id', 'tenant_id', 'date', 'status', ...PATTERN_FIELDS]),
+        fetchAllRecords(base44.entities.Shift, { date: { $gte: from, $lte: to } }, 'date', 200, ['id', 'tenant_id', 'date', 'status', 'start_time', 'end_time', 'break_minutes']),
         fetchAllRecords(base44.entities.ShiftPatternTemplate, {}, '-created_date', 100, ['id','tenant_id','name','description','shift_count']),
       ]);
       if (!valid()) return;
       await checkActor(FULL_WEEK_ROLES);
       if (!valid()) return;
-      if (shifts.some(s => s.tenant_id !== scope.tenant || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date) || s.date < from || s.date > to ||
-        !Number.isFinite(Date.parse(s.date + 'T00:00:00Z')) || new Date(s.date + 'T00:00:00Z').toISOString().slice(0,10) !== s.date) ||
-        patterns.some(t => ![scope.tenant, SHARED_MASTER_TENANT_ID].includes(t.tenant_id))) throw new Error('Roster scope could not be confirmed.');
-      setWeekShifts(shifts);
+      if (patterns.some(t => ![scope.tenant, SHARED_MASTER_TENANT_ID].includes(t.tenant_id) || typeof t.name !== 'string' ||
+        (t.description != null && typeof t.description !== 'string') || !Number.isSafeInteger(t.shift_count) || t.shift_count < 0)) throw new Error('Roster scope could not be confirmed.');
+      setObservation(rosterPatternObservation(shifts, from, scope.tenant));
       setTemplates(patterns);
       setLoadedWeek(from);
     } catch {
@@ -87,7 +83,7 @@ function ScopedShiftPatterns({scope, canWrite}) {
     }
   }, [current, checkActor, scope.tenant]);
   useEffect(() => { load(weekStart); return () => { request.current++; }; }, [weekStart, load]);
-  const ready = !loading && !loadError && loadedWeek === fromStr && current();
+  const ready = !loading && !loadError && loadedWeek === fromStr && current() && observation !== null;
 
   const saveWeek = async () => {
     if (!canWrite || !ready || !saveName.trim() || saving) return;
@@ -97,12 +93,7 @@ function ScopedShiftPatterns({scope, canWrite}) {
     try {
       await checkActor(TEMPLATE_WRITE_ROLES);
       if (generation !== request.current || !current()) return;
-      const entries = weekShifts
-        .filter((s) => s.status !== 'Cancelled')
-        .map((s) => ({
-          ...Object.fromEntries(PATTERN_FIELDS.map((f) => [f, s[f]])),
-          day_offset: (Date.parse(s.date + 'T00:00:00Z') - Date.parse(fromStr + 'T00:00:00Z')) / 86400000,
-        }));
+      const entries = observation.entries;
       if (!entries.length) return;
       await base44.entities.ShiftPatternTemplate.create({
         tenant_id: scope.tenant,
@@ -124,8 +115,6 @@ function ScopedShiftPatterns({scope, canWrite}) {
     }
   };
 
-  const totalHours = weekShifts.reduce((sum, s) => sum + shiftHours(s.start_time, s.end_time), 0);
-
   if (!current()) return <p role="alert" className="text-sm">Account scope changed. Reopen this view.</p>;
   return (
     <div className="space-y-4">
@@ -137,8 +126,8 @@ function ScopedShiftPatterns({scope, canWrite}) {
         <Button size="sm" variant="outline" disabled>
           <CalendarPlus className="h-4 w-4" /> Import patterns from intake
         </Button>
-        {canWrite && <Button size="sm" onClick={() => setSaveOpen(true)} disabled={!ready || saving || !weekShifts.some(s => s.status !== 'Cancelled')}>
-          <Save className="h-4 w-4" /> Save this week as template
+        {canWrite && <Button size="sm" onClick={() => setSaveOpen(true)} disabled={!ready || saving || !observation?.entries.length}>
+          <Save className="h-4 w-4" /> Save week timing template
         </Button>}
       </div>
 
@@ -146,10 +135,10 @@ function ScopedShiftPatterns({scope, canWrite}) {
       <Card>
         <CardContent className="p-4">
           <p className="mb-3 text-sm text-muted-foreground">
-            {ready ? `${weekShifts.length} recorded shifts this week (${totalHours.toFixed(1)}h) — shown week is the source for saving.` : loading || !loadError ? 'Loading…' : 'Roster week unavailable.'}
+            {ready ? `${observation.entries.length} non-cancelled recorded shifts this week (${observation.hours.toFixed(1)} planned hours before breaks) — shown week is the source for saving.` : loading || !loadError ? 'Loading…' : 'Roster week unavailable.'}
           </p>
           {loadError ? <div role="alert" className="text-sm text-destructive">{loadError} <Button size="sm" variant="outline" onClick={() => load(weekStart)}>Retry</Button></div> : !ready ? null : templates.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">No saved patterns yet. Roster a typical week, then save it as a template.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">No saved patterns in the observed register. Save a timing-only template from a recorded week.</p>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {templates.map((tpl) => (
@@ -168,14 +157,14 @@ function ScopedShiftPatterns({scope, canWrite}) {
         </CardContent>
       </Card>
 
-      <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
+      <Dialog open={saveOpen && ready} onOpenChange={setSaveOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Save week as pattern template</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <Input aria-label="Template name (e.g. Standard Mon–Fri roster)" placeholder="Template name (e.g. Standard Mon–Fri roster)" value={saveName} onChange={(e) => setSaveName(e.target.value)} />
             <Input aria-label="Description (optional)" placeholder="Description (optional)" value={saveDesc} onChange={(e) => setSaveDesc(e.target.value)} />
             <p className="text-xs text-muted-foreground">
-              {weekShifts.filter((s) => s.status !== 'Cancelled').length} shifts from {format(weekStart, 'd MMM')} – {format(weekEnd, 'd MMM yyyy')} will be saved (cancelled shifts excluded). Staff, times, participants and locations are kept relative to the week.
+              {observation?.entries.length ?? 0} non-cancelled shift time slots will be saved as a reusable local template. Only relative day, start/end time and recorded break are copied. Use a general template name and description; do not include people’s names, notes or identifying details. No shifts or staff assignments will be created.
             </p>
           </div>
           <DialogFooter>

@@ -62,3 +62,14 @@ test('active readiness route has explicit intersection roles, epoch remount, fre
  assert.match(source,/calculateTrainingCoverage/);assert.doesNotMatch(source,/normaliseName|Verified coverage|created_date|validity_months/);
  assert.match(source,/\['id','tenant_id','full_name','status'\]/);
 });
+
+test('unknown older status holds newer positive evidence; explicit archived history remains supported',()=>{
+ const newer=certificate();
+ assert.equal(run([completion({status:'Unsupported'})],[newer]).unverifiedPairs.length,1);
+ assert.equal(run([completion({status:'Archived'})],[newer]).currentPairs.length,1);
+});
+test('readiness rechecks fresh approved actor after all pages and uses neutral coverage styling',()=>{
+ const source=readFileSync(new URL('../src/components/compliance/ComplianceReadiness.jsx',import.meta.url),'utf8');
+ assert.match(source,/Promise\.all\([\s\S]*const confirmed=await base44\.auth\.me\(\)[\s\S]*approvedClientScope\(getClientTenantContext\(\),confirmed\)[\s\S]*setCoverage\(calculateTrainingCoverage/);
+ assert.match(source,/label="Recorded coverage" neutral/);
+});
