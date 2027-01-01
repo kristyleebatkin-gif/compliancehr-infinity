@@ -19,9 +19,11 @@ export function buildCsv(columns, rows) {
 
 // Pulls every matching record across pages (cursor loop) so register exports
 // are never silently capped at a fixed limit.
-export async function fetchAllRecords(entity, query = {}, sort = '-created_date', pageSize = 500) {
+export async function fetchAllRecords(entity, query = {}, sort = '-created_date', pageSize = 500, projection = undefined) {
   if(!entity||typeof entity.filter!=='function'||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>500)throw new Error('Invalid export page request.');
   const stableQuery=structuredClone(query);
+  if(projection!==undefined&&(!Array.isArray(projection)||projection.some(field=>typeof field!=='string'||!field.trim())))throw new Error('Invalid export projection.');
+  const fields=projection===undefined?undefined:[...new Set([...projection,'id'])];
   const readScope=entity[CLIENT_ENTITY_SCOPE];
   const scope=typeof readScope==='function'?readScope():null;
   const check=()=>{if(typeof readScope==='function'&&readScope()!==scope)throw tenantContextError();};
@@ -30,7 +32,7 @@ export async function fetchAllRecords(entity, query = {}, sort = '-created_date'
   // A bounded read can fail, but must never return a falsely complete export.
   for(let index=0;index<200;index++){
     check();
-    const page=await entity.filter(stableQuery,{sort,limit:pageSize,...(cursor?{cursor}:{})});
+    const page=await entity.filter(stableQuery,{sort,limit:pageSize,...(fields?{fields}:{}),...(cursor?{cursor}:{})});
     check();
     if(!page||!Array.isArray(page.items)||page.items.length>pageSize||typeof page.has_more!=='boolean')throw new Error('Invalid export page; no complete export was produced.');
     for(const row of page.items){

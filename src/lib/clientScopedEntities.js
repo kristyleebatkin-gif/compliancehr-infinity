@@ -2,6 +2,7 @@
 // backend matrix. Do not cache scalar responses or retry a mutable principal.
 import {createTenantScopedEntitiesProxy,hasApprovedAccess,scopeQueryToTenant,SYSTEM_GLOBAL_ENTITIES} from './roleMatrix.js';
 import {CLIENT_ENTITY_SCOPE,clientContextKey,tenantContextError} from './clientTenantEpoch.js';
+import {SHARED_LIBRARY_ENTITIES,SHARED_WITH_COPIES_ENTITIES,SHARED_MASTER_TENANT_ID} from './tenantClassification.js';
 const METHODS=new Set(['get','list','filter','count','aggregate','create','bulkCreate','update','bulkUpdate','delete','updateMany','deleteMany']);
 const invalid=()=>new Error('Tenant-scoped record or result could not be confirmed.');
 const rowTenant=r=>{
@@ -71,6 +72,55 @@ const mutationFields=(fields,allowId=false)=>{
   nested(value);
  }
 };
+// Shared library schemas have no tenant field. Master-template schemas have
+// exactly shared or tenant-owned copies. Never silently discard foreign rows.
+const sharedKind=entity=>SHARED_LIBRARY_ENTITIES.includes(entity)?'library':
+ SHARED_WITH_COPIES_ENTITIES.includes(entity)?'copy':null;
+const validId=v=>typeof v==='string'&&v.trim()===v&&v.length>0;
+const validSharedRow=(r,kind,tenant)=>object(r)&&validId(r.id)&&
+ (kind==='library'?(!supplied(r.tenant_id)&&!supplied(r.data?.tenant_id)):
+   [tenant,SHARED_MASTER_TENANT_ID].includes(strictRowTenant(r)));
+const sharedQuery=(query,kind,tenant)=>{
+ if(!object(query))throw invalid();
+ if(kind==='library'){
+  if(Object.hasOwn(query,'tenant_id'))throw invalid();
+  return query;
+ }
+ const bounds={tenant_id:{$in:[tenant,SHARED_MASTER_TENANT_ID]}};
+ return Object.keys(query).length?{$and:[query,bounds]}:bounds;
+};
+const projectCopyFields=fields=>{
+ if(fields===undefined||fields===null)return fields;
+ const values=Array.isArray(fields)?fields:typeof fields==='string'?fields.split(','):null;
+ if(!values||values.some(v=>typeof v!=='string'||!v.trim()))throw invalid();
+ return [...new Set([...values,'id','tenant_id'])];
+};
+const sharedReadArgs=(args,kind)=>{
+ const [first,limit,skip,fields]=args;
+ if(object(first)){
+  if(args.length>1)throw invalid();
+  if(Object.hasOwn(first,'distinct')&&(typeof first.distinct!=='string'||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(first.distinct)))throw invalid();
+  return [kind==='copy'&&first.fields!==undefined?{...first,fields:projectCopyFields(first.fields)}:first];
+ }
+ if(args.length>4)throw invalid();
+ if(first!==undefined&&first!==null&&typeof first!=='string')throw invalid();
+ if(limit!==undefined&&(!Number.isSafeInteger(limit)||limit<1))throw invalid();
+ if(skip!==undefined&&(!Number.isSafeInteger(skip)||skip<0))throw invalid();
+ return kind==='copy'&&fields!==undefined?[first,limit,skip,projectCopyFields(fields)]:args;
+};
+const confirmSharedRows=(result,kind,tenant,query,args)=>{
+ const distinct=args[0]?.distinct;
+ if(distinct){
+  if(!Array.isArray(result?.items)||result.items.some(x=>typeof x!=='string')||typeof result.has_more!=='boolean'||
+    (result.has_more&&(typeof result.next_cursor!=='string'||!result.next_cursor)))throw invalid();
+  return result;
+ }
+ const rows=Array.isArray(result)?result:result?.items;
+ if(!Array.isArray(rows)||rows.some(r=>!validSharedRow(r,kind,tenant)||
+   (kind==='copy'&&typeof query.tenant_id==='string'&&strictRowTenant(r)!==query.tenant_id))||
+   new Set(rows.map(r=>r.id)).size!==rows.length)throw invalid();
+ return result;
+};
 const confirmRows=(result,tenant)=>{
  const rows=Array.isArray(result)?result:result?.items;
  if(!Array.isArray(rows)||rows.some(r=>rowTenant(r)!==tenant))throw invalid();
@@ -123,6 +173,74 @@ export function createClientScopedEntities(rawEntities,current,options={}){
        check();return result;
       };
       check();
+      const shared=sharedKind(entity);
+      if(shared){
+       // This is a user-context SDK read, not a native permission grant.
+       const scope=approvedClientScope(ctx);
+       if(!scope)throw invalid();
+       if(method==='get'){
+        const row=await call('get',...args);
+        if(!validSharedRow(row,shared,tenant)||row.id!==args[0])throw invalid();
+        return row;
+       }
+       if(method==='list'||method==='filter'){
+        const query=method==='list'?{}:args[0]??{};
+        const rest=sharedReadArgs(method==='list'?args:args.slice(1),shared);
+        const result=await call('filter',sharedQuery(query,shared,tenant),...rest);
+        return confirmSharedRows(result,shared,tenant,query,rest);
+       }
+       if(method==='count'){
+        const n=await call('count',sharedQuery(args[0]??{},shared,tenant));
+        if(!Number.isSafeInteger(n)||n<0)throw invalid();
+        return n;
+       }
+       if(method==='aggregate'){
+        const params=args[0]??{};
+        if(!object(params))throw invalid();
+        const result=await call('aggregate',{...params,query:sharedQuery(params.query??{},shared,tenant)});
+        if(!Array.isArray(result?.rows))throw invalid();
+        return result;
+       }
+       // Shared master rows can now be read by tenant users; never turn this
+       // into a browser-side master write or unscoped bulk mutation.
+       if(['bulkUpdate','updateMany','deleteMany'].includes(method))throw invalid();
+       if(shared==='library'){
+        // Exactly the existing native owner-only role. No tenant field added
+        // to schemas that do not have one; do not expand service-role access.
+        if(fixed.user?.role!=='admin'||method==='bulkCreate')throw invalid();
+        if(method==='create'){
+         mutationFields(args[0]??{});
+         const row=await call('create',args[0]??{});
+         if(!validSharedRow(row,shared,tenant))throw invalid();
+         return row;
+        }
+        if(method==='update'||method==='delete'){
+         if(!validId(args[0]))throw invalid();
+         const before=await call('get',args[0]);
+         if(!validSharedRow(before,shared,tenant)||before.id!==args[0])throw invalid();
+         if(method==='delete')return call('delete',args[0]);
+         mutationFields(args[1]??{});
+         const row=await call('update',args[0],args[1]??{});
+         if(!validSharedRow(row,shared,tenant)||row.id!==args[0])throw invalid();
+         return row;
+        }
+        throw invalid();
+       }
+       // Copy edits remain exact own-tenant. The canonical stamp still
+       // applies, but master and foreign records cannot reach side effects.
+       if(method==='update'||method==='delete'){
+        if(!validId(args[0]))throw invalid();
+        const before=await call('get',args[0]);
+        if(!before||before.id!==args[0]||strictRowTenant(before)!==tenant)throw invalid();
+        if(method==='delete')return call('delete',args[0]);
+        const changes=args[1]??{};
+        mutationFields(changes);
+        const row=await call('update',args[0],{...changes,tenant_id:tenant});
+        if(!row||row.id!==args[0]||strictRowTenant(row)!==tenant)throw invalid();
+        return row;
+       }
+
+      }
       if(own&&method==='get'){
        const result=await call('get',...args);
        if(!result||result.id!==args[0]||rowTenant(result)!==tenant)throw invalid();
