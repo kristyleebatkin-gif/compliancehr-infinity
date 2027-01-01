@@ -18,3 +18,13 @@ export function participantVaultIdentity(user, supplied) {
   // and record-grant checks before listing or opening any data.
   return validId(supplied?.id)&&supplied.tenant_id===actor.tenantId?{id:supplied.id,tenant_id:actor.tenantId}:null;
 }
+
+// Root participant accounts must never mount the legacy staff/business vault.
+// A requested identifier must be the exact current personal participant link.
+export function participantVaultRoute(user,{profile,profileKind,participantId,employeeId}={}){
+  if(user?.role!=='Participant')return null;
+  if(profileKind==='staff'||employeeId|| (profileKind&&profileKind!=='participant'))return {allowed:false};
+  const identity=participantVaultIdentity(user,profile);
+  if(!identity||(participantId&&participantId!==identity.id))return {allowed:false};
+  return {allowed:true,profile:profile||participantId?identity:undefined};
+}

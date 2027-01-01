@@ -4,6 +4,8 @@ export default function DocumentsPage(props) { return <DocumentVaultEntry Vault=
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useRole } from '@/lib/useRole';
+import { actorScope, sameActor } from '@/lib/workflowUiReceipts';
+import { participantVaultRoute } from '@/lib/documentFileHold';
 import { openDocumentInViewer } from '@/lib/openDocument';
 import { logUserAction } from '@/lib/actionLog';
 import ModuleShell from '@/components/module/ModuleShell';
@@ -60,7 +62,24 @@ const expiryTone = (expiry) => {
   return 'bg-safe/10 text-safe';
 };
 
-function Documents({ profile, profileKind, embedded = false } = {}) {
+// Keep participant vault entirely separate from legacy queries, subscriptions,
+// reports, company safe and staff-document controls. Key legacy workspace by
+// current actor so its previous state is never rendered under a new account.
+function Documents(props={}) {
+  const {user}=useRole();
+  const scope=actorScope(user);
+  const {search}=useLocation();
+  const params=new URLSearchParams(search);
+  const route=participantVaultRoute(user,{profile:props.profile,profileKind:props.profileKind,participantId:params.get('participant_id'),employeeId:params.get('employee_id')});
+  if(!scope)return <p role="alert" className="p-4 text-destructive">An active approved workspace is required to open the vault.</p>;
+  if(route&&!route.allowed)return <p role="alert" className="p-4 text-destructive">Participant vault access requires the exact linked participant profile.</p>;
+  if(route||props.profileKind==='participant')return <div className="vault-workspace compact-module mx-auto min-w-0 max-w-[1440px] space-y-3">
+    {!props.embedded&&<ModuleShell icon={FolderOpen} title="Document Vault" subtitle="Checked participant documents and record summaries" moduleKey="documents"/>}
+    <ParticipantVault profile={route?route.profile:props.profile} documentType={params.get('document_type')||''}/>
+  </div>;
+  return <LegacyDocuments key={JSON.stringify([scope,user.email])} {...props} workspaceUser={user}/>;
+}
+function LegacyDocuments({ profile, profileKind, embedded = false, workspaceUser } = {}) {
   const { search } = useLocation();
   const searchParams = new URLSearchParams(search);
   const focus = searchParams.get('focus');
@@ -68,8 +87,6 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
   const documentType = searchParams.get('document_type') || '';
   const [docs, setDocs] = useState([]);
   const [me, setMe] = useState(null);
-  const { user: workspaceUser } = useRole();
-  const isParticipant = profile ? profileKind === 'participant' : workspaceUser?.role === 'Participant';
   const [staff, setStaff] = useState([]);
   const [certs, setCerts] = useState([]);
   const [pdocs, setPdocs] = useState([]);
@@ -95,12 +112,9 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
     setLoading(true);
     try {
       const meUser = await base44.auth.me();
+      if(!sameActor(actorScope(workspaceUser),actorScope(meUser))||meUser.email!==workspaceUser?.email||meUser.role==='Participant'||profileKind==='participant')return;
       setMe(meUser);
       if (profile) {
-        if (profileKind === 'participant') {
-          // ParticipantVault independently resolves stable scope and reads records.
-          return;
-        } else {
           const [page, certPage] = await Promise.all([
             base44.entities.EmployeeDocument.filter({ employee_name: profile.full_name, status: { $ne: 'Archived' } }, { sort: 'expiry_date', limit: 50 }),
             base44.entities.Certificate.filter({ staff_name: profile.full_name, status: { $ne: 'Revoked' } }, { sort: 'expiry_date', limit: 50 }),
@@ -108,10 +122,8 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
           setDocs(page.items || []);
           setCerts(certPage.items || []);
           setStaff([profile.full_name]);
-        }
         return;
       }
-      if (meUser.role === 'Participant') return;
       if (['Support Worker', 'Employee', 'user'].includes(meUser.role)) {
         // Support & employee staff manage their own documents only
         const page = await base44.entities.EmployeeDocument.filter(
@@ -229,17 +241,11 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
         title="Document Vault"
         subtitle="Every Document, Smart Vault, Company Safe, Real-Time 90/60/30/14-Day Expiry Tracking & Data Control"
         moduleKey="documents"
-        insightModule={!profile && !isParticipant ? 'documents' : undefined}
+        insightModule={!profile ? 'documents' : undefined}
       />}
       {!profile && <SmallSafeVaultBar />}
       {!profile && <ReportGenerator area="documents" />}
 
-      {isParticipant ? (
-        <div className="space-y-4">
-          <ParticipantVault profile={profile} documentType={documentType} />
-        </div>
-      ) : (
-        <>
       {embedded && !profile && <RegisterInsights module="documents" recordsClassName="vault-record-count" />}
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -512,8 +518,6 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
           </TabsContent>
         )}
       </Tabs>
-        </>
-      )}
     </div>
   );
 }
