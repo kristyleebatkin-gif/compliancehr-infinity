@@ -1,66 +1,87 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { useRole } from '@/lib/useRole';
+import { approvedClientScope, sameClientScope, checkedScopedRows } from '@/lib/clientScopedEntities';
 import { useToast } from '@/components/ui/use-toast';
 import { Loader2, MessagesSquare, Send } from 'lucide-react';
 
 const KIND = 'Team Banter';
 
 export default function TeamBanter() {
+  const {user}=useRole();
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  if(!scope)return <p role="alert" className="p-2 text-sm">Team chat unavailable until account access is verified.</p>;
+  return <ScopedTeamBanter key={scope.key} scope={scope}/>;
+}
+
+function ScopedTeamBanter({scope}) {
   const { toast } = useToast();
-  const [me, setMe] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError,setLoadError]=useState(false);
   const [text, setText] = useState('');
   const [posting, setPosting] = useState(false);
+  const [uncertain,setUncertain]=useState(false);
   const bottomRef = useRef(null);
+  const alive=useRef(true),request=useRef(0),writing=useRef(false);
+  const current=useCallback(()=>alive.current&&sameClientScope(scope,getClientTenantContext()),[scope.key]);
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const [user, page] = await Promise.all([
-          base44.auth.me().catch(() => null),
-          base44.entities.CommunicationEntry.filter({ entry_kind: KIND }, { sort: '-created_date', limit: 25 }),
-        ]);
-        if (!alive) return;
-        setMe(user);
-        setItems(page.items || []);
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
-    const unsubscribe = base44.entities.CommunicationEntry.subscribe((event) => {
-      if (event.data?.entry_kind !== KIND) return;
-      setItems((prev) => {
-        if (prev.some((e) => e.id === event.data.id)) return prev;
-        return [event.data, ...prev].sort((a, b) => (a.created_date < b.created_date ? 1 : -1)).slice(0, 25);
-      });
-    });
-    return () => { alive = false; unsubscribe(); };
-  }, []);
+  const load=useCallback(async()=>{
+    const generation=++request.current;
+    if(!current())return;
+    try{
+      const page=await base44.entities.CommunicationEntry.filter({tenant_id:scope.tenant,entry_kind:KIND},{sort:'-created_date',limit:25});
+      const rows=checkedScopedRows(page,scope,25,row=>row.entry_kind===KIND);
+      if(current()&&generation===request.current){setItems(rows);setLoadError(false);}
+    }catch{
+      if(current()&&generation===request.current){setItems([]);setLoadError(true);}
+    }finally{if(current()&&generation===request.current)setLoading(false);}
+  },[current,scope.key]);
+  useEffect(()=>{
+    alive.current=true;
+    load();
+    const unsubscribe=base44.entities.CommunicationEntry.subscribe(()=>load());
+    const focus=()=>load();
+    window.addEventListener('focus',focus);
+    return ()=>{alive.current=false;request.current++;unsubscribe();window.removeEventListener('focus',focus);};
+  },[load]);
 
   const post = async () => {
-    const body = text.trim();
-    if (!body) return;
-    setPosting(true);
+    const body = text.trim(),draft=text;
+    if (!body||writing.current||uncertain||!current()) return;
+    writing.current=true;setPosting(true);
+    let attempted=false;
     try {
+      const fresh=await base44.auth.me();
+      if(!current()||approvedClientScope(getClientTenantContext(),fresh)?.key!==scope.key||
+        typeof fresh.email!=='string'||!fresh.email)throw new Error('Account scope changed.');
       const now = new Date();
-      await base44.entities.CommunicationEntry.create({
+      attempted=true;
+      const receipt=await base44.entities.CommunicationEntry.create({
+        tenant_id:scope.tenant,
         entry_kind: KIND,
         person_type: 'General',
         subject: body.slice(0, 80),
         body,
         entry_date: now.toISOString().slice(0, 10),
         entry_time: now.toLocaleTimeString('en-AU', { timeZone: 'Australia/Brisbane', hour12: false }).slice(0, 5),
-        sender_name: me?.full_name || 'Team member',
-        sender_email: me?.email || '',
+        sender_name: fresh.full_name || 'Team member',
+        sender_email: fresh.email,
         module: 'Communication Centre',
       });
-      setText('');
-    } catch (error) {
-      toast({ title: 'Could not post message', description: error.message, variant: 'destructive' });
+      if(!current()||typeof receipt?.id!=='string'||!receipt.id)throw new Error('Message receipt unavailable.');
+      const row=await base44.entities.CommunicationEntry.get(receipt.id);
+      checkedScopedRows([row],scope,1,r=>r.id===receipt.id&&r.entry_kind===KIND&&r.body===body&&r.sender_email===fresh.email);
+      if(!current())return;
+      setText(previous=>previous===draft?'':previous);
+      await load();
+    } catch {
+      if(current()){
+        if(attempted)setUncertain(true);
+        toast({title:attempted?'Message save not confirmed':'Message not posted',description:attempted?'Check the chat before attempting to post again.':'Verify your account and try again.',variant:'destructive'});
+      }
     } finally {
-      setPosting(false);
+      writing.current=false;if(current())setPosting(false);
     }
   };
 
@@ -81,6 +102,8 @@ export default function TeamBanter() {
       <div className="mt-2 space-y-1.5">
         {loading ? (
           <div className="flex justify-center py-2"><Loader2 className="h-3.5 w-3.5 animate-spin text-[#0072FF]" /></div>
+        ) : loadError ? (
+          <p role="alert" className="text-xs text-amber-200">Chat could not be verified. <button className="underline" onClick={load}>Retry</button></p>
         ) : items.length === 0 ? (
           <p className="rounded-lg border border-white/10 bg-[#162235] px-2.5 py-1.5 text-[11px] text-slate-300">
             No banter yet — post a friendly message to the team below.
@@ -100,11 +123,13 @@ export default function TeamBanter() {
           </div>
         )}
 
+        {uncertain&&<p role="alert" className="text-xs text-amber-200">Previous message save is unconfirmed. Review the chat before retrying.</p>}
         <div className="flex items-center gap-1.5 pt-1">
           <input aria-label="Say something to the team"
             type="text"
             placeholder="Say something to the team…"
             value={text}
+            disabled={posting||uncertain}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); post(); } }}
             className="h-6 min-w-0 flex-1 rounded border border-white/20 bg-[#162235] px-2 text-[11px] text-white placeholder:text-slate-400 focus:outline-none"
@@ -112,7 +137,7 @@ export default function TeamBanter() {
           <button
             type="button"
             onClick={post}
-            disabled={posting || !text.trim()}
+            disabled={posting || uncertain || !text.trim()}
             className="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#FF2E9A] px-2.5 text-[11px] font-extrabold text-white disabled:opacity-50"
           >
             {posting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { approvedClientScope, sameClientScope, checkedScopedRows, exactNotification } from '@/lib/clientScopedEntities';
 import { MODULE_DIRECTORY } from '@/lib/moduleDirectory';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRole } from '@/lib/useRole';
@@ -60,10 +61,15 @@ const resolveLink = (n) => {
 };
 
 export default function Notifications() {
-  const { user } = useRole();
-  const queryClient=useQueryClient();
-  const identity=user?.tenant_id||user?.data?.tenant_id;
-  const requestId=useRef(0);
+  const { user,can }=useRole();
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  if(!scope||!can('notifications'))return <div role="alert" className="p-4">Notification Centre unavailable until account access is verified.</div>;
+  return <ScopedNotifications key={scope.key} scope={scope}/>;
+}
+
+function ScopedNotifications({scope}) {
+  const queryClient=useQueryClient(),identity=scope.tenant,actor=scope.actor;
+  const requestId=useRef(0),alive=useRef(true),writeLock=useRef(false);
   const [loadError,setLoadError]=useState('');
   const [writing,setWriting]=useState(false);
   const { toast } = useToast();
@@ -71,65 +77,76 @@ export default function Notifications() {
   const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [readFilter, setReadFilter] = useState('all'); // all | unread
+  const [readFilter, setReadFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
+  const current=useCallback(()=>alive.current&&sameClientScope(scope,getClientTenantContext()),[scope.key]);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;requestId.current++;};},[]);
 
   const buildQuery = useCallback(() => {
-    const query = { recipient_id: user.id, tenant_id:identity };
+    const query = { recipient_id:actor, tenant_id:identity };
     if (readFilter === 'unread') query.read = false;
     if (typeFilter !== 'all') query.type = typeFilter;
     return query;
-  }, [user.id, identity, readFilter, typeFilter]);
+  }, [actor, identity, readFilter, typeFilter]);
 
   const load = useCallback(async (nextCursor = null) => {
+    if(!current())return;
     const request=++requestId.current;
     setLoading(true);setLoadError('');
     if(!nextCursor){setItems([]);setHasMore(false);setCursor(null);}
     try {
-      if(!identity)throw new Error('Business identity not verified.');
       const page=await base44.entities.Notification.filter(buildQuery(),{sort:'-created_date',limit:PAGE_SIZE,...(nextCursor?{cursor:nextCursor}:{})});
-      const rows=Array.isArray(page)?page:page?.items;
-      if(!Array.isArray(rows)||rows.some(n=>n.recipient_id!==user.id||n.tenant_id!==identity)||page?.has_more&&!page?.next_cursor)throw new Error('Notification results could not be verified.');
-      if(request!==requestId.current)return;
+      const rows=checkedScopedRows(page,scope,PAGE_SIZE,n=>exactNotification(n,scope)&&(readFilter!=='unread'||n.read===false)&&(typeFilter==='all'||n.type===typeFilter));
+      if(page?.has_more&&page.next_cursor===nextCursor)throw new Error('Notification page did not advance.');
+      if(!current()||request!==requestId.current)return;
       setItems(prev=>nextCursor?[...new Map([...prev,...rows].map(n=>[n.id,n])).values()]:rows);
       setCursor(page.next_cursor||null);setHasMore(!!page.has_more);
-    } catch(error){if(request===requestId.current)setLoadError(error.message||'Unable to load notifications.');}
-    finally{if(request===requestId.current)setLoading(false);}
-  },[buildQuery,identity,user.id]);
+    } catch(error){if(current()&&request===requestId.current)setLoadError('Notification results could not be verified.');}
+    finally{if(current()&&request===requestId.current)setLoading(false);}
+  },[buildQuery,current,scope.key,readFilter,typeFilter]);
+  const latestLoad=useRef(load);latestLoad.current=load;
+  const refresh=useCallback(()=>{
+    if(!current())return;
+    queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,actor]});
+    return latestLoad.current(null);
+  },[current,queryClient,identity,actor]);
   useEffect(()=>{load(null);return()=>{requestId.current++;};},[load]);
   useEffect(()=>{
-    if(!user?.id||!identity)return;
-    const unsubscribe=base44.entities.Notification.subscribe(event=>{
-      if(event.data?.recipient_id===user.id&&event.data?.tenant_id===identity){
-        load(null);queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,user.id]});
-      }
-    });
-    return unsubscribe;
-  },[user.id,identity,load,queryClient]);
-  const unreadCount = items.filter((n) => !n.read).length;
+    if(!current())return;
+    const unsubscribe=base44.entities.Notification.subscribe(()=>refresh());
+    const focus=()=>refresh();
+    window.addEventListener('focus',focus);
+    return ()=>{unsubscribe();window.removeEventListener('focus',focus);};
+  },[current,refresh]);
 
   const markRead = async (notification) => {
-    if(notification.read||notification.recipient_id!==user.id||notification.tenant_id!==identity)return;
+    if(writeLock.current||!current()||notification.read||!exactNotification(notification,scope))return;
+    writeLock.current=true;setWriting(true);
     try{
-      const receipt=await base44.entities.Notification.update(notification.id,{read:true});
-      if(receipt?.id!==notification.id||receipt.read!==true)throw new Error('Update not confirmed');
-      setItems(prev=>readFilter==='unread'?prev.filter(n=>n.id!==notification.id):prev.map(n=>n.id===notification.id?{...n,read:true}:n));
-      queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,user.id]});
-    }catch{toast({title:'Notification read status not confirmed',variant:'destructive'});}
+      const before=await base44.entities.Notification.get(notification.id);
+      if(!current()||before?.id!==notification.id||!exactNotification(before,scope))throw new Error('Notification identity not confirmed.');
+      if(before.read!==true){
+        await base44.entities.Notification.update(notification.id,{read:true});
+        if(!current())return;
+        const receipt=await base44.entities.Notification.get(notification.id);
+        if(!current()||receipt?.id!==notification.id||!exactNotification(receipt,scope)||receipt.read!==true)throw new Error('Update not confirmed.');
+      }
+    }catch{if(current())toast({title:'Notification read status not confirmed',variant:'destructive'});}
+    finally{writeLock.current=false;if(current()){setWriting(false);await refresh();}}
   };
   const markAllRead=async()=>{
-    setWriting(true);
+    if(writeLock.current||!current())return;
+    writeLock.current=true;setWriting(true);
     try{
-      // Match all unread personal notifications, not merely the current filtered page.
-      const match={tenant_id:identity,recipient_id:user.id,read:false};
+      const match={tenant_id:identity,recipient_id:actor,read:false};
       await base44.entities.Notification.updateMany(match,{$set:{read:true}});
-      const result=await base44.entities.Notification.count(match);
-      const remaining=typeof result==='number'?result:result?.count;
+      if(!current())return;
+      const remaining=await base44.entities.Notification.count(match);
+      if(!current())return;
       if(remaining!==0)throw new Error('Unread notifications remain or could not be verified.');
-      toast({title:'All stored notifications marked as read'});
-      await load(null);
-    }catch{toast({title:'Could not confirm all notifications were read',variant:'destructive'});await load(null);}
-    finally{queryClient.invalidateQueries({queryKey:['notification-unread-count',identity,user.id]});setWriting(false);}
+      toast({title:'Stored unread count now reports zero'});
+    }catch{if(current())toast({title:'Could not confirm all notifications were read',variant:'destructive'});}
+    finally{writeLock.current=false;if(current()){setWriting(false);await refresh();}}
   };
 
   return (
@@ -253,6 +270,7 @@ export default function Notifications() {
               </div>
               {!n.read && (
                 <button
+                  disabled={writing}
                   onClick={(e) => { e.stopPropagation(); markRead(n); }}
                   title="Mark as read"
                   className="mt-0.5 rounded-lg p-1.5 text-foreground/30 transition-colors hover:bg-brand/10 hover:text-brand"
