@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
+import { GOAL_LINK_HOLD, rosterGoalLabel } from '@/lib/goalLineageHold';
 import { readDashboardCollection } from '@/lib/dashboardRecords';
 import { SERVICE_TYPES, FUNDING_SOURCES, SHIFT_STATUSES, availabilityForDate, shiftHours, validRosterRange, expandRecurrence } from '@/lib/rostering';
 
@@ -31,11 +32,9 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   const [availabilityError, setAvailabilityError] = useState('');
   const [clearancesByStaff, setClearancesByStaff] = useState({});
   const [directoryError, setDirectoryError] = useState('');
-  const [participantDirectoryReady, setParticipantDirectoryReady] = useState(false);
-  const [participantDirectoryFailed, setParticipantDirectoryFailed] = useState(false);
   const [clearanceReadError, setClearanceReadError] = useState(false);
   const [overrideExpiredClearance, setOverrideExpiredClearance] = useState(false);
-  const [goalRead, setGoalRead] = useState({ participant: '', items: [], error: '', loading: false });
+  const [goalHoldError, setGoalHoldError] = useState('');
 
   useEffect(() => {
     if (!open || !validRosterRange(form.date, form.date)) { setAvailability([]); return; }
@@ -52,8 +51,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
     if (open) {
       setStaff([]);
       setParticipants([]);
-      setParticipantDirectoryReady(false);
-      setParticipantDirectoryFailed(false);
+      setGoalHoldError('');
       setDirectoryError('');
       setClearancesByStaff({});
       setClearanceReadError(false);
@@ -81,8 +79,6 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
         .then(({ items, error }) => {
           if (cancelled) return;
           if (error) setDirectoryError('Participant directory could not be fully loaded. Reopen the form to retry.');
-          setParticipantDirectoryReady(!error);
-          setParticipantDirectoryFailed(Boolean(error));
           setParticipants(items.map((i) => i.full_name).filter(Boolean));
         });
       Promise.all([
@@ -114,29 +110,6 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
     return () => { cancelled = true; };
   }, [open, shift, prefillDate, scope]);
 
-  useEffect(() => {
-    const participant = form.participant_name;
-    setGoalRead({ participant, items: [], error: '', loading: Boolean(open && participant) });
-    if (!open || !participant) return;
-    if (participantDirectoryFailed) {
-      setGoalRead({ participant, items: [], loading: false, error: 'Participant directory could not be fully loaded; goal lookup withheld.' });
-      return;
-    }
-    if (!participantDirectoryReady) return;
-    if (participants.filter((name) => name === participant).length !== 1) {
-      setGoalRead({ participant, items: [], loading: false, error: 'Participant name is not uniquely matched in the active directory. Confirm the goal in the participant record.' });
-      return;
-    }
-    let cancelled = false;
-    readDashboardCollection((options) => base44.entities.Goal.filter({ participant_name: participant }, { sort: '-created_date', fields: ['id', 'goal'], ...options }))
-      .then(({ items, error }) => {
-        if (!cancelled) setGoalRead({ participant, items: [...new Set(items.map((i) => i.goal).filter(Boolean))], error: error ? 'Goals could not be fully loaded. Reopen the form to retry.' : '', loading: false });
-      });
-    return () => { cancelled = true; };
-  }, [open, form.participant_name, participants, participantDirectoryReady, participantDirectoryFailed]);
-
-  const goalOptions = goalRead.participant === form.participant_name ? goalRead.items : [];
-  const displayedGoals = [...new Set([form.participant_goal, ...goalOptions].filter(Boolean))];
   const ambiguousIdentity = Boolean((form.employee_name && staff.filter((name) => name === form.employee_name).length > 1) || (form.participant_name && participants.filter((name) => name === form.participant_name).length > 1));
   const duration = shiftHours(form.start_time, form.end_time);
   const breakMinutes = Number(form.break_minutes || 0);
@@ -148,6 +121,9 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
   const invalidDuration = Boolean((form.start_time || form.end_time) && (!form.start_time || !form.end_time || duration <= 0 || !Number.isFinite(breakMinutes) || breakMinutes < 0 || breakMinutes >= duration * 60));
 
   const submit = () => {
+    const goal = rosterGoalLabel({editing,previousParticipant:shift?.participant_name || '',previousGoal:shift?.participant_goal || '',participant:form.participant_name,requestedGoal:form.participant_goal});
+    if (!goal.allowed) { setGoalHoldError('Clear the historical goal label explicitly before changing the participant or saving a new shift.'); return; }
+    setGoalHoldError('');
     onSave({
       employee_name: form.employee_name || '',
       participant_name: form.participant_name || '',
@@ -165,7 +141,7 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
       travel_km: form.travel_km === '' ? undefined : Number(form.travel_km),
       billable_rate: form.billable_rate === '' ? undefined : Number(form.billable_rate),
       support_item_number: form.support_item_number ? form.support_item_number.trim() : undefined,
-      participant_goal: form.participant_goal || '',
+      participant_goal: goal.label,
       repeat_rule: editing ? undefined : form.repeat_rule,
       repeat_until: form.repeat_rule !== 'none' && !editing ? form.repeat_until : undefined,
       approval_status: form.approval_status,
@@ -246,29 +222,21 @@ export default function ShiftForm({ open, onOpenChange, shift, prefillDate, scop
               )}
             </div>
             <div className="grid gap-1.5"><Label>Participant</Label>
-              <Select disabled={Boolean(scope?.participant_name)} value={form.participant_name || '__none__'} onValueChange={(v) => setForm({ ...form, participant_name: v === '__none__' ? '' : v, participant_goal: '' })}>
+              <Select disabled={Boolean(scope?.participant_name)} value={form.participant_name || '__none__'} onValueChange={(v) => setForm({ ...form, participant_name: v === '__none__' ? '' : v })}>
                 <SelectTrigger aria-label="Participant"><SelectValue placeholder="Optional" /></SelectTrigger>
                 <SelectContent><SelectItem value="__none__">None</SelectItem>{[...new Set([form.participant_name, ...participants].filter(Boolean))].map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           {directoryError && <p role="alert" className="text-sm text-destructive">{directoryError}</p>}
-          {form.participant_name && (
+          {(form.participant_name || form.participant_goal) && (
             <div className="grid gap-1.5">
               <Label>Participant goal</Label>
-              <Select value={form.participant_goal || '__none__'} onValueChange={(value) => setForm((f) => ({ ...f, participant_goal: value === '__none__' ? '' : value }))}>
-                <SelectTrigger aria-label="Participant goal"><SelectValue placeholder="Select a recorded goal" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">No linked goal</SelectItem>
-                  {displayedGoals.map((goal) => <SelectItem key={goal} value={goal}>{goal}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              {goalRead.participant === form.participant_name && goalRead.error ? <p role="alert" className="text-xs text-destructive">{goalRead.error}</p>
-                : !participantDirectoryReady || goalRead.loading ? <p className="text-xs text-muted-foreground">Checking participant goals…</p>
-                : !goalOptions.length ? <p className="text-xs text-muted-foreground">No goals returned for this participant.</p> : null}
-              {form.participant_goal && !goalOptions.includes(form.participant_goal) && !goalRead.loading && <p className="text-xs text-muted-foreground">Saved goal retained; its current record has not been verified.</p>}
+              <p className="text-xs text-muted-foreground">{GOAL_LINK_HOLD}</p>
+              {form.participant_goal && <><p className="text-sm">Historical label (unverified): {form.participant_goal}</p><Button type="button" variant="outline" onClick={() => {setForm(f=>({...f,participant_goal:''}));setGoalHoldError('');}}>Clear historical goal label</Button></>}
             </div>
           )}
+          {goalHoldError && <p role="alert" className="text-xs text-destructive">{goalHoldError}</p>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5"><Label>Date *</Label><Input aria-label="Date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
             <div className="grid gap-1.5"><Label>Start</Label><Input aria-label="Start" type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} /></div>

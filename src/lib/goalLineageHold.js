@@ -8,7 +8,7 @@ const legacyRoles=['admin','Provider Administrator','Compliance Manager','Admini
 const canonicalManagers=['admin','Provider Administrator','Compliance Manager','Administration'];
 export function legacyGoalScope(user){
  const actor=actorScope(user);
- return actor&&legacyRoles.includes(actor.role)&&typeof user.email==='string'&&user.email?{...actor,email:user.email}:null;
+ return actor&&legacyRoles.includes(actor.role)&&typeof user.email==='string'&&user.email.length<=320&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)?{...actor,email:user.email}:null;
 }
 const same=(a,b)=>sameActor(a,b)&&a.email===b.email;
 export async function readLegacyGoalReview(client,scope,current){
@@ -17,7 +17,7 @@ export async function readLegacyGoalReview(client,scope,current){
  };
  await verify();
  const page=validatePage(await client.entities.Goal.filter({tenant_id:scope.tenantId},{sort:'-created_date',limit:50}));
- if(page.items.length>50||page.items.some(row=>row.tenant_id!==scope.tenantId))fail();
+ if(page.items.length>50||(page.has_more&&!page.items.length)||page.items.some(row=>row.tenant_id!==scope.tenantId))fail();
  await verify();
  return {items:page.items.map(row=>({id:row.id,participant_name:typeof row.participant_name==='string'?row.participant_name:'Not recorded',goal:typeof row.goal==='string'?row.goal:'Not recorded',progress:typeof row.progress==='number'&&Number.isFinite(row.progress)?row.progress:null,status:typeof row.status==='string'?row.status:'Not recorded'})),partial:page.has_more};
 }
@@ -32,8 +32,10 @@ export async function readParticipantProgress(client,context,current){
  const user=await client.auth.me();
  const page=validatePage(await client.entities.ParticipantGoalProgress.filter({tenant_id:context.actor.tenantId,participant_id:context.participantId},{sort:'-date',limit:50}));
  const allowed=(row,actor)=>canonicalManagers.includes(actor.role)||(Array.isArray(row.team_worker_ids)&&row.team_worker_ids.includes(actor.id))||(actor.role==='Participant'&&row.participant_user_id===actor.id)||(actor.role==='Auditor'&&row.audit_consent==='Audit consent received');
- if(!sameActor(actorScope(user),context.actor)||user.email!==context.email||page.items.length>50||page.items.some(row=>row.tenant_id!==context.actor.tenantId||row.participant_id!==context.participantId||!allowed(row,user)))fail();
+ if(!sameActor(actorScope(user),context.actor)||user.email!==context.email||page.items.length>50||(page.has_more&&!page.items.length)||page.items.some(row=>row.tenant_id!==context.actor.tenantId||row.participant_id!==context.participantId||!allowed(row,user)))fail();
  await verifyParticipantDocumentScope(client,context,current);
+ const fresh=await client.auth.me();
+ if(!sameActor(actorScope(fresh),context.actor)||fresh.email!==context.email||!current()||!sameActor(current().actor,context.actor)||current().participantId!==context.participantId||page.items.some(row=>!allowed(row,fresh)))fail();
  return {items:page.items.map(row=>({id:row.id,goal:typeof row.goal==='string'?row.goal:'Not recorded',date:typeof row.date==='string'?row.date:'Not recorded',progress:typeof row.progress_pct==='number'&&Number.isFinite(row.progress_pct)?row.progress_pct:null,notes:typeof row.progress_towards_goal==='string'?row.progress_towards_goal:''})),partial:page.has_more};
 }
 // A pre-existing roster label may be kept only for the same existing shift and

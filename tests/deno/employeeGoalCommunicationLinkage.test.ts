@@ -12,8 +12,8 @@ function fixture(){
  const goals=[row('goal-a',{participant_name:'Synthetic participant',goal:'Synthetic goal'})];
  const goalNotes=[row('progress-a',{goal_id:'goal-a',participant_name:'Synthetic participant',participant_user_id:'participant-user'})];
  const communications=[row('note-a',{entry_kind:'Shift Note',person_type:'Participant',person_name:'Synthetic participant',employee_author_id:'worker-a',goal:'Synthetic goal'}),row('shout-a',{entry_kind:'Team Banter',note_type:'Shoutout',person_type:'Employee',person_name:'Other worker',employee_author_id:'worker-a'}),row('own-a',{entry_kind:'Employee Log',person_type:'Employee',person_name:'Synthetic worker',employee_author_id:'worker-a'})];
- const att=(record_kind:'Goal'|'CommunicationEntry',record_id:string,subject_kind:'ParticipantProfile'|'StaffProfile',subject_id:string,goal_id?:string)=>({tenant_id:tenant,source:'independently-reviewed-stable-reference' as const,record_kind,record_id,record_version:stamp,subject_kind,subject_id,evidence_id:'evidence-'+record_id,reviewer_id:'reviewer-a',verifier_id:'reviewer-b',...(goal_id?{goal_id}:{})});
- return {tenant,asOf:'2026-12-31',source:'trusted-complete-tenant-snapshot' as const,tables:{accounts:table(accounts),memberships:table(members),staff:table(staff),participants:table(participants),goals:table(goals),goalNotes:table(goalNotes),communications:table(communications)},attestations:[att('Goal','goal-a','ParticipantProfile','person-a'),att('CommunicationEntry','note-a','ParticipantProfile','person-a','goal-a'),att('CommunicationEntry','shout-a','StaffProfile','staff-b'),att('CommunicationEntry','own-a','StaffProfile','staff-a')]};
+ const att=(record_kind:'Goal'|'GoalProgressNote'|'CommunicationEntry',record_id:string,subject_kind:'ParticipantProfile'|'StaffProfile',subject_id:string,goal_id?:string)=>({tenant_id:tenant,source:'independently-reviewed-stable-reference' as const,record_kind,record_id,record_version:stamp,subject_kind,subject_id,evidence_id:'evidence-'+record_id,reviewer_id:'reviewer-a',verifier_id:'reviewer-b',...(goal_id?{goal_id}:{})});
+ return {tenant,asOf:'2026-12-31',source:'trusted-complete-tenant-snapshot' as const,tables:{accounts:table(accounts),memberships:table(members),staff:table(staff),participants:table(participants),goals:table(goals),goalNotes:table(goalNotes),communications:table(communications)},attestations:[att('Goal','goal-a','ParticipantProfile','person-a'),att('CommunicationEntry','note-a','ParticipantProfile','person-a','goal-a'),att('CommunicationEntry','shout-a','StaffProfile','staff-b'),att('CommunicationEntry','own-a','StaffProfile','staff-a'),att('GoalProgressNote','progress-a','ParticipantProfile','person-a','goal-a')]};
 }
 Deno.test('explicit independently attested stable IDs, same-name profiles and linked account yield candidates but no write authority',()=>{
  const input=fixture();const before=JSON.stringify(input);const result=reconcileEmployeeLinkage(input);
@@ -28,6 +28,11 @@ const variants:Array<[string,(f:ReturnType<typeof fixture>)=>void,string]>=[
  ['unapproved person',f=>{f.tables.participants.rows[0]={...f.tables.participants.rows[0],admin_approved:false}},'review_required'],
  ['wrong note goal',f=>{f.attestations[1].goal_id='wrong-goal'},'review_required'],
  ['other same-name participant for note',f=>{f.attestations[1].subject_id='person-b'},'review_required'],
+ ['missing independent progress-note evidence',f=>{f.attestations.pop()},'review_required'],
+ ['duplicate progress-note evidence',f=>{f.attestations.push({...f.attestations[4]})},'review_required'],
+ ['stale progress-note evidence',f=>{f.attestations[4].record_version='2026-12-30T00:00:00Z'},'review_required'],
+ ['same-name wrong progress-note subject',f=>{f.attestations[4].subject_id='person-b'},'review_required'],
+ ['wrong attested progress-note parent',f=>{f.attestations[4].goal_id='different'},'review_required'],
  ['wrong participant account',f=>{f.tables.goalNotes.rows[0]={...f.tables.goalNotes.rows[0],participant_user_id:'worker-a'}},'review_required'],
  ['incomplete page',f=>{f.tables.staff.complete=false},'unavailable'],
  ['foreign row',f=>{f.tables.staff.rows[0]={...f.tables.staff.rows[0],tenant_id:'foreign'}},'unavailable'],
@@ -46,4 +51,11 @@ const variants:Array<[string,(f:ReturnType<typeof fixture>)=>void,string]>=[
 for(const [label,alter,state] of variants)Deno.test('linkage candidate quarantines '+label,()=>{
  const f=fixture();alter(f);const r=reconcileEmployeeLinkage(f);assertEquals(r.state,state);
  if(r.writeAuthorized!==undefined)assertEquals(r.writeAuthorized,false);
+});
+
+Deno.test('independently attested progress note without optional account has no source-note or write authorization',()=>{
+ const input=fixture();delete input.tables.goalNotes.rows[0].participant_user_id;
+ const result=reconcileEmployeeLinkage(input);assertEquals(result.state,'candidate_snapshot_checked');
+ const note=result.candidates?.find(x=>x.record_id==='progress-a');
+ assertEquals(note?.goal_id,'goal-a');assertEquals(Object.hasOwn(note??{},'source_note_id'),false);assertEquals(result.writeAuthorized,false);
 });

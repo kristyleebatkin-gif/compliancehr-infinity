@@ -5,7 +5,7 @@ import { calendarDate } from './reviewCycleSafety.ts';
 type Row = {id:string;tenant_id?:string;data?:Record<string,unknown>;[key:string]:unknown};
 type Table = {complete:boolean;rows:Row[]};
 type Kind = 'accounts'|'memberships'|'staff'|'participants'|'goals'|'goalNotes'|'communications';
-type SourceKind = 'Goal'|'CommunicationEntry';
+type SourceKind = 'Goal'|'GoalProgressNote'|'CommunicationEntry';
 type SubjectKind = 'ParticipantProfile'|'StaffProfile';
 type Attestation = {tenant_id:string;source:'independently-reviewed-stable-reference';record_kind:SourceKind;record_id:string;record_version:string;subject_kind:SubjectKind;subject_id:string;evidence_id:string;reviewer_id:string;verifier_id:string;goal_id?:string};
 type Finding = {record_kind:string;record_id:string;reason:string};
@@ -53,9 +53,9 @@ export function reconcileEmployeeLinkage(input:{tenant:string;asOf:string;source
     const profile=distinct(staff,r=>r.id===linked);
     return profile&&profile.status==='Active'?profile:undefined;
   };
-  const byKind={Goal:goals,CommunicationEntry:communications};
+  const byKind={Goal:goals,GoalProgressNote:notes,CommunicationEntry:communications};
   for(const link of attestations) {
-    if(!link||link.tenant_id!==tenant||!['Goal','CommunicationEntry'].includes(link.record_kind)||!id(link.record_id)||
+    if(!link||link.tenant_id!==tenant||!['Goal','GoalProgressNote','CommunicationEntry'].includes(link.record_kind)||!id(link.record_id)||
       !byKind[link.record_kind]?.some(r=>r.id===link.record_id))return {state:'unavailable' as const,reason:'foreign_or_orphan_attestation'};
   }
   function attested(kind:SourceKind,row:Row,subjectKind:SubjectKind) {
@@ -82,13 +82,15 @@ export function reconcileEmployeeLinkage(input:{tenant:string;asOf:string;source
   const goalCandidate=(goalId:unknown)=>candidates.find(x=>x.record_kind==='Goal'&&x.record_id===goalId);
   for(const row of notes) {
     const parent=goalCandidate(row.goal_id);
-    const target=parent&&distinct(participants,r=>r.id===parent.subject_id);
-    if(!parent||!target||row.participant_name!==target.full_name){issue('GoalProgressNote',row,'parent_goal_link_unverified');continue;}
+    const match=attested('GoalProgressNote',row,'ParticipantProfile');
+    const target=match?.target;
+    if(!match||!parent||!target||match.a.goal_id!==row.goal_id||target.id!==parent.subject_id||row.participant_name!==target.full_name){issue('GoalProgressNote',row,'parent_goal_link_unverified');continue;}
     if(present(row.participant_user_id)){
       const account=activeAccount(row.participant_user_id);
       if(!account||account.role!=='Participant'||field(account,'personal_participant_profile_id')!==target.id||
         accounts.filter(r=>field(r,'personal_participant_profile_id')===target.id).length!==1){issue('GoalProgressNote',row,'participant_account_conflict');continue;}
     }
+    // Independent note evidence supports only this parent/subject candidate, not a source communication link.
     candidate('GoalProgressNote',row,'ParticipantProfile',target.id,{goal_id:parent.record_id});
   }
   for(const row of communications) {
