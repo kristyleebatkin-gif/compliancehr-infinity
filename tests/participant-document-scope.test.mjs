@@ -109,3 +109,45 @@ test('active document register requests structured-only exact recheck; viewer la
  assert.match(open,/structuredOnly \? '' : await resolveDocumentUrl/);assert.match(open,/await verifyScope\(\)/);
  assert.doesNotMatch(viewer,/Verified on file|Filed in Document Vault/);assert.match(viewer,/sameActor/);assert.match(viewer,/Original uploaded file opening is withheld/);
 });
+
+test('viewer action fresh auth and record recheck fail after same-session grant revocation',async()=>{
+ const {verifyViewerAction}=await import('../src/lib/participantDocumentScope.js');
+ const actor={id:manager.id,tenantId:manager.tenant_id,role:manager.role};
+ const client={auth:{me:async()=>manager}};
+ let checked=0;let revoked=false;
+ const expected={actor,email:manager.email,originalFileWithheld:true,verifyScope:async()=>{checked++;if(revoked)throw Error('revoked');}};
+ await verifyViewerAction(client,expected,()=>true);assert.equal(checked,1);
+ revoked=true;await assert.rejects(verifyViewerAction(client,expected,()=>true));
+ await assert.rejects(verifyViewerAction(client,{...expected,verifyScope:undefined},()=>true));
+});
+test('viewer action refuses stale generation and changed actor during record recheck',async()=>{
+ const {verifyViewerAction}=await import('../src/lib/participantDocumentScope.js');
+ const actor={id:manager.id,tenantId:manager.tenant_id,role:manager.role};
+ let current=true;let user=manager;
+ const client={auth:{me:async()=>user}};
+ const expected={actor,email:manager.email,originalFileWithheld:true,verifyScope:async()=>{current=false;}};
+ await assert.rejects(verifyViewerAction(client,expected,()=>current));
+ current=true;expected.verifyScope=async()=>{user={...manager,email:'changed@example.test'};};
+ await assert.rejects(verifyViewerAction(client,expected,()=>current));
+});
+test('custom main fields keep independent body, expiry, notes and actual record ID',()=>{
+ const doc=buildControlledRecordFromDoc({id:'actual-id',expiry_date:'2027-01-01',fullBodyText:'Saved body',review_notes:'Review notes',approval_notes:'Approval notes',relatedDocuments:['Related'],mainFields:[{key:'custom',label:'Custom',value:false}]});
+ assert.equal(doc.fullBodyText,'Saved body');assert.equal(doc.expiryDate,'2027-01-01');assert.equal(doc.recordId,'actual-id');assert.equal(doc.documentNumber,'Not recorded');
+ const source=readFileSync(new URL('../src/lib/enterpriseGovernanceStandard.js',import.meta.url),'utf8');
+ for(const format of ['Pdf','Word','Excel','Csv']){
+  const start=source.indexOf('export function exportControlledRecordAs'+format);
+  const end=source.indexOf('export function ',start+16);
+  const section=source.slice(start,end<0?undefined:end);
+  assert.match(section,/record\.fullBodyText/,format);assert.match(section,/record\.expiryDate/,format);
+  assert.match(section,/record\.reviewNotes/,format);assert.match(section,/record\.approvalNotes/,format);
+ }
+ assert.match(source,/if \(log && validId\(record.recordId\)\)/);assert.match(source,/record_id: record.recordId/);
+});
+test('viewer action guards every download and print and closes on source unmount',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const viewer=read('src/components/documents/UniversalDocumentViewerModal.jsx'),source=read('src/components/documents/ParticipantRecordSource.jsx'),open=read('src/lib/openDocument.js');
+ assert.match(viewer,/await verifyViewerAction/);assert.match(viewer,/checkedAction\(\(\)=>window.print\(\)\)/);
+ assert.equal((viewer.match(/checkedAction\(record=>exportDocumentRecord/g)||[]).length,4);
+ assert.match(viewer,/chr:close-scoped-document/);assert.match(source,/chr:close-scoped-document/);
+ assert.match(open,/actor, email, verifyScope, viewScope/);
+});
