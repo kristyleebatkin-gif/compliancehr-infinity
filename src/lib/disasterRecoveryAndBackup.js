@@ -29,7 +29,7 @@ const plain=v=>v!==null&&typeof v==='object'&&(Object.getPrototypeOf(v)===Object
 const id=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=256;
 const denied=()=>new Error('Backup manifest contains invalid or unverified data.');
 const tenant=v=>id(v)&&v!=='shared';
-const exactTenant=(r,t)=>r.tenant_id===t&&(!own(r,'data')||!plain(r.data)||!own(r.data,'tenant_id')||r.data.tenant_id===t);
+const exactTenant=(r,t)=>r.tenant_id===t&&(!own(r,'data')||r.data===null||(plain(r.data)&&(!own(r.data,'tenant_id')||r.data.tenant_id===t)));
 const protectedKey=k=>['__proto__','prototype','constructor'].includes(k);
 
 // JSON-only content. Canonical key ordering makes hashes deterministic while
@@ -39,7 +39,7 @@ function canonical(value,depth=0){
   if(value===null||typeof value==='boolean'||typeof value==='string')return JSON.stringify(value);
   if(typeof value==='number'&&Number.isFinite(value))return JSON.stringify(value);
   if(Array.isArray(value)){
-    if(Object.keys(value).length!==value.length)throw denied();
+    if(Object.keys(value).length!==value.length||Object.keys(value).some((key,index)=>key!==String(index)))throw denied();
     return '['+value.map(v=>canonical(v,depth+1)).join(',')+']';
   }
   if(!plain(value))throw denied();
@@ -79,6 +79,16 @@ function validatePayload(payload,targetTenant){
   return counts;
 }
 
+const CORE_KEYS=['version','created_at','created_by','tenant_id','rto_minutes','rpo_minutes','recovery_owner','counts','payload'];
+function validateMetadata(core){
+  if(!plain(core)||Object.keys(core).length!==CORE_KEYS.length||CORE_KEYS.some(k=>!own(core,k))||
+    core.version!==VERSION||!tenant(core.tenant_id)||!id(core.created_by)||
+    typeof core.created_at!=='string'||!Number.isFinite(Date.parse(core.created_at))||
+    new Date(core.created_at).toISOString()!==core.created_at||
+    core.rto_minutes!==RECOVERY_SPECIFICATION.rto_minutes||core.rpo_minutes!==RECOVERY_SPECIFICATION.rpo_minutes||
+    core.recovery_owner!==RECOVERY_SPECIFICATION.recovery_owner_role||!plain(core.counts))throw denied();
+}
+
 export async function createBackupManifest(recordsByEntity={},metadata={}){
   const payload=structuredClone(recordsByEntity);
   const targetTenant=metadata.tenant_id;
@@ -93,6 +103,7 @@ export async function createBackupManifest(recordsByEntity={},metadata={}){
     recovery_owner:RECOVERY_SPECIFICATION.recovery_owner_role,
     counts,payload,
   };
+  validateMetadata(core);
   return {...core,checksum:await computeManifestChecksum(core)};
 }
 
@@ -102,7 +113,9 @@ export async function createBackupManifest(recordsByEntity={},metadata={}){
 export async function verifyAndRestoreBackup(manifest,_targetStore,options={}){
   if(!plain(manifest)||manifest.version!==VERSION||!tenant(options.expectedTenantId)||
     manifest.tenant_id!==options.expectedTenantId||typeof manifest.checksum!=='string')throw denied();
-  const {checksum,...core}=manifest;
+  // Capture one content snapshot before awaiting the digest.
+  const {checksum,...core}=structuredClone(manifest);
+  validateMetadata(core);
   if(await computeManifestChecksum(core)!==checksum)throw new Error('Backup checksum mismatch.');
   const proposedCounts=validatePayload(core.payload,options.expectedTenantId);
   if(canonical(proposedCounts)!==canonical(core.counts))throw new Error('Backup manifest counts do not match its content.');

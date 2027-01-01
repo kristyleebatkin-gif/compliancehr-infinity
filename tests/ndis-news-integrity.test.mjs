@@ -11,6 +11,7 @@ test('manual browser updates reload stored library only, never invoke model or w
  const page=source('../src/pages/NdisUpdates.jsx');
  assert.doesNotMatch(page,/ndisNewsFetch|ndisNewsSync|NdisUpdate\.upsert/);
  assert.match(page,/Stored update library reloaded/);
+ assert.equal((page.match(/!loadError&&<NdisUpdateList/g)||[]).length,2);
  assert.match(page,/key=\{scope\.key\}/);
  assert.match(page,/sameClientScope\(scope,getClientTenantContext\(\)\)/);
  const list=source('../src/components/ndis/NdisUpdateList.jsx'),today=source('../src/components/today/NdisUpdatesPanel.jsx'),screen=source('../src/components/safe/SilverScreenSplit.jsx');

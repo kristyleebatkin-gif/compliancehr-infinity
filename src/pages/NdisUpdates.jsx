@@ -137,7 +137,7 @@ function ScopedNdisUpdates({scope}) {
             </Select>
 
           </div>
-          <NdisUpdateList items={loadError ? [] : items} loading={loading} />
+          {!loadError&&<NdisUpdateList items={items} loading={loading} />}
         </TabsContent>
         <TabsContent value="newsletters">
           <div className="mb-3 grid gap-3 md:grid-cols-2">
@@ -156,7 +156,7 @@ function ScopedNdisUpdates({scope}) {
               </CardContent>
             </Card>
           </div>
-          <NdisUpdateList items={loadError ? [] : items} loading={loading} emptyText="No stored newsletters match this view." />
+          {!loadError&&<NdisUpdateList items={items} loading={loading} emptyText="No stored newsletters match this view." />}
         </TabsContent>
         <TabsContent value="price-guide">
           <PriceGuidePanel />

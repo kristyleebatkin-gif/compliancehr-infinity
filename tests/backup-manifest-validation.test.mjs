@@ -50,3 +50,25 @@ test('recomputed content hash cannot bypass count or exact tenant validation',as
  const cross=structuredClone(manifest);cross.payload.ParticipantProfile[0].tenant_id='other';
  await assert.rejects(verifyAndRestoreBackup(await rehash(cross),null,options));
 });
+
+test('candidate rejects malformed metadata, sparse arrays and unknown manifest fields',async()=>{
+ const payload=valid();
+ await assert.rejects(createBackupManifest(payload,{tenant_id:tenant,created_at:'not-a-date'}));
+ const malformed=valid();malformed.ParticipantProfile[0].data='not-metadata';
+ await assert.rejects(make(malformed));
+ const sparse=[];sparse.length=2;sparse[0]='x';sparse.extra='y';
+ await assert.rejects(computeManifestChecksum(sparse));
+ const manifest=await make(valid());
+ for(const altered of [{...manifest,rto_minutes:1},{...manifest,created_at:'invalid'},{...manifest,newField:true}]){
+  await assert.rejects(verifyAndRestoreBackup(await rehash(altered),null,options));
+ }
+});
+test('validation snapshots supplied manifest before asynchronous digest, preventing mutation of checked values',async()=>{
+ const manifest=await make(valid());
+ const pending=verifyAndRestoreBackup(manifest,null,options);
+ manifest.payload.ParticipantProfile[0].tenant_id='changed';
+ manifest.payload.ParticipantProfile.push(scoped('later'));
+ const result=await pending;
+ assert.equal(result.proposedCounts.ParticipantProfile,1);
+ assert.equal(result.restorePerformed,false);
+});
