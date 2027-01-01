@@ -1,12 +1,15 @@
 import { base44, getClientTenantContext } from '@/api/base44Client';
-import { TENANT_ENFORCEMENT_ON } from '@/lib/tenantEnforcement';
+import { approvedClientScope } from '@/lib/clientScopedEntities';
+import { createScopedBrandingCache, requireBrandingScope, checkedBrandingPage } from '@/lib/brandingScope';
 
-// Audit CRIT-04: the browser cache is kept per business and cleared on sign-out, so one
-// business's name or logo can never show on another business's screens or documents.
+// Browser cache only: exact actor/tenant/epoch, never read legacy persisted entries.
 const STORAGE_PREFIX = 'compliancehr_company_branding';
-const storageKey = () => `${STORAGE_PREFIX}:${getClientTenantContext()?.tenantId || 'none'}`;
+const cache=createScopedBrandingCache(getClientTenantContext);
+const check=scope=>requireBrandingScope(getClientTenantContext,scope);
+const scopeNow=()=>approvedClientScope(getClientTenantContext());
 
 export function clearCompanyBrandingCache() {
+  cache.clear();
   try {
     Object.keys(localStorage)
       .filter((key) => key === STORAGE_PREFIX || key.startsWith(`${STORAGE_PREFIX}:`))
@@ -20,12 +23,6 @@ export const OFFICIAL_LOGO_WITH_SLOGAN_URL = 'https://media.base44.com/images/pu
 export const COMPANY_LOGO_URL = OFFICIAL_LOGO_WITH_SLOGAN_URL;
 export const COMPANY_NAME = 'ComplianceHR Infinity';
 export const COMPANY_SLOGAN = 'Complete Control. Greater Confidence. Brighter Success.';
-const LEGACY_LOGO_URLS = new Set([
-  'https://media.base44.com/images/public/6ac9f91f0d82b1f80ec6a25f/8f4f0ca87_generated_image.png',
-  'https://media.base44.com/images/public/6ac9f91f0d82b1f80ec6a25f/04a0fc5c9_generated_b2aad3e7.png',
-  'https://media.base44.com/images/public/6ac9f91f0d82b1f80ec6a25f/3196f8f22_generated_image.png',
-  'https://media.base44.com/images/public/6ac9f91f0d82b1f80ec6a25f/6bf497716_generated_image.png',
-]);
 const DEFAULTS = {
   companyName: 'ComplianceHR Infinity',
   slogan: 'Complete Control. Greater Confidence. Brighter Success.',
@@ -37,6 +34,7 @@ const DEFAULTS = {
   abn: '',
   phone: '',
   email: '',
+  brandingStatus: 'unavailable',
 };
 
 const composeAddress = (business) => [
@@ -46,148 +44,121 @@ const composeAddress = (business) => [
 
 // Each business prints its own name (decision 14 Nov 2026: Choices North Queensland's documents show
 // Choices North Queensland; ComplianceHR Infinity appears only in the footer as the platform).
-const sanitizeCompanyName = (val) => {
-  const s = String(val || '').trim();
-  return s || DEFAULTS.companyName;
-};
-
 const businessToBranding = (business) => ({
-  companyName: sanitizeCompanyName(business?.business_name || business?.trading_name),
+  companyName: String(business?.business_name || business?.trading_name || '').trim(),
   addressLine: composeAddress(business) || '',
   abn: business?.abn || '',
   phone: business?.phone || '',
   email: business?.email || '',
 });
 
-async function logoUrlToDataUrl(url) {
+async function logoUrlToDataUrl(url,scope) {
   if (!url) return '';
-  const blob = await fetch(url).then((response) => {
+  check(scope);
+  const parsed=new URL(url);
+  const app='6ac9f91f0d82b1f80ec6a25f';
+  if(parsed.username||parsed.password||parsed.protocol!=='https:'||
+    !((parsed.origin==='https://media.base44.com'&&parsed.pathname.startsWith('/images/public/'+app+'/'))||
+      (parsed.origin==='https://base44.app'&&parsed.pathname.startsWith('/api/apps/'+app+'/files/'))))throw new Error('Business logo source not supported.');
+  const blob = await fetch(parsed.href,{redirect:'error'}).then((response) => {
     if (!response.ok) throw new Error('The company logo could not be loaded.');
     return response.blob();
   });
-  return new Promise((resolve, reject) => {
+  check(scope);
+  if(!['image/png','image/jpeg','image/webp','image/gif'].includes(blob.type)||blob.size>5*1024*1024)throw new Error('Business logo format or size unavailable.');
+  const value=await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = reject;
     reader.readAsDataURL(blob);
   });
+  check(scope);return value;
 }
 
 export function getCompanyBranding() {
-  try {
-    const branding = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(storageKey()) || '{}') };
-    branding.companyName = sanitizeCompanyName(branding.companyName);
-    if (!branding.logoUrl || LEGACY_LOGO_URLS.has(branding.logoUrl)) {
-      branding.logoUrl = OFFICIAL_LOGO_WITH_SLOGAN_URL;
-    }
-    // Older caches stored the slogan with the brand name prefixed; drop it so
-    // documents never print the name twice.
-    // A business may choose to have no slogan (stored as ''); only a missing value uses the default.
-    branding.slogan = branding.slogan === ''
-      ? ''
-      : String(branding.slogan || '')
-        .replace(/^ComplianceHR (Infinity|Infinitely)\s*[|·]\s*/i, '')
-        .trim() || DEFAULTS.slogan;
-    return branding;
-  } catch {
-    return DEFAULTS;
-  }
+  const scope=scopeNow();
+  const stored=cache.get(scope);
+  return {...DEFAULTS,...(stored||{})};
 }
 
 export function hasConfiguredCompanyBranding() {
-  const companyName = String(getCompanyBranding().companyName || '').trim().toLowerCase();
-  return Boolean(companyName && companyName !== 'compliancehr');
+  const value=getCompanyBranding();
+  return value.brandingStatus==='observed'&&Boolean(value.companyName);
 }
 
-export function cacheCompanyBranding(branding) {
-  const value = { ...getCompanyBranding(), ...branding };
-  try { localStorage.setItem(storageKey(), JSON.stringify(value)); } catch { /* storage unavailable */ }
-  return value;
+// Every asynchronous caller must supply the scope captured before its work.
+export function cacheCompanyBranding(branding,scope) {
+  check(scope);
+  return cache.set(scope,{...DEFAULTS,...cache.get(scope),...branding});
 }
+
+const providerFields=['id','tenant_id','provider_name','document_branding_active','document_slogan','logo_url'];
+const businessFields=['id','tenant_id','business_name','trading_name','address_line','suburb','state','postcode','abn','phone','email'];
+const observedActor=async scope=>{
+  check(scope);
+  const actor=await base44.auth.me();
+  if(approvedClientScope(getClientTenantContext(),actor)?.key!==scope.key)throw new Error('Account scope changed.');
+  check(scope);return actor;
+};
 
 export async function loadCompanyBranding() {
-  let providerPage = { items: [] };
-  let businessPage = { items: [] };
-  // Branding lookups must never fail an export: roles without Provider or
-  // Business Details read access fall back to the cached branding.
+  const scope=scopeNow();
+  if(!scope||scope.tenant==='shared')return {...DEFAULTS,providerId:''};
+  let provider,business;
   try {
-    // Once business separation is on, only the signed-in account's own business records are read.
-    const tenantId = getClientTenantContext()?.tenantId || null;
-    const own = (query = {}) => (TENANT_ENFORCEMENT_ON && tenantId ? { ...query, tenant_id: tenantId } : query);
-    [providerPage, businessPage] = await Promise.all([
-      base44.entities.Provider.filter(own({ document_branding_active: true }), { sort: '-created_date', limit: 1 }),
-      base44.entities.BusinessDetails.filter(own(), { sort: '-created_date', limit: 1 }),
+    await observedActor(scope);
+    const [providerPage,businessPage]=await Promise.all([
+      base44.entities.Provider.filter({tenant_id:scope.tenant,document_branding_active:true},{sort:'-created_date',limit:2,fields:providerFields}),
+      base44.entities.BusinessDetails.filter({tenant_id:scope.tenant},{sort:'-created_date',limit:2,fields:businessFields}),
     ]);
+    check(scope);
+    provider=checkedBrandingPage(providerPage,scope,p=>p.document_branding_active===true);
+    business=checkedBrandingPage(businessPage,scope);
+    await observedActor(scope);
   } catch {
-    return { ...getCompanyBranding(), providerId: '' };
+    check(scope);
+    return {...DEFAULTS,...cache.get(scope),brandingStatus:'unavailable',providerId:''};
   }
-  let provider = providerPage.items?.[0] || null;
-  if (!provider && !TENANT_ENFORCEMENT_ON) {
-    // Release 1 only: before records carry a business tag there is one business, so its latest
-    // Provider record is its own. After release 2 there is no cross-business fallback.
-    const fallback = await base44.entities.Provider.list({ sort: '-created_date', limit: 1 });
-    provider = fallback.items?.[0] || null;
+  if(!provider&&!business)return {...DEFAULTS,providerId:''};
+  const businessBranding=businessToBranding(business);
+  const logoUrl=provider?.logo_url||DEFAULTS.logoUrl;
+  let logoDataUrl='';
+  // No logo cached under a different source URL; stale responses cannot update cache.
+  const previous=cache.get(scope);
+  if(previous?.logoUrl===logoUrl&&previous.logoDataUrl)logoDataUrl=previous.logoDataUrl;
+  else if(provider?.logo_url){
+    try { logoDataUrl=await logoUrlToDataUrl(logoUrl,scope); }
+    catch { check(scope); }
   }
-  const business = businessPage.items?.[0] || null;
-  const businessBranding = businessToBranding(business);
-  if (!provider && !business) return { ...getCompanyBranding(), providerId: '' };
-  let logoDataUrl = getCompanyBranding().logoDataUrl;
-  if (provider?.logo_url && provider.logo_url !== getCompanyBranding().logoUrl) {
-    try {
-      logoDataUrl = await logoUrlToDataUrl(provider.logo_url);
-    } catch {
-      logoDataUrl = '';
-    }
-  }
-  return {
-    ...cacheCompanyBranding({
-      companyName: businessBranding.companyName || provider?.provider_name || DEFAULTS.companyName,
-      slogan: provider ? String(provider.document_slogan ?? '').trim() : DEFAULTS.slogan,
-      logoUrl: provider?.logo_url || getCompanyBranding().logoUrl || '',
-      logoDataUrl,
-      addressLine: businessBranding.addressLine,
-      abn: businessBranding.abn,
-      phone: businessBranding.phone,
-      email: businessBranding.email,
-    }),
-    providerId: provider?.id || '',
+  await observedActor(scope);
+  const companyName=businessBranding.companyName||String(provider?.provider_name||'').trim();
+  const value={
+    ...businessBranding,companyName:companyName||DEFAULTS.companyName,
+    slogan:provider?String(provider.document_slogan??'').trim():DEFAULTS.slogan,
+    logoUrl,logoDataUrl,brandingStatus:companyName?'observed':'unavailable',
   };
+  return {...cacheCompanyBranding(value,scope),providerId:provider?.id||''};
 }
 
-export async function saveCompanyBranding({
-  providerId,
-  companyName,
-  slogan,
-  logoUrl,
-  logoDataUrl,
-}) {
-  const payload = { provider_name: companyName.trim() || DEFAULTS.companyName, logo_url: logoUrl || '' };
-  const response = await base44.functions.invoke('updateCompanyBranding', {
-    provider_id: providerId || '',
-    company_name: payload.provider_name,
-    company_slogan: slogan?.trim() || '',
-    logo_url: payload.logo_url,
+export async function saveCompanyBranding({providerId,companyName,slogan,logoUrl},expectedScope=scopeNow()) {
+  const scope=check(expectedScope);
+  const actor=await observedActor(scope);
+  if(!['admin','Provider Administrator'].includes(actor.role))throw new Error('Authorised provider administrator required.');
+  if(typeof companyName!=='string'||!companyName.trim())throw new Error('Business name is required.');
+  const payload={provider_name:companyName.trim(),logo_url:logoUrl||''};
+  const response=await base44.functions.invoke('updateCompanyBranding',{
+    tenant_id:scope.tenant,provider_id:providerId||'',company_name:payload.provider_name,
+    company_slogan:slogan?.trim()||'',logo_url:payload.logo_url,
   });
-  if (response.data?.error) throw new Error(response.data.error);
-  window.dispatchEvent(new CustomEvent('company-identity-saved', { detail: { companyName: payload.provider_name } }));
-  let cachedLogoDataUrl = logoDataUrl || '';
-  if (!cachedLogoDataUrl && payload.logo_url) {
-    try {
-      cachedLogoDataUrl = await logoUrlToDataUrl(payload.logo_url);
-    } catch {
-      cachedLogoDataUrl = '';
-    }
-  }
-  return {
-    ...cacheCompanyBranding({
-      companyName: payload.provider_name,
-      slogan: String(slogan ?? '').trim(),
-      logoUrl: payload.logo_url,
-      logoDataUrl: cachedLogoDataUrl,
-    }),
-    providerId: response.data.provider_id || providerId,
-    active: true,
-  };
+  check(scope);
+  if(response.data?.success!==true||response.data.tenant_id!==scope.tenant||typeof response.data.provider_id!=='string'||!response.data.provider_id||
+    (providerId&&providerId!==response.data.provider_id))throw new Error('Branding write receipt could not be confirmed. Reconcile before retrying.');
+  const saved=await loadCompanyBranding();
+  check(scope);
+  if(saved.brandingStatus!=='observed'||saved.providerId!==response.data.provider_id||saved.companyName!==payload.provider_name||
+    saved.slogan!==String(slogan??'').trim()||saved.logoUrl!==(payload.logo_url||DEFAULTS.logoUrl))throw new Error('Branding readback could not be confirmed. Reconcile before retrying.');
+  window.dispatchEvent(new CustomEvent('company-identity-saved',{detail:{companyName:saved.companyName,scopeKey:scope.key}}));
+  return {...saved,active:true};
 }
 
 export function drawCompanyBranding(doc, x, y, { fontSize = 16, logoSize = 30, maxWidth = 240 } = {}) {
