@@ -7,7 +7,7 @@ const user=(id='actor-a',tenant='tenant-a',changes={})=>({id,tenant_id:tenant,ro
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject};};
 function fixture(dao,actor=user()){
  const state=createClientTenantEpoch();state.set(actor);
- return {state,entities:createClientScopedEntities({Risk:dao},state.snapshot,{knownTenantEntities:['Risk'],strictUntagged:true})};
+ return {state,entities:createClientScopedEntities({Risk:{list:async()=>{throw Error('Unscoped list must not execute')},...dao}},state.snapshot,{knownTenantEntities:['Risk'],strictUntagged:true})};
 }
 test('epoch changes on actor, role, status, approval, email or tenant and same identity remains stable',()=>{
  const s=createClientTenantEpoch(),a=user();s.set(a);const epoch=s.snapshot().epoch;
