@@ -7,6 +7,7 @@ import { Target } from 'lucide-react';
 import ModuleShell from '@/components/module/ModuleShell';
 import { Tabs,TabsContent,TabsList,TabsTrigger } from '@/components/ui/tabs';
 import StaffGoals from '@/components/goals/StaffGoals';
+import EmployeeGoals from '@/components/employee/EmployeeGoals';
 
 function CheckedGoalRows({scope,participant=false}){
  const current=useRef(scope);current.current=scope;
@@ -34,6 +35,7 @@ export default function GoalProgress({profile,profileKind,embedded=false}={}){
  const actor=actorScope(user);
  if(!actor)return <p role="alert" className="p-3 text-sm">An active approved workspace is required to open goals.</p>;
  if(user.role==='Participant'&&profileKind==='staff')return <p role="alert">Participant accounts cannot open staff goals.</p>;
+ if(user.role==='Employee'&&profileKind!=='participant')return <EmployeeGoals key={JSON.stringify([actor,user.email])} embedded={embedded}/>;
  const participant=user.role==='Participant'||profileKind==='participant';
  const scope=participant?participantProgressContext(user,profile):legacyGoalScope(user);
  const legacyAllowed=!participant&&!profile&&!!scope;

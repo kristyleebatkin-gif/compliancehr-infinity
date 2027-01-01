@@ -32,7 +32,7 @@ export async function readParticipantProgress(client,context,current){
  const user=await client.auth.me();
  if(!sameActor(actorScope(user),context.actor)||user.email!==context.email||!sameParticipantDocumentContext(context,current()))fail();
  const page=validatePage(await client.entities.ParticipantGoalProgress.filter({tenant_id:context.actor.tenantId,participant_id:context.participantId},{sort:'-date',limit:50}));
- const allowed=(row,actor)=>canonicalManagers.includes(actor.role)||(Array.isArray(row.team_worker_ids)&&row.team_worker_ids.includes(actor.id))||(actor.role==='Participant'&&row.participant_user_id===actor.id)||(actor.role==='Auditor'&&row.audit_consent==='Audit consent received');
+ const allowed=(row,actor)=>canonicalManagers.includes(actor.role)||(actor.role==='Support Worker'&&Array.isArray(row.team_worker_ids)&&row.team_worker_ids.includes(actor.id))||(actor.role==='Participant'&&row.participant_user_id===actor.id)||(actor.role==='Auditor'&&row.audit_consent==='Audit consent received');
  if(!sameActor(actorScope(user),context.actor)||user.email!==context.email||page.items.length>50||(page.has_more&&!page.items.length)||page.items.some(row=>row.tenant_id!==context.actor.tenantId||row.participant_id!==context.participantId||!allowed(row,user)))fail();
  await verifyParticipantDocumentScope(client,context,current);
  const fresh=await client.auth.me();

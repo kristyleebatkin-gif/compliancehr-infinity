@@ -72,9 +72,11 @@ test('employee form source gates draft clearing on independent proof and blocks 
     assert.match(form,/uncertain\.current = true/);
     assert.match(form,/scope\.tenantId/);
   }
+  assert.match(notes,/noteGoalFree/);
+  assert.doesNotMatch(source('EmployeeNoteDetails'),/base44|useQuery|goal_id/);
   assert.doesNotMatch(notes,/processShiftNoteAutoTriggersOnSave|onAutoCreateActionsChange|onAutoCreateRisksChange/);
   assert.match(notes,/No automatic risk or task creation was attempted/);
-  for(const component of ['EmployeeCommunicationList','EmployeeNoteDetails','EmployeeParticipantSelect']){
+  for(const component of ['EmployeeCommunicationList','EmployeeParticipantSelect']){
     const form=source(component); assert.match(form,/scope\?\.tenantId/); assert.match(form,/scope\?\.role/);
   }
 });

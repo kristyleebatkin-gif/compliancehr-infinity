@@ -154,7 +154,7 @@ test('roster dates and recurrence stay exact in Brisbane time, reject invalid or
   } finally { if (previousTZ === undefined) delete process.env.TZ; else process.env.TZ = previousTZ; }
 });
 
-test('shift form DOM: existing goal retained, changed participant clears goal, failed screening never claims clearance', async (t) => {
+test('shift form DOM: existing goal retained, changed participant requires explicit goal clear, failed screening never claims clearance', async (t) => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' });
   const previous = { window: globalThis.window, document: globalThis.document, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
   globalThis.window = dom.window; globalThis.document = dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -174,16 +174,19 @@ test('shift form DOM: existing goal retained, changed participant clears goal, f
     const selection = React.useContext(SelectContext);
     return React.createElement('button', { disabled: selection.disabled, 'data-option': value, onClick: () => selection.onValueChange(value) }, children);
   };
+  let goalReads=0;
   const entities = {
     StaffProfile: { filter: async () => ({ items: [{ id: 's1', full_name: 'Worker' }], has_more: false }) },
     ParticipantProfile: { filter: async () => ({ items: [{ id: 'p1', full_name: 'Participant A' }, { id: 'p2', full_name: 'Participant B' }], has_more: false }) },
-    Goal: { filter: async ({ participant_name }) => ({ items: [{ id: 'g1', goal: participant_name === 'Participant A' ? 'Goal A' : 'Goal B' }], has_more: false }) },
+    Goal: { filter: async () => { goalReads++; throw Error('Name-based lookup must not run'); } },
     StaffAvailability: { filter: async () => ({ items: [], has_more: false }) },
     EmployeeDocument: { filter: async () => { throw Error('Denied'); } },
     Certificate: { filter: async () => ({ items: [], has_more: false }) },
   };
   const { readDashboardCollection } = await import('../src/lib/dashboardRecords.js');
+  const goalLineageHold=await import('../src/lib/goalLineageHold.js');
   const Form = compileComponent('src/components/rostering/ShiftForm.jsx', {
+    '@/lib/goalLineageHold': goalLineageHold,
     '@/components/ui/dialog': { Dialog: ({ children }) => React.createElement('div', null, children), DialogContent: plain, DialogHeader: plain, DialogTitle: plain, DialogFooter: plain },
     '@/components/ui/button': { Button: button },
     '@/components/ui/input': { Input: (props) => React.createElement('input', props) },
@@ -201,16 +204,21 @@ test('shift form DOM: existing goal retained, changed participant clears goal, f
   assert.match(body.textContent, /7.5 hrs/);
   assert.match(body.textContent, /Read incomplete/);
   assert.doesNotMatch(body.textContent, /Screened|Cleared/);
-  assert.ok(body.querySelector('[data-selected="Saved goal"]'));
+  assert.match(body.textContent,/Historical label \(unverified\): Saved goal/);
   await React.act(async () => findButton('Save changes').click());
   assert.equal(saves.at(-1).participant_goal, 'Saved goal');
   await React.act(async () => body.querySelector('[data-option="Participant B"]').click());
+  assert.match(body.textContent,/Historical label \(unverified\): Saved goal/);
   assert.equal(body.querySelector('[data-option="Goal A"]'), null);
-  assert.ok(body.querySelector('[data-option="Goal B"]'));
+  assert.equal(body.querySelector('[data-option="Goal B"]'), null);
   await React.act(async () => findButton('Save changes').click());
-  assert.equal(saves.at(-1).participant_goal, '');
-  await React.act(async () => body.querySelector('[data-option="Goal B"]').click());
+  assert.equal(saves.length,1);
+  assert.match(body.textContent,/Clear the historical goal label explicitly/);
+  await React.act(async () => findButton('Clear historical goal label').click());
   await React.act(async () => findButton('Save changes').click());
+  assert.equal(saves.length,2);
   assert.equal(saves.at(-1).participant_name, 'Participant B');
-  assert.equal(saves.at(-1).participant_goal, 'Goal B');
+  assert.equal(saves.at(-1).participant_goal, '');
+  assert.equal(goalReads,0);
+
 });
