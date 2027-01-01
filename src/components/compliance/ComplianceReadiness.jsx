@@ -49,6 +49,9 @@ function ScopedComplianceReadiness({scope}){
         fetchAllRecords(base44.entities.Certificate,own,'id',500,['id','tenant_id','staff_id','training_module_id','issue_date','expiry_date','status','certificate_number','issued_by']),
       ]);
       if(!current()||generation!==request.current)return;
+      const confirmed=await base44.auth.me();
+      if(!current()||generation!==request.current)return;
+      if(approvedClientScope(getClientTenantContext(),confirmed)?.key!==scope.key||!TRAINING_COVERAGE_ROLES.includes(confirmed.role))throw new Error('Account scope changed.');
       setCoverage(calculateTrainingCoverage({tenant:scope.tenant,staff,modules,completions,certificates,today:coverageBusinessDate()}));
     }catch{
       if(current()&&generation===request.current)setLoadError('Training and certification records could not be loaded completely. Observations are withheld until all source data loads.');
@@ -79,7 +82,7 @@ function ScopedComplianceReadiness({scope}){
                 <div role="status" className="rounded-xl border border-border/60 p-4 text-sm text-muted-foreground">
                   Coverage cannot be calculated until there are active staff and active training modules.
                 </div>
-              ) : <ScoreRing value={readiness} label="Recorded coverage" />}
+              ) : <ScoreRing value={readiness} label="Recorded coverage" neutral />}
               <div className="grid w-full flex-1 gap-3 sm:grid-cols-2">
                 <Tile icon={Users} label="Active staff" value={staffCount} tone="bg-brand/10 text-brand" />
                 <Tile icon={BadgeCheck} label="Current recorded pairs" value={currentPairs.length} tone="bg-safe/15 text-safe" />
@@ -109,7 +112,7 @@ function ScopedComplianceReadiness({scope}){
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${m.pct >= 85 ? 'bg-safe' : m.pct >= 50 ? 'bg-warning' : 'bg-red-600'}`}
+                        className="h-full rounded-full bg-brand transition-all duration-500"
                         style={{ width: `${m.pct}%` }}
                       />
                     </div>

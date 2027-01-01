@@ -1,22 +1,33 @@
-import { confirmDelete } from '@/lib/confirmDelete';
-import React, { useState, useEffect, useCallback } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Save, Loader2, Trash2, Copy, Plus, CalendarPlus } from 'lucide-react';
+import { Save, Loader2, Plus, CalendarPlus } from 'lucide-react';
 import { format, addDays, startOfWeek, endOfWeek } from 'date-fns';
 import { shiftHours } from '@/lib/rostering';
-import { splitAssignable } from '@/lib/rosterBulkSafety';
-import { readAssignmentContext } from '@/lib/rosterAssignmentContext';
-import { readDashboardCollection } from '@/lib/dashboardRecords';
+import { fetchAllRecords } from '@/lib/csvExport';
+import { useRole } from '@/lib/useRole';
+import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
+import { SHARED_MASTER_TENANT_ID } from '@/lib/tenantClassification';
 
 // Runtime fields never copied into a pattern.
 const PATTERN_FIELDS = ['employee_name', 'participant_name', 'staff_profile_id', 'participant_id', 'start_time', 'end_time', 'service_type', 'funding_source', 'location', 'notes', 'break_minutes', 'travel_km', 'billable_rate'];
 
+const FULL_WEEK_ROLES = ['admin', 'Provider Administrator', 'Rostering Coordinator', 'Administration', 'Team Leader'];
+const TEMPLATE_WRITE_ROLES = FULL_WEEK_ROLES.filter(role => role !== 'Team Leader');
 export default function ShiftPatterns() {
+  const { user, can } = useRole();
+  const scope = approvedClientScope(getClientTenantContext(), user);
+  if (!scope || scope.tenant === SHARED_MASTER_TENANT_ID || !can('rostering') || !FULL_WEEK_ROLES.includes(user?.role)) {
+    return <p role="alert" className="text-sm">Authorised roster-register access is required to view shift patterns.</p>;
+  }
+  return <ScopedShiftPatterns key={scope.key} scope={scope} canWrite={TEMPLATE_WRITE_ROLES.includes(user.role)} />;
+}
+
+function ScopedShiftPatterns({scope, canWrite}) {
   const [weekStart, setWeekStart] = useState(startOfWeek(new Date(), { weekStartsOn: 1 }));
   const [weekShifts, setWeekShifts] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -27,179 +38,117 @@ export default function ShiftPatterns() {
   const [saveDesc, setSaveDesc] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const [applying, setApplying] = useState(null);
-  const [applyResult, setApplyResult] = useState('');
-  const [importing, setImporting] = useState(false);
-  const [importResult, setImportResult] = useState('');
-
-  // Import each participant's requested weekly support shifts from their
-  // intake case as a reusable pattern template (days + times from intake).
-  const importIntakePatterns = async () => {
-    setImporting(true);
-    setImportResult('');
-    try {
-      const [casePage, tplPage] = await Promise.all([
-        base44.entities.IntakeCase.filter({ intake_type: 'Participant' }, { sort: '-created_date', limit: 100 }),
-        base44.entities.ShiftPatternTemplate.list('-created_date', 200),
-      ]);
-      const existingNames = new Set((tplPage.items || []).map((t) => t.name));
-      const DAY_OFFSETS = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6 };
-      const to24h = (num, suffix) => {
-        let h = parseInt(num, 10);
-        const m = num.includes(':') ? num.split(':')[1] : '00';
-        const sfx = (suffix || '').toLowerCase().replace(/\./g, '');
-        if (sfx.startsWith('p') && h < 12) h += 12;
-        if (sfx.startsWith('a') && h === 12) h = 0;
-        return `${String(h).padStart(2, '0')}:${m}`;
-      };
-      let created = 0;
-      let skipped = 0;
-      const toCreate = [];
-      for (const c of casePage.items || []) {
-        if (!['Approved', 'Converted to Profile'].includes(c.status) || !c.shift_times) { skipped++; continue; }
-        const name = `${c.applicant_name} - weekly support pattern`;
-        if (existingNames.has(name)) { skipped++; continue; }
-        const offsets = (c.shift_dates || '').toLowerCase().split(',')
-          .map((d) => d.trim())
-          .map((d) => Object.keys(DAY_OFFSETS).find((k) => d.startsWith(k)))
-          .filter((k) => k !== undefined)
-          .map((k) => DAY_OFFSETS[k]);
-        const dayList = offsets.length ? offsets : [0];
-        const timeMatches = (c.shift_times || '').match(/(\d{1,2}(?::\d{2})?)\s*([ap]\.?m\.?)?\s*(?:-|–|to)\s*(\d{1,2}(?::\d{2})?)\s*([ap]\.?m\.?)?/gi) || [];
-        if (timeMatches.length === 0) { skipped++; continue; }
-        existingNames.add(name);
-        const entries = [];
-        dayList.forEach((off) => {
-          timeMatches.forEach((raw) => {
-            const m = raw.match(/(\d{1,2}(?::\d{2})?)\s*([ap]\.?m\.?)?\s*(?:-|–|to)\s*(\d{1,2}(?::\d{2})?)\s*([ap]\.?m\.?)?/i);
-            entries.push({
-              employee_name: '',
-              participant_name: c.applicant_name,
-              start_time: to24h(m[1], m[2]),
-              end_time: to24h(m[3], m[4]),
-              day_offset: off,
-              notes: `Weekly support pattern from intake (${raw.trim()})`,
-            });
-          });
-        });
-        toCreate.push({
-          name,
-          description: `Imported from participant intake on ${format(new Date(), 'd MMM yyyy')}`,
-          shift_count: entries.length,
-          pattern_json: JSON.stringify(entries),
-        });
-        created++;
-      }
-      if (toCreate.length) await base44.entities.ShiftPatternTemplate.bulkCreate(toCreate);
-      setImportResult(created
-        ? `Imported ${created} pattern template${created === 1 ? '' : 's'} from intake${skipped ? ` (${skipped} skipped)` : ''}. Apply them to any week below.`
-        : `Nothing new to import${skipped ? ` (${skipped} skipped — already imported or no usable shift days/times recorded)` : ''}.`);
-      await load(weekStart);
-    } finally {
-      setImporting(false);
-    }
-  };
+  const [loadError, setLoadError] = useState('');
+  const [actionNotice, setActionNotice] = useState('');
+  const [loadedWeek, setLoadedWeek] = useState('');
+  const request = useRef(0);
+  const alive = useRef(true);
+  const current = useCallback(() => alive.current && sameClientScope(scope, getClientTenantContext()), [scope.key]);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; request.current++; }; }, []);
+  const checkActor = useCallback(async (roles) => {
+    if (!current()) throw new Error('Account scope changed.');
+    const actor = await base44.auth.me();
+    if (!current() || approvedClientScope(getClientTenantContext(), actor)?.key !== scope.key || !roles.includes(actor.role)) throw new Error('Account scope changed.');
+  }, [current, scope.key]);
 
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const fromStr = format(weekStart, 'yyyy-MM-dd');
-  const toStr = format(weekEnd, 'yyyy-MM-dd');
 
   const load = useCallback(async (start) => {
+    const generation = ++request.current;
+    const from = format(start, 'yyyy-MM-dd');
+    const to = format(endOfWeek(start, { weekStartsOn: 1 }), 'yyyy-MM-dd');
+    const valid = () => current() && generation === request.current;
+    if (!valid()) return;
     setLoading(true);
+    setLoadedWeek('');
+    setWeekShifts([]);
+    setTemplates([]);
+    setLoadError('');
     try {
-      const [shiftPage, tplPage] = await Promise.all([
-        base44.entities.Shift.filter({ date: { $gte: format(start, 'yyyy-MM-dd'), $lte: format(endOfWeek(start, { weekStartsOn: 1 }), 'yyyy-MM-dd') } }, { sort: 'date', limit: 300 }),
-        base44.entities.ShiftPatternTemplate.list('-created_date', 50),
+      await checkActor(FULL_WEEK_ROLES);
+      const [shifts, patterns] = await Promise.all([
+        fetchAllRecords(base44.entities.Shift, { date: { $gte: from, $lte: to } }, 'date', 200, ['id', 'tenant_id', 'date', 'status', ...PATTERN_FIELDS]),
+        fetchAllRecords(base44.entities.ShiftPatternTemplate, {}, '-created_date', 100, ['id','tenant_id','name','description','shift_count']),
       ]);
-      setWeekShifts(shiftPage.items || []);
-      setTemplates(tplPage.items || []);
-    } catch (e) { console.error(e); }
-    setLoading(false);
-  }, []);
-
-  useEffect(() => { load(weekStart); }, [weekStart, load]);
+      if (!valid()) return;
+      await checkActor(FULL_WEEK_ROLES);
+      if (!valid()) return;
+      if (shifts.some(s => s.tenant_id !== scope.tenant || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date) || s.date < from || s.date > to ||
+        !Number.isFinite(Date.parse(s.date + 'T00:00:00Z')) || new Date(s.date + 'T00:00:00Z').toISOString().slice(0,10) !== s.date) ||
+        patterns.some(t => ![scope.tenant, SHARED_MASTER_TENANT_ID].includes(t.tenant_id))) throw new Error('Roster scope could not be confirmed.');
+      setWeekShifts(shifts);
+      setTemplates(patterns);
+      setLoadedWeek(from);
+    } catch {
+      if (valid()) setLoadError('The complete roster week and pattern list could not be confirmed. No totals or save actions are available. Retry.');
+    } finally {
+      if (valid()) setLoading(false);
+    }
+  }, [current, checkActor, scope.tenant]);
+  useEffect(() => { load(weekStart); return () => { request.current++; }; }, [weekStart, load]);
+  const ready = !loading && !loadError && loadedWeek === fromStr && current();
 
   const saveWeek = async () => {
-    if (!saveName.trim()) return;
+    if (!canWrite || !ready || !saveName.trim() || saving) return;
     setSaving(true);
+    setActionNotice('');
+    const generation = request.current;
     try {
+      await checkActor(TEMPLATE_WRITE_ROLES);
+      if (generation !== request.current || !current()) return;
       const entries = weekShifts
         .filter((s) => s.status !== 'Cancelled')
         .map((s) => ({
           ...Object.fromEntries(PATTERN_FIELDS.map((f) => [f, s[f]])),
-          day_offset: Math.round((new Date(s.date + 'T00:00:00') - new Date(fromStr + 'T00:00:00')) / 86400000),
+          day_offset: (Date.parse(s.date + 'T00:00:00Z') - Date.parse(fromStr + 'T00:00:00Z')) / 86400000,
         }));
+      if (!entries.length) return;
       await base44.entities.ShiftPatternTemplate.create({
+        tenant_id: scope.tenant,
         name: saveName.trim(),
         description: saveDesc || undefined,
         shift_count: entries.length,
         pattern_json: JSON.stringify(entries),
       });
+      if (!current() || generation !== request.current) return;
       setSaveOpen(false);
       setSaveName('');
       setSaveDesc('');
+      setActionNotice('Local template creation returned a matching tenant record. Refresh to review it; this did not create any shifts.');
       await load(weekStart);
+    } catch {
+      if (current()) setActionNotice('Template creation could not be confirmed. Refresh the pattern list before retrying.');
     } finally {
-      setSaving(false);
+      if (current()) setSaving(false);
     }
-  };
-
-  const applyTemplate = async (tpl) => {
-    setApplying(tpl.id);
-    setApplyResult('');
-    try {
-      let entries = [];
-      try { entries = JSON.parse(tpl.pattern_json || '[]'); } catch { entries = []; }
-      if (entries.length === 0) { setApplyResult('This template has no shifts.'); return; }
-
-      // Skip duplicates: same date, staff and start time already rostered in the target week.
-      const existingPage = await readDashboardCollection((options) => base44.entities.Shift.filter({ date: { $gte: fromStr, $lte: toStr } }, options));
-      if (existingPage.error) throw new Error('This week could not be read completely. Nothing was added.');
-      const existing = new Set(existingPage.items.map((s) => `${s.date}|${s.employee_name || ''}|${s.start_time || ''}`));
-      const toCreate = entries
-        .map((e) => ({ ...e, date: format(addDays(new Date(weekStart + 'T00:00:00'), e.day_offset || 0), 'yyyy-MM-dd') }))
-        .filter((e) => !existing.has(`${e.date}|${e.employee_name || ''}|${e.start_time || ''}`))
-        .map((e) => ({ ...e, status: 'Scheduled' }));
-      if (toCreate.length === 0) { setApplyResult('All shifts in this pattern are already rostered for this week.'); return; }
-      const { shifts, unassigned } = splitAssignable(toCreate, await readAssignmentContext(fromStr, toStr));
-      await base44.entities.Shift.bulkCreate(shifts);
-      setApplyResult(`Created ${shifts.length} shift${shifts.length === 1 ? '' : 's'}${entries.length - toCreate.length > 0 ? ` (${entries.length - toCreate.length} already rostered, skipped)` : ''}.${unassigned.length ? ` ${unassigned.length} need a worker: ${unassigned.slice(0, 3).map((u) => `${u.shift.date}, ${u.reason}`).join('; ')}.` : ''}`);
-      await load(weekStart);
-    } catch (error) {
-      setApplyResult(error?.message || 'The pattern was not applied. Try again.');
-    } finally {
-      setApplying(null);
-    }
-  };
-
-  const removeTemplate = async (tpl) => { if (!(await confirmDelete('this shift pattern'))) return;
-    await base44.entities.ShiftPatternTemplate.delete(tpl.id);
-    await load(weekStart);
   };
 
   const totalHours = weekShifts.reduce((sum, s) => sum + shiftHours(s.start_time, s.end_time), 0);
 
+  if (!current()) return <p role="alert" className="text-sm">Account scope changed. Reopen this view.</p>;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</Button>
+        <Button variant="outline" size="icon" disabled={saving} onClick={() => { setSaveOpen(false); setActionNotice(''); setWeekStart(addDays(weekStart, -7)); }}>‹</Button>
         <span className="text-sm font-semibold">{format(weekStart, 'd MMM')} – {format(weekEnd, 'd MMM yyyy')}</span>
-        <Button variant="outline" size="icon" onClick={() => setWeekStart(addDays(weekStart, 7))}>›</Button>
+        <Button variant="outline" size="icon" disabled={saving} onClick={() => { setSaveOpen(false); setActionNotice(''); setWeekStart(addDays(weekStart, 7)); }}>›</Button>
         <div className="flex-1" />
-        <Button size="sm" variant="outline" onClick={importIntakePatterns} disabled={importing}>
-          {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarPlus className="h-4 w-4" />} Import patterns from intake
+        <Button size="sm" variant="outline" disabled>
+          <CalendarPlus className="h-4 w-4" /> Import patterns from intake
         </Button>
-        <Button size="sm" onClick={() => setSaveOpen(true)} disabled={weekShifts.filter((s) => s.status !== 'Cancelled').length === 0}>
+        {canWrite && <Button size="sm" onClick={() => setSaveOpen(true)} disabled={!ready || saving || !weekShifts.some(s => s.status !== 'Cancelled')}>
           <Save className="h-4 w-4" /> Save this week as template
-        </Button>
+        </Button>}
       </div>
 
+      <p className="text-xs text-muted-foreground">Bulk intake import and applying patterns to a roster are withheld until stable participant and shift identities, duplicate prevention and write receipts are verified. Shared masters are read-only. Pattern deletion is also withheld until deletion receipts are verified.</p>
       <Card>
         <CardContent className="p-4">
           <p className="mb-3 text-sm text-muted-foreground">
-            {loading ? 'Loading…' : `${weekShifts.length} shifts this week (${totalHours.toFixed(1)}h) — shown week is the source for saving and the target for applying.`}
+            {ready ? `${weekShifts.length} recorded shifts this week (${totalHours.toFixed(1)}h) — shown week is the source for saving.` : loading || !loadError ? 'Loading…' : 'Roster week unavailable.'}
           </p>
-          {templates.length === 0 ? (
+          {loadError ? <div role="alert" className="text-sm text-destructive">{loadError} <Button size="sm" variant="outline" onClick={() => load(weekStart)}>Retry</Button></div> : !ready ? null : templates.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">No saved patterns yet. Roster a typical week, then save it as a template.</p>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
@@ -210,18 +159,12 @@ export default function ShiftPatterns() {
                     {tpl.description && <p className="text-xs text-muted-foreground">{tpl.description}</p>}
                     <Badge className="mt-1 bg-brand/10 text-brand border-transparent">{tpl.shift_count} shifts</Badge>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Button size="sm" variant="outline" onClick={() => applyTemplate(tpl)} disabled={applying === tpl.id}>
-                      {applying === tpl.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />} Apply
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => removeTemplate(tpl)} title="Delete template"><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                  </div>
+                  <Badge variant="outline">{tpl.tenant_id === SHARED_MASTER_TENANT_ID ? 'Shared master · read-only' : 'Local template'}</Badge>
                 </div>
               ))}
             </div>
           )}
-          {applyResult && <p className="mt-3 rounded-lg bg-safe/10 p-2 text-xs font-medium text-safe">{applyResult}</p>}
-          {importResult && <p className="mt-2 rounded-lg bg-brand/10 p-2 text-xs font-medium text-brand">{importResult}</p>}
+          {actionNotice && <p role="status" className="mt-3 rounded-lg bg-muted p-2 text-xs font-medium">{actionNotice}</p>}
         </CardContent>
       </Card>
 
@@ -237,7 +180,7 @@ export default function ShiftPatterns() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSaveOpen(false)}>Cancel</Button>
-            <Button onClick={saveWeek} disabled={saving || !saveName.trim()}>
+            <Button onClick={saveWeek} disabled={!canWrite || !ready || saving || !saveName.trim()}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Save template
             </Button>
           </DialogFooter>

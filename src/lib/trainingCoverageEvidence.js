@@ -39,7 +39,8 @@ const pairStatus=(evidence,today)=>{
  // Pending/revoked records are explicit unresolved/adverse observations, not
  // grounds to assume a different record supersedes them.
  if(evidence.some(e=>e.status==='Revoked'))return 'revoked';
- if(evidence.some(e=>e.status==='Pending Verification'||!e.dateValid))return 'unconfirmed';
+ if(evidence.some(e=>e.status==='Pending Verification'||!e.dateValid||
+   !(e.family==='completion'?['Completed','Archived']:['Current','Expiring Soon','Expired','Revoked','Pending Verification']).includes(e.status)))return 'unconfirmed';
  const sorted=[...evidence].sort((a,b)=>b.recordDate.localeCompare(a.recordDate));
  const item=sorted[0];
  if(sorted.length>1&&sorted[1].recordDate===item.recordDate)return 'unconfirmed';
