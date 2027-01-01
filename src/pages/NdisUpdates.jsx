@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { base44, getClientTenantContext } from '@/api/base44Client';
+import { useRole } from '@/lib/useRole';
+import { approvedClientScope, sameClientScope } from '@/lib/clientScopedEntities';
 import { format } from 'date-fns';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -26,7 +28,7 @@ const buildQuery = (tab, typeFilter, search, sector = 'all') => {
   else if (sector === 'NDIS') conds.push({ sector: { $ne: 'Aged Care' } });
   if (tab === 'newsletters') conds.push({ news_type: 'Newsletter' });
   else if (typeFilter !== 'all') conds.push({ news_type: typeFilter });
-  const term = search.trim();
+  const term = search.trim().slice(0,200).replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
   if (term) conds.push({ $or: [
     { title: { $regex: term, $options: 'i' } },
     { summary: { $regex: term, $options: 'i' } },
@@ -37,10 +39,20 @@ const buildQuery = (tab, typeFilter, search, sector = 'all') => {
   return { $and: conds };
 };
 
-export default function NdisUpdates() {
+const UNKNOWN_STATS={total:'—',recent:'—',byType:{News:'—',Update:'—',Newsletter:'—',Consultation:'—'}};
+const validCount=value=>Number.isSafeInteger(value)&&value>=0;
+
+export default function NdisUpdates(){
+  const {user,can}=useRole();
+  const scope=approvedClientScope(getClientTenantContext(),user);
+  if(!scope||!can('ndis-news'))return <div role="alert" className="p-4">Sector update library unavailable until account access is verified.</div>;
+  return <ScopedNdisUpdates key={scope.key} scope={scope}/>;
+}
+
+function ScopedNdisUpdates({scope}) {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
-  const [stats, setStats] = useState({ total: 0, recent: 0, byType: {} });
+  const [stats, setStats] = useState(UNKNOWN_STATS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -48,69 +60,63 @@ export default function NdisUpdates() {
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('updates');
   const [sector, setSector] = useState('all');
+  const request=useRef(0),alive=useRef(true),refreshLock=useRef(false);
+  const current=useCallback(()=>alive.current&&sameClientScope(scope,getClientTenantContext()),[scope.key]);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;request.current++;};},[]);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setLoadError(false);
+    if(!current())return false;
+    const generation=++request.current;
+    setLoading(true);setLoadError(false);setItems([]);setStats(UNKNOWN_STATS);
     try {
-      const agg = await base44.entities.NdisUpdate.aggregate({ groupBy: 'news_type' });
-      const byType = {};
-      (agg.rows || []).forEach((row) => { byType[row.news_type] = row.count; });
-      const total = await base44.entities.NdisUpdate.count({});
       const cutoff = format(new Date(Date.now() - 30 * 86400000), 'yyyy-MM-dd');
-      const recent = await base44.entities.NdisUpdate.count({ published_date: { $gte: cutoff } });
-      setStats({ total, recent, byType });
-      const rows = await fetchAllRecords(base44.entities.NdisUpdate, buildQuery(tab, typeFilter, search, sector), '-published_date');
-      setItems(rows);
-    } catch (error) {
-      console.error(error);
-      setLoadError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [typeFilter, tab, search, sector]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const refresh = async () => {
-    setRefreshing(true);
-    try {
-      const res = await base44.functions.invoke('ndisNewsFetch', { sector: 'all' });
-      const fetched = Array.isArray(res.data?.items) ? res.data.items : [];
-      if (!fetched.length) {
-        toast({ title: 'No new items found from the NDIS or aged care sites right now' });
-      } else {
-        const cleaned = fetched.map((it) => ({
-          title: it.title,
-          published_date: it.published_date || undefined,
-          source: ['NDIS Commission', 'NDIS Agency', 'Aged Care Commission', 'Department of Health', 'Other'].includes(it.source) ? it.source : 'Other',
-          sector: it.sector === 'Aged Care' ? 'Aged Care' : 'NDIS',
-          news_type: ['News', 'Update', 'Newsletter', 'Consultation'].includes(it.news_type) ? it.news_type : 'News',
-          category: it.category || undefined,
-          summary: it.summary || undefined,
-          url: it.url,
-        }));
-        const result = await base44.entities.NdisUpdate.upsert(cleaned, { key: 'url' });
-        toast({ title: 'Updates refreshed', description: `${result.created || 0} new and ${result.updated || 0} existing items from the NDIS and aged care sites.` });
+      const [agg,total,recent,rows]=await Promise.all([
+        base44.entities.NdisUpdate.aggregate({groupBy:'news_type'}),
+        base44.entities.NdisUpdate.count({}),
+        base44.entities.NdisUpdate.count({published_date:{$gte:cutoff}}),
+        fetchAllRecords(base44.entities.NdisUpdate,buildQuery(tab,typeFilter,search,sector),'-published_date'),
+      ]);
+      if(!Array.isArray(agg?.rows)||!validCount(total)||!validCount(recent)||recent>total)throw new Error('Library statistics could not be verified.');
+      const byType=Object.create(null);
+      for(const row of agg.rows){
+        if(typeof row?.news_type!=='string'||!validCount(row.count)||Object.hasOwn(byType,row.news_type))throw new Error('Invalid library group.');
+        byType[row.news_type]=row.count;
       }
-      await load();
-    } catch (error) {
-      toast({ title: 'Refresh failed', description: error.message, variant: 'destructive' });
+      if(Object.values(byType).reduce((sum,value)=>sum+value,0)!==total)throw new Error('Library counts changed during loading.');
+      if(!current()||generation!==request.current)return false;
+      setStats({total,recent,byType});setItems(rows);return true;
+    } catch {
+      if(current()&&generation===request.current)setLoadError(true);
+      return false;
     } finally {
-      setRefreshing(false);
+      if(current()&&generation===request.current)setLoading(false);
     }
+  }, [current,typeFilter,tab,search,sector]);
+
+  useEffect(() => { load();return()=>{request.current++;}; }, [load]);
+
+  // The library is shared. Do not invoke a model or write global rows from
+  // a tenant browser; scheduled ingestion remains a separate server workflow.
+  const refresh = async () => {
+    if(refreshLock.current||!current())return;
+    refreshLock.current=true;setRefreshing(true);
+    try{
+      const loaded=await load();
+      if(loaded&&current())toast({title:'Stored update library reloaded',description:'This does not fetch or verify new articles.'});
+    }finally{refreshLock.current=false;if(current())setRefreshing(false);}
   };
 
   return (
     <div className="ndis-workspace space-y-4">
-      <ModuleShell moduleKey="ndis-news" title="NDIS & Aged Care Updates" subtitle="Summaries of the latest NDIS and aged care news, pricing and practice updates, consultations and newsletters, plus the NDIS price guide." icon={Newspaper} />
+      <ModuleShell moduleKey="ndis-news" title="NDIS & Aged Care Updates" subtitle="Stored sector news and summaries, consultations, newsletters and the NDIS price guide." icon={Newspaper} />
       <div className="module-action-bar flex flex-wrap items-center gap-1 rounded-xl border border-primary/20 bg-card p-2 shadow-sm">
         <ModuleAlertsButton />
       </div>
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <NdisNewsToolbar refresh={refresh} refreshing={refreshing} search={search} onSearch={setSearch} />
+        <p className="px-1 text-xs text-muted-foreground">Stored summaries may be AI-generated; verify each article and its applicability with the regulator. Reload checks the saved library only; manual source synchronization is paused pending verification.</p>
         {loadError && <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">NDIS updates could not be confirmed; statistics and lists are unavailable.<button className="rounded-md border px-3 py-1 text-xs font-semibold" onClick={load}>Retry</button></div>}
-      <NdisNewsDashboard stats={loadError ? { total: '—', recent: '—', byType: { News: '—', Update: '—', Newsletter: '—', Consultation: '—' } } : stats} />
+      <NdisNewsDashboard stats={stats} />
         <TabsContent value="updates">
           <div className="module-filter-bar mb-2 flex flex-wrap items-center">
             <p className="text-sm font-semibold">Sector</p>
@@ -150,7 +156,7 @@ export default function NdisUpdates() {
               </CardContent>
             </Card>
           </div>
-          <NdisUpdateList items={loadError ? [] : items} loading={loading} emptyText="No newsletters fetched yet - use Refresh updates." />
+          <NdisUpdateList items={loadError ? [] : items} loading={loading} emptyText="No stored newsletters match this view." />
         </TabsContent>
         <TabsContent value="price-guide">
           <PriceGuidePanel />

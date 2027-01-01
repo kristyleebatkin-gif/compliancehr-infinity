@@ -26,31 +26,11 @@ const WEATHER_CODES = {
   95: ['Thunderstorm', CloudLightning],
 };
 
-const FALLBACK_NDIS_UPDATES = [
-  {
-    id: 'ndis-1',
-    title: 'NDIS Pricing Arrangements & Price Limits — Current Schedule Active',
-    category: 'Pricing & Billing',
-    published_date: 'Live Update',
-  },
-  {
-    id: 'ndis-2',
-    title: 'NDIS Practice Standards & Quality Indicators — Audit Readiness Check',
-    category: 'Compliance',
-    published_date: 'Live Update',
-  },
-  {
-    id: 'ndis-3',
-    title: 'Worker Screening, Reportable Incidents & 24h Notification Rules',
-    category: 'Safeguards',
-    published_date: 'Live Update',
-  },
-];
-
 export default function SilverScreenSplit() {
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState(null);
-  const [ndisItems, setNdisItems] = useState(FALLBACK_NDIS_UPDATES);
+  const [ndisItems, setNdisItems] = useState([]);
+  const [ndisStatus,setNdisStatus]=useState("loading");
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -87,11 +67,10 @@ export default function SilverScreenSplit() {
     (async () => {
       try {
         const page = await base44.entities.NdisUpdate.list({ sort: '-created_date', limit: 3 });
-        if (active && page?.items?.length) {
-          setNdisItems(page.items.slice(0, 3));
-        }
+        if(!Array.isArray(page?.items))throw new Error('Update list unavailable');
+        if(active){setNdisItems(page.items.slice(0,3));setNdisStatus('loaded');}
       } catch {
-        // Use fallback NDIS updates
+        if(active){setNdisItems([]);setNdisStatus('unavailable');}
       }
     })();
 
@@ -103,7 +82,7 @@ export default function SilverScreenSplit() {
   const current = weather?.current;
   const [weatherLabel, WeatherIcon] = current
     ? WEATHER_CODES[current.weather_code] || ['Partly Cloudy', Cloud]
-    : ['Sunny · 27°C', Sun];
+    : ['Weather unavailable', Cloud];
 
   const timeStr = now.toLocaleTimeString('en-AU', {
     timeZone: BUSINESS_TIME_ZONE,
@@ -140,7 +119,7 @@ export default function SilverScreenSplit() {
               Live Weather
             </span>
             <span className="rounded-full border border-[#0A2B6D]/30 bg-white px-1 py-0 text-[11px] font-extrabold text-[#0A2B6D]">
-              LIVE
+              {current?"REPORTED":"UNAVAILABLE"}
             </span>
           </div>
           <div className="mt-0.5 flex items-center gap-1.5">
@@ -149,12 +128,12 @@ export default function SilverScreenSplit() {
             </div>
             <div className="min-w-0">
               <div className="truncate text-[11px] font-extrabold leading-tight text-[#0A2B6D]">
-                {current ? `${Math.round(current.temperature_2m)}°C · ${weatherLabel}` : '27°C · Sunny'}
+                {current ? `${Math.round(current.temperature_2m)}°C · ${weatherLabel}` : 'Weather unavailable'}
               </div>
               <div className="truncate text-[11px] font-bold text-[#0A2B6D]">
                 {weather?.daily
-                  ? `${Math.round(weather.daily.temperature_2m_min[0])}°–${Math.round(weather.daily.temperature_2m_max[0])}°C · ${Math.round(current?.wind_speed_10m || 12)}km/h`
-                  : 'Live Weather Feed'}
+                  ? `${Math.round(weather.daily.temperature_2m_min[0])}°–${Math.round(weather.daily.temperature_2m_max[0])}°C · ${Math.round(current?.wind_speed_10m ?? 0)}km/h`
+                  : 'Weather feed unavailable'}
               </div>
             </div>
           </div>
@@ -164,7 +143,7 @@ export default function SilverScreenSplit() {
         <div className="flex flex-col justify-between rounded-lg border border-[#0A2B6D] bg-white p-1.5 text-[#0A2B6D]">
           <div className="mb-0.5 flex items-center justify-between">
             <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0A2B6D]">
-              <Newspaper className="h-2.5 w-2.5 text-[#0A2B6D]" /> Active Services &amp; NDIS
+              <Newspaper className="h-2.5 w-2.5 text-[#0A2B6D]" /> Services &amp; stored NDIS updates
             </span>
             <Link
               to="/referrals"
@@ -190,6 +169,9 @@ export default function SilverScreenSplit() {
             ))}
           </div>
           <ul className="space-y-0.5">
+            {ndisStatus==="loading"&&<li className="text-[11px]">Checking saved updates…</li>}
+            {ndisStatus==="unavailable"&&<li className="text-[11px]">Saved updates unavailable.</li>}
+            {ndisStatus==="loaded"&&!ndisItems.length&&<li className="text-[11px]">No saved updates.</li>}
             {ndisItems.slice(0, 2).map((item, idx) => (
               <li
                 key={item.id || idx}

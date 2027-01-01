@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
+import { officialRegulatorUrl } from '@/lib/officialRegulatorUrl';
 import { useToast } from '@/components/ui/use-toast';
 import { Panel, Pill, Empty } from '@/components/today/todayUi';
 
 const draft = (update) => [
-  `NDIS update: ${update.title}`,
+  `Stored sector update: ${update.title}`,
   `${update.source || 'NDIS'} · ${update.published_date || ''}`.trim(),
-  '1. Read the update and note what changed.',
-  '2. Check affected policies, service agreements and participant documents.',
+  '1. Verify the update against its official source before acting.',
+  '2. Check whether policies, service agreements or participant documents are affected.',
   '3. Update the compliance register and record the evidence.'
 ];
 
@@ -24,7 +25,7 @@ export default function NdisUpdatesPanel({ updates }) {
   };
 
   return (
-    <Panel title="NDIS & Aged Care" subtitle="Latest sector updates" action={<Pill tone="pink">Live</Pill>}>
+    <Panel title="NDIS & Aged Care" subtitle="Stored sector updates" action={<Pill tone="pink">Saved</Pill>}>
       {updates.length === 0 ? (
         <Empty>No sector updates have been pulled in yet.</Empty>
       ) : (
@@ -37,8 +38,7 @@ export default function NdisUpdatesPanel({ updates }) {
               </p>
               {openId === update.id ? (
                 <p className="t-muted mt-1.5 text-[11.5px] leading-relaxed">
-                  {update.summary || 'No summary supplied. Open the update to read the details.'} This touches policy,
-                  service agreements and your evidence register.
+                  {update.summary ? 'Stored summary (not independently verified): '+update.summary : 'No summary supplied. Check the official source.'} Review applicability before changing any records or policies.
                 </p>
               ) : null}
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -47,13 +47,13 @@ export default function NdisUpdatesPanel({ updates }) {
                   onClick={() => setOpenId(openId === update.id ? null : update.id)}
                   className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]"
                 >
-                  {openId === update.id ? 'Hide impact' : 'Preview impact'}
+                  {openId === update.id ? 'Hide summary' : 'Read summary'}
                 </button>
                 <button type="button" onClick={() => makeTodo(update)} className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]">
                   Make to-do list
                 </button>
-                {update.url ? (
-                  <a href={update.url} target="_blank" rel="noreferrer" className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]">
+                {officialRegulatorUrl(update.url) ? (
+                  <a href={officialRegulatorUrl(update.url)} target="_blank" rel="noreferrer" className="t-btn t-btn-ghost !px-2 !py-1 !text-[11px]">
                     Source
                   </a>
                 ) : null}
