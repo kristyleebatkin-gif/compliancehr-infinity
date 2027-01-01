@@ -6,7 +6,7 @@ import StaffGoalFields from '@/components/goals/StaffGoalFields';
 import {saveStaffGoal,staffGoalDraft} from '@/lib/staffGoalSafety';
 import {UNCONFIRMED_WRITE} from '@/lib/workflowUiReceipts';
 
-export default function StaffGoalForm({scope,current,record,profile,onClose,onSaved}){
+export default function StaffGoalForm({scope,current,record,profile,onClose,onSaved,onUncertain}){
  const [form,setForm]=useState({goal:record?.goal||'',category:record?.category||'',progress:record?.progress??0,status:record?.status||'In Progress',target_date:record?.target_date||'',support_needed:record?.support_needed||''});
  const [saving,setSaving]=useState(false),[error,setError]=useState(''),[uncertain,setUncertain]=useState(false);
  const gate=useRef(false);
@@ -16,7 +16,7 @@ export default function StaffGoalForm({scope,current,record,profile,onClose,onSa
   try{staffGoalDraft(form);}catch(e){setError(e.message);return;}
   gate.current=true;setSaving(true);setError('');
   try{await saveStaffGoal(base44,scope,current,profile,record,form);if(current())onSaved();}
-  catch{if(current()){setUncertain(true);setError(UNCONFIRMED_WRITE);}}
+  catch{if(current()){setUncertain(true);onUncertain();setError(UNCONFIRMED_WRITE);}}
   finally{gate.current=false;if(current())setSaving(false);}
  };
  return <Dialog open onOpenChange={open=>{if(!open&&!gate.current)onClose();}}>

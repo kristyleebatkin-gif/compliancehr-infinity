@@ -13,7 +13,7 @@ function CheckedStaffGoals({scope,initialId}){
  const generation=useRef(0);
  const [staffId,setStaffId]=useState(initialId||''),[directory,setDirectory]=useState(null),[dirCursor,setDirCursor]=useState(null);
  const [result,setResult]=useState(null),[cursor,setCursor]=useState(null),[reload,setReload]=useState(0),[error,setError]=useState(''),[dirError,setDirError]=useState(''),[editing,setEditing]=useState(null),[exporting,setExporting]=useState(false);
- const [notice,setNotice]=useState('');
+ const [notice,setNotice]=useState(''),[held,setHeld]=useState(false);
  const isCurrent=()=>generation.current>0?current.current:null;
  useEffect(()=>{generation.current=1;return()=>{generation.current=0;};},[]);
  useEffect(()=>{
@@ -28,7 +28,7 @@ function CheckedStaffGoals({scope,initialId}){
   readStaffGoalRows(base44,scope,()=>alive?isCurrent():null,staffId,cursor).then(data=>{if(alive)setResult(data);}).catch(()=>{if(alive)setError(errorMessage);});
   return()=>{alive=false;};
  },[staffId,cursor,reload]);
- const changeStaff=id=>{setResult(null);setEditing(null);setNotice('');setCursor(null);setStaffId(id);};
+ const changeStaff=id=>{setResult(null);setEditing(null);if(!held)setNotice('');setCursor(null);setStaffId(id);};
  const refresh=()=>{setResult(null);setCursor(null);setReload(n=>n+1);};
  const exportPage=async()=>{
   setExporting(true);setError('');
@@ -47,17 +47,19 @@ function CheckedStaffGoals({scope,initialId}){
     <option value="">Select a verified employee</option>
     {directory?.items.map(p=><option key={p.id} value={p.id}>{p.full_name} — {p.email}</option>)}
    </select>
+   {directory?.unavailable>0&&<p role="status" className="text-xs text-muted-foreground">{directory.unavailable} employee profile(s) on this page require HR to complete identity details.</p>}
    {dirError&&<p role="alert" className="text-sm text-destructive">{dirError}</p>}
    {directory?.has_more&&<Button variant="outline" size="sm" disabled={!!editing||exporting} onClick={()=>{changeStaff('');setDirCursor(directory.next_cursor);}}>Next employee page</Button>}
    {dirCursor&&<Button variant="outline" size="sm" disabled={!!editing||exporting} onClick={()=>{changeStaff('');setDirCursor(null);}}>First employee page</Button>}
   </div>}
   {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
   {notice&&<p role="status" className="text-sm">{notice}</p>}
+  {held&&<p role="alert" className="text-sm text-destructive">A previous save could not be confirmed. New and edit actions are held in this workspace. Review the refreshed records and reconcile with HR before reopening the workspace; do not repeat an uncertain save.</p>}
   {staffId&&!result&&!error&&<p role="status" className="text-sm">Checking employee and goal records…</p>}
   {result&&<>
    <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-sm mr-auto">{result.profile.full_name} · {result.profile.status}</p>
     <Button size="sm" variant="outline" disabled={exporting||!!editing||!result.items.length} onClick={exportPage}>Export checked page</Button>
-    <Button size="sm" disabled={!!editing||exporting||result.profile.status==='Inactive'} onClick={()=>setEditing({})}>New staff goal</Button>
+    <Button size="sm" disabled={held||!!editing||exporting||result.profile.status==='Inactive'} onClick={()=>setEditing({})}>New staff goal</Button>
    </div>
    <p className="text-xs text-muted-foreground">Only the checked page is shown. Progress is recorded, not independently approved. Historical identity changes require HR review.</p>
    {!result.items.length&&<p className="text-sm">No matching goals in this checked page.</p>}
@@ -67,13 +69,13 @@ function CheckedStaffGoals({scope,initialId}){
     {goal.category&&<p className="text-xs break-words">{goal.category}</p>}
     {goal.support_needed&&<p className="text-sm whitespace-pre-wrap break-words">{goal.support_needed}</p>}
     {goal.staff_name!==result.profile.full_name&&<p className="text-xs text-muted-foreground">Historical employee name: {goal.staff_name}. Editing withheld.</p>}
-    <Button size="sm" variant="outline" disabled={!!editing||exporting||goal.staff_name!==result.profile.full_name||!goal.updated_date||result.profile.status==='Inactive'} onClick={()=>setEditing(goal)}>Edit goal</Button>
+    <Button size="sm" variant="outline" disabled={held||!!editing||exporting||goal.staff_name!==result.profile.full_name||!goal.updated_date||result.profile.status==='Inactive'} onClick={()=>setEditing(goal)}>Edit goal</Button>
    </article>)}
    <div className="flex flex-wrap gap-2">
     {cursor&&<Button size="sm" variant="outline" disabled={!!editing||exporting} onClick={()=>{setResult(null);setCursor(null);}}>First goal page</Button>}
     {result.has_more&&<Button size="sm" variant="outline" disabled={!!editing||exporting||cursor===result.next_cursor} onClick={()=>{setResult(null);setCursor(result.next_cursor);}}>Next goal page</Button>}
    </div>
-   {editing&&<StaffGoalForm scope={scope} current={isCurrent} profile={result.profile} record={editing.id?editing:null} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);setNotice('Goal record saved and read back.');refresh();}}/>}
+   {editing&&<StaffGoalForm scope={scope} current={isCurrent} profile={result.profile} record={editing.id?editing:null} onUncertain={()=>setHeld(true)} onClose={()=>{setEditing(null);if(held)refresh();}} onSaved={()=>{setEditing(null);setNotice('Goal record saved and read back.');refresh();}}/>}
   </>}
  </section>;
 }

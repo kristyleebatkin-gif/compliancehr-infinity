@@ -2,7 +2,7 @@ import { actorScope, validId, validatePage, UNCONFIRMED_WRITE } from './workflow
 import { confirmScopedCreate, readScopedRecord } from './shiftNoteReviewActions.js';
 
 const MANAGERS=['admin','Provider Administrator','Management','Administration','Human Resources Manager'];
-const STAFF=['user','Employee','Support Worker','Team Leader','Compliance Manager','Finance & Accounts Officer','Rostering Coordinator','Quality & Improvement Manager','CRM & Marketing Officer','Intake Officer'];
+const STAFF=['user','Employee','Support Worker','Team Leader','Compliance Manager','Compliance Administrator','Finance & Accounts Officer','Rostering Coordinator','Quality & Improvement Manager','CRM & Marketing Officer','Intake Officer'];
 const STATES=['Active','On Leave','Inactive'];
 const GOAL_STATES=['In Progress','Achieved','On Hold'];
 const fail=()=>{throw new Error('Staff goal identity or record could not be confirmed.');};
@@ -13,7 +13,7 @@ export function staffGoalActor(user){
  const actor=actorScope(user);
  const a=user?.personal_staff_profile_id,b=user?.data?.personal_staff_profile_id;
  if(!actor||!email(user.email)||(a&&b&&a!==b)||![...MANAGERS,...STAFF].includes(actor.role))return null;
- const manager=MANAGERS.includes(actor.role),ownId=a||b||null;
+ const manager=MANAGERS.includes(actor.role),linked=a||b||null,ownId=manager&&linked==='__unlinked__'?null:linked;
  if((ownId&&!id(ownId))||(!manager&&!ownId))return null;
  return {...actor,email:user.email,manager,ownId};
 }
@@ -40,8 +40,12 @@ export async function readStaffGoalDirectory(client,scope,current,cursor){
  await verify(client,scope,current);
  const p=validatePage(await client.entities.StaffProfile.filter({tenant_id:scope.tenantId},{sort:'full_name',limit:50,fields:['id','tenant_id','full_name','email','status'],...(cursor?{cursor}:{})}));
  await verify(client,scope,current);
- if(p.items.length>50)fail();
- return {...p,items:p.items.map(row=>profileFields(row,scope))};
+ if(p.items.length>50||(cursor&&p.has_more&&p.next_cursor===cursor)||p.items.some(row=>!id(row.id)||row.tenant_id!==scope.tenantId))fail();
+ const items=[];
+ for(const row of p.items){
+  if(email(row.email)&&text(row.full_name,300)&&row.full_name.trim()&&STATES.includes(row.status))items.push(profileFields(row,scope));
+ }
+ return {...p,items,unavailable:p.items.length-items.length};
 }
 export async function readStaffGoalProfile(client,scope,current,staffId){
  if(!id(staffId)||(!scope?.manager&&staffId!==scope?.ownId))fail();
@@ -63,7 +67,7 @@ function goalFields(row,scope,profile){
 export async function readStaffGoalRows(client,scope,current,staffId,cursor){
  const profile=await readStaffGoalProfile(client,scope,current,staffId);
  const p=validatePage(await client.entities.StaffGoal.filter({tenant_id:scope.tenantId,staff_id:profile.id,staff_email:profile.email},{sort:'-created_date',limit:50,...(cursor?{cursor}:{})}));
- if(p.items.length>50||!sameProfile(profile,await readStaffGoalProfile(client,scope,current,staffId)))fail();
+ if(p.items.length>50||(cursor&&p.has_more&&p.next_cursor===cursor)||!sameProfile(profile,await readStaffGoalProfile(client,scope,current,staffId)))fail();
  return {profile,items:p.items.map(row=>goalFields(row,scope,profile)),has_more:p.has_more,next_cursor:p.next_cursor};
 }
 export function staffGoalDraft(draft){

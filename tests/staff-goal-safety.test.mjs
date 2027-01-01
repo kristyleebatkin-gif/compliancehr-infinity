@@ -82,3 +82,25 @@ test('invalid progress and dates rejected rather than silently coerced',()=>{
  for(const changes of [{progress:''},{progress:101},{progress:'bad'},{target_date:'2027-02-30'},{status:'Unknown'}])assert.throws(()=>staffGoalDraft({...draft,...changes}));
  assert.equal(staffGoalDraft({...draft,status:'Achieved'}).progress,100);
 });
+
+test('linked Compliance Administrator can view own goal only; management unlinked sentinel permits explicit staff selection',async()=>{
+ const f=fixture({...actor,role:'Compliance Administrator'});
+ assert.equal(f.scope.manager,false);
+ assert.equal((await readStaffGoalRows(f.client,f.scope,f.current,employee.id)).items.length,1);
+ await assert.rejects(readStaffGoalRows(f.client,f.scope,f.current,'other'));
+ const manager=staffGoalActor({...actor,role:'Human Resources Manager',personal_staff_profile_id:'__unlinked__'});
+ assert.equal(manager.manager,true);assert.equal(manager.ownId,null);
+ assert.equal(staffGoalActor({...actor,personal_staff_profile_id:'__unlinked__'}),null);
+ assert.equal(staffGoalActor({...actor,role:'Human Resources Manager',data:{personal_staff_profile_id:'other'}}),null);
+});
+test('manager directory retains valid exact-tenant profiles when another has incomplete metadata, rejects foreign page',async()=>{
+ const f=fixture({...actor,role:'Human Resources Manager'});
+ const incomplete={...employee,id:'employee-b',email:''};
+ f.client.entities.StaffProfile.filter=async()=>page([employee,incomplete]);
+ const result=await readStaffGoalDirectory(f.client,f.scope,f.current);
+ assert.equal(result.unavailable,1);assert.deepEqual(result.items,[employee]);
+ f.client.entities.StaffProfile.filter=async()=>page([employee,{...incomplete,tenant_id:'other'}]);
+ await assert.rejects(readStaffGoalDirectory(f.client,f.scope,f.current));
+ f.client.entities.StaffProfile.filter=async()=>({items:[employee],has_more:true,next_cursor:'repeat'});
+ await assert.rejects(readStaffGoalDirectory(f.client,f.scope,f.current,'repeat'));
+});
