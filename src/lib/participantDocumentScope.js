@@ -106,7 +106,7 @@ export async function verifyParticipantDocumentScope(client,context,currentConte
 // Recheck the mounted viewer generation and current actor immediately before an
 // export/print. No durable server authorization claim is made by this UI guard.
 export async function verifyViewerAction(client, expected, isCurrent) {
- if(!expected?.actor||!expected.email||!isCurrent()||(expected.originalFileWithheld&&typeof expected.verifyScope!=='function'))fail();
+ if(!expected?.actor||!expected.email||!isCurrent()||(expected.requiresScopeCheck&&typeof expected.verifyScope!=='function'))fail();
  const check=async()=>{
   const user=await client.auth.me();
   if(!sameActor(expected.actor,actorScope(user))||user.email!==expected.email||!isCurrent())fail();

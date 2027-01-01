@@ -12,7 +12,6 @@ import {
   FileText,
   Download,
   Printer,
-  ExternalLink,
   ShieldCheck,
   Sparkles,
   FileSpreadsheet,
@@ -33,7 +32,6 @@ export default function UniversalDocumentViewerModal() {
   const [state, setState] = useState({
     open: false,
     controlled: null,
-    resolvedUrl: '',
   });
 
   const activeViewer=useRef(null);
@@ -41,7 +39,7 @@ export default function UniversalDocumentViewerModal() {
   const [busy,setBusy]=useState(false);
   const closeViewer=()=>{
     activeViewer.current=null;running.current=null;setBusy(false);
-    setState({open:false,controlled:null,resolvedUrl:''});
+    setState({open:false,controlled:null});
   };
   const checkedAction=async(action)=>{
     const expected=activeViewer.current;
@@ -64,12 +62,11 @@ export default function UniversalDocumentViewerModal() {
     const handleOpen = (event) => {
       const detail = event?.detail;
       if (!detail?.controlled || !sameActor(detail.actor,current.current?.actor) || detail.email!==current.current?.email) return;
-      if(detail.originalFileWithheld&&typeof detail.verifyScope!=='function')return;
+      if(detail.requiresScopeCheck&&typeof detail.verifyScope!=='function')return;
       const next={
         open: true,
         controlled: detail.controlled,
-        resolvedUrl: detail.originalFileWithheld ? '' : detail.resolvedUrl || '',
-        originalFileWithheld: !!detail.originalFileWithheld, actor: detail.actor, email: detail.email,
+        originalFileWithheld: !!detail.originalFileWithheld, requiresScopeCheck: !!detail.requiresScopeCheck, actor: detail.actor, email: detail.email,
         verifyScope: detail.verifyScope, viewScope: detail.viewScope,
       };
       activeViewer.current=next;running.current=null;setBusy(false);setState(next);
@@ -125,7 +122,7 @@ export default function UniversalDocumentViewerModal() {
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-[#F0F7FF]"
             >
               <Download className="mr-1.5 h-3.5 w-3.5 text-[#0072FF]" />
-              <span style={{ color: '#0A2B6D' }}>Download PDF</span>
+              <span style={{ color: '#0A2B6D' }}>Download record PDF</span>
             </Button>
             <Button
               size="sm"
@@ -134,7 +131,7 @@ export default function UniversalDocumentViewerModal() {
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-[#F0F7FF]"
             >
               <FileText className="mr-1.5 h-3.5 w-3.5 text-[#0072FF]" />
-              <span style={{ color: '#0A2B6D' }}>Download Word (.doc)</span>
+              <span style={{ color: '#0A2B6D' }}>Record Word (.doc)</span>
             </Button>
             <Button
               size="sm"
@@ -143,7 +140,7 @@ export default function UniversalDocumentViewerModal() {
               className="bg-white text-[#0A2B6D] font-extrabold hover:bg-[#F0F7FF]"
             >
               <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5 text-[#0A2B6D]" />
-              <span style={{ color: '#0A2B6D' }}>Excel (.xls)</span>
+              <span style={{ color: '#0A2B6D' }}>Record Excel (.xls)</span>
             </Button>
             <Button
               size="sm"
@@ -154,17 +151,6 @@ export default function UniversalDocumentViewerModal() {
               <Printer className="mr-1.5 h-3.5 w-3.5 text-white" />
               <span>Print Document</span>
             </Button>
-            {state.resolvedUrl && (
-              <a
-                href={state.resolvedUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#E0F2FE] px-3 text-xs font-extrabold text-[#0A2B6D] shadow-xs hover:bg-white"
-              >
-                <ExternalLink className="h-3.5 w-3.5 text-[#0072FF]" />
-                <span>Open Original Uploaded File</span>
-              </a>
-            )}
           </div>
         </div>
 
@@ -173,38 +159,6 @@ export default function UniversalDocumentViewerModal() {
           <p className="text-xs text-muted-foreground">Recorded values only. Opening or exporting this record does not verify, approve or file it.</p>
           {busy&&<p role="status" className="text-xs">Checking document access...</p>}
           {state.originalFileWithheld&&<p role="status" className="rounded-lg border p-3 text-sm">Original uploaded file opening is withheld pending verified file authorization. This is a saved record view.</p>}
-          {/* Attached Binary Preview if a real file URL exists */}
-          {state.resolvedUrl && (
-            <div className="rounded-xl border-2 border-[#0072FF] bg-[#F0F7FF] p-3 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#0A2B6D]">
-                  Attached File Preview
-                </span>
-                <a
-                  href={state.resolvedUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0072FF] hover:underline"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" /> Open in New Browser Tab
-                </a>
-              </div>
-              {/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(state.resolvedUrl) ? (
-                <img
-                  src={state.resolvedUrl}
-                  alt={rec.documentName}
-                  className="max-h-96 w-auto mx-auto rounded-lg border border-sky-200 bg-white object-contain"
-                />
-              ) : (
-                <iframe
-                  src={state.resolvedUrl}
-                  title={rec.documentName}
-                  className="h-80 w-full rounded-lg border border-sky-200 bg-white"
-                />
-              )}
-            </div>
-          )}
-
           {/* Section 1: 16-Field Document Control Metadata Grid */}
           <div className="rounded-xl border-2 border-[#0A2B6D] overflow-hidden">
             <div className="bg-[#0A2B6D] px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white">

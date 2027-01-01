@@ -3,6 +3,7 @@ import DocumentVaultEntry from '@/components/documents/DocumentVaultEntry';
 export default function DocumentsPage(props) { return <DocumentVaultEntry Vault={Documents} {...props} />; }
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { useRole } from '@/lib/useRole';
 import { openDocumentInViewer } from '@/lib/openDocument';
 import { logUserAction } from '@/lib/actionLog';
 import ModuleShell from '@/components/module/ModuleShell';
@@ -66,10 +67,9 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
   const requestedTab = searchParams.get('tab');
   const documentType = searchParams.get('document_type') || '';
   const [docs, setDocs] = useState([]);
-  const [myDocs, setMyDocs] = useState([]);
   const [me, setMe] = useState(null);
-  const isParticipant = profile ? profileKind === 'participant' : me?.role === 'Participant';
-  const [myProfile, setMyProfile] = useState(null);
+  const { user: workspaceUser } = useRole();
+  const isParticipant = profile ? profileKind === 'participant' : workspaceUser?.role === 'Participant';
   const [staff, setStaff] = useState([]);
   const [certs, setCerts] = useState([]);
   const [pdocs, setPdocs] = useState([]);
@@ -98,9 +98,8 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
       setMe(meUser);
       if (profile) {
         if (profileKind === 'participant') {
-          const page = await base44.entities.ParticipantDocument.filter({ participant_id: profile.id, ...(documentType ? { document_type: documentType } : {}) }, { sort: '-created_date', limit: 50 });
-          setMyDocs(page.items || []);
-          setMyProfile(profile);
+          // ParticipantVault independently resolves stable scope and reads records.
+          return;
         } else {
           const [page, certPage] = await Promise.all([
             base44.entities.EmployeeDocument.filter({ employee_name: profile.full_name, status: { $ne: 'Archived' } }, { sort: 'expiry_date', limit: 50 }),
@@ -112,15 +111,7 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
         }
         return;
       }
-      if (meUser.role === 'Participant') {
-        const [page, profilePage] = await Promise.allSettled([
-          base44.entities.ParticipantDocument.filter({ participant_user_id: meUser.id }, { sort: '-created_date', limit: 50 }),
-          base44.entities.ParticipantProfile.filter({ email: meUser.email }, { limit: 1 }),
-        ]);
-        setMyDocs(page.status === 'fulfilled' ? page.value.items || [] : []);
-        setMyProfile(profilePage.status === 'fulfilled' ? (profilePage.value.items || [])[0] || null : null);
-        return;
-      }
+      if (meUser.role === 'Participant') return;
       if (['Support Worker', 'Employee', 'user'].includes(meUser.role)) {
         // Support & employee staff manage their own documents only
         const page = await base44.entities.EmployeeDocument.filter(
@@ -151,7 +142,7 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
     } finally {
       setLoading(false);
     }
-  }, [profile?.id, profile?.full_name, profileKind, documentType]);
+  }, [profile?.id, profile?.full_name, profileKind, documentType, workspaceUser?.id, workspaceUser?.role, workspaceUser?.tenant_id, workspaceUser?.data?.tenant_id]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -245,8 +236,7 @@ function Documents({ profile, profileKind, embedded = false } = {}) {
 
       {isParticipant ? (
         <div className="space-y-4">
-          {myProfile && <p className="text-sm font-semibold">{myProfile.full_name} · {documentType || 'All participant documents, plans & registers'}</p>}
-          <ParticipantVault docs={myDocs} loading={loading} viewDoc={viewDoc} me={me} profile={myProfile} onDone={load} />
+          <ParticipantVault profile={profile} documentType={documentType} />
         </div>
       ) : (
         <>
