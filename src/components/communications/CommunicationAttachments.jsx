@@ -18,7 +18,7 @@ export default function CommunicationAttachments({ record, buttonClassName = '' 
   const [notice,setNotice] = useState(null);
   const attachments = parseCommunicationAttachments(record?.attachments_json);
   const allowed = !!scope && record?.tenant_id === scope.tenantId;
-  if (!allowed) return null;
+  if (!allowed) return record?.attachments_json ? <p role="alert" className="text-xs text-muted-foreground">Attachment workspace could not be confirmed.</p> : null;
   const keyMatches = captured => active.current && sameActor(captured.scope,current.current.scope) &&
     captured.id === current.current.id && captured.tenant === current.current.tenant && captured.json === current.current.json;
   const open = async attachment => {
