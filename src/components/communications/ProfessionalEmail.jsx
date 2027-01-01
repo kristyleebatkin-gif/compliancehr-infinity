@@ -115,7 +115,7 @@ export default function ProfessionalEmail() {
         <div className="grid gap-1.5 md:col-span-2">
           <Label>Attach documents (up to 5)</Label>
           <Input aria-label="Attach documents (up to 5)" type="file" multiple onChange={addFiles} className="h-9" />
-          <p role="status" className="text-xs text-muted-foreground">{ATTACHMENT_TRANSMISSION_PAUSED}</p>
+          <p role="status" className="text-xs text-muted-foreground">{ATTACHMENT_TRANSMISSION_PAUSED} Selected files remain local and are not uploaded.</p>
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {files.map((f, i) => (

@@ -15,7 +15,7 @@ export function checkedEmailRecipients(input) {
   return [...emails.values()];
 }
 
-export const ATTACHMENT_TRANSMISSION_PAUSED = 'Email attachments are paused pending verified file authorization. Remove attachments to send text only; selected files have not been uploaded.';
+export const ATTACHMENT_TRANSMISSION_PAUSED = 'Email attachments are paused pending verified file authorization. Remove attachments to send text only.';
 const textEmailKeys = new Set(['recipients','subject','body','attention','greeting','date','attachments']);
 export function requireTextOnlyEmail(email) {
   if (!email || typeof email !== 'object' || Array.isArray(email) ||
@@ -24,8 +24,7 @@ export function requireTextOnlyEmail(email) {
     throw new Error(ATTACHMENT_TRANSMISSION_PAUSED);
   }
   if (['attention','greeting','date'].some(key=>email[key]!==undefined&&typeof email[key]!=='string')) throw new Error('Review email fields.');
-  const { attachments: _attachments, ...textOnly } = email;
-  return textOnly;
+  return Object.fromEntries(Object.entries(email).filter(([key]) => key !== 'attachments'));
 }
 export function communicationSubmissionGate() {
   let pending = false, held = false;

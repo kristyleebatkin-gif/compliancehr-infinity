@@ -132,3 +132,30 @@ test('diary and automated logs label legacy markers without claiming delivery or
   assert.match(automated,/Email marked/);assert.match(automated,/Alert records or counts unavailable/);
   assert.doesNotMatch(automated,/label: 'Sent'/);
 });
+
+for(const [name,patch] of [
+ ['private file',{attachments:[{filename:'doc.pdf',file_uri:'private://synthetic'}]}],
+ ['direct URL',{attachments:[{filename:'doc.pdf',file_url:'https://example.invalid'}]}],
+ ['inline bytes',{attachments:[{filename:'doc.pdf',content:'synthetic'}]}],
+ ['malformed attachments',{attachments:{}}],['null attachments',{attachments:null}],
+ ['unexpected direct file URI',{file_uri:'private://synthetic'}],['unknown payload key',{extra:'value'}]
+])test(name+' withheld before primary write and email invocation',async()=>{
+ const f=fixture({draft:{...draft,email:{...draft.email,...patch}}});
+ const r=await f.run();assert.equal(r.kind,'not-recorded');assert.equal(r.hold,false);
+ assert.match(r.description,/Attachment|attachments/);assert.deepEqual(f.calls.map(c=>c[0]),['prepare']);
+});
+test('empty attachment list permits text email without sending attachment field',async()=>{
+ const f=fixture({draft:{...draft,email:{...draft.email,attachments:[]}}});
+ assert.equal((await f.run()).kind,'email-returned-unverified');
+ assert.equal(Object.hasOwn(f.calls.at(-1)[2],'attachments'),false);
+});
+test('UI temporarily withholds file submission before upload and preserves text/manual workflows',()=>{
+ const professional=readFileSync(new URL('../src/components/communications/ProfessionalEmail.jsx',import.meta.url),'utf8');
+ assert.match(professional,/if \(files.length > 0\)/);assert.match(professional,/disabled=\{sending \|\| held \|\| files.length > 0\}/);
+ assert.doesNotMatch(professional,/UploadPrivateFile|CreateFileSignedUrl/);
+ const studio=readFileSync(new URL('../src/components/today/studio/MeetingStudio.jsx',import.meta.url),'utf8');
+ assert.doesNotMatch(studio,/studioTranscribe|UploadPrivateFile|CreateFileSignedUrl|getUserMedia|MediaRecorder/);
+ assert.match(studio,/temporarily unavailable/);assert.match(studio,/createStudioItem\('meeting'/);assert.match(studio,/Paste the authorised transcript/);
+ const log=readFileSync(new URL('../src/components/communications/EmployeeCommLog.jsx',import.meta.url),'utf8');
+ assert.match(log,/Files are not included in email requests/);
+});

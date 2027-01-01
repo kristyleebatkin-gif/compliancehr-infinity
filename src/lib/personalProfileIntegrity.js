@@ -65,7 +65,8 @@ export async function savePersonalProfileFields({client,scope,currentScope,prepa
   }
   const keys=Object.keys(changed);
   if(!keys.length)return {kind:'unchanged',record:fresh,keys};
-  if((fresh.change_log??'')!==(record.change_log??''))fail();
+  if(!Object.hasOwn(fresh,'change_log')||!Object.hasOwn(record,'change_log')||
+    (fresh.change_log!==null&&typeof fresh.change_log!=='string')||fresh.change_log!==record.change_log)fail();
   const log=makeLog(keys);
   if(typeof log!=='string'||!log.trim()||log.length>1000)fail();
   const values={...changed,change_log:[fresh.change_log,log].filter(Boolean).join('\n')};

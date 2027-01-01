@@ -62,3 +62,14 @@ test('MyProfile remounts by verified scope and locks uncertain draft, sync after
  assert.ok(s.indexOf("result.kind==='uncertain'")<s.indexOf('await syncEmployeeRecord'));
  assert.doesNotMatch(s,/entities\[entityName\]\.update/);
 });
+
+test('unreadable prior change log withheld, not overwritten with a fabricated empty log',async()=>{
+ const noLog={...row};delete noLog.change_log;
+ const f=fixture({pages:[{items:[noLog],has_more:false}]});
+ assert.equal((await save(f,{record:noLog})).kind,'withheld');
+ assert.equal(f.calls.some(x=>x[0]==='update'),false);
+});
+test('form freezes attempted draft when held',()=>{
+ const s=readFileSync(new URL('../src/components/profile/PersonalProfileForm.jsx',import.meta.url),'utf8');
+ assert.equal((s.match(/disabled=\{saving \|\| saveBlocked\}/g)||[]).length,3);
+});

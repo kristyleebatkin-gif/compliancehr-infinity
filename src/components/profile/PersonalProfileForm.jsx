@@ -170,7 +170,7 @@ export default function PersonalProfileForm({
                             rows={2}
                             className="mt-1.5 text-xs font-semibold text-[#0A2B6D]"
                             style={GRADIENT_BORDER_STYLE}
-                            disabled={saving}
+                            disabled={saving || saveBlocked}
                             value={form[key] || ''}
                             onChange={(e) => onChange(key, e.target.value)}
                           />
@@ -179,7 +179,7 @@ export default function PersonalProfileForm({
                             id={`personal-${key}`}
                             className="mt-1.5 h-8 text-xs font-semibold text-[#0A2B6D]"
                             style={GRADIENT_BORDER_STYLE}
-                            disabled={saving}
+                            disabled={saving || saveBlocked}
                             value={form[key] || ''}
                             onChange={(e) => onChange(key, e.target.value)}
                           />
