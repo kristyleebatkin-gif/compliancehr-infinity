@@ -21,7 +21,7 @@ test('library rows with any tenant metadata are not silently accepted or omitted
 });
 test('shared templates allow exact own copies and shared masters with explicit allowed scope and preserved count/options',async()=>{
  const calls=[];const rows=[{id:'local',tenant_id:'ta'},{id:'master',tenant_id:'shared'}];
- const {entity}=setup('TrainingModule',{filter:async(...args)=>{calls.push(args);return typeof args[1]==='object'?page(rows):rows;},count:async q=>{calls.push([q]);return 2;},aggregate:async p=>{calls.push([p]);return {rows:[]};},get:async id=>rows.find(x=>x.id===id)});
+ const {entity}=setup('TrainingModule',{list:async()=>{throw Error('Unscoped list must not execute');},filter:async(...args)=>{calls.push(args);return typeof args[1]==='object'?page(rows):rows;},count:async q=>{calls.push([q]);return 2;},aggregate:async p=>{calls.push([p]);return {rows:[]};},get:async id=>rows.find(x=>x.id===id)});
  assert.deepEqual((await entity.list({limit:2,fields:['title']})).items,rows);
  assert.deepEqual(calls[0],[{tenant_id:{$in:['ta','shared']}},{limit:2,fields:['title','id','tenant_id']}]);
  assert.deepEqual(await entity.filter({status:'Active'},'-created_date',2,3,['title']),rows);
