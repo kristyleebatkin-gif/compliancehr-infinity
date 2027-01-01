@@ -28,3 +28,10 @@ test('active roster-pattern route uses complete epoch-bounded loads; no bulk/imp
  assert.doesNotMatch(source,/\.bulkCreate\(|\.delete\(|employee_name|participant_name|staff_profile_id|participant_id|billable_rate/);
  assert.match(source,/Import patterns from intake/);assert.match(source,/Shared master · read-only/);
 });
+test('timing template UI verifies separate readback and holds mounted saves after uncertainty',()=>{
+ const source=readFileSync(new URL('../src/components/rostering/ShiftPatterns.jsx',import.meta.url),'utf8');
+ assert.match(source,/const receipt = await base44\.entities\.ShiftPatternTemplate\.create\(payload\)[\s\S]*const actual = await base44\.entities\.ShiftPatternTemplate\.get\(receipt.id\)/);
+ assert.match(source,/actual\.pattern_json !== payload\.pattern_json/);
+ assert.match(source,/writeHeld \|\| writeLock\.current/);
+ assert.match(source,/setWriteHeld\(true\)/);
+});

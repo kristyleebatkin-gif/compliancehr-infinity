@@ -34,6 +34,8 @@ function ScopedShiftPatterns({scope, canWrite}) {
   const [saveName, setSaveName] = useState('');
   const [saveDesc, setSaveDesc] = useState('');
   const [saving, setSaving] = useState(false);
+  const [writeHeld, setWriteHeld] = useState(false);
+  const writeLock = useRef(false);
 
   const [loadError, setLoadError] = useState('');
   const [actionNotice, setActionNotice] = useState('');
@@ -86,7 +88,8 @@ function ScopedShiftPatterns({scope, canWrite}) {
   const ready = !loading && !loadError && loadedWeek === fromStr && current() && observation !== null;
 
   const saveWeek = async () => {
-    if (!canWrite || !ready || !saveName.trim() || saving) return;
+    if (!canWrite || !ready || !saveName.trim() || writeHeld || writeLock.current) return;
+    writeLock.current = true;
     setSaving(true);
     setActionNotice('');
     const generation = request.current;
@@ -95,22 +98,33 @@ function ScopedShiftPatterns({scope, canWrite}) {
       if (generation !== request.current || !current()) return;
       const entries = observation.entries;
       if (!entries.length) return;
-      await base44.entities.ShiftPatternTemplate.create({
+      const payload = {
         tenant_id: scope.tenant,
         name: saveName.trim(),
         description: saveDesc || undefined,
         shift_count: entries.length,
         pattern_json: JSON.stringify(entries),
-      });
+      };
+      const receipt = await base44.entities.ShiftPatternTemplate.create(payload);
       if (!current() || generation !== request.current) return;
+      const actual = await base44.entities.ShiftPatternTemplate.get(receipt.id);
+      if (!current() || generation !== request.current) return;
+      if (actual.id !== receipt.id || actual.tenant_id !== scope.tenant || actual.name !== payload.name ||
+        (actual.description ?? '') !== (payload.description ?? '') || actual.shift_count !== payload.shift_count ||
+        actual.pattern_json !== payload.pattern_json) throw new Error('Template readback differs.');
       setSaveOpen(false);
       setSaveName('');
       setSaveDesc('');
-      setActionNotice('Local template creation returned a matching tenant record. Refresh to review it; this did not create any shifts.');
+      setActionNotice('Local timing template saved and matched in a separate readback. No shifts were created.');
       await load(weekStart);
     } catch {
-      if (current()) setActionNotice('Template creation could not be confirmed. Refresh the pattern list before retrying.');
+      if (current()) {
+        setWriteHeld(true);
+        setSaveOpen(false);
+        setActionNotice('Template creation could not be confirmed. Further saves are withheld in this view. Refresh the list and reconcile the record before reopening the workspace and retrying.');
+      }
     } finally {
+      writeLock.current = false;
       if (current()) setSaving(false);
     }
   };
@@ -119,14 +133,15 @@ function ScopedShiftPatterns({scope, canWrite}) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" disabled={saving} onClick={() => { setSaveOpen(false); setActionNotice(''); setWeekStart(addDays(weekStart, -7)); }}>‹</Button>
+        <Button variant="outline" size="icon" disabled={saving} onClick={() => { setSaveOpen(false); if (!writeHeld) setActionNotice(''); setWeekStart(addDays(weekStart, -7)); }}>‹</Button>
         <span className="text-sm font-semibold">{format(weekStart, 'd MMM')} – {format(weekEnd, 'd MMM yyyy')}</span>
-        <Button variant="outline" size="icon" disabled={saving} onClick={() => { setSaveOpen(false); setActionNotice(''); setWeekStart(addDays(weekStart, 7)); }}>›</Button>
+        <Button variant="outline" size="icon" disabled={saving} onClick={() => { setSaveOpen(false); if (!writeHeld) setActionNotice(''); setWeekStart(addDays(weekStart, 7)); }}>›</Button>
         <div className="flex-1" />
         <Button size="sm" variant="outline" disabled>
           <CalendarPlus className="h-4 w-4" /> Import patterns from intake
         </Button>
-        {canWrite && <Button size="sm" onClick={() => setSaveOpen(true)} disabled={!ready || saving || !observation?.entries.length}>
+        <Button size="sm" variant="outline" onClick={() => load(weekStart)} disabled={loading || saving}>Refresh patterns</Button>
+        {canWrite && <Button size="sm" onClick={() => setSaveOpen(true)} disabled={!ready || saving || writeHeld || !observation?.entries.length}>
           <Save className="h-4 w-4" /> Save week timing template
         </Button>}
       </div>
@@ -169,7 +184,7 @@ function ScopedShiftPatterns({scope, canWrite}) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSaveOpen(false)}>Cancel</Button>
-            <Button onClick={saveWeek} disabled={!canWrite || !ready || saving || !saveName.trim()}>
+            <Button onClick={saveWeek} disabled={!canWrite || !ready || saving || writeHeld || !saveName.trim()}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Save template
             </Button>
           </DialogFooter>
